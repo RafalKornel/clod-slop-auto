@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Port Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A 2D top-down parody game about porting a console game to PC. Built with TypeScript, React, Vite and Canvas 2D.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm test` | Run tests once |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run typecheck` | Type check |
+| `npm run lint` | Lint |
+| `npm run check` | Type check, lint, tests and build. Must pass before a task is done |
 
-## React Compiler
+## Docs
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `GAME_DESIGN.md`: the game
+- `ART_AUDIO.md`: art and audio plans
+- `ARCHITECTURE.md`: modules and code rules
+- `TODO.md`: tasks and agent handoff

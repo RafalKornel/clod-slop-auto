@@ -44,6 +44,12 @@ src/
 - No non-null assertions (`!`) and no `as` casts to silence errors (`as const` is fine).
 - Enforce with the compiler and Oxlint rules, not only by review.
 
+## Dependencies
+
+The user controls all dependencies and installs them personally. Agents never install, update or remove packages; they request them in `TODO.md`. Prefer the platform (Canvas 2D, Web Audio, DOM) over adding a package.
+
+Current runtime: `react`, `react-dom`. Dev: Vite, TypeScript, Oxlint, Vitest. Nothing else is planned for the first playable.
+
 ## Testing
 
 - Proposed runner: Vitest (check compatibility with the installed Vite when adding it).

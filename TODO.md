@@ -10,7 +10,8 @@ Shared task list for all agents. Design: `GAME_DESIGN.md`, `ART_AUDIO.md`. Code 
 4. Definition of done for code: type check, lint, tests and build all pass.
 5. When finished, set `done` and add a handoff note at the bottom.
 6. If stuck, set `blocked`, say why, and stop.
-7. Parallel agents must not edit the same file. **One coordinator updates this file**; workers report their status and handoff note to it.
+7. **Never install dependencies.** Only the user installs packages. Propose them under "Dependency requests" below and continue without them, or mark the task `blocked`.
+8. Parallel agents must not edit the same file. **One coordinator updates this file**; workers report their status and handoff note to it.
 
 Statuses: `todo`, `in progress`, `blocked`, `done`.
 
@@ -46,8 +47,8 @@ Each report, about one page:
 | ID | Task | Depends on | Status | Owner |
 |---|---|---|---|---|
 | A1 | Confirm architecture and engine library | none | done | user + Claude |
-| A2 | Initialise git, remove template demo code | none | todo | |
-| A3 | Strict TypeScript, lint rules, test runner | A2 | todo | |
+| A2 | Initialise git, remove template demo code | none | done | Claude |
+| A3 | Strict TypeScript, lint rules, test runner | A2 | done | Claude |
 | A4 | Module skeleton and `core` contracts (state, actions, events) | A1, A3 | todo | |
 
 ## Phase B: modules (parallel after A4)
@@ -74,8 +75,16 @@ Each report, about one page:
 
 Adaptive drumming audio, takedown, announcement channel, raids, stages 2–5, Vow Guy Easter egg, final art style.
 
+## Dependency requests
+
+Agents propose; the user decides and installs. Format: `package@version, task ID, why, alternatives considered (including no package).`
+
+_None yet._
+
 ## Handoff notes
 
 Format: `ID, date, what was done, what the next agent needs to know, open issues.`
 
-_None yet._
+- **A1, 2026-11-26.** Engine is plain Canvas 2D. Adaptive drumming is postponed until after the first playable, so B6 covers simple sound effects only.
+- **A2, 2026-11-26.** The repo already existed (commit "vite setup" on `master`). Removed the template demo code, assets and CSS. `src/main.tsx` now renders only a placeholder line.
+- **A3, 2026-11-26.** Strict tsconfig with the flags from `ARCHITECTURE.md`. Oxlint now errors on `any`, non-null assertions, import cycles and `==`. Vitest 5 is configured in `vite.config.ts` for `src/**/*.test.ts` in a node environment. Run `npm run check` (typecheck, lint, tests, build) before marking any task done. Vitest was installed before the dependency rule; from now on only the user installs packages.
