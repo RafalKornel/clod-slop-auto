@@ -83,8 +83,8 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D1 | Contracts for phase D | `core` | C2 | done | Sonnet agent |
 | D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | done | Sonnet agent |
 | D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | done | Sonnet agent |
-| D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | in progress | Sonnet agent |
-| D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | todo | |
+| D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | done | Sonnet agent |
+| D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | in progress | Sonnet agent |
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | todo | |
 | D7 | Interact key and sweep aim | `input` | D1 | todo | |
 | D8 | Sounds for new events | `audio` | D1 | todo | |
@@ -308,3 +308,28 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
     - Pass layouts as config.
   - **D5/D6:** the interaction range is a `game` tuning value. `ui` and `rendering` need it passed in (via `engine`/`scenes`), not hard-coded. The next-tier price is `shop.tierUpgradePrices[clod.tier]`.
   - **Open:** tier numbers untuned. The HUD Buy button now always gets rejected (D6 removes it).
+- **D4, 2026-11-26.** Stages 1–5 and office levels in `src/game/` (`office-levels.ts`, `office-offer.ts`) and `src/scenes/` (`office-levels.ts` data, `desk-place.ts`). Reviewed (initial `officeUpgrade` now goes through `withOfficeOffer`). `npm run check` passes (321 tests).
+  - **API:** `createGameSystem(tuning, levels)`. `scenes` exports `OFFICE_LEVELS`, already wired in `createOfficeScene`. `game` exports `applyOfficeLevel`, `officeUpgradePrice`, `withOfficeOffer`.
+  - **Stage work:** `tuning.progress.stageWork` is 1 / 2.5 / 6 / 15 / 40, so one Free Clod takes 250 / 625 / 1500 / 3750 / 10000 s. Divide by the sum of the work speeds.
+  - **Stage completion:** a completing step emits milestones, then `stage-completed`, then `stage-started{next}`, each once. The next stage starts at 0. After `master-race` nothing more fires. The win state is `completedStages.length === 5` (no flag, no event).
+  - **Office:**
+    - Completing stage k unlocks level k+1 (capped at 5).
+    - `withOfficeOffer` is the only writer of `shop.officeUpgrade`.
+    - The price to reach level L is 150·3^(L−2): 150 / 450 / 1350 / 4050.
+    - `upgrade-office` checks range, then locked or max level, then tokens. It then applies the next layout and emits `office-upgraded`.
+    - Rooms only grow and nothing existing moves.
+  - **Levels:**
+
+    | Level | Room | Desk slots | Entrance |
+    |---|---|---|---|
+    | 1 | 640×360 | 6 | (320,344) |
+    | 2 | 800×360 | 10 | (400,344) |
+    | 3 | 800×450 | 14 | (400,434) |
+    | 4 | 960×450 | 18 | (480,434) |
+    | 5 | 960×540 | 23 | (480,524) |
+
+    Desk slots are desks plus spots. Desks sit on a grid: columns at centre x 120 + 120n, rows at top 100 / 190 / 280 / 370. A flood-fill test checks every level is playable.
+  - **Purchase prices:** no stage multiplier on purchase prices (no double scaling).
+  - **D5:** the follow camera must read the live `office.bounds`.
+  - **D6:** show `shop.officeUpgrade` at the Maestro's desk (`locked` means finish the stage first). The TV panel uses `completedStages` and `stageStatus`.
+  - **Open:** numbers untuned. No victory screen.
