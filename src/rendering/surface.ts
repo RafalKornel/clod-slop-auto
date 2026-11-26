@@ -1,0 +1,24 @@
+import type { Vec2 } from '../core'
+
+/** Size of the drawing area in CSS pixels and where it sits in the browser window. */
+export type Viewport = {
+  readonly width: number
+  readonly height: number
+  /** Top-left corner in client coordinates (as in mouse events). */
+  readonly clientOrigin: Vec2
+}
+
+/**
+ * The thin port in front of Canvas 2D. All coordinates are CSS pixels with the
+ * origin at the top-left of the drawing area. Tests use a recording fake.
+ */
+export type DrawingSurface = {
+  /** Reads the current size, resizing the backing store if the element changed. */
+  readonly viewport: () => Viewport
+  readonly clear: (color: string) => void
+  readonly fillRect: (x: number, y: number, width: number, height: number, color: string) => void
+  readonly fillCircle: (x: number, y: number, radius: number, color: string) => void
+  readonly strokeLine: (from: Vec2, to: Vec2, lineWidth: number, color: string) => void
+  /** Text centered horizontally on `x`, with `y` as the vertical middle. */
+  readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
+}
