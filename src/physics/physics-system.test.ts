@@ -44,7 +44,7 @@ function run(
   actions: readonly GameAction[],
   steps: number,
 ): GameState {
-  const system = createPhysicsSystem()
+  const system = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)
   let current = state
   for (let i = 0; i < steps; i += 1) {
     current = system(current, {
@@ -134,7 +134,7 @@ describe('player movement', () => {
 
   it('does not change other state or emit events', () => {
     const start = makeState(50, 50)
-    const result = createPhysicsSystem()(start, {
+    const result = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)(start, {
       actions: [move(1, 0)],
       stepSeconds: STEP,
       random: () => 0,

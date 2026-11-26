@@ -10,7 +10,7 @@ import {
 import { moveCircle, officeSolids } from './collision'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
-import { DEFAULT_PHYSICS_TUNING, type PhysicsTuning } from './tuning'
+import type { PhysicsTuning } from './tuning'
 
 function moveTroll(
   troll: Troll,
@@ -40,10 +40,9 @@ function moveTroll(
  * Moves the player from `move` actions (blocked by walls and desks) and walks
  * trolls toward their target. Trolls ignore desks, because they have to reach
  * them, but stay inside the office. Writes only the fields `System` allows.
+ * Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
-export function createPhysicsSystem(
-  tuning: PhysicsTuning = DEFAULT_PHYSICS_TUNING,
-): System {
+export function createPhysicsSystem(tuning: PhysicsTuning): System {
   return (state, input) => {
     const intent = moveIntent(input.actions)
     const { player } = state
