@@ -59,11 +59,11 @@ Each report, about one page:
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | B1 | Fixed-timestep loop | `loop` | A4 | done | Sonnet agent |
-| B2 | Movement and collisions | `physics` | A4 | in progress | Sonnet agent |
+| B2 | Movement and collisions | `physics` | A4 | done | Sonnet agent |
 | B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | in progress | Sonnet agent |
 | B4 | Keyboard and mouse actions | `input` | A4 | done | Sonnet agent |
 | B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | in progress | Sonnet agent |
-| B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | in progress | Sonnet agent |
+| B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | done | Sonnet agent |
 | B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | done | Sonnet agent |
 
 ## Phase C: integration (sequential)
@@ -120,3 +120,13 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Behaviour: top-left progress bar with stage label, percent, milestone ticks and "Next: <milestone>". Top-right token counter and "Buy a Clod (N tokens)" button, price from `state.shop.clodPrice`. A click dispatches `{ kind: 'buy-clod' }`. The button looks disabled (`aria-disabled`) when there is no free desk (`clods.length >= desks.length`) or not enough tokens, but stays clickable so `game` can emit `purchase-rejected`.
   - C1: mount `Hud` in a `position: relative` container over the canvas (the overlay is `pointer-events: none` except its panels). `StateReader.getState` must return a stable reference until the state changes and `subscribe` must fire on each change (`useSyncExternalStore`). `engine` queues `dispatch` actions for the next step.
   - Open: clickable-blocked vs truly disabled button. The free-desk rule duplicates what `game` enforces; keep them in sync. Clod motivation bars and alerts are not part of B7. Placeholder styling (system monospace, inline styles).
+- **B6, 2026-11-26.** Placeholder sound effects in `src/audio/`, synthesised with Web Audio (no files, no new dependencies). Reviewed (envelope floor for exponential ramps, nodes disconnected on end). `npm run check` passes.
+  - Public API (`src/audio/index.ts`): `createSfxPlayer({ output, now, volume, muted })` returns `{ handleEvents(events), setMuted, isMuted, setVolume, volume, unlock }`. `createWebAudioOutput(() => new AudioContext())` is the browser adapter for the `SoundOutput` port. `attachUnlockOnGesture(target, unlock)` returns a detach function. `soundForEvent` and `SOUND_RECIPES` are exported.
+  - Behaviour: every `GameEvent` kind maps to one sound (exhaustive switch, so a new event kind fails to compile until mapped). Each sound has its own cooldown, so bursts are throttled. Muted or zero volume plays nothing. The `AudioContext` is created on the first gesture; sounds before that are dropped.
+  - C1: create the output and player once, call `attachUnlockOnGesture(window, player.unlock)`, pass `now: () => performance.now() / 1000`, and call `player.handleEvents(events)` with each step's events. A mute toggle can go through `setMuted`.
+  - Open: sounds are tuned by code, not by ear; needs a browser hand-check. No sounds yet for slacking-ended, troll chat spam, raids or sirens (no events for them in `core`). `clod-whipped` ignores `tokensEarned`. `web-audio-output.ts` is untested (needs a browser). Safari's `interrupted` context state is not handled.
+- **B2, 2026-11-26.** Movement and collisions in `src/physics/`. Reviewed (tuning parameter made required). `npm run check` passes.
+  - Public API (`src/physics/index.ts`): `createPhysicsSystem(tuning)` returns a `System`. Pass `DEFAULT_PHYSICS_TUNING` = `{ playerSpeed: 160, trollSpeed: 70, arrivalDistance: 2, maxSubstepRadiusFraction: 0.5 }` (world units per second).
+  - Behaviour: sums the step's `move` actions and normalises above length 1. Moves the player circle inside `office.bounds`, blocked by `desks[].bounds`, sliding along walls and desks; sub-steps so there is no tunnelling; pushes out a player that starts inside a desk. Sets `facing` (dominant axis, diagonals pick left/right, kept when idle) and `motion` (`walking` while there is input, even when blocked). `walking` trolls move straight toward `target` at `trollSpeed`, ignore desks, stay in bounds, stop within `arrivalDistance`. Writes only `player.position/facing/motion` and `trolls[].position`; never changes `troll.activity`; emits no events.
+  - C1: run `physics` before `game` so `game` sees fresh positions. `game` must detect troll arrival (distance to `target` ≤ `arrivalDistance`) and switch the troll to `spamming` (C2). The initial state needs `player.radius`, and the spawn must not overlap a desk. Troll targets must be at least one troll radius from walls, or the troll never arrives.
+  - Open: no player-vs-troll collision, no whip-swing slowdown or knockback, trolls pass through desks.
