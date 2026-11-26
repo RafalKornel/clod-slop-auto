@@ -86,7 +86,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | done | Sonnet agent |
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | in progress | Sonnet agent |
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | in progress | Sonnet agent |
-| D7 | Interact key and sweep aim | `input` | D1 | todo | |
+| D7 | Interact key and sweep aim | `input` | D1 | in progress | Sonnet agent |
 | D8 | Sounds for new events | `audio` | D1 | todo | |
 | D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
 
@@ -353,3 +353,17 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - **D6:** use `renderer.worldToScreen` with `core` `promptAnchor`.
   - **D9:** pass the interaction range from config and give `ui` the `worldToScreen`.
   - **Open:** no hit flash (rendering gets no events). Text widths are estimated. Floor tints untuned.
+- **D6, 2026-11-26.** In-world UI in `src/ui/`: `prompt-model.ts`, `tv-model.ts` and `placement.ts` (pure, tested), plus `PlacedPanel`, `ActionButton`, `TvPanel` and `Hud`. Reviewed: buttons can no longer keep focus, so Space/Enter can't re-fire a purchase. `npm run check` passes. Not checked in a browser.
+  - **Hud props:** `{ reader, dispatch, worldToScreen, interactionRange }`. `engine` exposes both new values as a minimal pass-through, still `DEFAULT_GAME_TUNING`.
+  - **Removed:** the Buy button, the token counter and the HUD progress bar. Progress lives on the TV only. If that leaves the player blind, a small HUD bar can come back.
+  - **Prompts:** the nearest interactable gets a prompt above its `promptAnchor`. Unaffordable rows are dimmed but stay clickable.
+    - Clod: "Upgrade to <tier> (price)", or "Max tier" at Ultra.
+    - Empty desk: "Buy Clod (price)".
+    - Desk spot: "Buy desk (price)".
+    - Maestro's desk: "Tokens: N", plus an office row: "Upgrade office to level N (price)", "Finish <stage> to unlock", or "Office maxed".
+  - **TV panel:** all stages ([x] done, [>] current, [ ] locked), a completion bar and the current stage's milestones.
+  - **Panels:** each panel stops pointer and mouse events, so a click never whips, and buttons never take focus. Panels are clamped to the overlay.
+  - **Open:**
+    - Panels reposition on simulation steps, not on render frames, so they may lag the camera by about a frame.
+    - Labels don't wrap.
+    - Placeholder styling.
