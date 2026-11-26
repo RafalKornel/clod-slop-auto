@@ -13,7 +13,7 @@ export type TooltipLines = {
 
 export function clodTooltip(clod: Clod): TooltipLines {
   return {
-    title: `Clod ${tierName(clod.tier)}`,
+    title: `Clod (${tierName(clod.tier)})`,
     subtitle: activityName(clod.activity),
   }
 }

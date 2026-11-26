@@ -117,9 +117,9 @@ describe('buildDrawList', () => {
   it('shows tooltips only near the player, never for the player', () => {
     const base = makeState()
     const near = texts(build(base, 0))
-    expect(near).toEqual(expect.arrayContaining(['Clod Free', 'working']))
+    expect(near).toEqual(expect.arrayContaining(['Clod (Free)', 'working']))
     const farPlayer = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
-    expect(texts(build(farPlayer, 0))).not.toContain('Clod Free')
+    expect(texts(build(farPlayer, 0))).not.toContain('Clod (Free)')
     expect(texts(build(farPlayer, 0))).not.toContain('ETA?? guy')
   })
 

@@ -9,7 +9,7 @@ describe('tooltips', () => {
 
   it('shows the Clod tier in the header and its state in the subheader', () => {
     if (clod === undefined) throw new Error('fixture')
-    expect(clodTooltip(clod)).toEqual({ title: 'Clod Free', subtitle: 'working' })
+    expect(clodTooltip(clod)).toEqual({ title: 'Clod (Free)', subtitle: 'working' })
   })
 
   it('shows the troll variant name only', () => {
