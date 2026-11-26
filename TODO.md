@@ -85,7 +85,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | done | Sonnet agent |
 | D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | done | Sonnet agent |
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | in progress | Sonnet agent |
-| D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | todo | |
+| D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | in progress | Sonnet agent |
 | D7 | Interact key and sweep aim | `input` | D1 | todo | |
 | D8 | Sounds for new events | `audio` | D1 | todo | |
 | D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
@@ -333,3 +333,23 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - **D5:** the follow camera must read the live `office.bounds`.
   - **D6:** show `shop.officeUpgrade` at the Maestro's desk (`locked` means finish the stage first). The TV panel uses `completedStages` and `stageStatus`.
   - **Open:** numbers untuned. No victory screen.
+- **D5, 2026-11-26.** World rendering in `src/rendering/`: `sweep.ts`, `tooltip.ts`, `names.ts`, `troll-bar.ts`, `tv.ts`, `maestro-desk.ts`, `desk-spots.ts`, `highlight.ts`, `render-config.ts` and others. Reviewed: zoom capped for narrow windows, centring offset rounded, sweep drawn at full range to match hits. `npm run check` passes. Not checked in a browser.
+  - **API:**
+    - `createRenderer(surface, { interactionRange })`. `engine.ts` currently passes `DEFAULT_GAME_TUNING.interaction.range`.
+    - The renderer exposes `worldToScreen` (the `core` port) and `screenToWorld`, both using the last drawn camera.
+    - `buildDrawList(state, t, config)`.
+    - `DrawingSurface.fillWedge` is new.
+  - **Camera:**
+    - Zoom is `chooseZoom({width, height})`: about height/320, capped so at least 240 world units fit across. That gives 3× at 950–1080 px.
+    - `followCamera` tracks the interpolated player, clamps to the live `office.bounds` plus a 32-unit wall margin, and centres any axis where the room is smaller than the view. Offsets are whole pixels.
+  - **Visuals:**
+    - The sweep is wedge slices with a leading edge, at full range, matching `game/arc.ts`.
+    - Troll health bars.
+    - Tooltips appear only within 80 units of the player: "Clod #N" with tier and state, or the troll's variant name.
+    - The TV shows the stage name and a bar. The Maestro's desk screen shows tokens (`12k` style).
+    - Desk spots are ghost fills with dashed outlines.
+    - The floor tint changes with office level.
+    - The nearest interactable blinks with an outline.
+  - **D6:** use `renderer.worldToScreen` with `core` `promptAnchor`.
+  - **D9:** pass the interaction range from config and give `ui` the `worldToScreen`.
+  - **Open:** no hit flash (rendering gets no events). Text widths are estimated. Floor tints untuned.
