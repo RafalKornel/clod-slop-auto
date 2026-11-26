@@ -1,2 +1,11 @@
-/** Sound effects. */
-export {}
+/** Placeholder sound effects driven by game events. Web Audio sits behind `SoundOutput`. */
+export { soundForEvent } from './event-sounds'
+export { createSfxPlayer } from './sfx-player'
+export type { SfxPlayer, SfxPlayerConfig } from './sfx-player'
+export type { SoundId, SoundRecipe, Voice, Waveform } from './sound-recipe'
+export { SOUND_RECIPES } from './sound-recipes'
+export type { SoundOutput } from './sound-output'
+export { attachUnlockOnGesture } from './unlock-on-gesture'
+export type { GestureTarget } from './unlock-on-gesture'
+export { createWebAudioOutput } from './web-audio-output'
+export type { AudioContextFactory } from './web-audio-output'
