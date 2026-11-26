@@ -38,6 +38,7 @@ export function makeState(where: Where, overrides: Partial<GameState>): GameStat
       facing: 'down',
       motion: 'still',
       whip: { kind: 'ready' },
+      whipLevel: 0,
     },
     clods: [
       {
@@ -56,6 +57,7 @@ export function makeState(where: Where, overrides: Partial<GameState>): GameStat
       deskPrice: 30,
       tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
       officeUpgrade: { kind: 'locked' },
+      whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
     },
     progress: { stage: 'it-boots', completion: 0.3, completedStages: [] },

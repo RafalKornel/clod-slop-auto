@@ -3,24 +3,24 @@ import { sweepCommands, sweepGeometry } from './sweep'
 import type { Swing } from './sweep'
 
 function swing(progress: number): Swing {
-  return { kind: 'swinging', aimAngle: 0, arcWidth: 1.6, range: 56, progress }
+  return { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 56, progress }
 }
 
 describe('sweepGeometry', () => {
-  it('starts at the trailing end of the arc', () => {
+  it('starts at the trailing end of the arc, a quarter arc behind the aim', () => {
     const g = sweepGeometry(swing(0))
-    expect(g.startAngle).toBeCloseTo(-0.8)
-    expect(g.leadAngle).toBeCloseTo(-0.8)
+    expect(g.startAngle).toBeCloseTo(-0.4)
+    expect(g.leadAngle).toBeCloseTo(-0.4)
     expect(g.reach).toBe(56)
     expect(g.fade).toBe(1)
   })
 
   it('moves the leading edge across the arc and ends at the far side', () => {
     const mid = sweepGeometry(swing(0.5))
-    expect(mid.leadAngle).toBeGreaterThan(-0.8)
-    expect(mid.leadAngle).toBeLessThan(0.8)
-    expect(mid.leadAngle).toBeGreaterThan(0) // eased: ahead of linear
-    expect(sweepGeometry(swing(1)).leadAngle).toBeCloseTo(0.8)
+    expect(mid.leadAngle).toBeGreaterThan(-0.4)
+    expect(mid.leadAngle).toBeLessThan(1.2)
+    expect(mid.leadAngle).toBeGreaterThan(0.4) // eased: ahead of the linear midpoint
+    expect(sweepGeometry(swing(1)).leadAngle).toBeCloseTo(1.2)
   })
 
   it('always reaches the whip range and fades at the end', () => {
@@ -31,8 +31,8 @@ describe('sweepGeometry', () => {
   })
 
   it('clamps progress outside 0..1', () => {
-    expect(sweepGeometry(swing(2)).leadAngle).toBeCloseTo(0.8)
-    expect(sweepGeometry(swing(-1)).leadAngle).toBeCloseTo(-0.8)
+    expect(sweepGeometry(swing(2)).leadAngle).toBeCloseTo(1.2)
+    expect(sweepGeometry(swing(-1)).leadAngle).toBeCloseTo(-0.4)
   })
 })
 

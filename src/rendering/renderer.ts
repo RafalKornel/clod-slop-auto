@@ -2,6 +2,7 @@ import type { GameState, Rect, ScreenToWorld, WorldToScreen } from '../core'
 import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
+import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
 import { COLORS, LOOK } from './palette'
@@ -54,7 +55,8 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
         chooseZoom(viewport),
       )
       surface.clear(COLORS.wall)
-      runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds, config))
+      const debug = { showHitboxes: hitboxesRequested() }
+      runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds, config, debug))
     },
     camera: () => camera,
     worldToScreen: (point) => worldToScreen(camera, point),

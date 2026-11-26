@@ -16,6 +16,7 @@ export type PurchaseRejection =
   /** The current stage is not finished yet. */
   | 'office-upgrade-locked'
   | 'office-max-level'
+  | 'whip-max-level'
 
 /** Something that happened during a step, for sound and visual feedback. */
 export type GameEvent =
@@ -40,6 +41,7 @@ export type GameEvent =
       readonly tier: SubscriptionTier
     }
   | { readonly kind: 'office-upgraded'; readonly level: number }
+  | { readonly kind: 'whip-upgraded'; readonly level: number }
   | { readonly kind: 'purchase-rejected'; readonly reason: PurchaseRejection }
   | { readonly kind: 'troll-arrived'; readonly trollId: TrollId }
   | {

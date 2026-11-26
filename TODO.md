@@ -31,7 +31,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 |---|---|---|---|---|---|
 | A1 | Interaction panel in a fixed screen corner | `ui` | none | done | agent (A1) |
 | A2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | none | done | agent (A2) |
-| A3 | Wider whip arc (about 120–130°) and whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | todo | |
+| A3 | Wider whip arc (about 120–130°) and whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | done | agent (A3) |
 | A5 | Tutorial explaining each part of the game | `ui`, `game`? | A1 | todo | |
 | A6 | Idea: low-motivation Clods flee, chase and whip them back | `core`, `game`, `physics` | A2 | todo (needs design) | |
 | A7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | none | todo (needs design) | |
@@ -109,3 +109,20 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Rendering: only the easing changed; no new draw code.
   - Not verified by eye in a browser: check that spamming feels right and that hits line up with the visible edge. Tuning (swing length, cooldown) is for C3 and A3.
   - Checks: `tsc -b`, oxlint, vitest (403 passing) and `vite build` all pass. Not committed.
+- **A3, 2026-11-26.** Wider arc, asymmetric swing, and whip upgrades bought at the Maestro's desk.
+  - Arc: `arcWidth` 2.2 rad (about 126°). The swing now starts a quarter arc behind the aim and sweeps past it (three quarters ahead). The side is a guess from "starts in front, continues over the shoulder": the sweep still runs towards larger angles. Check by eye and flip the sign if it looks wrong.
+  - `core`: new `swingStartAngle` (`math/swing-start.ts`, exported). `Player.whipLevel` (0 = starting whip). `Shop.whipUpgrade` (`available` with price, or `max-level`). Action `upgrade-whip`, events `whip-upgraded` and rejection `whip-max-level`.
+  - Upgrade choices (all open in the ticket, now set in `tuning.ts` under `whip.upgrade`): one track, max level 4. Each level adds 8 range, 0.05 motivation refill per Clod hit, and 1 troll damage. Price 40, then doubling (40, 80, 160). Not gated by stage. Bought by clicking the second row of the Maestro's desk panel; E still buys the office upgrade.
+  - `game`: `whip-stats.ts` (pure stats per level), `whip-offer.ts` (the only writer of `shop.whipUpgrade`), `whip-upgrade.ts` (the purchase). The sweep and hits read the level's stats.
+  - `ui`: the Maestro panel shows the whip row ("Upgrade whip to level N (price)" or "Whip maxed").
+  - Not verified by eye in a browser: arc width, swing side, and whether the upgrade prices feel right (C3 tuning).
+  - Checks: `tsc -b`, oxlint, vitest (417 passing) and `vite build` all pass. Not committed.
+- **Whip auto-target, 2026-11-26 (no task ID, requested directly).** The whip no longer aims at the mouse or the facing. On a press it turns to a target in reach: enemies (trolls) first, then Clods. Enemies beat a closer Clod. Among Clods in reach, the one with the lowest motivation wins (the nearest among equals). If nothing is in reach, it swings symmetrically about the facing.
+  - "In reach" means the target's hit box reaches the whip range (centre distance minus half its larger side is at most the range), the same reach the sweep uses. A targeted swing keeps the A3 asymmetric start (a quarter arc behind the aim). A facing swing is centred on the facing.
+  - `core`: `Whip` swinging state gains `startAngle` (where the arc begins). Rendering and hits now read it instead of recomputing it. This is the one `core` change.
+  - `game`: new `whip-aim.ts` (`findWhipTarget`, `planSwing`). `whip.ts` uses it. `aimAngle` is no longer exported from `game`.
+  - Left alone: the input still sends `WhipAim` (mouse point or facing), but the rule ignores it. Remove it from `core` and `input` in a later contract task if nobody needs it.
+  - Behaviour change worth knowing: Clods behind the player are now hit (the whip turns round for them).
+  - Tests: `whip-aim.test.ts` (new) and `whip.test.ts` updated; the arc-edge and cancel-retarget tests were rewritten for targeting. The retarget-cancel test was removed because the first swing now aims at the seat; the mid-swing restart test still covers cancelling.
+  - Not verified by eye in a browser: whether the turn reads well, and whether a facing swing feels right when a target is just out of reach.
+  - Checks: `tsc -b`, oxlint, vitest (423 passing) and `vite build` all pass. Not committed.

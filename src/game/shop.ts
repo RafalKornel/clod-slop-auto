@@ -7,6 +7,7 @@ import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
 import { upgradeClod } from './upgrade-clod'
 import { upgradeOffice } from './upgrade-office'
+import { upgradeWhip } from './whip-upgrade'
 
 function perform(
   state: GameState,
@@ -30,6 +31,8 @@ function perform(
       return upgradeClod(state, action.clodId, tuning)
     case 'upgrade-office':
       return upgradeOffice(state, tuning, levels)
+    case 'upgrade-whip':
+      return upgradeWhip(state, tuning)
     case 'move':
     case 'whip':
       return { state, events: [] }

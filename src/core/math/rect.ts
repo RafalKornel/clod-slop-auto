@@ -17,6 +17,17 @@ export function closestPointInRect(rect: Rect, point: Vec2): Vec2 {
   }
 }
 
+/** Width and height of a rectangle, without a position. */
+export type HitBoxSize = {
+  readonly width: number
+  readonly height: number
+}
+
+/** A `width` x `height` rectangle centred on `center`. */
+export function rectAround(center: Vec2, width: number, height: number): Rect {
+  return { x: center.x - width / 2, y: center.y - height / 2, width, height }
+}
+
 /** Touching edges do not count as overlap. */
 export function circleOverlapsRect(
   center: Vec2,

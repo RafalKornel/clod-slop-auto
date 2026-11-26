@@ -1,0 +1,49 @@
+import { rectAround } from '../core'
+import type { GameState, HitBoxSize, Vec2 } from '../core'
+import type { DrawCommand } from './draw-command'
+import { HITBOX } from './palette'
+import type { HitBoxes } from './render-config'
+
+function rectCommand(center: Vec2, size: HitBoxSize, color: string): DrawCommand {
+  return { kind: 'rect', bounds: rectAround(center, size.width, size.height), color }
+}
+
+/** The sector of a swing in progress, from the player's body out to its reach. */
+function swingCommands(state: GameState): readonly DrawCommand[] {
+  const { whip, position } = state.player
+  if (whip.kind !== 'swinging') return []
+  const { startAngle } = whip
+  return [
+    {
+      kind: 'wedge',
+      center: position,
+      radius: whip.range,
+      startAngle,
+      endAngle: startAngle + whip.arcWidth,
+      color: HITBOX.whip,
+    },
+  ]
+}
+
+/**
+ * The hit areas, drawn translucent: a rectangle for each Clod (on its seat) and
+ * each troll (on its body), the same rectangles `game` checks; the player's body
+ * circle (physics collides with it, nothing hits it); and the sector of a swing
+ * in progress. A ready whip has no sector to show.
+ */
+export function hitboxCommands(state: GameState, boxes: HitBoxes): readonly DrawCommand[] {
+  const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
+  const clods = state.clods.flatMap((clod): DrawCommand[] => {
+    const seat = seats.get(clod.deskId)
+    if (seat === undefined) return []
+    return [rectCommand(seat, boxes.clod, HITBOX.clod)]
+  })
+  const trolls = state.trolls.map((troll) => rectCommand(troll.position, boxes.troll, HITBOX.troll))
+  const player: DrawCommand = {
+    kind: 'circle',
+    center: state.player.position,
+    radius: state.player.radius,
+    color: HITBOX.player,
+  }
+  return [...clods, ...trolls, player, ...swingCommands(state)]
+}

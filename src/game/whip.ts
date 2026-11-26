@@ -1,29 +1,16 @@
-import { distance, sweepFraction } from '../core'
-import type {
-  Direction,
-  GameAction,
-  GameEvent,
-  GameState,
-  StepResult,
-  Vec2,
-  WhipAim,
-} from '../core'
-import { circleInSector, sweepEntryFraction } from './arc'
+import { rectAround, sweepFraction } from '../core'
+import type { HitBoxSize } from '../core'
+import type { GameEvent, GameState, StepResult, Vec2 } from '../core'
+import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
+import { planSwing } from './whip-aim'
+import { whipStats } from './whip-stats'
+import type { WhipStats } from './whip-stats'
 import { damageTroll } from './trolls'
 import type { GameTuning } from './tuning'
-
-const FACING_ANGLES: Readonly<Record<Direction, number>> = {
-  right: 0,
-  down: Math.PI / 2,
-  left: Math.PI,
-  up: -Math.PI / 2,
-}
-
-type WhipAction = Extract<GameAction, { readonly kind: 'whip' }>
 
 /**
  * The part of a swing's arc the leading edge crossed in one step, as fractions
@@ -35,92 +22,82 @@ type SweptRange = { readonly from: number; readonly to: number }
 /** Before any swing: a window that includes the very start of the arc. */
 const BEFORE_START = -1
 
-/** The swing direction: the facing, or towards the point (the facing if it is on the player). */
-export function aimAngle(state: GameState, aim: WhipAim): number {
-  const origin = state.player.position
-  const fallback = FACING_ANGLES[state.player.facing]
-  if (aim.kind === 'facing') return fallback
-  const toTarget: Vec2 = {
-    x: aim.target.x - origin.x,
-    y: aim.target.y - origin.y,
-  }
-  if (distance(aim.target, origin) === 0) return fallback
-  return Math.atan2(toTarget.y, toTarget.x)
-}
-
 /**
  * Hits every Clod and troll in the sector that the leading edge reaches within
- * `swept`: Clods first, then trolls, in state order.
+ * `swept`: Clods first, then trolls, in state order. `stats` are the whip's
+ * current upgrade stats (refill per Clod hit, damage per troll hit).
  */
 function sweep(
   state: GameState,
   sector: Sector,
   swept: SweptRange,
+  stats: WhipStats,
   fullTuning: GameTuning,
 ): StepResult {
   const tuning = fullTuning.whip
-  const reached = (center: Vec2, radius: number): boolean => {
-    if (!circleInSector(sector, center, radius)) return false
-    const entry = sweepEntryFraction(sector, center, radius)
-    return entry > swept.from && entry <= swept.to
-  }
+  const inSweep = (entry: number | null): boolean =>
+    entry !== null && entry > swept.from && entry <= swept.to
+  const reachedBox = (center: Vec2, size: HitBoxSize): boolean =>
+    inSweep(sweepEntryForRect(sector, rectAround(center, size.width, size.height)))
   let current = state
   const events: GameEvent[] = []
   let tokens = 0
   const clods = state.clods.map((clod) => {
     const desk = state.office.desks.find((d) => d.id === clod.deskId)
     if (desk === undefined) return clod
-    if (!reached(desk.seat, tuning.clodHitRadius)) return clod
-    const hit = hitClod(clod, tuning, fullTuning.tiers[clod.tier])
+    if (!reachedBox(desk.seat, tuning.clodHitBox)) return clod
+    const tier = fullTuning.tiers[clod.tier]
+    const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
+    const hit = hitClod(clod, tuning, effects)
     events.push(...hit.events)
     tokens += hit.tokens
     return hit.clod
   })
   current = { ...current, clods, tokens: current.tokens + tokens }
   for (const troll of state.trolls) {
-    if (!reached(troll.position, troll.radius)) continue
-    const damaged = damageTroll(current, troll.id, tuning.trollDamage)
+    if (!reachedBox(troll.position, fullTuning.troll.hitBox)) continue
+    const damaged = damageTroll(current, troll.id, stats.trollDamage)
     current = damaged.state
     events.push(...damaged.events)
   }
   return { state: current, events }
 }
 
-function sectorOf(origin: Vec2, angle: number, tuning: GameTuning['whip']): Sector {
-  return { origin, aimAngle: angle, arcWidth: tuning.arcWidth, range: tuning.range }
-}
-
 /** Starts a new swing, cancelling any swing in progress. Hits what the edge reaches at its start. */
-function crack(
-  state: GameState,
-  action: WhipAction,
-  fullTuning: GameTuning,
-): StepResult {
+function crack(state: GameState, fullTuning: GameTuning): StepResult {
   const tuning = fullTuning.whip
-  const angle = aimAngle(state, action.aim)
+  const stats = whipStats(tuning, state.player.whipLevel)
+  const plan = planSwing(state, fullTuning, stats.range)
   const started = {
     ...state,
     player: {
       ...state.player,
       whip: {
         kind: 'swinging' as const,
-        aimAngle: angle,
+        aimAngle: plan.aimAngle,
+        startAngle: plan.startAngle,
         arcWidth: tuning.arcWidth,
-        range: tuning.range,
+        range: stats.range,
         progress: 0,
       },
     },
   }
-  const sector = sectorOf(state.player.position, angle, tuning)
+  const sector: Sector = {
+    origin: state.player.position,
+    startAngle: plan.startAngle,
+    arcWidth: tuning.arcWidth,
+    range: stats.range,
+  }
   const hits = sweep(
     started,
     sector,
     { from: BEFORE_START, to: sweepFraction(0) },
+    stats,
     fullTuning,
   )
   return {
     state: hits.state,
-    events: [{ kind: 'whip-cracked', aimAngle: angle }, ...hits.events],
+    events: [{ kind: 'whip-cracked', aimAngle: plan.aimAngle }, ...hits.events],
   }
 }
 
@@ -138,8 +115,14 @@ function advance(
     from: sweepFraction(swing.progress),
     to: sweepFraction(progress),
   }
-  const sector = sectorOf(state.player.position, swing.aimAngle, tuning)
-  const hits = sweep(state, sector, swept, fullTuning)
+  const sector: Sector = {
+    origin: state.player.position,
+    startAngle: swing.startAngle,
+    arcWidth: swing.arcWidth,
+    range: swing.range,
+  }
+  const stats = whipStats(tuning, state.player.whipLevel)
+  const hits = sweep(state, sector, swept, stats, fullTuning)
   return {
     state: { ...hits.state, player: { ...hits.state.player, whip: next } },
     events: hits.events,
@@ -153,10 +136,8 @@ function advance(
  */
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
-    const action = input.actions.find(
-      (candidate): candidate is WhipAction => candidate.kind === 'whip',
-    )
-    if (action !== undefined) return crack(state, action, tuning)
+    const pressed = input.actions.some((candidate) => candidate.kind === 'whip')
+    if (pressed) return crack(state, tuning)
     const whip = state.player.whip
     if (whip.kind === 'swinging') {
       return advance(state, whip, input.stepSeconds, tuning)

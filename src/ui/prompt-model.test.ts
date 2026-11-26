@@ -66,6 +66,26 @@ describe('derivePrompt', () => {
       kind: 'maestro',
       tokensLabel: 'Tokens: 50',
       office: { kind: 'info', text: 'Finish It boots to unlock' },
+      whip: {
+        kind: 'action',
+        row: {
+          label: 'Upgrade whip to level 1 (40)',
+          action: { kind: 'upgrade-whip' },
+          affordable: true,
+        },
+      },
+    })
+  })
+
+  it('says the whip is maxed at the Maestro desk', () => {
+    const base = makeState('maestro-desk', {})
+    const state = makeState('maestro-desk', {
+      shop: { ...base.shop, whipUpgrade: { kind: 'max-level' } },
+    })
+    const prompt = derivePrompt(state, RANGE)
+    expect(prompt?.kind === 'maestro' && prompt.whip).toEqual({
+      kind: 'info',
+      text: 'Whip maxed',
     })
   })
 

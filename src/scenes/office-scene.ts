@@ -1,6 +1,7 @@
 import type { GameState, System } from '../core'
 import { DEFAULT_GAME_TUNING, createGameSystem } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
+import type { HitBoxes } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -11,6 +12,8 @@ export type SceneConfig = {
   readonly levels: OfficeLevels
   /** How close the player must be to interact; for the renderer and the HUD. */
   readonly interactionRange: number
+  /** Whip hit rectangles; for the hitbox debug view. */
+  readonly hitBoxes: HitBoxes
 }
 
 export type Scene = {
@@ -25,6 +28,10 @@ export function createOfficeScene(): Scene {
     tuning: DEFAULT_GAME_TUNING,
     levels: OFFICE_LEVELS,
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
+    hitBoxes: {
+      clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
+      troll: DEFAULT_GAME_TUNING.troll.hitBox,
+    },
   }
   return {
     config,

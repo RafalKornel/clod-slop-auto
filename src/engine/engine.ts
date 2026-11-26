@@ -2,7 +2,7 @@ import type { ActionSink, StateReader, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
-import { createCanvasSurface, createRenderer } from '../rendering'
+import { createCanvasSurface, createRenderer, installHitboxFlag } from '../rendering'
 import { createOfficeScene } from '../scenes'
 import { createBrowserFrameScheduler } from './browser-frame-scheduler'
 import { createSimulation } from './simulation'
@@ -25,8 +25,10 @@ const DEFAULT_VOLUME = 0.5
 /** Browser wiring: the only place where the DOM, canvas, audio and loop meet. */
 export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine {
   const scene = createOfficeScene()
+  installHitboxFlag(target)
   const renderer = createRenderer(createCanvasSurface(canvas), {
     interactionRange: scene.config.interactionRange,
+    hitBoxes: scene.config.hitBoxes,
   })
   const input = createInputState(renderer.screenToWorld)
   const simulation = createSimulation({

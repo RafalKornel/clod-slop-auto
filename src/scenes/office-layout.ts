@@ -1,5 +1,5 @@
 import type { Desk, DeskId, GameState } from '../core'
-import { DEFAULT_GAME_TUNING, applyOfficeLevel, withOfficeOffer } from '../game'
+import { DEFAULT_GAME_TUNING, applyOfficeLevel, withOfficeOffer, withWhipOffer } from '../game'
 import { placeBounds, placeSeat } from './desk-place'
 import type { DeskPlace } from './desk-place'
 import { OFFICE_LEVELS } from './office-levels'
@@ -47,6 +47,7 @@ export function createOfficeState(): GameState {
       facing: 'up',
       motion: 'still',
       whip: { kind: 'ready' },
+      whipLevel: 0,
     },
     clods: [
       {
@@ -65,15 +66,19 @@ export function createOfficeState(): GameState {
       deskPrice: STARTING_DESK_PRICE,
       tierUpgradePrices: STARTING_TIER_UPGRADE_PRICES,
       officeUpgrade: { kind: 'locked' },
+      whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
     },
     progress: { stage: 'it-boots', completion: 0, completedStages: [] },
     nextEntityNumber: LEVEL_1_DESKS.length + 1,
   }
-  // The offer is derived, never hand-written: `withOfficeOffer` is its only writer.
-  return withOfficeOffer(
-    applyOfficeLevel(base, 1, first),
-    DEFAULT_GAME_TUNING.office,
-    OFFICE_LEVELS.length,
+  // The offers are derived, never hand-written: `withOfficeOffer` and `withWhipOffer` are their only writers.
+  return withWhipOffer(
+    withOfficeOffer(
+      applyOfficeLevel(base, 1, first),
+      DEFAULT_GAME_TUNING.office,
+      OFFICE_LEVELS.length,
+    ),
+    DEFAULT_GAME_TUNING.whip,
   )
 }

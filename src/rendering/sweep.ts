@@ -26,7 +26,7 @@ function clamp01(value: number): number {
 /** Pure arc geometry for a swing at its current progress. */
 export function sweepGeometry(swing: Swing): SweepGeometry {
   const t = clamp01(swing.progress)
-  const startAngle = swing.aimAngle - swing.arcWidth / 2
+  const { startAngle } = swing
   return {
     startAngle,
     leadAngle: startAngle + swing.arcWidth * sweepFraction(swing.progress),

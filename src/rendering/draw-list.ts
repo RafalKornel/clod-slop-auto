@@ -4,10 +4,11 @@ import type { Clod, Desk, Direction, GameState, Player, Rect, Troll, Vec2 } from
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { highlightCommands } from './highlight'
+import { hitboxCommands } from './hitbox-commands'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, LOOK } from './palette'
-import type { RenderConfig } from './render-config'
+import type { DebugView, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
 import { clodTooltip, tooltipCommands, trollTooltip } from './tooltip'
 import { trollHealthBar } from './troll-bar'
@@ -220,6 +221,7 @@ export function buildDrawList(
   state: GameState,
   timeSeconds: number,
   config: RenderConfig,
+  debug: DebugView,
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -242,6 +244,7 @@ export function buildDrawList(
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
     ...figures.flatMap((figure) => figure.overlay),
+    ...(debug.showHitboxes ? hitboxCommands(state, config.hitBoxes) : []),
     ...figures.flatMap((figure) => figure.tooltip),
   ]
 }

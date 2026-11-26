@@ -1,56 +1,57 @@
-import { clamp, distance } from '../core'
-import type { Vec2 } from '../core'
+import { distance } from '../core'
+import type { Rect, Vec2 } from '../core'
 
-/** A pie slice centred on the player: from the body out to `range`, `arcWidth` wide. */
+/**
+ * A pie slice on the player: from the body out to `range`, `arcWidth` wide,
+ * starting at `startAngle` and sweeping towards larger angles.
+ */
 export type Sector = {
   readonly origin: Vec2
-  readonly aimAngle: number
+  readonly startAngle: number
   readonly arcWidth: number
   readonly range: number
 }
 
-/** Smallest absolute difference between two angles, in 0..PI. */
-function angleBetween(a: number, b: number): number {
-  return Math.abs(signedAngle(a - b))
-}
+/** Points along each side of a rectangle, edges included, when sampling it against a sector. */
+const RECT_SAMPLES_PER_SIDE = 9
 
 /**
- * Whether a circle touches the sector. A circle that holds the origin is
- * always hit (the sector starts at the player's body). Otherwise the circle
- * must be within `range` plus its radius, and its direction within half the
- * arc plus the angle the circle spans as seen from the origin.
+ * Where the sweep's leading edge first touches a rectangle, as a fraction of the
+ * arc (0 at the trailing start, 1 at the far end), or null if the sector never
+ * reaches it. Found by sampling a grid of points over the rectangle, so it is
+ * exact at the corners and close to exact along the edges. A rectangle that
+ * holds the origin is touched at once (0).
  */
-export function circleInSector(
-  sector: Sector,
-  center: Vec2,
-  radius: number,
-): boolean {
-  const gap = distance(sector.origin, center)
-  if (gap <= radius) return true
-  if (gap > sector.range + radius) return false
-  const direction = Math.atan2(center.y - sector.origin.y, center.x - sector.origin.x)
-  const spanned = Math.asin(Math.min(1, radius / gap))
-  return angleBetween(direction, sector.aimAngle) <= sector.arcWidth / 2 + spanned
+export function sweepEntryForRect(sector: Sector, rect: Rect): number | null {
+  const { origin } = sector
+  const inside =
+    origin.x >= rect.x &&
+    origin.x <= rect.x + rect.width &&
+    origin.y >= rect.y &&
+    origin.y <= rect.y + rect.height
+  if (inside) return 0
+  let earliest: number | null = null
+  const steps = RECT_SAMPLES_PER_SIDE - 1
+  for (let column = 0; column <= steps; column += 1) {
+    for (let row = 0; row <= steps; row += 1) {
+      const point = {
+        x: rect.x + (rect.width * column) / steps,
+        y: rect.y + (rect.height * row) / steps,
+      }
+      const fraction = pointEntryFraction(sector, point)
+      if (fraction !== null && (earliest === null || fraction < earliest)) earliest = fraction
+    }
+  }
+  return earliest
 }
 
-/**
- * Where the sweep's leading edge first touches a circle, as a fraction of the
- * arc: 0 at the trailing start, 1 at the far end. A circle that holds the
- * origin is touched at once (0). Clamped to 0..1, so a circle just past an
- * edge is touched when the edge reaches that edge. Only meaningful for a
- * circle that `circleInSector` accepts.
- */
-export function sweepEntryFraction(
-  sector: Sector,
-  center: Vec2,
-  radius: number,
-): number {
-  const gap = distance(sector.origin, center)
-  if (gap <= radius) return 0
-  const direction = Math.atan2(center.y - sector.origin.y, center.x - sector.origin.x)
-  const spanned = Math.asin(Math.min(1, radius / gap))
-  const offset = signedAngle(direction - sector.aimAngle) + sector.arcWidth / 2 - spanned
-  return clamp(offset / sector.arcWidth, 0, 1)
+/** Where the leading edge reaches a point inside the sector's reach, or null if it is out of reach. */
+function pointEntryFraction(sector: Sector, point: Vec2): number | null {
+  if (distance(sector.origin, point) > sector.range) return null
+  const direction = Math.atan2(point.y - sector.origin.y, point.x - sector.origin.x)
+  const offset = signedAngle(direction - sector.startAngle)
+  if (offset < 0 || offset > sector.arcWidth) return null
+  return offset / sector.arcWidth
 }
 
 /** Wraps an angle into -PI..PI. */

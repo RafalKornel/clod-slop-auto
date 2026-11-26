@@ -1,4 +1,4 @@
-import type { StageId, SubscriptionTier } from '../core'
+import type { HitBoxSize, StageId, SubscriptionTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -37,8 +37,10 @@ export type GameTuning = {
     readonly distractedDrainMultiplier: number
   }
   readonly troll: {
-    /** Body radius of a new troll. */
+    /** Body radius of a new troll (physics and the drawn body). */
     readonly radius: number
+    /** Size of a troll's whip hit rectangle, centred on its body. A little bigger than the sprite. */
+    readonly hitBox: HitBoxSize
     /** Health of a new troll, which is also its max health. */
     readonly maxHealth: number
     /** Seconds between spawns are drawn from this range. */
@@ -54,9 +56,9 @@ export type GameTuning = {
   readonly whip: {
     /** How far from the player the whip reaches. */
     readonly range: number
-    /** Radius of a Clod's hit circle, centred on its seat. */
-    readonly clodHitRadius: number
-    /** Full width of the sweep arc, in radians. */
+    /** Size of a Clod's hit rectangle, centred on its seat. A little bigger than the sprite. */
+    readonly clodHitBox: HitBoxSize
+    /** Full width of the sweep arc, in radians (about 126 degrees). */
     readonly arcWidth: number
     /** Seconds the whip stays swinging, which is also its cooldown. */
     readonly swingSeconds: number
@@ -64,8 +66,23 @@ export type GameTuning = {
     readonly maxTokens: number
     /** Every hit that is not ignored or rate-limiting pays at least this. */
     readonly minTokensPerHit: number
-    /** Health a troll loses per hit. */
+    /** Health a troll loses per hit, with the starting whip (level 0). */
     readonly trollDamage: number
+    /** Whip upgrades, bought at the Maestro's desk. Each level adds the steps below. */
+    readonly upgrade: {
+      /** Highest whip level. */
+      readonly maxLevel: number
+      /** Price of the first upgrade, in tokens. */
+      readonly firstPrice: number
+      /** Each further upgrade costs this many times the one before. */
+      readonly priceGrowth: number
+      /** Extra reach per level, in world units. */
+      readonly rangeStep: number
+      /** Extra motivation a hit on a Clod refills per level (added to the tier's refill). */
+      readonly refillStep: number
+      /** Extra health a hit takes off a troll per level. */
+      readonly damageStep: number
+    }
   }
   readonly progress: {
     /** Stage completion gained per second by each working Clod. */
@@ -146,15 +163,24 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     maxSimultaneous: 2,
     arrivalDistance: 3,
     deskGap: 6,
+    hitBox: { width: 36, height: 36 },
   },
   whip: {
     range: 56,
-    clodHitRadius: 6,
-    arcWidth: 1.6,
+    clodHitBox: { width: 40, height: 40 },
+    arcWidth: 2.2,
     swingSeconds: 0.35,
     maxTokens: 10,
     minTokensPerHit: 1,
     trollDamage: 1,
+    upgrade: {
+      maxLevel: 4,
+      firstPrice: 40,
+      priceGrowth: 2,
+      rangeStep: 8,
+      refillStep: 0.05,
+      damageStep: 1,
+    },
   },
   progress: {
     perWorkingClodPerSecond: 0.004,

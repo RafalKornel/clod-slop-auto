@@ -38,6 +38,7 @@ export type PromptView =
       readonly kind: 'maestro'
       readonly tokensLabel: string
       readonly office: OfficeRow
+      readonly whip: OfficeRow
     }
   | { readonly kind: 'tv' }
 
@@ -101,6 +102,24 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
   }
 }
 
+function whipRow(state: GameState, action: GameAction): OfficeRow {
+  const upgrade = state.shop.whipUpgrade
+  switch (upgrade.kind) {
+    case 'available':
+      return {
+        kind: 'action',
+        row: priceRow(
+          state,
+          `Upgrade whip to level ${state.player.whipLevel + 1}`,
+          upgrade.price,
+          action,
+        ),
+      }
+    case 'max-level':
+      return { kind: 'info', text: 'Whip maxed' }
+  }
+}
+
 function actionPrompt(
   state: GameState,
   interactable: Interactable,
@@ -133,6 +152,7 @@ export function derivePrompt(
         kind: 'maestro',
         tokensLabel: `Tokens: ${state.tokens}`,
         office: officeRow(state, offer.action),
+        whip: whipRow(state, { kind: 'upgrade-whip' }),
       }
     }
     case 'tv':

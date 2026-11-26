@@ -31,6 +31,7 @@ function soundForRejection(reason: PurchaseRejection): SoundId {
     case 'tier-maxed':
     case 'office-upgrade-locked':
     case 'office-max-level':
+    case 'whip-max-level':
       return 'denied-blocked'
   }
 }
@@ -57,6 +58,8 @@ export function cueForEvent(event: GameEvent): SoundCue {
     case 'clod-upgraded':
       return cue('clod-upgrade')
     case 'office-upgraded':
+      return cue('office-upgrade')
+    case 'whip-upgraded':
       return cue('office-upgrade')
     case 'purchase-rejected':
       return cue(soundForRejection(event.reason))

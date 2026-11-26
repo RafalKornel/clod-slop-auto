@@ -28,6 +28,7 @@ export function makeShop(overrides: Partial<Shop> = {}): Shop {
     deskPrice: 50,
     tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
     officeUpgrade: { kind: 'locked' },
+    whipUpgrade: { kind: 'available', price: 40 },
     unlockedOfficeLevel: 1,
     ...overrides,
   }
@@ -51,6 +52,7 @@ export function makeState(overrides: Partial<GameState> = {}): GameState {
       facing: 'up',
       motion: 'still',
       whip: { kind: 'ready' },
+      whipLevel: 0,
     },
     clods: [makeClod()],
     trolls: [],

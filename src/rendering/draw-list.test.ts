@@ -4,9 +4,9 @@ import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import { makeState } from './test-fixtures'
 
-const CONFIG = { interactionRange: 48 }
+const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } }
 const build = (state: GameState, time: number): readonly DrawCommand[] =>
-  buildDrawList(state, time, CONFIG)
+  buildDrawList(state, time, CONFIG, { showHitboxes: false })
 
 function sprites(commands: readonly DrawCommand[]): string[] {
   return commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
@@ -84,7 +84,7 @@ describe('buildDrawList', () => {
         ...base,
         player: {
           ...base.player,
-          whip: { kind: 'swinging', aimAngle: 0, arcWidth: 1.6, range: 50, progress: 0.3 },
+          whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 50, progress: 0.3 },
         },
       },
       0,

@@ -45,6 +45,14 @@ export const LEVEL_FLOORS: readonly string[] = [
 /** Sweep colour as rgb, so alpha can vary per slice. */
 export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 
+/** Translucent fills for the hitbox debug view (`window.showHitboxes`). */
+export const HITBOX = {
+  clod: 'rgba(0, 220, 255, 0.35)',
+  troll: 'rgba(255, 60, 60, 0.35)',
+  whip: 'rgba(255, 0, 255, 0.3)',
+  player: 'rgba(255, 255, 255, 0.35)',
+} as const
+
 export const LOOK = {
   tile: 32,
   /** Extra wall shown around the floor. */

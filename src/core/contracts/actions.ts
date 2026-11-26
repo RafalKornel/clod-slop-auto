@@ -17,3 +17,4 @@ export type GameAction =
   | { readonly kind: 'buy-clod'; readonly deskId: DeskId }
   | { readonly kind: 'upgrade-clod'; readonly clodId: ClodId }
   | { readonly kind: 'upgrade-office' }
+  | { readonly kind: 'upgrade-whip' }

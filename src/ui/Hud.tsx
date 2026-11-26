@@ -4,7 +4,7 @@ import { CornerPanel } from './CornerPanel'
 import { TvPanel } from './TvPanel'
 import { hudStyles } from './hud-styles'
 import { derivePrompt } from './prompt-model'
-import type { PromptView } from './prompt-model'
+import type { OfficeRow, PromptView } from './prompt-model'
 import { deriveTv } from './tv-model'
 import { useGameState } from './use-game-state'
 import type { GameState } from '../core'
@@ -17,6 +17,20 @@ export type HudProps = {
 }
 
 const NO_STYLE = {} as const
+
+function OfficeRowView({
+  row,
+  dispatch,
+}: {
+  readonly row: OfficeRow
+  readonly dispatch: ActionSink
+}) {
+  return row.kind === 'action' ? (
+    <ActionButton row={row.row} dispatch={dispatch} />
+  ) : (
+    <div style={hudStyles.info}>{row.text}</div>
+  )
+}
 
 function PromptContent({
   prompt,
@@ -36,11 +50,8 @@ function PromptContent({
       return (
         <div>
           <div style={hudStyles.tokens}>{prompt.tokensLabel}</div>
-          {prompt.office.kind === 'action' ? (
-            <ActionButton row={prompt.office.row} dispatch={dispatch} />
-          ) : (
-            <div style={hudStyles.info}>{prompt.office.text}</div>
-          )}
+          <OfficeRowView row={prompt.office} dispatch={dispatch} />
+          <OfficeRowView row={prompt.whip} dispatch={dispatch} />
         </div>
       )
     case 'tv':
