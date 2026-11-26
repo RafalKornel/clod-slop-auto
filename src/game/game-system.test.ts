@@ -26,11 +26,13 @@ describe('game system', () => {
   })
 
   it('whips and buys in one step in a sensible order', () => {
-    const state = makeState({ tokens: 12, clods: [makeClod({ motivation: 0.1 })] })
+    // At (140, 125) both desks are within interaction range (and the whip still reaches desk 1).
+    const base = makeState({ tokens: 12, clods: [makeClod({ motivation: 0.1 })] })
+    const state = { ...base, player: { ...base.player, position: { x: 140, y: 125 } } }
     const result = system(
       state,
       makeInput({
-        actions: [{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'buy-clod', deskId: 'desk-2' }],
+        actions: [{ kind: 'whip', aim: { kind: 'point', target: { x: 100, y: 100 } } }, { kind: 'buy-clod', deskId: 'desk-2' }],
       }),
     )
     // Purchase runs first with 12 tokens (price 20), so it is rejected.

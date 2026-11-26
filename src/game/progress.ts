@@ -6,13 +6,17 @@ import type { GameTuning } from './tuning'
 /** Working Clods advance the stage; emits milestone and stage events when crossed. */
 export function createProgressRule(tuning: GameTuning): Rule {
   return (state, input) => {
-    const working = state.clods.filter(
-      (clod) => clod.activity.kind === 'working',
-    ).length
+    // Each working Clod contributes its tier's work speed.
+    const speed = state.clods.reduce(
+      (sum, clod) =>
+        clod.activity.kind === 'working'
+          ? sum + tuning.tiers[clod.tier].workSpeed
+          : sum,
+      0,
+    )
     const before = state.progress.completion
-    if (working === 0 || before >= 1) return { state, events: [] }
-    const gain =
-      working * tuning.progress.perWorkingClodPerSecond * input.stepSeconds
+    if (speed === 0 || before >= 1) return { state, events: [] }
+    const gain = speed * tuning.progress.perWorkingClodPerSecond * input.stepSeconds
     const after = clamp(before + gain, 0, 1)
     const stage = state.progress.stage
     const events: GameEvent[] = []

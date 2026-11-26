@@ -11,11 +11,42 @@ const baseInput = { actions: [], stepSeconds: 1 / 60, random: () => 0.5 } as con
 describe('createOfficeState', () => {
   const state = createOfficeState()
 
-  it('starts with 4 desks, one Clod, no tokens and a price of 20', () => {
-    expect(state.office.desks).toHaveLength(4)
+  it('starts with 2 desks, 4 desk spots, one Clod and no tokens', () => {
+    expect(state.office.desks).toHaveLength(2)
+    expect(state.office.deskSpots).toHaveLength(4)
     expect(state.clods).toHaveLength(1)
     expect(state.tokens).toBe(0)
+  })
+
+  it('starts with the documented prices', () => {
     expect(state.shop.clodPrice).toBe(20)
+    expect(state.shop.deskPrice).toBe(30)
+    expect(state.shop.tierUpgradePrices).toEqual({ free: 40, plus: 120, pro: 360 })
+    expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
+  })
+
+  it('keeps desks, spots, the TV and the Maestro desk apart and inside the office', () => {
+    const rects = [
+      ...state.office.desks.map((desk) => desk.bounds),
+      ...state.office.deskSpots.map((spot) => spot.bounds),
+      state.office.tv.bounds,
+      state.office.maestroDesk.bounds,
+    ]
+    const { bounds } = state.office
+    for (const [index, rect] of rects.entries()) {
+      expect(rect.x).toBeGreaterThanOrEqual(bounds.x)
+      expect(rect.y).toBeGreaterThanOrEqual(bounds.y)
+      expect(rect.x + rect.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+      expect(rect.y + rect.height).toBeLessThanOrEqual(bounds.y + bounds.height)
+      for (const other of rects.slice(index + 1)) {
+        const apart =
+          rect.x + rect.width <= other.x ||
+          other.x + other.width <= rect.x ||
+          rect.y + rect.height <= other.y ||
+          other.y + other.height <= rect.y
+        expect(apart).toBe(true)
+      }
+    }
   })
 
   it('seats the Clod at an existing desk', () => {
@@ -56,9 +87,16 @@ describe('createOfficeState', () => {
     }
   })
 
-  it('has a next entity number above every existing id', () => {
-    const used = state.clods.map((clod) => Number(clod.id.replace('clod-', '')))
-    expect(state.nextEntityNumber).toBeGreaterThan(Math.max(...used))
+  it('has a next entity number above every existing id, and unique spot and desk ids', () => {
+    const ids = [
+      ...state.clods.map((clod) => clod.id),
+      ...state.office.desks.map((desk) => desk.id),
+      ...state.office.deskSpots.map((spot) => spot.id),
+    ]
+    const numbers = ids.map((id) => Number(id.replace(/^\D+/, '')))
+    expect(state.nextEntityNumber).toBeGreaterThan(Math.max(...numbers))
+    const deskAndSpot = [...state.office.desks, ...state.office.deskSpots].map((d) => d.id)
+    expect(new Set(deskAndSpot).size).toBe(deskAndSpot.length)
   })
 })
 
@@ -111,12 +149,61 @@ describe('createOfficeScene', () => {
     expect(result.state.tokens).toBeGreaterThan(0)
   })
 
-  it('buys a Clod once the player has enough tokens', () => {
+  it('buys a Clod at an empty desk once the player is close and has the tokens', () => {
     const scene = createOfficeScene()
-    const rich: GameState = { ...scene.initialState, tokens: 20 }
-    const result = scene.step(rich, { ...baseInput, actions: [{ kind: 'buy-clod', deskId: 'desk-2' }] })
+    const desk = scene.initialState.office.desks[1]
+    if (desk === undefined) throw new Error('no desk')
+    const buy = { ...baseInput, actions: [{ kind: 'buy-clod', deskId: desk.id }] } as const
+    const far: GameState = { ...scene.initialState, tokens: 20 }
+    expect(scene.step(far, buy).events).toEqual([
+      { kind: 'purchase-rejected', reason: 'out-of-range' },
+    ])
+    const near: GameState = {
+      ...far,
+      player: { ...far.player, position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 } },
+    }
+    const result = scene.step(near, buy)
     expect(result.state.clods).toHaveLength(2)
     expect(result.state.tokens).toBe(0)
+  })
+
+  it('buys a desk at a spot with interact, then a Clod at the new desk', () => {
+    const scene = createOfficeScene()
+    const spot = scene.initialState.office.deskSpots[0]
+    if (spot === undefined) throw new Error('no spot')
+    const below = { x: spot.seat.x, y: spot.bounds.y + spot.bounds.height + 18 }
+    const start: GameState = {
+      ...scene.initialState,
+      tokens: 1000,
+      player: { ...scene.initialState.player, position: below },
+    }
+    const bought = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
+    expect(bought.events.map((event) => event.kind)).toEqual(['desk-purchased'])
+    expect(bought.state.office.desks).toHaveLength(3)
+    expect(bought.state.office.deskSpots).toHaveLength(3)
+    expect(bought.state.shop.deskPrice).toBeGreaterThan(30)
+    // The spot is now an empty desk: interact buys a Clod there.
+    const clod = scene.step(bought.state, { ...baseInput, actions: [{ kind: 'interact' }] })
+    expect(clod.events.map((event) => event.kind)).toEqual(['clod-purchased'])
+  })
+
+  it('upgrades the starting Clod with interact and the tier speeds up progress', () => {
+    const scene = createOfficeScene()
+    const [desk] = scene.initialState.office.desks
+    if (desk === undefined) throw new Error('no desk')
+    const start: GameState = {
+      ...scene.initialState,
+      tokens: 40,
+      player: {
+        ...scene.initialState.player,
+        position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
+      },
+    }
+    const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
+    expect(upgraded.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
+    const free = scene.step(start, baseInput).state.progress.completion
+    const plus = scene.step(upgraded.state, baseInput).state.progress.completion
+    expect(plus).toBeGreaterThan(free)
   })
 
   it('sends a troll in, distracts the Clod on arrival, and three whips defeat it', () => {

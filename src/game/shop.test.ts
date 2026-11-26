@@ -1,62 +1,313 @@
 import { describe, expect, it } from 'vitest'
+import type { GameAction, GameState, Vec2 } from '../core'
 import { createShopRule } from './shop'
 import { makeClod, makeInput, makeShop, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const rule = createShopRule(DEFAULT_GAME_TUNING)
-const buy = makeInput({
-  actions: [{ kind: 'buy-clod', deskId: 'desk-2' }],
-})
+const tuning = DEFAULT_GAME_TUNING
+const rule = createShopRule(tuning)
 
-describe('shop rule', () => {
-  it('buys a Clod at the first free desk, pays and raises the price', () => {
-    const state = makeState({ tokens: 25 })
-    const result = rule(state, buy)
-    expect(result.state.tokens).toBe(5)
-    expect(result.state.shop.clodPrice).toBe(30)
-    expect(result.state.nextEntityNumber).toBe(3)
-    expect(result.state.clods[1]).toEqual({
-      id: 'clod-2',
-      deskId: 'desk-2',
-      tier: 'free',
-      motivation: 1,
-      activity: { kind: 'working' },
-    })
-    expect(result.events).toEqual([{ kind: 'clod-purchased', clodId: 'clod-2' }])
+const NEAR_SPOT = { id: 'spot-3', bounds: { x: 60, y: 176, width: 32, height: 32 }, seat: { x: 76, y: 192 } } as const
+const FAR_SPOT = { id: 'spot-4', bounds: { x: 300, y: 200, width: 32, height: 32 }, seat: { x: 316, y: 216 } } as const
+
+function act(state: GameState, ...actions: readonly GameAction[]) {
+  return rule(state, makeInput({ actions }))
+}
+
+function playerAt(state: GameState, position: Vec2): GameState {
+  return { ...state, player: { ...state.player, position } }
+}
+
+/** Player at (100, 140) is near desk-1 and the near spot, far from desk-2, the far spot and the Maestro's desk. */
+function stateWith(overrides: Partial<GameState> = {}): GameState {
+  const base = makeState()
+  return makeState({
+    office: { ...base.office, deskSpots: [NEAR_SPOT, FAR_SPOT] },
+    // Above every id used by the fixtures, so new ids never collide.
+    nextEntityNumber: 10,
+    ...overrides,
+  })
+}
+
+function rejection(reason: string) {
+  return [{ kind: 'purchase-rejected', reason }]
+}
+
+describe('interact', () => {
+  it('upgrades the nearest Clod', () => {
+    const state = stateWith({ tokens: 100 })
+    const result = act(state, { kind: 'interact' })
+    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
+    expect(result.state.clods[0]?.tier).toBe('plus')
   })
 
-  it('rejects when tokens are short', () => {
-    const state = makeState({ tokens: 19 })
-    const result = rule(state, buy)
-    expect(result.state).toEqual(state)
+  it('buys a Clod at the nearest empty desk', () => {
+    const state = playerAt(stateWith({ tokens: 100 }), { x: 200, y: 140 })
+    const result = act(state, { kind: 'interact' })
+    expect(result.events).toEqual([{ kind: 'clod-purchased', clodId: 'clod-10' }])
+    expect(result.state.clods[1]?.deskId).toBe('desk-2')
+  })
+
+  it('buys a desk at the nearest desk spot', () => {
+    const state = playerAt(stateWith({ tokens: 100 }), { x: 76, y: 220 })
+    const result = act(state, { kind: 'interact' })
     expect(result.events).toEqual([
-      { kind: 'purchase-rejected', reason: 'not-enough-tokens' },
+      { kind: 'desk-purchased', deskId: 'desk-10', spotId: 'spot-3' },
     ])
   })
 
-  it('rejects when the desk already has a Clod', () => {
-    const state = makeState({
-      tokens: 100,
-      clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
-    })
-    const result = rule(state, buy)
-    expect(result.state).toEqual(state)
-    expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'desk-occupied' }])
+  it('picks the nearer of two interactables in range', () => {
+    // Both desk-1 (a Clod) and the near spot are in range from both places.
+    const nearClod = playerAt(stateWith({ tokens: 100 }), { x: 100, y: 140 })
+    expect(act(nearClod, { kind: 'interact' }).events[0]?.kind).toBe('clod-upgraded')
+    const nearSpot = playerAt(stateWith({ tokens: 100 }), { x: 76, y: 150 })
+    expect(act(nearSpot, { kind: 'interact' }).events[0]?.kind).toBe('desk-purchased')
+  })
+
+  it('does nothing when nothing is in range', () => {
+    const state = playerAt(stateWith({ tokens: 100 }), { x: 200, y: 280 })
+    expect(act(state, { kind: 'interact' })).toEqual({ state, events: [] })
+  })
+
+  it('ignores the TV', () => {
+    const state = playerAt(stateWith({ tokens: 100 }), { x: 320, y: 60 })
+    expect(act(state, { kind: 'interact' })).toEqual({ state, events: [] })
+  })
+
+  it('reaches the range limit inclusively, not beyond', () => {
+    const range = tuning.interaction.range
+    // Desk-1 bottom edge is y = 112; stand `range` below it.
+    const atLimit = playerAt(makeState({ tokens: 100 }), { x: 100, y: 112 + range })
+    expect(act(atLimit, { kind: 'interact' }).events[0]?.kind).toBe('clod-upgraded')
+    const beyond = playerAt(makeState({ tokens: 100 }), { x: 100, y: 112 + range + 0.5 })
+    expect(act(beyond, { kind: 'interact' }).events).toEqual([])
+  })
+
+  it('reports the rejection the offer runs into', () => {
+    const state = stateWith({ tokens: 0 })
+    expect(act(state, { kind: 'interact' }).events).toEqual(rejection('not-enough-tokens'))
+  })
+
+  it('opens the office upgrade at the Maestro desk', () => {
+    const state = playerAt(stateWith({ tokens: 1000 }), { x: 354, y: 140 })
+    expect(act(state, { kind: 'interact' }).events).toEqual(rejection('office-upgrade-locked'))
   })
 
   it('ignores steps without a purchase', () => {
-    const state = makeState({ tokens: 100 })
+    const state = stateWith({ tokens: 100 })
     expect(rule(state, makeInput())).toEqual({ state, events: [] })
+    expect(act(state, { kind: 'move', direction: { x: 1, y: 0 } })).toEqual({ state, events: [] })
+  })
+})
+
+describe('buy-clod', () => {
+  const buy: GameAction = { kind: 'buy-clod', deskId: 'desk-2' }
+  const near = (tokens: number) => playerAt(stateWith({ tokens }), { x: 200, y: 140 })
+
+  it('buys a free Clod, pays and raises the price', () => {
+    const result = act(near(25), buy)
+    expect(result.state.tokens).toBe(5)
+    expect(result.state.shop.clodPrice).toBe(30)
+    expect(result.state.nextEntityNumber).toBe(11)
+    expect(result.state.clods[1]).toEqual({
+      id: 'clod-10',
+      deskId: 'desk-2',
+      tier: 'free',
+      motivation: tuning.shop.newClodMotivation,
+      activity: { kind: 'working' },
+    })
+    expect(result.events).toEqual([{ kind: 'clod-purchased', clodId: 'clod-10' }])
+  })
+
+  it('rejects when tokens are short', () => {
+    const state = near(19)
+    expect(act(state, buy)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('rejects when the desk already has a Clod', () => {
+    const state = playerAt(
+      stateWith({
+        tokens: 100,
+        clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
+      }),
+      { x: 200, y: 140 },
+    )
+    expect(act(state, buy)).toEqual({ state, events: rejection('desk-occupied') })
+  })
+
+  it('rejects an unknown desk', () => {
+    const state = near(100)
+    expect(act(state, { kind: 'buy-clod', deskId: 'desk-99' })).toEqual({
+      state,
+      events: rejection('unknown-desk'),
+    })
+  })
+
+  it('rejects when out of range, before checking tokens', () => {
+    const state = stateWith({ tokens: 0 })
+    expect(act(state, buy)).toEqual({ state, events: rejection('out-of-range') })
+  })
+
+  it('grows the price exponentially', () => {
+    const prices: number[] = []
+    let state = stateWith({ tokens: 100000 })
+    for (let desk = 2; desk <= 5; desk += 1) {
+      prices.push(state.shop.clodPrice)
+      const next = playerAt(state, { x: 200, y: 140 })
+      state = act({ ...next, clods: [makeClod()] }, buy).state
+    }
+    expect(prices).toEqual([20, 30, 45, 68])
   })
 
   it('raises the price without float noise and by at least one token', () => {
-    const noisy = createShopRule({
-      ...DEFAULT_GAME_TUNING,
-      shop: { priceGrowth: 1.1 },
-    })
-    const result = noisy(makeState({ tokens: 20, shop: makeShop() }), buy)
+    const noisy = createShopRule({ ...tuning, shop: { ...tuning.shop, priceGrowth: 1.1 } })
+    const state = near(20)
+    const result = noisy(state, makeInput({ actions: [buy] }))
     expect(result.state.shop.clodPrice).toBe(22)
-    const flat = createShopRule({ ...DEFAULT_GAME_TUNING, shop: { priceGrowth: 1 } })
-    expect(flat(makeState({ tokens: 20, shop: makeShop() }), buy).state.shop.clodPrice).toBe(21)
+    const flat = createShopRule({ ...tuning, shop: { ...tuning.shop, priceGrowth: 1 } })
+    expect(flat(near(20), makeInput({ actions: [buy] })).state.shop.clodPrice).toBe(21)
+  })
+})
+
+describe('buy-desk', () => {
+  const buy: GameAction = { kind: 'buy-desk', spotId: 'spot-3' }
+
+  it('turns the spot into a desk with the same bounds and seat', () => {
+    const state = stateWith({ tokens: 50, shop: makeShop({ deskPrice: 30 }) })
+    const result = act(state, buy)
+    expect(result.state.tokens).toBe(20)
+    expect(result.state.shop.deskPrice).toBe(48)
+    expect(result.state.office.deskSpots).toEqual([FAR_SPOT])
+    expect(result.state.office.desks).toHaveLength(3)
+    expect(result.state.office.desks[2]).toEqual({
+      id: 'desk-10',
+      bounds: NEAR_SPOT.bounds,
+      seat: NEAR_SPOT.seat,
+    })
+    expect(result.state.nextEntityNumber).toBe(11)
+    expect(result.events).toEqual([{ kind: 'desk-purchased', deskId: 'desk-10', spotId: 'spot-3' }])
+  })
+
+  it('rejects when tokens are short', () => {
+    const state = stateWith({ tokens: 49, shop: makeShop({ deskPrice: 50 }) })
+    expect(act(state, buy)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('rejects when out of range', () => {
+    const state = stateWith({ tokens: 1000 })
+    expect(act(state, { kind: 'buy-desk', spotId: 'spot-4' })).toEqual({
+      state,
+      events: rejection('out-of-range'),
+    })
+  })
+
+  it('rejects an unknown spot, including one already bought', () => {
+    const state = stateWith({ tokens: 1000 })
+    expect(act(state, { kind: 'buy-desk', spotId: 'spot-99' }).events).toEqual(
+      rejection('unknown-desk-spot'),
+    )
+    const bought = act(state, buy).state
+    expect(act(bought, buy).events).toEqual(rejection('unknown-desk-spot'))
+  })
+
+  it('grows the desk price exponentially', () => {
+    let state = stateWith({ tokens: 100000, shop: makeShop({ deskPrice: 30 }) })
+    const prices: number[] = []
+    const spots = [NEAR_SPOT, { ...NEAR_SPOT, id: 'spot-5' }, { ...NEAR_SPOT, id: 'spot-6' }] as const
+    state = { ...state, office: { ...state.office, deskSpots: spots } }
+    for (const spot of spots) {
+      prices.push(state.shop.deskPrice)
+      state = act(state, { kind: 'buy-desk', spotId: spot.id }).state
+    }
+    expect(prices).toEqual([30, 48, 77])
+  })
+})
+
+describe('upgrade-clod', () => {
+  const upgrade: GameAction = { kind: 'upgrade-clod', clodId: 'clod-1' }
+
+  it('moves the Clod up a tier, pays and raises that tier price', () => {
+    const state = stateWith({ tokens: 50 })
+    const result = act(state, upgrade)
+    expect(result.state.tokens).toBe(10)
+    expect(result.state.clods[0]?.tier).toBe('plus')
+    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 56, plus: 80, pro: 160 })
+    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
+  })
+
+  it('walks every tier with its own price, then reports tier-maxed', () => {
+    let state = stateWith({ tokens: 1000 })
+    const tiers: string[] = []
+    for (let i = 0; i < 3; i += 1) {
+      const result = act(state, upgrade)
+      state = result.state
+      tiers.push(state.clods[0]?.tier ?? '')
+    }
+    expect(tiers).toEqual(['plus', 'pro', 'ultra'])
+    expect(state.tokens).toBe(1000 - 40 - 80 - 160)
+    const maxed = act(state, upgrade)
+    expect(maxed).toEqual({ state, events: rejection('tier-maxed') })
+  })
+
+  it('makes the same upgrade dearer for the next Clod', () => {
+    const base = stateWith({
+      tokens: 1000,
+      clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
+    })
+    const near2 = { x: 150, y: 140 }
+    const first = act(playerAt(base, near2), upgrade).state
+    expect(first.shop.tierUpgradePrices.free).toBe(56)
+    const second = act(playerAt(first, near2), { kind: 'upgrade-clod', clodId: 'clod-2' })
+    expect(second.state.tokens).toBe(1000 - 40 - 56)
+    expect(second.state.shop.tierUpgradePrices.free).toBe(78)
+  })
+
+  it('rejects when tokens are short', () => {
+    const state = stateWith({ tokens: 39 })
+    expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('rejects an unknown Clod', () => {
+    const state = stateWith({ tokens: 100 })
+    expect(act(state, { kind: 'upgrade-clod', clodId: 'clod-99' }).events).toEqual(
+      rejection('unknown-clod'),
+    )
+  })
+
+  it('rejects when out of range', () => {
+    const state = playerAt(stateWith({ tokens: 100 }), { x: 300, y: 250 })
+    expect(act(state, upgrade)).toEqual({ state, events: rejection('out-of-range') })
+  })
+})
+
+describe('upgrade-office', () => {
+  const upgrade: GameAction = { kind: 'upgrade-office' }
+  const atMaestro = (shop = makeShop()) =>
+    playerAt(stateWith({ tokens: 1000, shop }), { x: 354, y: 140 })
+
+  it('is locked until a stage is done (D4)', () => {
+    const state = atMaestro()
+    expect(act(state, upgrade)).toEqual({ state, events: rejection('office-upgrade-locked') })
+  })
+
+  it('reports the max level', () => {
+    const state = atMaestro(makeShop({ officeUpgrade: { kind: 'max-level' } }))
+    expect(act(state, upgrade).events).toEqual(rejection('office-max-level'))
+  })
+
+  it('rejects when out of range, first', () => {
+    const state = stateWith({ tokens: 1000 })
+    expect(act(state, upgrade).events).toEqual(rejection('out-of-range'))
+  })
+})
+
+describe('determinism', () => {
+  it('gives the same result for the same input', () => {
+    const state = stateWith({ tokens: 100 })
+    const actions: readonly GameAction[] = [
+      { kind: 'interact' },
+      { kind: 'buy-desk', spotId: 'spot-3' },
+    ]
+    expect(act(state, ...actions)).toEqual(act(state, ...actions))
   })
 })
