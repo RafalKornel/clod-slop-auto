@@ -1,0 +1,17 @@
+# Port Studio
+
+A 2D top-down parody game about porting a console game to PC. TypeScript, React, Vite.
+
+## Read first
+
+- `TODO.md`: tasks and handoff protocol. Follow it.
+- `ARCHITECTURE.md`: module boundaries, TypeScript and testing rules.
+- `GAME_DESIGN.md` and `ART_AUDIO.md`: what we are building.
+
+## Non-negotiables
+
+- Modular code, one responsibility per file.
+- No `any`. No `undefined` in our own types unless an external library forces it, and then narrow it at the boundary.
+- Game logic ships with tests.
+- No real names, links, likenesses or leaked material in the game.
+- Placeholder art only (AI-drawn pixel art and basic shapes) until a style is chosen.
