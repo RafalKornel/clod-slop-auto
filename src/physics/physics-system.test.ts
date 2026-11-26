@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest'
+import type { GameAction, GameState, Troll } from '../core'
+import { createPhysicsSystem } from './physics-system'
+import { DEFAULT_PHYSICS_TUNING } from './tuning'
+
+const STEP = 1 / 60
+
+function makeState(
+  x: number,
+  y: number,
+  trolls: readonly Troll[] = [],
+): GameState {
+  return {
+    office: {
+      bounds: { x: 0, y: 0, width: 400, height: 300 },
+      entrance: { x: 200, y: 290 },
+      desks: [
+        {
+          id: 'desk-1',
+          bounds: { x: 100, y: 100, width: 64, height: 32 },
+          seat: { x: 132, y: 140 },
+        },
+      ],
+    },
+    player: {
+      position: { x, y },
+      radius: 10,
+      facing: 'down',
+      motion: 'still',
+      whip: { kind: 'ready' },
+    },
+    clods: [],
+    trolls,
+    trollSchedule: { secondsUntilNext: 10 },
+    tokens: 0,
+    shop: { clodPrice: 10 },
+    progress: { stage: 'it-boots', completion: 0 },
+    nextEntityNumber: 1,
+  }
+}
+
+function run(
+  state: GameState,
+  actions: readonly GameAction[],
+  steps: number,
+): GameState {
+  const system = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)
+  let current = state
+  for (let i = 0; i < steps; i += 1) {
+    current = system(current, {
+      actions,
+      stepSeconds: STEP,
+      random: () => 0,
+    }).state
+  }
+  return current
+}
+
+const move = (x: number, y: number): GameAction => ({
+  kind: 'move',
+  direction: { x, y },
+})
+
+describe('player movement', () => {
+  it('stands still without move actions', () => {
+    const next = run(makeState(50, 50), [], 5)
+    expect(next.player.position).toEqual({ x: 50, y: 50 })
+    expect(next.player.motion).toBe('still')
+  })
+
+  it('moves at player speed and faces that way', () => {
+    const next = run(makeState(50, 50), [move(1, 0)], 60)
+    expect(next.player.position.x).toBeCloseTo(
+      50 + DEFAULT_PHYSICS_TUNING.playerSpeed,
+    )
+    expect(next.player.facing).toBe('right')
+    expect(next.player.motion).toBe('walking')
+  })
+
+  it('does not move faster diagonally', () => {
+    const next = run(makeState(250, 50), [move(1, 1)], 30)
+    const travelled = Math.hypot(
+      next.player.position.x - 250,
+      next.player.position.y - 50,
+    )
+    expect(travelled).toBeCloseTo(DEFAULT_PHYSICS_TUNING.playerSpeed / 2)
+  })
+
+  it('keeps facing when stopping', () => {
+    const next = run(run(makeState(50, 50), [move(0, -1)], 3), [], 1)
+    expect(next.player.facing).toBe('up')
+    expect(next.player.motion).toBe('still')
+  })
+
+  it('cancels opposite move actions', () => {
+    const next = run(makeState(50, 50), [move(1, 0), move(-1, 0)], 5)
+    expect(next.player.position).toEqual({ x: 50, y: 50 })
+    expect(next.player.motion).toBe('still')
+  })
+
+  it('stops at walls with the whole body inside', () => {
+    const next = run(makeState(50, 50), [move(-1, 0)], 120)
+    expect(next.player.position.x).toBe(10)
+  })
+
+  it('is blocked by a desk', () => {
+    const next = run(makeState(130, 50), [move(0, 1)], 120)
+    expect(next.player.position.y).toBeCloseTo(90)
+  })
+
+  it('slides along a desk', () => {
+    const next = run(makeState(100, 70), [move(1, 1)], 30)
+    expect(next.player.position.y).toBeCloseTo(90)
+    expect(next.player.position.x).toBeGreaterThan(110)
+  })
+
+  it('cannot tunnel through a desk at high speed', () => {
+    const system = createPhysicsSystem({
+      ...DEFAULT_PHYSICS_TUNING,
+      playerSpeed: 6000,
+    })
+    const { state } = system(makeState(130, 50), {
+      actions: [move(0, 1)],
+      stepSeconds: 0.1,
+      random: () => 0,
+    })
+    expect(state.player.position.y).toBeLessThanOrEqual(90 + 1e-6)
+  })
+
+  it('pushes a player that starts inside a desk out', () => {
+    const next = run(makeState(130, 110), [], 1)
+    expect(next.player.position.y).toBeCloseTo(90)
+  })
+
+  it('does not change other state or emit events', () => {
+    const start = makeState(50, 50)
+    const result = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)(start, {
+      actions: [move(1, 0)],
+      stepSeconds: STEP,
+      random: () => 0,
+    })
+    expect(result.events).toEqual([])
+    expect(result.state.office).toBe(start.office)
+    expect(result.state.player.whip).toBe(start.player.whip)
+    expect(start.player.position).toEqual({ x: 50, y: 50 })
+  })
+})
+
+describe('troll movement', () => {
+  const makeTroll = (activity: Troll['activity']): Troll => ({
+    id: 'troll-1',
+    position: { x: 300, y: 250 },
+    radius: 10,
+    activity,
+  })
+  const walkingTo = (x: number, y: number): Troll =>
+    makeTroll({ kind: 'walking', target: { x, y } })
+
+  it('walks toward its target', () => {
+    const next = run(makeState(50, 50, [walkingTo(300, 150)]), [], 60)
+    expect(next.trolls[0]?.position.y).toBeCloseTo(
+      250 - DEFAULT_PHYSICS_TUNING.trollSpeed,
+    )
+  })
+
+  it('stops at the target without overshooting', () => {
+    const next = run(makeState(50, 50, [walkingTo(300, 240)]), [], 10)
+    expect(next.trolls[0]?.position.y).toBeGreaterThanOrEqual(238)
+    expect(next.trolls[0]?.position.y).toBeLessThan(242)
+  })
+
+  it('does not move a spamming troll', () => {
+    const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1' })
+    const next = run(makeState(50, 50, [spamming]), [], 10)
+    expect(next.trolls[0]?.position).toEqual({ x: 300, y: 250 })
+  })
+
+  it('leaves the activity to the game module', () => {
+    const next = run(makeState(50, 50, [walkingTo(300, 240)]), [], 10)
+    expect(next.trolls[0]?.activity.kind).toBe('walking')
+  })
+
+  it('can walk through a desk to reach it', () => {
+    const troll: Troll = {
+      ...walkingTo(132, 116),
+      position: { x: 132, y: 60 },
+    }
+    const next = run(makeState(300, 250, [troll]), [], 120)
+    expect(next.trolls[0]?.position.y).toBeGreaterThan(113)
+  })
+})
