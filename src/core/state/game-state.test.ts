@@ -30,7 +30,7 @@ function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Trol
     radius: 10,
     health: 3,
     maxHealth: 3,
-    activity: { kind: 'spamming', clodId },
+    activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
 

@@ -77,10 +77,10 @@ describe('hitClod', () => {
     expect(result.tokens).toBeGreaterThan(0)
   })
 
-  it('refills a distracted Clod but keeps it distracted', () => {
-    const clod = makeClod({ motivation: 0.2, activity: { kind: 'distracted', enemyId: 'enemy-7' } })
+  it('refills a working Clod and leaves it working', () => {
+    const clod = makeClod({ motivation: 0.2, activity: { kind: 'working' } })
     const result = hitClod(clod, tuning, free)
-    expect(result.clod.activity).toEqual(clod.activity)
+    expect(result.clod.activity).toEqual({ kind: 'working' })
     expect(result.clod.motivation).toBeGreaterThan(0.2)
   })
 })

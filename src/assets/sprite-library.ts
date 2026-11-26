@@ -19,7 +19,6 @@ const LIBRARY: Readonly<Record<SpriteId, SpriteImage>> = {
   'player-side': buildImage('player-side'),
   'clod-working': buildImage('clod-working'),
   'clod-slacking': buildImage('clod-slacking'),
-  'clod-distracted': buildImage('clod-distracted'),
   'clod-rate-limited': buildImage('clod-rate-limited'),
   troll: buildImage('troll'),
 }

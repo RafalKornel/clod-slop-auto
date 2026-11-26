@@ -37,7 +37,7 @@ function spammingTroll(clodId: ClodId): Troll {
     radius: 10,
     health: 3,
     maxHealth: 3,
-    activity: { kind: 'spamming', clodId },
+    activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
 
@@ -112,11 +112,11 @@ describe('troll schedule', () => {
 })
 
 describe('troll arrival', () => {
-  it('switches to spamming, distracts the Clod and emits enemy-arrived', () => {
+  it('switches to spamming, hits the Clod at once and emits enemy-arrived', () => {
     const state = makeState({ enemies: [walkingTroll()] })
     const result = rule(state, makeInput())
-    expect(result.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1' })
-    expect(result.state.clods[0]?.activity).toEqual({ kind: 'distracted', enemyId: 'enemy-7' })
+    expect(result.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll.hitIntervalSeconds })
+    expect(result.state.clods[0]?.motivation).toBeCloseTo(0.9)
     expect(result.events).toEqual([{ kind: 'enemy-arrived', enemyId: 'enemy-7', enemyKind: 'troll' }])
   })
 
@@ -164,23 +164,83 @@ describe('troll chase', () => {
     })
     const state = makeState({ clods: [fleeing], enemies: [walkingTroll(SPOT)] })
     const result = rule(state, makeInput())
-    expect(result.state.enemies[0]?.activity.kind).toBe('walking')
+    expect(result.state.enemies[0]?.activity.kind).not.toBe('spamming')
     expect(result.events).toEqual([])
   })
 
-  it('stops spamming a Clod that starts fleeing and chases it instead', () => {
+  it('stops following a Clod that starts fleeing and chases the nearest free Clod instead', () => {
+    const fleeing = makeClod({
+      activity: { kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 1 },
+    })
+    const free = makeClod({ id: 'clod-2', deskId: 'desk-2' })
+    const state = makeState({ clods: [fleeing, free], enemies: [spammingTroll('clod-1')] })
+    const troll = rule(state, makeInput()).state.enemies[0]
+    expect(troll?.activity.kind).toBe('walking')
+    if (troll?.activity.kind !== 'walking') return
+    expect(troll.activity.clodId).toBe('clod-2')
+  })
+
+  it('roams when every Clod is fleeing', () => {
     const fleeing = makeClod({
       activity: { kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 1 },
     })
     const state = makeState({ clods: [fleeing], enemies: [spammingTroll('clod-1')] })
     const troll = rule(state, makeInput()).state.enemies[0]
+    expect(troll?.activity).toEqual({ kind: 'roaming', heading: 0, secondsUntilTurn: 0 })
+    expect(troll?.clodId).toBeNull()
+  })
+
+  it('takes the nearest free Clod', () => {
+    // Desk seats: clod-1 at (100, 100), clod-2 at (200, 100). The roaming troll is closer to clod-2.
+    const state = makeState({
+      clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
+      enemies: [walkingTroll({ x: 190, y: 130 }).startRoaming()],
+    })
+    const troll = rule(state, makeInput()).state.enemies[0]
+    expect(troll?.activity).toMatchObject({ kind: 'walking', clodId: 'clod-2' })
+  })
+
+  it('skips a Clod that another troll already claims', () => {
+    const state = makeState({
+      clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
+      enemies: [
+        walkingTroll({ x: 190, y: 130 }).startRoaming(),
+        walkingTroll({ x: 200, y: 200 }, 'enemy-8').walkTo({ x: 200, y: 120 }, 'clod-2'),
+      ],
+    })
+    const [roamer] = rule(state, makeInput()).state.enemies
+    expect(roamer?.activity).toMatchObject({ kind: 'walking', clodId: 'clod-1' })
+  })
+
+  it('keeps a roaming troll roaming while no Clod is free, and roams with no Clod at all', () => {
+    const fleeing = makeClod({
+      activity: { kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 1 },
+    })
+    const roaming = spammingTroll('clod-1').startRoaming()
+    const state = makeState({ clods: [fleeing], enemies: [roaming] })
+    const troll = rule(state, makeInput()).state.enemies[0]
+    expect(troll?.activity.kind).toBe('roaming')
+  })
+
+  it('picks up a free Clod as soon as one is back at work', () => {
+    const roaming = walkingTroll({ x: 100, y: 200 }).startRoaming()
+    const state = makeState({ clods: [makeClod()], enemies: [roaming] })
+    const troll = rule(state, makeInput()).state.enemies[0]
+    expect(troll?.activity).toEqual({ kind: 'walking', target: expect.any(Object), clodId: 'clod-1' })
+  })
+
+  it('keeps chasing a Clod that is walking back, without spamming it', () => {
+    const returning = makeClod({ activity: { kind: 'returning', position: SPOT } })
+    const state = makeState({ clods: [returning], enemies: [spammingTroll('clod-1')] })
+    const troll = rule(state, makeInput()).state.enemies[0]
     expect(troll?.activity.kind).toBe('walking')
   })
 
-  it('keeps spamming a Clod that is at work, distracting it', () => {
+  it('keeps spamming a Clod that is at work, and hits it', () => {
     const state = makeState({ enemies: [spammingTroll('clod-1')] })
-    const troll = rule(state, makeInput()).state.enemies[0]
-    expect(troll?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1' })
+    const result = rule(state, makeInput())
+    expect(result.state.enemies[0]?.activity.kind).toBe('spamming')
+    expect(result.state.clods[0]?.motivation).toBeCloseTo(0.9)
   })
 })
 
@@ -192,55 +252,51 @@ describe('troll consistency', () => {
     expect(result.events).toEqual([{ kind: 'enemy-removed', enemyId: 'enemy-7', enemyKind: 'troll' }])
   })
 
-  it('re-distracts a Clod that went back to work under a spamming troll', () => {
-    const state = makeState({ enemies: [spammingTroll('clod-1')] })
-    const result = rule(state, makeInput())
-    expect(result.state.clods[0]?.activity).toEqual({ kind: 'distracted', enemyId: 'enemy-7' })
+  it('does not hit before its timer runs out, then hits once per interval', () => {
+    const waiting = makeState({ enemies: [spammingTroll('clod-1').withSecondsUntilHit(1)] })
+    const early = rule(waiting, makeInput({ stepSeconds: 0.25 }))
+    expect(early.state.clods[0]?.motivation).toBe(1)
+    expect(early.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0.75 })
+    const due = rule(waiting, makeInput({ stepSeconds: 1 }))
+    expect(due.state.clods[0]?.motivation).toBeCloseTo(0.9)
+    expect(due.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll.hitIntervalSeconds })
   })
 
-  it('returns a Clod to work when its distracting troll has vanished', () => {
+  it('can take a Clod down to zero motivation, leaving it for the motivation rule to flee', () => {
     const state = makeState({
-      clods: [makeClod({ activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
+      clods: [makeClod({ motivation: 0.05 })],
+      enemies: [spammingTroll('clod-1')],
     })
-    expect(rule(state, makeInput()).state.clods[0]?.activity).toEqual({ kind: 'working' })
+    const result = rule(state, makeInput())
+    expect(result.state.clods[0]?.motivation).toBe(0)
+    expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
   })
 })
 
 describe('removeEnemy', () => {
-  it('removes the troll, frees its Clod and emits the event', () => {
-    const state: GameState = makeState({
-      clods: [makeClod({ activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
-      enemies: [spammingTroll('clod-1')],
-    })
+  it('removes the troll, leaves its Clod unchanged and emits the event', () => {
+    const state: GameState = makeState({ enemies: [spammingTroll('clod-1')] })
     const result = removeEnemy(state, 'enemy-7')
     expect(result.state.enemies).toHaveLength(0)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.events).toEqual([{ kind: 'enemy-removed', enemyId: 'enemy-7', enemyKind: 'troll' }])
   })
-
-  it('sends a freed Clod with no motivation to flee from its seat, not work', () => {
-    const state = makeState({
-      clods: [makeClod({ motivation: 0, activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
-      enemies: [spammingTroll('clod-1')],
-    })
-    expect(removeEnemy(state, 'enemy-7').state.clods[0]?.activity).toEqual({ kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 0 })
-  })
 })
 
 describe('damageEnemy', () => {
-  const distracted = makeClod({ activity: { kind: 'distracted', enemyId: 'enemy-7' } })
+  const working = makeClod()
 
   it('lowers health and emits enemy-hit', () => {
-    const state = makeState({ clods: [distracted], enemies: [spammingTroll('clod-1')] })
+    const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')] })
     const result = damageEnemy(state, 'enemy-7', 1)
     expect(result.state.enemies[0]?.health).toBe(2)
-    expect(result.state.clods[0]?.activity.kind).toBe('distracted')
+    expect(result.state.clods[0]?.activity.kind).toBe('working')
     expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 }])
   })
 
-  it('defeats the troll at zero health and frees its Clod', () => {
+  it('defeats the troll at zero health and leaves its Clod at work', () => {
     const weak = spammingTroll('clod-1').damaged(2)
-    const state = makeState({ clods: [distracted], enemies: [weak] })
+    const state = makeState({ clods: [working], enemies: [weak] })
     const result = damageEnemy(state, 'enemy-7', 1)
     expect(result.state.enemies).toHaveLength(0)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })

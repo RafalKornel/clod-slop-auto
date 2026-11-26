@@ -5,20 +5,34 @@ import {
   subtract,
   type Enemy,
   type GameState,
+  type RandomSource,
   type System,
 } from '../core'
 import { moveCircle } from './collision'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
+import { roamStep } from './roam'
 import type { PhysicsTuning } from './tuning'
 
 function moveEnemy(
   enemy: Enemy,
   state: GameState,
   stepSeconds: number,
+  random: RandomSource,
   tuning: PhysicsTuning,
 ): Enemy {
+  if (enemy.activity.kind === 'roaming') {
+    const roamed = roamStep(
+      { position: enemy.position, ...enemy.activity },
+      enemy.radius,
+      stepSeconds,
+      state,
+      random,
+      tuning,
+    )
+    return enemy.roamedTo(roamed.position, roamed.heading, roamed.secondsUntilTurn)
+  }
   if (enemy.activity.kind !== 'walking') return enemy
   const { target } = enemy.activity
   const remaining = distance(target, enemy.position)
@@ -39,7 +53,7 @@ function moveEnemy(
 
 /**
  * Moves the player from `move` actions (blocked by walls and desks), walks
- * enemies toward their target, and moves fleeing and returning Clods. Enemies ignore desks, because
+ * enemies toward their target, roams enemies with no target, and moves fleeing and returning Clods. Enemies ignore desks, because
  * they have to reach them, but stay inside the office. Writes only the fields
  * `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
@@ -63,7 +77,7 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       moving ? 'walking' : 'still',
     )
     const enemies = state.enemies.map((enemy) =>
-      moveEnemy(enemy, state, input.stepSeconds, tuning),
+      moveEnemy(enemy, state, input.stepSeconds, input.random, tuning),
     )
     const moved = state.withPlayer(nextPlayer).withEnemies(enemies)
     const clods = state.clods.map((clod) => {

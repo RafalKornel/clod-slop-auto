@@ -9,6 +9,7 @@ import {
   type Vec2,
 } from '../core'
 import { moveCircle } from './collision'
+import { roamStep } from './roam'
 import type { PhysicsTuning } from './tuning'
 
 /** The nearest threat (the player or an enemy) within `radius` of `from`, or null. */
@@ -28,10 +29,9 @@ function nearestThreat(from: Vec2, state: GameState, radius: number): Vec2 | nul
 
 /**
  * Moves one fleeing Clod by a step. With a threat within the flee radius it runs
- * straight away from the nearest one. Otherwise it roams slowly, picking a random
- * heading whenever its timer runs out. Walls stop it (it does not bounce), and it
- * ignores desks. Other activities pass through unchanged. Draws `random` only when
- * it picks a heading.
+ * straight away from the nearest one. Otherwise it roams slowly (see `roamStep`).
+ * Walls stop it (it does not bounce), and it ignores desks. Other activities pass
+ * through unchanged.
  */
 export function moveFleeingClod(
   clod: Clod,
@@ -43,32 +43,21 @@ export function moveFleeingClod(
   const { activity } = clod
   if (activity.kind !== 'fleeing') return clod
   const threat = nearestThreat(activity.position, state, tuning.fleeRadius)
-  let heading = activity.heading
-  let secondsUntilTurn = activity.secondsUntilTurn
-  let speed = tuning.roamSpeed
-  let direction: Vec2
   if (threat === null) {
-    secondsUntilTurn -= stepSeconds
-    if (secondsUntilTurn <= 0) {
-      heading = random() * Math.PI * 2
-      const span = tuning.roamMaxSeconds - tuning.roamMinSeconds
-      secondsUntilTurn = tuning.roamMinSeconds + random() * span
-    }
-    direction = { x: Math.cos(heading), y: Math.sin(heading) }
-  } else {
-    direction = normalize(subtract(activity.position, threat))
-    heading = Math.atan2(direction.y, direction.x)
-    speed = tuning.fleeSpeed
+    const roamed = roamStep(activity, tuning.clodRadius, stepSeconds, state, random, tuning)
+    return clod.fleeTo(roamed.position, roamed.heading, roamed.secondsUntilTurn)
   }
+  const direction = normalize(subtract(activity.position, threat))
+  const heading = Math.atan2(direction.y, direction.x)
   const position = moveCircle(
     activity.position,
     tuning.clodRadius,
-    scale(direction, speed * stepSeconds),
+    scale(direction, tuning.fleeSpeed * stepSeconds),
     state.office.bounds,
     [],
     tuning.maxSubstepRadiusFraction,
   )
-  return clod.fleeTo(position, heading, secondsUntilTurn)
+  return clod.fleeTo(position, heading, activity.secondsUntilTurn)
 }
 
 /**

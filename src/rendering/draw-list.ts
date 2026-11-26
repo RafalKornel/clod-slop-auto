@@ -76,8 +76,6 @@ function clodSprite(clod: Clod): SpriteId {
       return 'clod-slacking'
     case 'returning':
       return 'clod-working'
-    case 'distracted':
-      return 'clod-distracted'
     case 'rate-limited':
       return 'clod-rate-limited'
   }
@@ -91,8 +89,6 @@ function clodLabel(clod: Clod): string {
       return '!!'
     case 'returning':
       return ''
-    case 'distracted':
-      return '!'
     case 'rate-limited':
       return `${Math.ceil(clod.activity.remainingSeconds)}s`
   }

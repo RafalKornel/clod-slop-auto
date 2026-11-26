@@ -36,6 +36,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 | A6 | Fleeing Clods: at 0 motivation a Clod runs away, roams and is whipped back to work | `core`, `game`, `physics` | A2 | done | agent (A6) |
 | A7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | none | todo (needs design) | |
 | A8 | Whip look and feel ("not really whipping") | `rendering`, `audio` | A2 | todo (needs design) | |
+| A9 | Troll attack animation: a spamming troll visibly hits its Clod (the current spamming animation only shows the `@#!?` label) | `rendering` | none | todo | |
 
 ### A1: Interaction panel (`ui`)
 - Prompts and panels (upgrade, buy, TV, Maestro's desk) overlap the health bars and tooltips above Clods and trolls.
@@ -69,6 +70,11 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 
 ### A7: Trolls and the player (idea)
 - Trolls should interact with the Maestro, for example push him away. Open: when and how strong.
+
+### A9: Troll attack animation
+- A spamming troll hits its Clod about once a second (`enemies.troll.hitIntervalSeconds`), but the only cue is the `@#!?` label in `troll-figure.ts`.
+- Show each hit: a short swing or lunge on the troll, and a flash or shake on the Clod. Tie it to the hit timer so the animation matches the motivation drop.
+- Placeholder art only.
 
 ### A8: Whip look and feel
 - The user says it is "not really whipping". Left for now; revisit after A2 and A3.
@@ -110,6 +116,22 @@ _None yet._
 ## Handoff notes
 
 Format: `ID, date, what was done, what the next agent needs to know, open issues.`
+
+- **Troll hits replace distraction, 2026-11-26 (no task ID, requested directly).** Distraction is gone. A spamming troll now hits its Clod about once a second instead. The "Attack" note in the troll pursuit entry below is superseded.
+  - `core`: the `distracted` Clod activity, `Clod.distractedBy` and the `clod-distracted` sprite are removed. A removed troll leaves its Clod unchanged. Spamming carries `secondsUntilHit` (0 on arrival, so the first hit lands at once). `hitClod(clod, motivationLoss)` lowers motivation by the loss, down to 0.
+  - `game`: `enemies.ts` `landHits` runs after pursuit, so a hit to zero is fled by the motivation rule in the same step. Working drain is the same as before (`distractedDrainMultiplier` removed). Tuning: `enemies.troll.hitIntervalSeconds` 1 and `hitMotivationLoss` 0.1 (per hit: about 0.1 a second on top of the 0.08 a second drain). Hits do not apply the tier's drain multiplier, so better tiers take the same hit. Tune in C3.
+  - Rendering: the `!` label and distracted sprite are gone. The spamming troll's own animation (`troll-figure`) is unchanged.
+  - Not decided: whether a hit should emit an event (for sound or a pop-up). None is emitted yet.
+  - Checks: `tsc -b`, oxlint, vitest (559 passing) and `vite build` all pass. Not committed.
+
+- **Troll pursuit, 2026-11-26 (no task ID, requested directly).** A fleeing Clod is no longer followed. Trolls take the nearest free Clod instead.
+  - Rules: a troll keeps its Clod unless it flees. Then it takes the nearest Clod that is not fleeing and not claimed by another enemy. A Clod walking back is still chased, not spammed. With no free Clod, the troll roams (like a fleeing Clod: random headings, walls stop it).
+  - `core`: `Enemy` gains the `roaming` activity (`heading`, `secondsUntilTurn`), `startRoaming()` and `roamedTo()`. `clodId` is now `ClodId | null` (null while roaming). `claimedClodIds()` skips roaming enemies.
+  - `game`: `enemies.ts` `pursue` holds the rule. Enemies pursue one after another, so two never take the same free Clod.
+  - `physics`: new `roam.ts` (`roamStep`) is shared by fleeing Clods and roaming trolls. Roaming trolls use `roamSpeed` (25), not the walking `enemySpeed`. The random draw order for fleeing Clods is unchanged.
+  - Attack: not added as a new mechanic. A spammed Clod is already distracted, and distraction drains motivation at twice the rate (`distractedDrainMultiplier`). Say so if the user wants a separate hit on motivation.
+  - Not verified by eye in a browser: how roaming trolls look (the figure is unchanged) and whether the nearest-Clod switch feels right.
+  - Checks: `tsc -b`, oxlint, vitest (561 passing) and `vite build` all pass. Not committed.
 
 - **R2, 2026-11-26.** Enemies are generic; trolls are the first kind.
   - `core`: `Enemy` (`state/enemy.ts`) is an abstract base class. `Troll` extends it with `variant`. Transitions return the same subclass. `GameState.trolls` is now `enemies` (`enemyById`, `withEnemy`, `withEnemies`, `addEnemy`, `withoutEnemy`). `TrollId` is now `EnemyId` (`enemy-N`). Events are `enemy-arrived`, `enemy-hit`, `enemy-defeated`, `enemy-removed`, each with `enemyId` and `enemyKind`. `Clod`'s `distracted` activity uses `enemyId`. The overridable behaviour is `engagePoint`. `hitClod` is an empty placeholder (enemies do not hit Clods yet).

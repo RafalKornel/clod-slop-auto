@@ -1,3 +1,4 @@
+import { clamp } from '../math/clamp'
 import { distance, normalize, subtract } from '../math/vec2'
 import type { Vec2 } from '../math/vec2'
 import type { ClodId, EnemyId } from './ids'
@@ -13,7 +14,23 @@ export type EnemyActivity =
       /** The Clod this enemy is walking to. */
       readonly clodId: ClodId
     }
-  | { readonly kind: 'spamming'; readonly clodId: ClodId }
+  | {
+      readonly kind: 'spamming'
+      readonly clodId: ClodId
+      /** Seconds until the next hit on the Clod. At 0 or below, the rules land a hit. */
+      readonly secondsUntilHit: number
+    }
+  /**
+   * No Clod to go for (none left that is not fleeing): the enemy wanders the office,
+   * like a fleeing Clod roams. It picks a Clod again as soon as one is free.
+   */
+  | {
+      readonly kind: 'roaming'
+      /** Radians, 0 points right (+x), growing towards down (+y). */
+      readonly heading: number
+      /** Seconds until a roaming enemy picks a new heading. At 0 or below, `physics` picks one. */
+      readonly secondsUntilTurn: number
+    }
 
 /** The data every enemy has. A subclass adds its own fields to this. */
 export type EnemyData = {
@@ -67,9 +84,9 @@ export abstract class Enemy {
     return this.health <= 0
   }
 
-  /** The Clod this enemy is walking to or spamming. */
-  get clodId(): ClodId {
-    return this.activity.clodId
+  /** The Clod this enemy is walking to or spamming, or null while roaming. */
+  get clodId(): ClodId | null {
+    return this.activity.kind === 'roaming' ? null : this.activity.clodId
   }
 
   /**
@@ -88,11 +105,11 @@ export abstract class Enemy {
   }
 
   /**
-   * Placeholder: what this enemy does to a Clod it hits (enemies do not hit Clods
-   * yet). Returns the Clod unchanged. Override when enemies start hitting Clods.
+   * What this enemy does to a Clod it hits: its motivation drops by `motivationLoss`
+   * (down to 0). Override to change how an enemy type hits.
    */
-  hitClod(clod: Clod): Clod {
-    return clod
+  hitClod(clod: Clod, motivationLoss: number): Clod {
+    return clod.withMotivation(clamp(clod.motivation - motivationLoss, 0, 1))
   }
 
   /** This enemy after taking `damage`. Health may drop to 0 or below. */
@@ -109,9 +126,29 @@ export abstract class Enemy {
     return this.with({ activity: { kind: 'walking', target, clodId } })
   }
 
-  /** This enemy spamming `clodId`. */
+  /** This enemy spamming `clodId`, with its first hit due at once. */
   startSpamming(clodId: ClodId): Enemy {
-    return this.with({ activity: { kind: 'spamming', clodId } })
+    return this.with({ activity: { kind: 'spamming', clodId, secondsUntilHit: 0 } })
+  }
+
+  /** This spamming enemy with its next hit due in `seconds`. Other enemies are unchanged. */
+  withSecondsUntilHit(seconds: number): Enemy {
+    if (this.activity.kind !== 'spamming') return this
+    return this.with({ activity: { ...this.activity, secondsUntilHit: seconds } })
+  }
+
+  /** This enemy roaming the office from a standstill (no heading yet, turn due at once). */
+  startRoaming(): Enemy {
+    return this.with({ activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 } })
+  }
+
+  /**
+   * This roaming enemy moved to `position`, with the new heading and turn timer. Other
+   * enemies are unchanged.
+   */
+  roamedTo(position: Vec2, heading: number, secondsUntilTurn: number): Enemy {
+    if (this.activity.kind !== 'roaming') return this
+    return this.with({ position, activity: { kind: 'roaming', heading, secondsUntilTurn } })
   }
 
   /** A new enemy of the same subclass with `data`, keeping the subclass's own fields. */

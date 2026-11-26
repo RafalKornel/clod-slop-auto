@@ -209,7 +209,7 @@ describe('createOfficeScene', () => {
     expect(plus).toBeGreaterThan(free)
   })
 
-  it('sends a troll in, distracts the Clod on arrival, and three whips defeat it', () => {
+  it('sends a troll in, hits the Clod on arrival, and three whips defeat it', () => {
     const scene = createOfficeScene()
     let state = scene.initialState.withTrollSchedule({ secondsUntilNext: 0.01 })
     const kinds: string[] = []
@@ -219,7 +219,8 @@ describe('createOfficeScene', () => {
       kinds.push(...result.events.map((event) => event.kind))
     }
     expect(kinds).toContain('enemy-arrived')
-    expect(state.clods[0]?.activity.kind).toBe('distracted')
+    expect(state.clods[0]?.activity.kind).toBe('working')
+    expect(state.clods[0]?.motivation).toBeLessThan(1)
     const troll = state.enemies[0]
     if (troll === undefined) throw new Error('no troll')
     const whipper = state.withPlayer(

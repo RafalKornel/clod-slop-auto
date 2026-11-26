@@ -39,7 +39,7 @@ function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
     radius: 10,
     health,
     maxHealth: 3,
-    activity: { kind: 'spamming', clodId: 'clod-1' },
+    activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }
 
@@ -178,7 +178,7 @@ describe('sweep', () => {
 
   it('hits a troll and its Clod together, and defeats the troll at zero', () => {
     const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
+      clods: [makeClod({ motivation: 0.2 })],
       enemies: [makeTroll('enemy-7', 100, 90, 1)],
     })
     const result = swingOut(state)
@@ -223,13 +223,13 @@ describe('sweep', () => {
     expect(result.state.enemies[0]?.health).toBe(3)
   })
 
-  it('refills a distracted Clod without ending the distraction', () => {
+  it('refills a working Clod while a troll is out of reach', () => {
     const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
+      clods: [makeClod({ motivation: 0.2 })],
       enemies: [makeTroll('enemy-7', 300, 250)],
     })
     const result = swingOut(state)
-    expect(result.state.clods[0]?.activity.kind).toBe('distracted')
+    expect(result.state.clods[0]?.activity.kind).toBe('working')
     expect(result.state.tokens).toBeGreaterThan(0)
   })
 

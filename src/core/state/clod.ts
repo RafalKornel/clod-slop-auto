@@ -1,5 +1,5 @@
 import type { Vec2 } from '../math/vec2'
-import type { ClodId, DeskId, EnemyId } from './ids'
+import type { ClodId, DeskId } from './ids'
 import type { SubscriptionTier } from './tier'
 
 export type ClodActivity =
@@ -22,7 +22,6 @@ export type ClodActivity =
    * hittable while it walks. It works again on arrival.
    */
   | { readonly kind: 'returning'; readonly position: Vec2 }
-  | { readonly kind: 'distracted'; readonly enemyId: EnemyId }
   | { readonly kind: 'rate-limited'; readonly remainingSeconds: number }
 
 /** The data of a Clod. Build a `Clod` from it with `new Clod(data)`. */
@@ -132,11 +131,6 @@ export class Clod {
   walkBackTo(position: Vec2): Clod {
     if (this.activity.kind !== 'returning') return this
     return this.with({ activity: { kind: 'returning', position } })
-  }
-
-  /** This Clod distracted by the enemy `enemyId`, which is spamming it. */
-  distractedBy(enemyId: EnemyId): Clod {
-    return this.with({ activity: { kind: 'distracted', enemyId } })
   }
 
   private with(changes: Partial<ClodData>): Clod {

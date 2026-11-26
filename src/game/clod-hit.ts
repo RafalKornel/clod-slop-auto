@@ -30,7 +30,7 @@ export function tokensForHit(
  * - Motivation at or above the tier's `rateLimitFrom` before the hit: rate-limited, no pay.
  * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), tokens are paid
  *   from the motivation before the hit. A fleeing Clod starts walking back to its
- *   seat (a returning Clod keeps walking). A distracted Clod stays distracted.
+ *   seat (a returning Clod keeps walking).
  */
 export function hitClod(
   clod: Clod,

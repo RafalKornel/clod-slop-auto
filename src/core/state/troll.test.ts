@@ -91,7 +91,7 @@ describe('Troll', () => {
 
   describe('walkTo', () => {
     it('walks to the target on the way to the given Clod', () => {
-      const walking = trollWith({ activity: { kind: 'spamming', clodId: 'clod-1' } })
+      const walking = trollWith({ activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 } })
         .walkTo({ x: 90, y: 70 }, 'clod-2')
       expect(walking.activity).toEqual({ kind: 'walking', target: { x: 90, y: 70 }, clodId: 'clod-2' })
       expect(walking.position).toEqual(data.position)
@@ -101,7 +101,7 @@ describe('Troll', () => {
   describe('startSpamming', () => {
     it('spams the given Clod and keeps the position', () => {
       const spamming = new Troll(data).startSpamming('clod-1')
-      expect(spamming.activity).toEqual({ kind: 'spamming', clodId: 'clod-1' })
+      expect(spamming.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 })
       expect(spamming.position).toEqual(data.position)
     })
   })

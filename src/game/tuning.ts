@@ -31,6 +31,10 @@ export type EnemyTuning = {
    * touching its body. Enemies walk to the Clod itself, so they follow it.
    */
   readonly spamDistance: number
+  /** Seconds between an enemy's hits on the Clod it spams. The first hit lands on arrival. */
+  readonly hitIntervalSeconds: number
+  /** Motivation a hit takes off the Clod it spams (down to 0). */
+  readonly hitMotivationLoss: number
 }
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
@@ -52,8 +56,6 @@ export type GameTuning = {
     readonly recoveredMotivation: number
     /** A Clod walking back to its seat works again once this close to it. */
     readonly returnArrivalDistance: number
-    /** A distracted Clod drains this many times faster than a working one. */
-    readonly distractedDrainMultiplier: number
   }
   /** Body stats of every enemy kind. Generic enemy rules read the entry for the enemy's kind. */
   readonly enemies: Readonly<Record<EnemyKind, EnemyTuning>>
@@ -166,7 +168,6 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     drainPerSecond: 0.08,
     recoveredMotivation: 0.5,
     returnArrivalDistance: 2,
-    distractedDrainMultiplier: 2,
   },
   enemies: {
     troll: {
@@ -174,6 +175,8 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       maxHealth: 3,
       arrivalDistance: 3,
       spamDistance: 20,
+      hitIntervalSeconds: 1,
+      hitMotivationLoss: 0.1,
       hitBox: { width: 36, height: 36 },
     },
   },

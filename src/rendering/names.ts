@@ -27,8 +27,6 @@ export function activityName(activity: Clod['activity']): string {
       return 'fleeing'
     case 'returning':
       return 'returning'
-    case 'distracted':
-      return 'distracted'
     case 'rate-limited':
       return 'rate-limited'
   }

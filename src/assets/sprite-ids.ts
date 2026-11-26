@@ -4,7 +4,6 @@ export const SPRITE_IDS = [
   'player-side',
   'clod-working',
   'clod-slacking',
-  'clod-distracted',
   'clod-rate-limited',
   'troll',
 ] as const

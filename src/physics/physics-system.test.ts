@@ -194,7 +194,7 @@ describe('troll movement', () => {
   })
 
   it('does not move a spamming troll', () => {
-    const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1' })
+    const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 })
     const next = run(makeState(50, 50, [spamming]), [], 10)
     expect(next.enemies[0]?.position).toEqual({ x: 300, y: 250 })
   })
@@ -202,6 +202,31 @@ describe('troll movement', () => {
   it('leaves the activity to the game module', () => {
     const next = run(makeState(50, 50, [walkingTo(300, 240)]), [], 10)
     expect(next.enemies[0]?.activity.kind).toBe('walking')
+  })
+
+  it('roams a troll with no Clod at roam speed, keeping its heading until the timer runs out', () => {
+    const roaming = makeTroll({ kind: 'roaming', heading: 0, secondsUntilTurn: 5 })
+    const next = run(makeState(50, 50, [roaming]), [], 60)
+    const moved = next.enemies[0]
+    expect(moved?.position.y).toBeCloseTo(250)
+    expect(moved?.position.x).toBeCloseTo(300 + DEFAULT_PHYSICS_TUNING.roamSpeed, 0)
+    expect(moved?.activity).toMatchObject({ kind: 'roaming', heading: 0 })
+  })
+
+  it('does not move a troll that is spamming, even with a roaming sibling', () => {
+    const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 })
+    const roaming = new Troll({
+      id: 'enemy-2',
+      variant: 'eta-guy',
+      position: { x: 100, y: 200 },
+      radius: 10,
+      health: 3,
+      maxHealth: 3,
+      activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
+    })
+    const next = run(makeState(50, 50, [spamming, roaming]), [], 10)
+    expect(next.enemies[0]?.position).toEqual({ x: 300, y: 250 })
+    expect(next.enemies[1]?.position.x).toBeGreaterThan(100)
   })
 
   it('can walk through a desk to reach it', () => {

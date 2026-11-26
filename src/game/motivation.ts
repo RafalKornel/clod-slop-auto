@@ -13,14 +13,8 @@ function advanceClod(
 ): Advanced {
   const activity = clod.activity
   switch (activity.kind) {
-    case 'working':
-    case 'distracted': {
-      const base =
-        activity.kind === 'distracted'
-          ? tuning.motivation.drainPerSecond *
-            tuning.motivation.distractedDrainMultiplier
-          : tuning.motivation.drainPerSecond
-      const rate = base * tuning.tiers[clod.tier].drainMultiplier
+    case 'working': {
+      const rate = tuning.motivation.drainPerSecond * tuning.tiers[clod.tier].drainMultiplier
       const motivation = clamp(clod.motivation - rate * seconds, 0, 1)
       if (motivation <= 0 && seat !== null) {
         return {
@@ -50,7 +44,7 @@ function advanceClod(
 }
 
 /**
- * Drains motivation (faster while distracted, slower on better tiers), sends
+ * Drains motivation (slower on better tiers), sends
  * empty Clods fleeing, ends rate-limit cooldowns and puts a returning Clod back to
  * work once it reaches its seat. A Clod at zero flees from its seat.
  */

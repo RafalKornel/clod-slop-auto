@@ -73,7 +73,7 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 ### Clods
 - Sit at desks, type, show a motivation bar.
-- States: working, fleeing, returning, distracted, rate limited.
+- States: working, fleeing, returning, rate limited.
 - 💡 Hallucinating, offline.
 - 💡 Speech bubbles with vibe-coding jokes ("Great catch!", "Compiling shaders… 3%").
 
@@ -103,9 +103,10 @@ Publisher employees try to raid the studio with police. The player has to whip t
 - 💡 Barricade the door as an alternative.
 
 ### 6.2 Trolls and spammers
-Community users spam constantly and distract the Clods.
-- Distracted Clods lose motivation or stop working.
-- A troll walks to its Clod wherever it is, and spams it from just beside it. If the Clod flees or walks back, the troll chases it instead of spamming.
+Community users spam constantly and hit the Clods.
+- A spamming troll hits its Clod about once a second, taking motivation off it. At zero motivation the Clod flees (section 13b).
+- A troll walks to its Clod wherever it is, and spams it from just beside it. A Clod that walks back is chased, not spammed.
+- A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - Remove them by whipping, or ban them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 

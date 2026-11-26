@@ -67,9 +67,13 @@ export class GameState {
     return this.enemies.find((enemy) => enemy.id === id) ?? null
   }
 
-  /** The ids of the Clods that an enemy already spams or walks to. */
+  /** The ids of the Clods that an enemy already spams or walks to. Roaming enemies claim none. */
   claimedClodIds(): Set<ClodId> {
-    return new Set<ClodId>(this.enemies.map((enemy) => enemy.clodId))
+    const claimed = new Set<ClodId>()
+    for (const enemy of this.enemies) {
+      if (enemy.clodId !== null) claimed.add(enemy.clodId)
+    }
+    return claimed
   }
 
   /**
@@ -118,7 +122,7 @@ export class GameState {
     })
   }
 
-  /** This state without the enemy `enemyId`. Clods it was spamming are not released here. */
+  /** This state without the enemy `enemyId`. Clods are not changed here. */
   withoutEnemy(enemyId: EnemyId): GameState {
     return this.withEnemies(this.enemies.filter((enemy) => enemy.id !== enemyId))
   }

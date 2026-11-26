@@ -55,7 +55,7 @@ describe('Enemy', () => {
     expect(troll.engagePoint({ x: 100, y: 100 }, 20)).toEqual({ x: 100, y: 120 })
   })
 
-  it('hitClod is a placeholder that leaves the Clod unchanged', () => {
+  it('hitClod lowers the Clod motivation by the loss, down to zero', () => {
     const clod = new Clod({
       id: 'clod-1',
       deskId: 'desk-1',
@@ -64,6 +64,23 @@ describe('Enemy', () => {
       activity: { kind: 'working' },
     })
     const troll = new Troll({ ...data, variant: 'eta-guy' })
-    expect(troll.hitClod(clod)).toBe(clod)
+    expect(troll.hitClod(clod, 0.1).motivation).toBeCloseTo(0.4)
+    expect(troll.hitClod(clod, 9).motivation).toBe(0)
+    expect(troll.hitClod(clod, 0.1).activity).toEqual({ kind: 'working' })
+  })
+
+  it('has no Clod while roaming, and roams with its own heading and timer', () => {
+    const roaming = new Troll({ ...data, variant: 'eta-guy' }).startRoaming()
+    expect(roaming.activity).toEqual({ kind: 'roaming', heading: 0, secondsUntilTurn: 0 })
+    expect(roaming.clodId).toBeNull()
+    const moved = roaming.roamedTo({ x: 60, y: 61 }, 1.5, 2)
+    expect(moved.position).toEqual({ x: 60, y: 61 })
+    expect(moved.activity).toEqual({ kind: 'roaming', heading: 1.5, secondsUntilTurn: 2 })
+    expect(moved instanceof Troll).toBe(true)
+  })
+
+  it('ignores roamedTo unless the enemy is roaming', () => {
+    const walking = new Troll({ ...data, variant: 'eta-guy' })
+    expect(walking.roamedTo({ x: 60, y: 61 }, 1, 1)).toBe(walking)
   })
 })

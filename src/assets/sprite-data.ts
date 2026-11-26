@@ -113,23 +113,6 @@ export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
       '............',
     ],
   },
-  'clod-distracted': {
-    palette: CLOD_PALETTE,
-    rows: [
-      '............',
-      '..OOOOOOOO..',
-      '.OOOOOOOOOO.',
-      '.OWKOOOOWKO.',
-      '.OWWOOOOWWO.',
-      '.OOOOKKOOOO.',
-      '.OOOOKKOOOO.',
-      '.OOOOOOOOOO.',
-      '..OOOOOOOO..',
-      '..OO....OO..',
-      '..DD....DD..',
-      '............',
-    ],
-  },
   'clod-rate-limited': {
     palette: CLOD_PALETTE,
     rows: [
