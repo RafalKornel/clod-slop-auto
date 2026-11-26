@@ -82,8 +82,8 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 |---|---|---|---|---|---|
 | D1 | Contracts for phase D | `core` | C2 | done | Sonnet agent |
 | D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | done | Sonnet agent |
-| D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | in progress | Sonnet agent |
-| D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | todo | |
+| D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | done | Sonnet agent |
+| D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | in progress | Sonnet agent |
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | todo | |
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | todo | |
 | D7 | Interact key and sweep aim | `input` | D1 | todo | |
@@ -282,3 +282,29 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - **Trolls:** max health 3, 1 damage per hit. Each hit emits `troll-hit`; at 0, `troll-defeated` and the Clod is freed. `troll-removed` is only for other exits. The variant is random; the troll timer always draws `random` 3 times.
   - **D3:** put per-tier refill and payout into `hitClod`, which takes `GameTuning['whip']`.
   - **D5:** draw the sweep from `Whip.swinging.progress`, and drive hit flashes from events.
+- **D3, 2026-11-26.** Interactions, tiers and buying in `src/game/` (`interaction.ts`, `prices.ts`, `purchase.ts`, `buy-clod.ts`, `buy-desk.ts`, `upgrade-clod.ts`, `upgrade-office.ts`; `shop.ts` dispatches). Reviewed (no fixes needed). `npm run check` passes (257 tests).
+  - **Interaction:** `interact` resolves against the current state with `nearestInteractable(state, tuning.interaction.range = 48)` and `offerFor`; TV or nothing in range does nothing.
+    - Purchase checks run in this order: target exists, in range (same math as `core`), desk occupied or tier maxed, tokens.
+    - Range is checked against: the Clod's desk for `upgrade-clod`, the empty desk for `buy-clod`, the spot for `buy-desk`, the Maestro's desk for `upgrade-office`.
+    - Several actions in one step fold over the state.
+  - **Buying:** `buy-clod` creates a Free Clod with motivation 0.6. `buy-desk` turns the spot into `desk-${nextEntityNumber}`. All entity ids come from `nextEntityNumber`.
+  - **Tiers (`tuning.tiers`):**
+
+    | Tier | Work speed | Drain | Refill per hit | Rate-limit from | Rate-limit seconds | Tokens |
+    |---|---|---|---|---|---|---|
+    | Free | 1 | ×1 | 0.2 | 0.98 | 3 | ×1 |
+    | Plus | 1.5 | ×0.8 | 0.25 | 0.985 | 2.5 | ×1.5 |
+    | Pro | 2.25 | ×0.6 | 0.3 | 0.99 | 2 | ×2.25 |
+    | Ultra | 3.5 | ×0.4 | 0.4 | 1.0 | 1 | ×3.5 |
+
+    These feed `hitClod`, motivation drain (×2 when distracted) and progress (the sum of `workSpeed` over working Clods).
+  - **Prices:** starting prices are in `office-layout.ts`: Clod 20, desk 30, tier upgrades 40 / 120 / 360 from Free / Plus / Pro. Growth per purchase is in `tuning.shop`: Clod ×1.5, desk ×1.6, tier ×1.4 per from-tier, rounded, at least +1. `state.shop` always holds every current price.
+  - **Level-1 layout:** 2 desks (`desk-1` with `clod-1`, `desk-2`) and 4 spots (`spot-3` to `spot-6`). Row 1 is at top 100 (x 120/240/360/480), row 2 at top 190 (x 120/240). `nextEntityNumber` 7. The layout is plain data (`LEVEL_1_DESKS`, `LEVEL_1_DESK_SPOTS`).
+  - **D4:**
+    - Write `shop.officeUpgrade` and `unlockedOfficeLevel`.
+    - Implement the `available` branch in `upgrade-office.ts`.
+    - Start the next stage (`// D4:` in `progress.ts`).
+    - Add stage-based price scaling.
+    - Pass layouts as config.
+  - **D5/D6:** the interaction range is a `game` tuning value. `ui` and `rendering` need it passed in (via `engine`/`scenes`), not hard-coded. The next-tier price is `shop.tierUpgradePrices[clod.tier]`.
+  - **Open:** tier numbers untuned. The HUD Buy button now always gets rejected (D6 removes it).
