@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ClodId, GameState, Troll } from '../core'
 import { makeClod, makeInput, makeState } from './testing'
-import { createTrollRule, removeTroll } from './trolls'
+import { createTrollRule, damageTroll, removeTroll } from './trolls'
 import { DEFAULT_GAME_TUNING } from './tuning'
-import { createWhipRule } from './whip'
 
 const rule = createTrollRule(DEFAULT_GAME_TUNING)
 const { troll: tuning } = DEFAULT_GAME_TUNING
@@ -52,13 +51,23 @@ describe('troll schedule', () => {
         variant: 'eta-guy',
         position: state.office.entrance,
         radius: tuning.radius,
-        health: tuning.health,
-        maxHealth: tuning.health,
+        health: tuning.maxHealth,
+        maxHealth: tuning.maxHealth,
         activity: { kind: 'walking', target: SPOT, clodId: 'clod-1' },
       },
     ])
     expect(result.state.nextEntityNumber).toBe(3)
     expect(result.state.trollSchedule.secondsUntilNext).toBe(tuning.minIntervalSeconds)
+  })
+
+  it('picks the variant from the third random draw', () => {
+    const state = makeState({ trollSchedule: { secondsUntilNext: 0 } })
+    const draws = [0.5, 0, 0.99]
+    let next = 0
+    const random = () => draws[next++] ?? 0
+    const result = rule(state, makeInput({ random }))
+    expect(next).toBe(3)
+    expect(result.state.trolls[0]?.variant).toBe('fake-download-guy')
   })
 
   it('draws the next interval from the range using the random source', () => {
@@ -163,43 +172,31 @@ describe('removeTroll', () => {
   })
 })
 
-describe('whip against trolls', () => {
-  const whip = createWhipRule(DEFAULT_GAME_TUNING)
-  const whipInput = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] })
+describe('damageTroll', () => {
+  const distracted = makeClod({ activity: { kind: 'distracted', trollId: 'troll-7' } })
 
-  it('removes a troll in reach and does not hit the Clod, even a close one', () => {
-    // Player at (100, 140) facing up: target (100, 84), on top of Clod 1's seat (100, 100).
-    const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
-      trolls: [{ ...spammingTroll('clod-1'), position: { x: 100, y: 90 } }],
-    })
-    const result = whip(state, whipInput)
+  it('lowers health and emits troll-hit', () => {
+    const state = makeState({ clods: [distracted], trolls: [spammingTroll('clod-1')] })
+    const result = damageTroll(state, 'troll-7', 1)
+    expect(result.state.trolls[0]?.health).toBe(2)
+    expect(result.state.clods[0]?.activity.kind).toBe('distracted')
+    expect(result.events).toEqual([{ kind: 'troll-hit', trollId: 'troll-7', damage: 1 }])
+  })
+
+  it('defeats the troll at zero health and frees its Clod', () => {
+    const weak: Troll = { ...spammingTroll('clod-1'), health: 1 }
+    const state = makeState({ clods: [distracted], trolls: [weak] })
+    const result = damageTroll(state, 'troll-7', 1)
     expect(result.state.trolls).toHaveLength(0)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
-    expect(result.state.clods[0]?.motivation).toBe(0.2)
-    expect(result.state.tokens).toBe(0)
-    expect(result.events.map((event) => event.kind)).toEqual(['whip-cracked', 'troll-removed'])
-    expect(result.state.player.whip.kind).toBe('swinging')
+    expect(result.events).toEqual([
+      { kind: 'troll-hit', trollId: 'troll-7', damage: 1 },
+      { kind: 'troll-defeated', trollId: 'troll-7' },
+    ])
   })
 
-  it('ignores a troll out of reach and whips the Clod as usual', () => {
-    const state = makeState({
-      clods: [makeClod({ motivation: 0.2 })],
-      trolls: [walkingTroll({ x: 300, y: 250 })],
-    })
-    const result = whip(state, whipInput)
-    expect(result.state.trolls).toHaveLength(1)
-    expect(result.events.map((event) => event.kind)).toContain('clod-whipped')
-  })
-
-  it('whipping a distracted Clod pays out but does not end the distraction', () => {
-    const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
-      trolls: [{ ...spammingTroll('clod-1'), position: { x: 300, y: 250 } }],
-    })
-    const result = whip(state, whipInput)
-    expect(result.state.clods[0]?.motivation).toBe(1)
-    expect(result.state.clods[0]?.activity.kind).toBe('distracted')
-    expect(result.state.tokens).toBeGreaterThan(0)
+  it('ignores an unknown troll', () => {
+    const state = makeState()
+    expect(damageTroll(state, 'troll-9', 1)).toEqual({ state, events: [] })
   })
 })

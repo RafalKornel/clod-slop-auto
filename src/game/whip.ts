@@ -1,6 +1,5 @@
-import { add, clamp, distance, normalize, scale, subtract } from '../core'
+import { distance } from '../core'
 import type {
-  Clod,
   Direction,
   GameAction,
   GameEvent,
@@ -9,94 +8,62 @@ import type {
   Vec2,
   WhipAim,
 } from '../core'
+import { circleInSector } from './arc'
+import type { Sector } from './arc'
+import { hitClod } from './clod-hit'
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
-import { nearestTrollInReach, removeTroll } from './trolls'
+import { damageTroll } from './trolls'
 import type { GameTuning } from './tuning'
 
-const FACING_VECTORS: Readonly<Record<Direction, Vec2>> = {
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
+const FACING_ANGLES: Readonly<Record<Direction, number>> = {
+  right: 0,
+  down: Math.PI / 2,
+  left: Math.PI,
+  up: -Math.PI / 2,
 }
 
 type WhipAction = Extract<GameAction, { readonly kind: 'whip' }>
 
-type Outcome = {
-  readonly clod: Clod
-  readonly events: readonly GameEvent[]
-  readonly tokens: number
-}
-
-/** Where the whip lands: along the facing, or towards the point, limited to `range`. */
-export function whipTarget(
-  state: GameState,
-  aim: WhipAim,
-  range: number,
-): Vec2 {
+/** The swing direction: the facing, or towards the point (the facing if it is on the player). */
+export function aimAngle(state: GameState, aim: WhipAim): number {
   const origin = state.player.position
-  if (aim.kind === 'facing') {
-    return add(origin, scale(FACING_VECTORS[state.player.facing], range))
+  const fallback = FACING_ANGLES[state.player.facing]
+  if (aim.kind === 'facing') return fallback
+  const toTarget: Vec2 = {
+    x: aim.target.x - origin.x,
+    y: aim.target.y - origin.y,
   }
-  const reach = clamp(distance(aim.target, origin), 0, range)
-  return add(origin, scale(normalize(subtract(aim.target, origin)), reach))
+  if (distance(aim.target, origin) === 0) return fallback
+  return Math.atan2(toTarget.y, toTarget.x)
 }
 
-/** Tokens grow linearly as motivation falls. */
-export function tokensForWhip(motivation: number, maxTokens: number): number {
-  return Math.round(maxTokens * (1 - clamp(motivation, 0, 1)))
-}
-
-function nearestClodInReach(
+/** Hits every Clod and troll in the sector: Clods first, then trolls, in state order. */
+function sweep(
   state: GameState,
-  target: Vec2,
-  hitRadius: number,
-): Clod | null {
-  let best: Clod | null = null
-  let bestDistance = hitRadius
-  for (const clod of state.clods) {
+  sector: Sector,
+  tuning: GameTuning['whip'],
+): StepResult {
+  let current = state
+  const events: GameEvent[] = []
+  let tokens = 0
+  const clods = state.clods.map((clod) => {
     const desk = state.office.desks.find((d) => d.id === clod.deskId)
-    if (desk === undefined) continue
-    const gap = distance(desk.seat, target)
-    if (gap <= bestDistance) {
-      best = clod
-      bestDistance = gap
-    }
+    if (desk === undefined) return clod
+    if (!circleInSector(sector, desk.seat, tuning.clodHitRadius)) return clod
+    const hit = hitClod(clod, tuning)
+    events.push(...hit.events)
+    tokens += hit.tokens
+    return hit.clod
+  })
+  current = { ...current, clods, tokens: current.tokens + tokens }
+  for (const troll of state.trolls) {
+    if (!circleInSector(sector, troll.position, troll.radius)) continue
+    const damaged = damageTroll(current, troll.id, tuning.trollDamage)
+    current = damaged.state
+    events.push(...damaged.events)
   }
-  return best
-}
-
-function applyWhipToClod(clod: Clod, tuning: GameTuning['whip']): Outcome {
-  if (clod.activity.kind === 'rate-limited') {
-    return { clod, events: [], tokens: 0 }
-  }
-  if (clod.motivation >= tuning.overWhipFrom) {
-    return {
-      clod: {
-        ...clod,
-        activity: {
-          kind: 'rate-limited',
-          remainingSeconds: tuning.rateLimitSeconds,
-        },
-      },
-      events: [{ kind: 'clod-rate-limited', clodId: clod.id }],
-      tokens: 0,
-    }
-  }
-  if (clod.motivation < tuning.usefulBelow) {
-    const tokens = tokensForWhip(clod.motivation, tuning.maxTokens)
-    const activity =
-      clod.activity.kind === 'slacking'
-        ? { kind: 'working' as const }
-        : clod.activity
-    return {
-      clod: { ...clod, motivation: 1, activity },
-      events: [{ kind: 'clod-whipped', clodId: clod.id, tokensEarned: tokens }],
-      tokens,
-    }
-  }
-  return { clod, events: [], tokens: 0 }
+  return { state: current, events }
 }
 
 function crack(
@@ -104,45 +71,37 @@ function crack(
   action: WhipAction,
   tuning: GameTuning['whip'],
 ): StepResult {
-  const target = whipTarget(state, action.aim, tuning.range)
-  const aimAngle = Math.atan2(
-    target.y - state.player.position.y,
-    target.x - state.player.position.x,
-  )
-  const events: GameEvent[] = [{ kind: 'whip-cracked', aimAngle }]
-  const player = {
-    ...state.player,
-    whip: {
-      kind: 'swinging' as const,
-      aimAngle,
-      arcWidth: tuning.arcWidth,
-      range: tuning.range,
-      progress: 0,
+  const angle = aimAngle(state, action.aim)
+  const swinging = {
+    ...state,
+    player: {
+      ...state.player,
+      whip: {
+        kind: 'swinging' as const,
+        aimAngle: angle,
+        arcWidth: tuning.arcWidth,
+        range: tuning.range,
+        progress: 0,
+      },
     },
   }
-  // D2: hit everything in the arc instead of the single point at `target`.
-  const troll = nearestTrollInReach(state, target, tuning.hitRadius)
-  if (troll !== null) {
-    // A troll in reach takes the whip instead of any Clod.
-    const removed = removeTroll({ ...state, player }, troll.id)
-    return { state: removed.state, events: [...events, ...removed.events] }
+  const sector: Sector = {
+    origin: state.player.position,
+    aimAngle: angle,
+    arcWidth: tuning.arcWidth,
+    range: tuning.range,
   }
-  const hit = nearestClodInReach(state, target, tuning.hitRadius)
-  if (hit === null) return { state: { ...state, player }, events }
-  const outcome = applyWhipToClod(hit, tuning)
-  events.push(...outcome.events)
+  const hits = sweep(swinging, sector, tuning)
   return {
-    state: {
-      ...state,
-      player,
-      tokens: state.tokens + outcome.tokens,
-      clods: state.clods.map((c) => (c.id === hit.id ? outcome.clod : c)),
-    },
-    events,
+    state: hits.state,
+    events: [{ kind: 'whip-cracked', aimAngle: angle }, ...hits.events],
   }
 }
 
-/** Counts the swing down, then cracks the whip if the player asked and it is ready. */
+/**
+ * Counts the swing down, then starts a sweep if the player asked and the whip
+ * is ready. All hits of a swing apply on the step it starts.
+ */
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const whip = state.player.whip

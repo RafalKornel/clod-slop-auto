@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { circleOverlapsRect, distance } from '../core'
 import type { GameEvent, GameState, System } from '../core'
+import { DEFAULT_GAME_TUNING } from '../game'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
 import { createOfficeScene } from './office-scene'
@@ -45,14 +46,13 @@ describe('createOfficeState', () => {
   })
 
   it('lets the player stand within whip reach of every desk', () => {
-    // Standing just below a desk, the whip target is 56 ahead and hits within 28.
+    // Standing just below a desk, the seat is inside the whip range.
     for (const desk of state.office.desks) {
       const standing = {
         x: desk.seat.x,
         y: desk.bounds.y + desk.bounds.height + state.player.radius + 8,
       }
-      const target = { x: standing.x, y: standing.y - 56 }
-      expect(distance(target, desk.seat)).toBeLessThanOrEqual(28)
+      expect(distance(standing, desk.seat)).toBeLessThanOrEqual(DEFAULT_GAME_TUNING.whip.range)
     }
   })
 
@@ -119,7 +119,7 @@ describe('createOfficeScene', () => {
     expect(result.state.tokens).toBe(0)
   })
 
-  it('sends a troll in, distracts the Clod on arrival, and a whip removes it', () => {
+  it('sends a troll in, distracts the Clod on arrival, and three whips defeat it', () => {
     const scene = createOfficeScene()
     let state: GameState = {
       ...scene.initialState,
@@ -139,12 +139,22 @@ describe('createOfficeScene', () => {
       ...state,
       player: { ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } },
     }
-    const result = scene.step(whipper, {
-      ...baseInput,
-      actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
-    })
-    expect(result.events.some((event) => event.kind === 'troll-removed')).toBe(true)
+    let current = whipper
+    const events: string[] = []
+    for (let swing = 0; swing < 3; swing += 1) {
+      // Wait out the cooldown, then swing again.
+      current = scene.step(current, { ...baseInput, stepSeconds: 1 }).state
+      const result = scene.step(current, {
+        ...baseInput,
+        actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
+      })
+      current = result.state
+      events.push(...result.events.map((event) => event.kind))
+    }
+    expect(events.filter((kind) => kind === 'troll-hit')).toHaveLength(3)
+    expect(events).toContain('troll-defeated')
+    const result = { state: current }
     expect(result.state.trolls).toHaveLength(0)
-    expect(result.state.clods[0]?.activity.kind).toBe('working')
+    expect(result.state.clods[0]?.activity.kind).not.toBe('distracted')
   })
 })
