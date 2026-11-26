@@ -52,13 +52,14 @@ describe('smackPitch', () => {
     expect(smackPitch(0)).toBe(1)
     expect(smackPitch(5)).toBeGreaterThan(smackPitch(1))
     expect(smackPitch(10)).toBeGreaterThan(smackPitch(5))
-    expect(smackPitch(1000)).toBe(smackPitch(20))
+    expect(smackPitch(1000)).toBe(smackPitch(10))
     expect(smackPitch(-4)).toBe(1)
+    expect(smackPitch(Number.NaN)).toBe(1)
   })
 
   it('is carried by the clod-whipped cue and not by other events', () => {
     const low = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2 })
-    const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 15 })
+    const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 9 })
     expect(high.pitch).toBeGreaterThan(low.pitch)
     expect(cueForEvent({ kind: 'whip-cracked', aimAngle: 0 }).pitch).toBe(1)
   })

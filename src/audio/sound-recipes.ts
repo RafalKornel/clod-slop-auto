@@ -30,9 +30,9 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     // About 12 per second at most, well above the swing rate.
     cooldownSeconds: 0.08,
     voices: [
-      voice('noise', 3500, 1800, 0, 0.04, 0.3),
-      voice('square', 900, 350, 0, 0.05, 0.14),
-      voice('sine', 1800, 1800, 0.01, 0.03, 0.08),
+      voice('noise', 3500, 1800, 0, 0.04, 0.2),
+      voice('square', 900, 350, 0, 0.05, 0.08),
+      voice('sine', 1800, 1800, 0.01, 0.03, 0.05),
     ],
   },
   slack: {
@@ -119,7 +119,7 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     cooldownSeconds: 0.1,
     voices: [
       // Dull thud plus a squeak.
-      voice('triangle', 220, 90, 0, 0.1, 0.35),
+      voice('triangle', 220, 90, 0, 0.1, 0.25),
       voice('sine', 700, 1500, 0.03, 0.08, 0.12),
     ],
   },
