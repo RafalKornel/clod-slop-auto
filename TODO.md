@@ -71,7 +71,7 @@ Each report, about one page:
 | ID | Task | Depends on | Status | Owner |
 |---|---|---|---|---|
 | C1 | Office scene and engine wiring | B1–B7 | done | Sonnet agent |
-| C2 | Troll event | C1 | in progress | Sonnet agent |
+| C2 | Troll event | C1 | done | Sonnet agent |
 | C3 | Playtest and tune: is whipping and juggling fun? | C2 | todo | |
 
 ## Later
@@ -150,3 +150,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Behaviour: physics then game, events concatenated. Each step drains `input.takeActions()` plus HUD-dispatched actions, passes `Math.random` and the step length, sends events to `sfx.handleEvents`. Engine keeps previous/current state for interpolation. State store notifies only on reference change (the HUD re-renders every step). `teardown()` is idempotent; `GameView` creates the engine in `useEffect`, so StrictMode double mount is safe.
   - C2: add the troll system to the array in `createOfficeScene`. Troll spawn, arrival and activity changes belong in `game` (only `game` writes `trolls[].activity`). `GameState` has no clock; `trollSchedule` is the only timer.
   - Open: no browser hand-check yet (render, controls, audio unlock, canvas resize). No pause on hidden tab, no mute toggle, AudioContext not closed on teardown.
+- **C2, 2026-11-26.** Troll event in `src/game/trolls.ts`, wired into `createGameSystem`. Reviewed (no fixes needed). `npm run check` passes (176 tests). Not yet checked in a browser.
+  - Public API: `createGameSystem` unchanged. `trolls.ts` exports `createTrollRule(tuning)`, `removeTroll(state, trollId)`, `nearestTrollInReach(state, target, hitRadius)`.
+  - Rule order per step: shop, whip, trolls, motivation, progress.
+  - Tuning (`DEFAULT_GAME_TUNING.troll`): first troll at 20 s (scene), then every 25–45 s (random), cap 2, one troll per Clod, radius 10, arrival distance 3 (must stay ≥ physics' 2), desk gap 6. Distracted Clods drain ×2 (0.16/s).
+  - Behaviour: spawns at `office.entrance` and walks to a spot just below an unclaimed Clod's desk (y=148 in the C1 layout). On arrival it spams the nearest free Clod (`troll-arrived`), or is removed if there is none. Spammed working Clods become `distracted`: no progress, double drain, `slacking` at 0 (fixes the B3 stuck case). A whip within 28 of a troll removes it (`troll-removed`) and takes priority over Clods; the Clod goes back to working. Whipping a distracted Clod restores motivation and pays tokens but it stays distracted. Orphaned trolls and Clods are cleaned up.
+  - Open: over-whipping a distracted Clod replaces `distracted` with `rate-limited`, and the troll re-distracts it after the cooldown. A walking troll's target Clod is inferred from its target position (a `clodId` on `walking` would need a `core` change). Trolls pass through desks and the player. No HUD alert for trolls.
