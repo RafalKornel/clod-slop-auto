@@ -62,7 +62,7 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 
 | Need | How to get it |
 |---|---|
-| Sound effects (whip, blips, coins) | Generate with jsfxr or ZzFX |
+| Sound effects (whip, blips, coins) | Own synth on Web Audio, designed by ear in ZzFX or ChipTone (see `docs/RESEARCH.md`) |
 | Real-world sounds (keyboard, siren, crowd) | Freesound filtered to CC0, or record our own |
 | Voice barks | Record ourselves or a friend doing an *original* angry teacher. No film clips, no cloning or imitating the actor's voice |
 | Music | Original jazz drum loops (BeepBox, Strudel, a DAW) or CC0 / CC-BY tracks. Do not use the film's soundtrack or its well-known jazz pieces, or covers of them |

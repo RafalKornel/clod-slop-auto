@@ -21,15 +21,18 @@ Brief research only: what tools and assets exist, and whether they are viable fo
 
 | ID | Topic | Output file | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| R1 | AI-drawn pixel art | `docs/research/ai-pixel-art.md` | none | todo | |
-| R2 | Placeholders and basic shapes | `docs/research/placeholders.md` | none | todo | |
-| R3 | CC0 asset packs | `docs/research/cc0-packs.md` | none | todo | |
-| R4 | AI image generation tools | `docs/research/ai-image-tools.md` | none | todo | |
-| R5 | Generated sound effects | `docs/research/generated-sfx.md` | none | todo | |
-| R6 | Recordings (sound libraries, own voice) | `docs/research/recordings.md` | none | todo | |
-| R7 | Merge into one reference | `docs/RESEARCH.md` | R1–R6 | todo | |
+| R1 | AI-drawn pixel art | `docs/research/ai-pixel-art.md` | none | done | Sonnet agent |
+| R2 | Placeholders and basic shapes | `docs/research/placeholders.md` | none | done | Sonnet agent |
+| R3 | CC0 asset packs | `docs/research/cc0-packs.md` | none | done | Sonnet agent |
+| R4 | AI image generation tools | `docs/research/ai-image-tools.md` | none | done | Sonnet agent |
+| R5 | Generated sound effects | `docs/research/generated-sfx.md` | none | done | Sonnet agent |
+| R6 | Recordings (sound libraries, own voice) | `docs/research/recordings.md` | none | done | Sonnet agent |
+| R7 | Merge into one reference | `docs/RESEARCH.md` | R1–R6 | done | Claude (coordinator) |
 
-R1–R6 can run in parallel, each writing only its own file.
+| R8 | Free assets, verified on primary sources (art, UI, fonts, audio) | `docs/research/free-assets.md` | none | done | Sonnet agent |
+| R9 | Pixel art generation tools, verified on primary sources | `docs/research/pixel-art-tools.md` | none | done | Sonnet agent |
+
+R1–R6 can run in parallel, each writing only its own file. R8 and R9 are follow-ups with web search required; fold them into `docs/RESEARCH.md` when done.
 
 Each report, about one page:
 
@@ -74,6 +77,10 @@ Each report, about one page:
 ## Later
 
 Adaptive drumming audio, takedown, announcement channel, raids, stages 2–5, Vow Guy Easter egg, final art style.
+
+- **R1–R6, 2026-11-26.** Six Sonnet agents wrote one report each in `docs/research/`. R2 used prior knowledge only (no web). OpenGameArt blocked automated fetches. Most terms and prices are unverified.
+- **R7, 2026-11-26.** Merged into `docs/RESEARCH.md`. Conclusion: no new dependencies for the first playable; `zzfx` is the only optional candidate.
+- **R8, R9, 2026-11-26.** Follow-up research with web search required. Results merged into `docs/RESEARCH.md`. Still no new dependencies; `@fontsource/pixelify-sans` is an optional alternative to self-hosting the font.
 
 ## Dependency requests
 
