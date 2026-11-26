@@ -11,7 +11,7 @@ describe('sweepGeometry', () => {
     const g = sweepGeometry(swing(0))
     expect(g.startAngle).toBeCloseTo(-0.8)
     expect(g.leadAngle).toBeCloseTo(-0.8)
-    expect(g.reach).toBeCloseTo(28)
+    expect(g.reach).toBe(56)
     expect(g.fade).toBe(1)
   })
 
@@ -23,7 +23,7 @@ describe('sweepGeometry', () => {
     expect(sweepGeometry(swing(1)).leadAngle).toBeCloseTo(0.8)
   })
 
-  it('reaches full range quickly and fades at the end', () => {
+  it('always reaches the whip range and fades at the end', () => {
     expect(sweepGeometry(swing(0.3)).reach).toBe(56)
     expect(sweepGeometry(swing(0.3)).fade).toBe(1)
     expect(sweepGeometry(swing(0.775)).fade).toBeCloseTo(0.5)

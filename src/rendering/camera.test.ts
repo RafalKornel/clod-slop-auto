@@ -5,14 +5,19 @@ const viewport = { width: 800, height: 600, clientOrigin: { x: 10, y: 20 } }
 
 describe('chooseZoom', () => {
   it('gives 3x on a 1080p laptop viewport', () => {
-    expect(chooseZoom(950)).toBe(3)
-    expect(chooseZoom(1080)).toBe(3)
+    expect(chooseZoom({ width: 1700, height: 950 })).toBe(3)
+    expect(chooseZoom({ width: 1900, height: 1080 })).toBe(3)
   })
 
   it('scales with height and never drops below 1', () => {
-    expect(chooseZoom(2160)).toBe(7)
-    expect(chooseZoom(640)).toBe(2)
-    expect(chooseZoom(100)).toBe(1)
+    expect(chooseZoom({ width: 3840, height: 2160 })).toBe(7)
+    expect(chooseZoom({ width: 1280, height: 640 })).toBe(2)
+    expect(chooseZoom({ width: 300, height: 100 })).toBe(1)
+  })
+
+  it('is limited by a narrow width', () => {
+    expect(chooseZoom({ width: 500, height: 1000 })).toBe(2)
+    expect(chooseZoom({ width: 200, height: 1000 })).toBe(1)
   })
 })
 
@@ -40,6 +45,11 @@ describe('followCamera', () => {
     expect(camera.offset.x).toBe(200)
     expect(worldToScreen(camera, { x: 100, y: 500 }).x).toBe(400)
     expect(worldToScreen(camera, { x: 0, y: 500 }).y).toBe(300)
+  })
+
+  it('uses whole-pixel offsets when centering an odd leftover', () => {
+    const camera = followCamera({ ...viewport, width: 801 }, { x: 0, y: 0, width: 200, height: 1000 }, { x: 0, y: 0 }, 2)
+    expect(Number.isInteger(camera.offset.x)).toBe(true)
   })
 
   it('always uses whole-pixel offsets when following', () => {

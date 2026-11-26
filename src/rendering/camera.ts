@@ -26,14 +26,19 @@ export function screenToWorld(camera: Camera, point: Vec2): Vec2 {
 /** Viewport height in world units that one zoom step covers: 950 px tall gives 3x, 1080 px gives 3x. */
 const WORLD_HEIGHT_PER_VIEW = 320
 
-/** Whole-number zoom from the viewport height, at least 1. */
-export function chooseZoom(viewportHeight: number): number {
-  return Math.max(1, Math.round(viewportHeight / WORLD_HEIGHT_PER_VIEW))
+/** A narrow window never zooms in past showing this many world units across. */
+const MIN_WORLD_WIDTH_IN_VIEW = 240
+
+/** Whole-number zoom from the viewport height, capped so the width still shows enough world. At least 1. */
+export function chooseZoom(size: { readonly width: number; readonly height: number }): number {
+  const byHeight = Math.round(size.height / WORLD_HEIGHT_PER_VIEW)
+  const byWidth = Math.floor(size.width / MIN_WORLD_WIDTH_IN_VIEW)
+  return Math.max(1, Math.min(byHeight, byWidth))
 }
 
 /** Offset on one axis: centered when the area is smaller than the view, else follows `focus` within the area. */
 function axisOffset(viewSize: number, areaStart: number, areaSize: number, focus: number, zoom: number): number {
-  if (areaSize * zoom <= viewSize) return (viewSize - areaSize * zoom) / 2 - areaStart * zoom
+  if (areaSize * zoom <= viewSize) return Math.round((viewSize - areaSize * zoom) / 2 - areaStart * zoom)
   const wanted = viewSize / 2 - focus * zoom
   const max = -areaStart * zoom
   const min = viewSize - (areaStart + areaSize) * zoom

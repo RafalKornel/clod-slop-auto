@@ -51,7 +51,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
         viewport,
         visibleArea(frame.current),
         state.player.position,
-        chooseZoom(viewport.height),
+        chooseZoom(viewport),
       )
       surface.clear(COLORS.wall)
       runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds, config))

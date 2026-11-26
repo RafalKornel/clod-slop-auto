@@ -9,15 +9,13 @@ export type SweepGeometry = {
   readonly startAngle: number
   /** The leading edge, which moves from `startAngle` across the arc. */
   readonly leadAngle: number
-  /** How far the sweep reaches now, up to the whip's range. */
+  /** How far the sweep reaches: the whip's range, the same as what the game hits. */
   readonly reach: number
   /** 1 while the swing is fresh, fading to 0 at the end. */
   readonly fade: number
 }
 
 const TRAIL_SLICES = 6
-/** The swing is full length after this share of its progress. */
-const REACH_GROWTH = 0.25
 const FADE_START = 0.55
 
 function clamp01(value: number): number {
@@ -36,7 +34,7 @@ export function sweepGeometry(swing: Swing): SweepGeometry {
   return {
     startAngle,
     leadAngle: startAngle + swing.arcWidth * easeOut(t),
-    reach: swing.range * (0.5 + 0.5 * clamp01(t / REACH_GROWTH)),
+    reach: swing.range,
     fade: t < FADE_START ? 1 : clamp01((1 - t) / (1 - FADE_START)),
   }
 }
