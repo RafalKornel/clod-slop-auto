@@ -87,7 +87,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | in progress | Sonnet agent |
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | in progress | Sonnet agent |
 | D7 | Interact key and sweep aim | `input` | D1 | in progress | Sonnet agent |
-| D8 | Sounds for new events | `audio` | D1 | todo | |
+| D8 | Sounds for new events | `audio` | D1 | in progress | Sonnet agent |
 | D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
 
 Run sequentially D1 → D9 (user decision).
@@ -172,6 +172,7 @@ Run sequentially D1 → D9 (user decision).
 ### D9: Wiring (`engine`, `scenes`)
 - Pass the office level layouts and the new config to the game system.
 - Give `ui` the `WorldToScreen` port.
+- **Whip buffer (from D7):** in `game`, a whip pressed during the swing is queued, one at most, and fires when the swing ends. Clicks during the swing are not lost, so smashing feels responsive. It cannot be done in `input`.
 - Hand-check list for the user.
 
 ## Later
@@ -367,3 +368,8 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
     - Panels reposition on simulation steps, not on render frames, so they may lag the camera by about a frame.
     - Labels don't wrap.
     - Placeholder styling.
+- **D7, 2026-11-26.** Input in `src/input/`: pure `dom-handlers.ts` plus a thin `dom-binding.ts`. Reviewed: non-text `<input>` types no longer count as text fields. `npm run check` passes.
+  - **Bindings:** `E` sends `interact` once per press (no auto-repeat, at most one per step). `Space` whips toward facing. Left click whips at the pointer (`screenToWorld` at click time). Presses in one step merge into one whip; the last aim wins.
+  - **Text fields:** while typing in an input, textarea, select or contenteditable, key presses are ignored and not `preventDefault`ed. Key releases and blur always go through.
+  - **Buffering:** none in `input`. A click during a swing is dropped by `game`; added to D9 as a game-side buffer.
+  - **Open:** bound keys with Ctrl/Meta/Alt are still `preventDefault`ed, so for example Ctrl+D is swallowed. Same as B4.
