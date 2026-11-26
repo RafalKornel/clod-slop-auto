@@ -4,6 +4,8 @@ import type { SoundOutput } from './sound-output'
 /** `engine` passes `() => new AudioContext()`. */
 export type AudioContextFactory = () => AudioContext
 
+const SILENCE = 0.0001
+
 function createNoiseBuffer(context: AudioContext): AudioBuffer {
   const length = context.sampleRate
   const buffer = context.createBuffer(1, length, context.sampleRate)
@@ -27,8 +29,9 @@ function scheduleVoice(
   const begin = start + voice.offsetSeconds
   const end = begin + voice.durationSeconds
   const envelope = context.createGain()
-  envelope.gain.setValueAtTime(voice.gain * volume, begin)
-  envelope.gain.exponentialRampToValueAtTime(0.0001, end)
+  // Exponential ramps cannot start or end at 0, so keep both ends above the floor.
+  envelope.gain.setValueAtTime(Math.max(voice.gain * volume, SILENCE), begin)
+  envelope.gain.exponentialRampToValueAtTime(SILENCE, end)
   envelope.connect(context.destination)
 
   if (voice.waveform === 'noise') {
@@ -41,6 +44,11 @@ function scheduleVoice(
     filter.frequency.exponentialRampToValueAtTime(voice.endHz, end)
     source.connect(filter)
     filter.connect(envelope)
+    source.onended = () => {
+      source.disconnect()
+      filter.disconnect()
+      envelope.disconnect()
+    }
     source.start(begin)
     source.stop(end)
     return
@@ -50,6 +58,10 @@ function scheduleVoice(
   oscillator.frequency.setValueAtTime(voice.startHz, begin)
   oscillator.frequency.exponentialRampToValueAtTime(voice.endHz, end)
   oscillator.connect(envelope)
+  oscillator.onended = () => {
+    oscillator.disconnect()
+    envelope.disconnect()
+  }
   oscillator.start(begin)
   oscillator.stop(end)
 }
