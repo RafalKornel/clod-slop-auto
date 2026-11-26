@@ -9,7 +9,7 @@
 - **Whipping rewards low motivation:** whip the mascots that need it, not everyone nonstop.
 - **No real names, no links, no leaked material.** Parody names and original art and audio only.
 - **Easter eggs** will be collected over time (see section 8).
-- **Adaptive drumming audio:** the office sounds like a band, and slacking mascots break the rhythm (see section 3). A fun hook, not required for gameplay, so it is **not in the first playable**.
+- **Adaptive drumming audio:** the office sounds like a band, and fleeing Clods break the rhythm (see section 3). A fun hook, not required for gameplay, so it is **not in the first playable**.
 - **Engine: plain Canvas 2D**, React for HUD, our own loop and physics.
 - **Art style is not decided.** The prototype uses placeholders: AI-drawn pixel art and basic shapes.
 
@@ -51,7 +51,7 @@ The game replicates that experience as a parody. You run a porting studio full o
 ### The office is a drum kit (after the first playable)
 
 - Each working Clod adds a percussion layer.
-- A motivated office sounds like a tight band. A slacking Clod falls out of rhythm.
+- A motivated office sounds like a tight band. A fleeing Clod falls out of rhythm.
 - The player can **hear** who needs whipping.
 - 💡 Perfectly timed whips land on the beat and give a combo.
 - 💡 A raid cuts the music to silence, then the siren.
@@ -73,7 +73,8 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 ### Clods
 - Sit at desks, type, show a motivation bar.
-- 💡 States: working, slacking, distracted, rate limited, hallucinating, offline.
+- States: working, fleeing, returning, distracted, rate limited.
+- 💡 Hallucinating, offline.
 - 💡 Speech bubbles with vibe-coding jokes ("Great catch!", "Compiling shaders… 3%").
 
 ## 5. Main goal: port the game
@@ -104,6 +105,7 @@ Publisher employees try to raid the studio with police. The player has to whip t
 ### 6.2 Trolls and spammers
 Community users spam constantly and distract the Clods.
 - Distracted Clods lose motivation or stop working.
+- A troll walks to its Clod wherever it is, and spams it from just beside it. If the Clod flees or walks back, the troll chases it instead of spamming.
 - Remove them by whipping, or ban them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
@@ -212,7 +214,11 @@ Recorded only; nothing is built yet. Tasks are in `TODO.md` phase E.
   - A wider arc: about 120–130° (now about 92°).
   - The whip "is not really whipping" yet; its look and feel need work later.
 - **Whip upgrades:** the whip is upgradable: range, motivation refilled per hit on a Clod, and damage to trolls.
-- **Fleeing Clods (idea):** a Clod whose motivation gets too low runs away from its desk. The player chases it and whips it to send it back to work.
+- **Fleeing Clods (built):** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
+  - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
+  - Out of range, it roams slowly in random directions.
+  - Walls stop it. It does not bounce off them.
+  - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player (idea):** for example, a troll pushes the Maestro away.
 - **Tutorial:** the game is hard to read now. A tutorial explains each part: moving and whipping, motivation, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk and office upgrades.
 
