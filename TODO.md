@@ -100,8 +100,8 @@ D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel 
   - `level`.
   - Desk spots: empty places where a desk can be bought.
   - A TV position.
-  - An office-upgrade spot.
-- **Interactables:** a pure helper in `core` that both `game` and `ui` use. It returns the nearest interactable in range of the player and what it offers: buy desk, buy Clod at an empty desk, upgrade a Clod's tier, upgrade the office, view the TV.
+  - The Maestro's desk, with a computer: it shows the tokens and is where the office is upgraded (replaces a separate upgrade spot). It is solid like other desks.
+- **Interactables:** a pure helper in `core` that both `game` and `ui` use. It returns the nearest interactable in range of the player and what it offers: buy desk, buy Clod at an empty desk, upgrade a Clod's tier, view the TV, use the Maestro's desk (tokens and office upgrade).
 - **Progress:** `StageId` for stages 1–5 with milestones from `GAME_DESIGN.md` section 5. Keep completion per stage.
 - **Actions:**
   - `interact` (nearest, from the E key).
@@ -142,13 +142,15 @@ D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel 
 - **Health bars:** above trolls.
 - **Tooltips:** above Clods and trolls, but not the player. A Clod shows its name, tier and state; a troll shows its variant name.
 - **TV:** a sprite with a small progress-bar preview on its screen.
+- **Maestro's desk:** a desk with a computer whose screen shows the token count.
 - **Desks:** empty desk spots are drawn as outlines. Office level visuals.
 - **Highlight:** the nearest interactable is highlighted.
 
 ### D6: In-world UI (`ui`)
-- **Remove:** the Buy-a-Clod HUD button. Keep the token counter in the HUD.
+- **Remove:** the Buy-a-Clod HUD button and the HUD token counter. Tokens live on the Maestro's computer screen.
 - **Prompts:** when the player is near an interactable, a prompt sits above it with the action and price, for example "Upgrade to Plus (40)", "Buy Clod (20)", "Buy desk", "Upgrade office". It is clickable and also shows the E key hint. It uses the `WorldToScreen` port.
 - **TV panel:** near the TV, an expanded panel shows all stages, the current stage's completion and its milestones.
+- **Maestro's desk panel:** near the Maestro's desk, a panel shows the tokens and the office upgrade (price, or what is needed to unlock it).
 - **Old progress bar:** move the top-left progress bar into the TV, or keep it as a small HUD bar. Decide in D6 and note it.
 
 ### D7: Input (`input`)

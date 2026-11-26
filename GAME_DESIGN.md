@@ -189,7 +189,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - At a Clod: upgrade its subscription.
   - At an empty desk: buy a Clod.
   - At an empty desk spot: buy a desk.
-  - At the office upgrade spot: upgrade the office.
+  - At the Maestro's desk: see the tokens and upgrade the office.
 - **Subscription tiers per Clod:** Free → Plus → Pro → Ultra. Each tier gives faster work, slower motivation drain, fewer rate limits and a bigger whip payout.
 - **Stages and office levels:**
   - All five stages from section 5 are in.
@@ -197,6 +197,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with more desk spots.
   - Desks are bought one by one within the current level.
   - Work needed and prices grow exponentially, so to progress well the player must invest in more Clods and better subscriptions.
+- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD.
 - **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13. Open questions
