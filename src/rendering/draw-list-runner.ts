@@ -71,6 +71,18 @@ export function runDrawList(
           command.color,
         )
         break
+      case 'wedge': {
+        const center = worldToScreen(camera, command.center)
+        surface.fillWedge(
+          center.x,
+          center.y,
+          command.radius * camera.scale,
+          command.startAngle,
+          command.endAngle,
+          command.color,
+        )
+        break
+      }
       case 'sprite':
         drawSprite(surface, camera, command)
         break

@@ -34,24 +34,36 @@ describe('createRenderer', () => {
   it('clears, then draws through the surface', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    createRenderer(surface).render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    createRenderer(surface, { interactionRange: 48 }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
     expect(surface.calls[0]?.method).toBe('clear')
     expect(surface.calls.some((call) => call.method === 'fillRect')).toBe(true)
   })
 
-  it('exposes a screenToWorld that inverts the drawn camera', () => {
+  it('exposes screenToWorld and worldToScreen that invert the drawn camera', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    const renderer = createRenderer(surface)
+    const renderer = createRenderer(surface, { interactionRange: 48 })
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
-    // Visible area is 384x256 (floor plus 32 margin); 704x512 fits at scale 1 -> floor(1.83) = 1.
+    // 512 px tall: zoom 2 (round(512 / 320)).
     const { scale, offset } = renderer.camera()
-    expect(scale).toBe(1)
+    expect(scale).toBe(2)
     const world = renderer.screenToWorld({
       x: viewport.clientOrigin.x + offset.x + 40,
       y: viewport.clientOrigin.y + offset.y + 60,
     })
-    expect(world.x).toBeCloseTo(40)
-    expect(world.y).toBeCloseTo(60)
+    expect(world.x).toBeCloseTo(20)
+    expect(world.y).toBeCloseTo(30)
+    expect(renderer.worldToScreen({ x: 20, y: 30 })).toEqual({ x: offset.x + 40, y: offset.y + 60 })
+  })
+
+  it('follows the player and re-reads the office bounds', () => {
+    const surface = makeRecordingSurface({ width: 200, height: 150, clientOrigin: { x: 0, y: 0 } })
+    const renderer = createRenderer(surface, { interactionRange: 48 })
+    const state = makeState()
+    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    const before = renderer.worldToScreen({ x: 0, y: 0 })
+    const moved = { ...state, player: { ...state.player, position: { x: 200, y: 120 } } }
+    renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0 })
+    expect(renderer.worldToScreen({ x: 0, y: 0 }).x).toBeLessThan(before.x)
   })
 })

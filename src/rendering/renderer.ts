@@ -1,10 +1,11 @@
-import type { GameState, Rect, ScreenToWorld } from '../core'
-import { IDENTITY_CAMERA, createScreenToWorld, fitCamera } from './camera'
+import type { GameState, Rect, ScreenToWorld, WorldToScreen } from '../core'
+import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
 import { COLORS, LOOK } from './palette'
+import type { RenderConfig } from './render-config'
 import type { DrawingSurface } from './surface'
 
 export type RenderFrame = {
@@ -24,6 +25,8 @@ export type Renderer = {
   readonly camera: () => Camera
   /** Hand this to `input` (via `engine`) for mouse aim. Follows the last drawn camera. */
   readonly screenToWorld: ScreenToWorld
+  /** World to CSS pixels relative to the canvas, through the last drawn camera. For `ui` prompts. */
+  readonly worldToScreen: WorldToScreen
 }
 
 function visibleArea(state: GameState): Rect {
@@ -37,18 +40,24 @@ function visibleArea(state: GameState): Rect {
   }
 }
 
-export function createRenderer(surface: DrawingSurface): Renderer {
+export function createRenderer(surface: DrawingSurface, config: RenderConfig): Renderer {
   let camera: Camera = IDENTITY_CAMERA
 
   return {
     render(frame) {
       const viewport = surface.viewport()
-      camera = fitCamera(viewport, visibleArea(frame.current))
-      surface.clear(COLORS.wall)
       const state = interpolateState(frame.previous, frame.current, frame.alpha)
-      runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds))
+      camera = followCamera(
+        viewport,
+        visibleArea(frame.current),
+        state.player.position,
+        chooseZoom(viewport),
+      )
+      surface.clear(COLORS.wall)
+      runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds, config))
     },
     camera: () => camera,
+    worldToScreen: (point) => worldToScreen(camera, point),
     screenToWorld: createScreenToWorld({ camera: () => camera, viewport: surface.viewport }),
   }
 }

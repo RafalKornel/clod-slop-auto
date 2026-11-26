@@ -23,18 +23,38 @@ export function screenToWorld(camera: Camera, point: Vec2): Vec2 {
   }
 }
 
+/** Viewport height in world units that one zoom step covers: 950 px tall gives 3x, 1080 px gives 3x. */
+const WORLD_HEIGHT_PER_VIEW = 320
+
+/** A narrow window never zooms in past showing this many world units across. */
+const MIN_WORLD_WIDTH_IN_VIEW = 240
+
+/** Whole-number zoom from the viewport height, capped so the width still shows enough world. At least 1. */
+export function chooseZoom(size: { readonly width: number; readonly height: number }): number {
+  const byHeight = Math.round(size.height / WORLD_HEIGHT_PER_VIEW)
+  const byWidth = Math.floor(size.width / MIN_WORLD_WIDTH_IN_VIEW)
+  return Math.max(1, Math.min(byHeight, byWidth))
+}
+
+/** Offset on one axis: centered when the area is smaller than the view, else follows `focus` within the area. */
+function axisOffset(viewSize: number, areaStart: number, areaSize: number, focus: number, zoom: number): number {
+  if (areaSize * zoom <= viewSize) return Math.round((viewSize - areaSize * zoom) / 2 - areaStart * zoom)
+  const wanted = viewSize / 2 - focus * zoom
+  const max = -areaStart * zoom
+  const min = viewSize - (areaStart + areaSize) * zoom
+  return Math.round(Math.min(max, Math.max(min, wanted)))
+}
+
 /**
- * Fits `area` into the viewport, centered. Scales of 1 or more are rounded
- * down to whole numbers so pixel art stays crisp.
+ * Camera centered on `focus` at an integer `zoom`, never showing beyond `area`.
+ * On an axis where the area is smaller than the view, the area is centered.
  */
-export function fitCamera(viewport: Viewport, area: Rect): Camera {
-  const fit = Math.min(viewport.width / area.width, viewport.height / area.height)
-  const scale = fit >= 1 ? Math.floor(fit) : Math.max(fit, 0.01)
+export function followCamera(viewport: Viewport, area: Rect, focus: Vec2, zoom: number): Camera {
   return {
-    scale,
+    scale: zoom,
     offset: {
-      x: (viewport.width - area.width * scale) / 2 - area.x * scale,
-      y: (viewport.height - area.height * scale) / 2 - area.y * scale,
+      x: axisOffset(viewport.width, area.x, area.width, focus.x, zoom),
+      y: axisOffset(viewport.height, area.y, area.height, focus.y, zoom),
     },
   }
 }

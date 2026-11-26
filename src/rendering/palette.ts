@@ -14,7 +14,36 @@ export const COLORS = {
   barMid: '#ffcc33',
   barLow: '#ff4d4d',
   text: '#ffffff',
+  trollBarBack: '#2a0f0f',
+  trollBar: '#ff5e5e',
+  tooltipBack: 'rgba(16, 16, 24, 0.82)',
+  tooltipText: '#ffffff',
+  tooltipSubtext: '#b9c4d6',
+  tvFrame: '#14161c',
+  tvScreen: '#0e2a33',
+  tvBar: '#5ec8ff',
+  tvText: '#9ff0ff',
+  maestroDesk: '#6b4a8a',
+  maestroDeskEdge: '#43285f',
+  maestroScreen: '#0b2418',
+  maestroText: '#6dff9a',
+  spotFill: 'rgba(255, 255, 255, 0.06)',
+  spotOutline: 'rgba(255, 255, 255, 0.45)',
+  highlight: '#fff27a',
+  wallTrim: '#3d3d4d',
 } as const
+
+/** Floor colour per office level (index 0 is level 1). Higher levels get a richer floor. */
+export const LEVEL_FLOORS: readonly string[] = [
+  '#6e7a8a',
+  '#6a7d86',
+  '#667f7a',
+  '#6a7f6a',
+  '#72806a',
+]
+
+/** Sweep colour as rgb, so alpha can vary per slice. */
+export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 
 export const LOOK = {
   tile: 32,
@@ -26,8 +55,21 @@ export const LOOK = {
   barWidth: 28,
   barHeight: 4,
   barGap: 4,
+  trollBarGap: 3,
+  /** Gap from a Clod's top to the bottom of its tooltip. */
+  clodTagGap: 8,
+  clodTagGapLabelled: 21,
   labelSize: 10,
   whipWidth: 3,
   bobHeight: 1.5,
   bobHertz: 6,
+  /** Tooltips show for things this close to the player. */
+  tooltipRange: 80,
+  tooltipSize: 6,
+  tooltipPadding: 2,
+  trollBarWidth: 24,
+  trollBarHeight: 3,
+  dashLength: 4,
+  dashGap: 3,
+  outlineThickness: 1,
 } as const
