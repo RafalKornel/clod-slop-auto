@@ -59,12 +59,12 @@ Each report, about one page:
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | B1 | Fixed-timestep loop | `loop` | A4 | done | Sonnet agent |
-| B2 | Movement and collisions | `physics` | A4 | todo | |
-| B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | todo | |
-| B4 | Keyboard and mouse actions | `input` | A4 | todo | |
-| B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | todo | |
-| B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | todo | |
-| B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | todo | |
+| B2 | Movement and collisions | `physics` | A4 | in progress | Sonnet agent |
+| B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | in progress | Sonnet agent |
+| B4 | Keyboard and mouse actions | `input` | A4 | done | Sonnet agent |
+| B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | in progress | Sonnet agent |
+| B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | in progress | Sonnet agent |
+| B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | in progress | Sonnet agent |
 
 ## Phase C: integration (sequential)
 
@@ -109,3 +109,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - `step` gets the constant step length, so `engine` should build `StepInput.stepSeconds` from it. Use `render(alpha)` to interpolate drawing between the previous and current state.
   - Behaviour: the first frame after start or resume renders with zero steps. Paused time is never replayed. Frames longer than `maxFrameSeconds` are clamped, so a background tab cannot cause a burst of steps. `stop()` or `pause()` from inside `step` or `render` is safe.
   - Open: `engine` must keep the previous state itself if it wants interpolation; the loop only supplies `alpha`.
+- **B4, 2026-11-26.** Keyboard and mouse action source in `src/input/`. Reviewed, no fixes needed. `npm run check` passes.
+  - Public API (`src/input/index.ts`): `createInputState(screenToWorld)` returns an `ActionSource` (`takeActions()`) plus `keyDown`, `keyUp`, `mouseDown`, `releaseAll`. `bindInput(window, canvas, state)` attaches listeners and returns an unbind function. Binding constants are exported.
+  - Bindings (by `KeyboardEvent.code`): WASD or arrows move; `Space` whips toward the facing direction; left-click whips at the pointer; `B` buys a Clod.
+  - Behaviour: held movement is returned on every `takeActions()` call, normalised, omitted when net zero. Whip and buy fire once per press; auto-repeat is ignored; at most one `whip` per step (last aim wins). Mouse aim is converted with `screenToWorld` at click time. Window `blur` clears held keys. `preventDefault` only for bound keys.
+  - C1: create the state with the engine's `ScreenToWorld`, call `bindInput(window, canvasEl, state)` once, pass `state` to the step, call unbind on teardown. Mouse listeners are on the canvas, key listeners on the window. `ui` buttons use `ActionSink`, not keys.
+  - Open: no remapping; keys are not filtered when a text field has focus; no touch; no hold-to-auto-whip (deliberate, to avoid over-whipping). A movement tap shorter than one step produces no move.
