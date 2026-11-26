@@ -50,7 +50,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
         activity: { kind: 'working' },
       }),
     ],
-    trolls: [],
+    enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 50,
     shop: new Shop({

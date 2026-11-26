@@ -1,10 +1,10 @@
 import type { Clod } from './clod'
-import type { ClodId, TrollId } from './ids'
+import type { ClodId, EnemyId } from './ids'
+import type { Enemy } from './enemy'
 import type { Office } from './office'
 import type { Player } from './player'
 import type { PortProgress } from './progress'
 import type { Shop } from './shop'
-import type { Troll } from './troll'
 
 export type TrollSchedule = {
   readonly secondsUntilNext: number
@@ -15,7 +15,8 @@ export type GameStateData = {
   readonly office: Office
   readonly player: Player
   readonly clods: readonly Clod[]
-  readonly trolls: readonly Troll[]
+  readonly enemies: readonly Enemy[]
+  /** When the next troll is due to spawn. Only trolls are spawned on a timer for now. */
   readonly trollSchedule: TrollSchedule
   /** Whole number, never negative. */
   readonly tokens: number
@@ -34,7 +35,8 @@ export class GameState {
   readonly office: Office
   readonly player: Player
   readonly clods: readonly Clod[]
-  readonly trolls: readonly Troll[]
+  readonly enemies: readonly Enemy[]
+  /** When the next troll is due to spawn. Only trolls are spawned on a timer for now. */
   readonly trollSchedule: TrollSchedule
   /** Whole number, never negative. */
   readonly tokens: number
@@ -47,7 +49,7 @@ export class GameState {
     this.office = data.office
     this.player = data.player
     this.clods = data.clods
-    this.trolls = data.trolls
+    this.enemies = data.enemies
     this.trollSchedule = data.trollSchedule
     this.tokens = data.tokens
     this.shop = data.shop
@@ -60,14 +62,14 @@ export class GameState {
     return this.clods.find((clod) => clod.id === id) ?? null
   }
 
-  /** The troll with this id, or null if it is not in the office. */
-  trollById(id: TrollId): Troll | null {
-    return this.trolls.find((troll) => troll.id === id) ?? null
+  /** The enemy with this id, or null if it is not in the office. */
+  enemyById(id: EnemyId): Enemy | null {
+    return this.enemies.find((enemy) => enemy.id === id) ?? null
   }
 
-  /** The ids of the Clods that a troll already spams or walks to. */
+  /** The ids of the Clods that an enemy already spams or walks to. */
   claimedClodIds(): Set<ClodId> {
-    return new Set<ClodId>(this.trolls.map((troll) => troll.clodId))
+    return new Set<ClodId>(this.enemies.map((enemy) => enemy.clodId))
   }
 
   /**
@@ -94,31 +96,31 @@ export class GameState {
   }
 
   /**
-   * This state with the troll that has `troll`'s id replaced by `troll`. The other trolls are
+   * This state with the enemy that has `enemy`'s id replaced by `enemy`. The other enemies are
    * unchanged.
    */
-  withTroll(troll: Troll): GameState {
-    return this.withTrolls(
-      this.trolls.map((candidate) => (candidate.id === troll.id ? troll : candidate)),
+  withEnemy(enemy: Enemy): GameState {
+    return this.withEnemies(
+      this.enemies.map((candidate) => (candidate.id === enemy.id ? enemy : candidate)),
     )
   }
 
-  /** This state with its trolls set to `trolls`. */
-  withTrolls(trolls: readonly Troll[]): GameState {
-    return this.with({ trolls })
+  /** This state with its enemies set to `enemies`. */
+  withEnemies(enemies: readonly Enemy[]): GameState {
+    return this.with({ enemies })
   }
 
-  /** This state with `troll` added after the existing trolls. Consumes one entity number. */
-  addTroll(troll: Troll): GameState {
+  /** This state with `enemy` added after the existing enemies. Consumes one entity number. */
+  addEnemy(enemy: Enemy): GameState {
     return this.with({
-      trolls: [...this.trolls, troll],
+      enemies: [...this.enemies, enemy],
       nextEntityNumber: this.nextEntityNumber + 1,
     })
   }
 
-  /** This state without the troll `trollId`. Clods it was spamming are not released here. */
-  withoutTroll(trollId: TrollId): GameState {
-    return this.withTrolls(this.trolls.filter((troll) => troll.id !== trollId))
+  /** This state without the enemy `enemyId`. Clods it was spamming are not released here. */
+  withoutEnemy(enemyId: EnemyId): GameState {
+    return this.withEnemies(this.enemies.filter((enemy) => enemy.id !== enemyId))
   }
 
   /** This state with `price` tokens paid. The caller checks there are enough. */
@@ -166,7 +168,7 @@ export class GameState {
       office: this.office,
       player: this.player,
       clods: this.clods,
-      trolls: this.trolls,
+      enemies: this.enemies,
       trollSchedule: this.trollSchedule,
       tokens: this.tokens,
       shop: this.shop,

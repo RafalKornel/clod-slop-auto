@@ -213,14 +213,14 @@ describe('createOfficeScene', () => {
     const scene = createOfficeScene()
     let state = scene.initialState.withTrollSchedule({ secondsUntilNext: 0.01 })
     const kinds: string[] = []
-    for (let i = 0; i < 60 * 12 && !kinds.includes('troll-arrived'); i += 1) {
+    for (let i = 0; i < 60 * 12 && !kinds.includes('enemy-arrived'); i += 1) {
       const result = scene.step(state, baseInput)
       state = result.state
       kinds.push(...result.events.map((event) => event.kind))
     }
-    expect(kinds).toContain('troll-arrived')
+    expect(kinds).toContain('enemy-arrived')
     expect(state.clods[0]?.activity.kind).toBe('distracted')
-    const troll = state.trolls[0]
+    const troll = state.enemies[0]
     if (troll === undefined) throw new Error('no troll')
     const whipper = state.withPlayer(
       new Player({ ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } }),
@@ -238,10 +238,10 @@ describe('createOfficeScene', () => {
       events.push(...cracked.events.map((event) => event.kind))
       events.push(...ran.events.map((event) => event.kind))
     }
-    expect(events.filter((kind) => kind === 'troll-hit')).toHaveLength(3)
-    expect(events.filter((kind) => kind === 'troll-defeated')).toHaveLength(1)
-    expect(events.indexOf('troll-defeated')).toBe(events.lastIndexOf('troll-hit') + 1)
-    expect(current.trolls).toHaveLength(0)
+    expect(events.filter((kind) => kind === 'enemy-hit')).toHaveLength(3)
+    expect(events.filter((kind) => kind === 'enemy-defeated')).toHaveLength(1)
+    expect(events.indexOf('enemy-defeated')).toBe(events.lastIndexOf('enemy-hit') + 1)
+    expect(current.enemies).toHaveLength(0)
     // The freed Clod has motivation left, so it goes back to work, not to fleeing.
     expect(current.clods[0]?.activity).toEqual({ kind: 'working' })
   })

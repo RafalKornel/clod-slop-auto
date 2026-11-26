@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { clodTooltip, tooltipCommands, trollTooltip } from './tooltip'
+import { clodTooltip, enemyTooltip, tooltipCommands } from './tooltip'
 import { makeState } from './test-fixtures'
 
 describe('tooltips', () => {
   const state = makeState()
   const clod = state.clods[0]
-  const troll = state.trolls[0]
+  const troll = state.enemies[0]
 
   it('shows Clod name, tier and state', () => {
     if (clod === undefined) throw new Error('fixture')
@@ -14,7 +14,7 @@ describe('tooltips', () => {
 
   it('shows the troll variant name only', () => {
     if (troll === undefined) throw new Error('fixture')
-    expect(trollTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: '' })
+    expect(enemyTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: '' })
   })
 
   it('draws a box ending at the anchor with one text per line', () => {

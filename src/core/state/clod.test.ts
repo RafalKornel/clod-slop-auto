@@ -28,7 +28,7 @@ describe('Clod', () => {
   describe('isWorking', () => {
     it('is true only for a working Clod', () => {
       expect(clodDoing({ kind: 'working' }).isWorking).toBe(true)
-      expect(clodDoing({ kind: 'distracted', trollId: 'troll-1' }).isWorking).toBe(false)
+      expect(clodDoing({ kind: 'distracted', enemyId: 'enemy-1' }).isWorking).toBe(false)
       expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).isWorking).toBe(false)
     })
   })
@@ -49,7 +49,7 @@ describe('Clod', () => {
 
     it('is false at work, distracted or rate-limited', () => {
       expect(clodDoing({ kind: 'working' }).isOffSeat).toBe(false)
-      expect(clodDoing({ kind: 'distracted', trollId: 'troll-1' }).isOffSeat).toBe(false)
+      expect(clodDoing({ kind: 'distracted', enemyId: 'enemy-1' }).isOffSeat).toBe(false)
       expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).isOffSeat).toBe(false)
     })
   })
@@ -60,7 +60,7 @@ describe('Clod', () => {
     })
 
     it('is the seat for distracted and rate-limited Clods', () => {
-      expect(clodDoing({ kind: 'distracted', trollId: 'troll-1' }).positionAt(seat)).toEqual(seat)
+      expect(clodDoing({ kind: 'distracted', enemyId: 'enemy-1' }).positionAt(seat)).toEqual(seat)
       expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).positionAt(seat)).toEqual(seat)
     })
 
@@ -98,7 +98,7 @@ describe('Clod', () => {
 
   describe('backToWork', () => {
     it('sets a Clod working again and keeps its motivation', () => {
-      const resting = clodDoing({ kind: 'distracted', trollId: 'troll-1' })
+      const resting = clodDoing({ kind: 'distracted', enemyId: 'enemy-1' })
       const working = resting.backToWork()
       expect(working.activity).toEqual({ kind: 'working' })
       expect(working.motivation).toBe(0.5)
@@ -136,7 +136,7 @@ describe('Clod', () => {
     it('leaves a Clod that is not fleeing unchanged', () => {
       const returning = clodDoing({ kind: 'returning', position: { x: 90, y: 70 } })
       expect(returning.startWalkingBack()).toBe(returning)
-      const distracted = clodDoing({ kind: 'distracted', trollId: 'troll-1' })
+      const distracted = clodDoing({ kind: 'distracted', enemyId: 'enemy-1' })
       expect(distracted.startWalkingBack()).toBe(distracted)
     })
   })
@@ -173,8 +173,8 @@ describe('Clod', () => {
 
   describe('distractedBy', () => {
     it('distracts the Clod with the given troll', () => {
-      const distracted = new Clod(data).distractedBy('troll-7')
-      expect(distracted.activity).toEqual({ kind: 'distracted', trollId: 'troll-7' })
+      const distracted = new Clod(data).distractedBy('enemy-7')
+      expect(distracted.activity).toEqual({ kind: 'distracted', enemyId: 'enemy-7' })
       expect(distracted.motivation).toBe(0.5)
     })
   })
@@ -183,7 +183,7 @@ describe('Clod', () => {
     const clod = new Clod(data)
     clod.backToWork()
     clod.startFleeing(seat)
-    clod.distractedBy('troll-1')
+    clod.distractedBy('enemy-1')
     expect(clod.activity).toEqual({ kind: 'working' })
   })
 })

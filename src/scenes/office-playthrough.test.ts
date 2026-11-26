@@ -36,7 +36,7 @@ function startRun(): Run {
     expect(Number.isInteger(state.tokens)).toBe(true)
     const ids = [
       ...state.clods.map((clod) => clod.id),
-      ...state.trolls.map((troll) => troll.id),
+      ...state.enemies.map((troll) => troll.id),
       ...state.office.desks.map((desk) => desk.id),
       ...state.office.deskSpots.map((spot) => spot.id),
     ]
@@ -48,7 +48,7 @@ function startRun(): Run {
       point.y >= bounds.y &&
       point.y <= bounds.y + bounds.height
     expect(inside(state.player.position)).toBe(true)
-    for (const troll of state.trolls) expect(inside(troll.position)).toBe(true)
+    for (const troll of state.enemies) expect(inside(troll.position)).toBe(true)
     for (const clod of state.clods) {
       expect(state.office.desks.some((desk) => desk.id === clod.deskId)).toBe(true)
       expect(clod.motivation).toBeGreaterThanOrEqual(0)
@@ -103,9 +103,9 @@ function earn(run: Run, desk: Desk, tokens: number): void {
 
 /** Walks up to any troll and whips it until none is left. */
 function defeatTrolls(run: Run): void {
-  for (let guard = 0; run.state().trolls.length > 0; guard++) {
-    if (guard > 60 * 60) throw new Error('trolls were not defeated')
-    const [troll] = run.state().trolls
+  for (let guard = 0; run.state().enemies.length > 0; guard++) {
+    if (guard > 60 * 60) throw new Error('enemies were not defeated')
+    const [troll] = run.state().enemies
     if (troll === undefined) return
     run.teleport({ x: troll.position.x - 20, y: troll.position.y })
     run.step(guard % WHIP_EVERY_STEPS === 0 ? [whipAt(troll.position)] : [])
@@ -137,16 +137,16 @@ describe('scripted office playthrough', () => {
     expect(run.state().clods[0]?.tier).toBe('plus')
 
     // Idle until a troll shows up, then beat it.
-    for (let i = 0; run.state().trolls.length === 0; i++) {
+    for (let i = 0; run.state().enemies.length === 0; i++) {
       if (i > 60 * 120) throw new Error('no troll arrived')
       run.step([])
     }
     defeatTrolls(run)
-    expect(run.events().some((event) => event.kind === 'troll-defeated')).toBe(true)
+    expect(run.events().some((event) => event.kind === 'enemy-defeated')).toBe(true)
 
-    // A few more minutes of whipping, handling trolls as they come.
+    // A few more minutes of whipping, handling enemies as they come.
     for (let i = 0; i < 60 * 120; i++) {
-      if (run.state().trolls.length > 0) defeatTrolls(run)
+      if (run.state().enemies.length > 0) defeatTrolls(run)
       run.teleport(below(desk1))
       run.step(i % WHIP_EVERY_STEPS === 0 ? [whipAt(desk1.seat)] : [])
     }

@@ -22,7 +22,7 @@ describe('motivation rule', () => {
   })
 
   it('drains a distracted Clod faster and sends it fleeing at zero', () => {
-    const distracted = { kind: 'distracted', trollId: 'troll-1' } as const
+    const distracted = { kind: 'distracted', enemyId: 'enemy-1' } as const
     const state = makeState({ clods: [makeClod({ activity: distracted })] })
     const drained = rule(state, makeInput({ stepSeconds: 1 }))
     expect(drained.state.clods[0]?.motivation).toBeCloseTo(0.84)

@@ -10,12 +10,12 @@ describe('interpolateState', () => {
   const previous = makeState()
   const current = previous
     .withPlayer(new Player({ ...previous.player, position: { x: 120, y: 140 } }))
-    .withTrolls(previous.trolls.map((troll) => troll.movedTo({ x: 220, y: 100 })))
+    .withEnemies(previous.enemies.map((troll) => troll.movedTo({ x: 220, y: 100 })))
 
   it('blends player and troll positions', () => {
     const state = interpolateState(previous, current, 0.5)
     expect(state.player.position).toEqual({ x: 110, y: 130 })
-    expect(state.trolls[0]?.position).toEqual({ x: 210, y: 100 })
+    expect(state.enemies[0]?.position).toEqual({ x: 210, y: 100 })
   })
 
   it('returns the endpoints at alpha 0 and 1', () => {
@@ -24,8 +24,8 @@ describe('interpolateState', () => {
   })
 
   it('draws a new troll where it is', () => {
-    const state = interpolateState(previous.withTrolls([]), current, 0.5)
-    expect(state.trolls[0]?.position).toEqual({ x: 220, y: 100 })
+    const state = interpolateState(previous.withEnemies([]), current, 0.5)
+    expect(state.enemies[0]?.position).toEqual({ x: 220, y: 100 })
   })
 })
 
@@ -33,7 +33,7 @@ describe('createRenderer', () => {
   it('clears, then draws through the surface', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
     expect(surface.calls[0]?.method).toBe('clear')
     expect(surface.calls.some((call) => call.method === 'fillRect')).toBe(true)
   })
@@ -41,7 +41,7 @@ describe('createRenderer', () => {
   it('exposes screenToWorld and worldToScreen that invert the drawn camera', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } })
+    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } })
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
     // 512 px tall: zoom 2 (round(512 / 320)).
     const { scale, offset } = renderer.camera()
@@ -57,7 +57,7 @@ describe('createRenderer', () => {
 
   it('follows the player and re-reads the office bounds', () => {
     const surface = makeRecordingSurface({ width: 200, height: 150, clientOrigin: { x: 0, y: 0 } })
-    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } })
+    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } })
     const state = makeState()
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
     const before = renderer.worldToScreen({ x: 0, y: 0 })
@@ -73,7 +73,7 @@ describe('hitbox debug view', () => {
     const state = makeState()
     vi.stubGlobal('window', flag === undefined ? {} : { showHitboxes: flag })
     try {
-      createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } }).render({
+      createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }).render({
         previous: state,
         current: state,
         alpha: 1,

@@ -3,9 +3,9 @@ import {
   normalize,
   scale,
   subtract,
+  type Enemy,
   type GameState,
   type System,
-  type Troll,
 } from '../core'
 import { moveCircle } from './collision'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
@@ -13,33 +13,33 @@ import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
 import type { PhysicsTuning } from './tuning'
 
-function moveTroll(
-  troll: Troll,
+function moveEnemy(
+  enemy: Enemy,
   state: GameState,
   stepSeconds: number,
   tuning: PhysicsTuning,
-): Troll {
-  if (troll.activity.kind !== 'walking') return troll
-  const { target } = troll.activity
-  const remaining = distance(target, troll.position)
-  if (remaining <= tuning.arrivalDistance) return troll
-  const travel = Math.min(tuning.trollSpeed * stepSeconds, remaining)
-  const delta = scale(normalize(subtract(target, troll.position)), travel)
-  // No solids: trolls must be able to reach desks.
+): Enemy {
+  if (enemy.activity.kind !== 'walking') return enemy
+  const { target } = enemy.activity
+  const remaining = distance(target, enemy.position)
+  if (remaining <= tuning.arrivalDistance) return enemy
+  const travel = Math.min(tuning.enemySpeed * stepSeconds, remaining)
+  const delta = scale(normalize(subtract(target, enemy.position)), travel)
+  // No solids: enemies must be able to reach desks.
   const position = moveCircle(
-    troll.position,
-    troll.radius,
+    enemy.position,
+    enemy.radius,
     delta,
     state.office.bounds,
     [],
     tuning.maxSubstepRadiusFraction,
   )
-  return troll.movedTo(position)
+  return enemy.movedTo(position)
 }
 
 /**
  * Moves the player from `move` actions (blocked by walls and desks), walks
- * trolls toward their target, and moves fleeing and returning Clods. Trolls ignore desks, because
+ * enemies toward their target, and moves fleeing and returning Clods. Enemies ignore desks, because
  * they have to reach them, but stay inside the office. Writes only the fields
  * `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
@@ -62,10 +62,10 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       facingFor(intent, player.facing),
       moving ? 'walking' : 'still',
     )
-    const trolls = state.trolls.map((troll) =>
-      moveTroll(troll, state, input.stepSeconds, tuning),
+    const enemies = state.enemies.map((enemy) =>
+      moveEnemy(enemy, state, input.stepSeconds, tuning),
     )
-    const moved = state.withPlayer(nextPlayer).withTrolls(trolls)
+    const moved = state.withPlayer(nextPlayer).withEnemies(enemies)
     const clods = state.clods.map((clod) => {
       const fled = moveFleeingClod(clod, moved, input.stepSeconds, input.random, tuning)
       return walkBackClod(fled, moved, input.stepSeconds, tuning)

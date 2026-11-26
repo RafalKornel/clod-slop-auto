@@ -1,6 +1,7 @@
-import type { Clod, Troll, Vec2 } from '../core'
+import { Troll } from '../core'
+import type { Clod, Enemy, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
-import { activityName, clodName, tierName, trollName } from './names'
+import { activityName, clodName, enemyName, tierName, trollName } from './names'
 import { COLORS, LOOK } from './palette'
 import { textWidth } from './text-metrics'
 
@@ -19,6 +20,12 @@ export function clodTooltip(clod: Clod): TooltipLines {
 
 export function trollTooltip(troll: Troll): TooltipLines {
   return { title: trollName(troll.variant), subtitle: '' }
+}
+
+/** The tooltip of any enemy: troll-specific content for trolls, a plain name otherwise. */
+export function enemyTooltip(enemy: Enemy): TooltipLines {
+  if (enemy instanceof Troll) return trollTooltip(enemy)
+  return { title: enemyName(enemy), subtitle: '' }
 }
 
 /** A small label box whose bottom edge middle sits at `anchor`. */

@@ -14,8 +14,10 @@ export const COLORS = {
   barMid: '#ffcc33',
   barLow: '#ff4d4d',
   text: '#ffffff',
-  trollBarBack: '#2a0f0f',
-  trollBar: '#ff5e5e',
+  enemyBarBack: '#2a0f0f',
+  enemyBar: '#ff5e5e',
+  /** Body of an enemy kind that has no figure of its own yet. */
+  enemyPlaceholder: '#9b59b6',
   tooltipBack: 'rgba(16, 16, 24, 0.82)',
   tooltipText: '#ffffff',
   tooltipSubtext: '#b9c4d6',
@@ -48,7 +50,7 @@ export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 /** Translucent fills for the hitbox debug view (`window.showHitboxes`). */
 export const HITBOX = {
   clod: 'rgba(0, 220, 255, 0.35)',
-  troll: 'rgba(255, 60, 60, 0.35)',
+  enemy: 'rgba(255, 60, 60, 0.35)',
   whip: 'rgba(255, 0, 255, 0.3)',
   player: 'rgba(255, 255, 255, 0.35)',
 } as const
@@ -63,7 +65,7 @@ export const LOOK = {
   barWidth: 28,
   barHeight: 4,
   barGap: 4,
-  trollBarGap: 3,
+  enemyBarGap: 3,
   /** Gap from a Clod's top to the bottom of its tooltip. */
   clodTagGap: 8,
   clodTagGapLabelled: 21,
@@ -75,8 +77,8 @@ export const LOOK = {
   tooltipRange: 80,
   tooltipSize: 6,
   tooltipPadding: 2,
-  trollBarWidth: 24,
-  trollBarHeight: 3,
+  enemyBarWidth: 24,
+  enemyBarHeight: 3,
   dashLength: 4,
   dashGap: 3,
   outlineThickness: 1,

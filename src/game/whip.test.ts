@@ -160,36 +160,36 @@ describe('sweep', () => {
         makeClod({ id: 'clod-1', deskId: 'desk-1', motivation: 0.2 }),
         makeClod({ id: 'clod-2', deskId: 'desk-2', motivation: 0.6 }),
       ],
-      trolls: [makeTroll('troll-7', 115, 80), makeTroll('troll-8', 115, 300)],
+      enemies: [makeTroll('enemy-7', 115, 80), makeTroll('enemy-8', 115, 300)],
       player: playerAt(115, 130),
     })
     const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.clods[1]?.motivation).toBeCloseTo(0.8)
     expect(result.state.tokens).toBe(8 + 4)
-    expect(result.state.trolls.map((troll) => troll.health)).toEqual([2, 3])
+    expect(result.state.enemies.map((troll) => troll.health)).toEqual([2, 3])
     expect(result.events.map((event) => event.kind)).toEqual([
       'whip-cracked',
       'clod-whipped',
       'clod-whipped',
-      'troll-hit',
+      'enemy-hit',
     ])
   })
 
   it('hits a troll and its Clod together, and defeats the troll at zero', () => {
     const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
-      trolls: [makeTroll('troll-7', 100, 90, 1)],
+      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
+      enemies: [makeTroll('enemy-7', 100, 90, 1)],
     })
     const result = swingOut(state)
-    expect(result.state.trolls).toHaveLength(0)
+    expect(result.state.enemies).toHaveLength(0)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.events.map((event) => event.kind)).toEqual([
       'whip-cracked',
       'clod-whipped',
-      'troll-hit',
-      'troll-defeated',
+      'enemy-hit',
+      'enemy-defeated',
     ])
   })
 
@@ -206,27 +206,27 @@ describe('sweep', () => {
     // Starting refill 0.2 plus one level's refill step (0.05).
     expect(swingOut(upgraded).state.clods[0]?.motivation).toBeCloseTo(0.45)
 
-    const troll = makeTroll('troll-1', 100, 140 - 30, 5)
-    const stronger = makeState({ trolls: [troll], player: makePlayer({ whipLevel: 2 }) })
-    expect(swingOut(stronger).state.trolls[0]?.health).toBe(5 - (tuning.trollDamage + 2))
+    const troll = makeTroll('enemy-1', 100, 140 - 30, 5)
+    const stronger = makeState({ enemies: [troll], player: makePlayer({ whipLevel: 2 }) })
+    expect(swingOut(stronger).state.enemies[0]?.health).toBe(5 - (tuning.enemyDamage + 2))
   })
 
-  it('takes trollDamage off a troll that survives', () => {
-    const state = makeState({ clods: [], trolls: [makeTroll('troll-7', 100, 100)] })
+  it('takes enemyDamage off a troll that survives', () => {
+    const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
     const result = swingOut(state)
-    expect(result.state.trolls[0]?.health).toBe(3 - tuning.trollDamage)
+    expect(result.state.enemies[0]?.health).toBe(3 - tuning.enemyDamage)
   })
 
   it('ignores a troll out of the arc', () => {
-    const state = makeState({ clods: [], trolls: [makeTroll('troll-7', 300, 250)] })
+    const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 300, 250)] })
     const result = swingOut(state)
-    expect(result.state.trolls[0]?.health).toBe(3)
+    expect(result.state.enemies[0]?.health).toBe(3)
   })
 
   it('refills a distracted Clod without ending the distraction', () => {
     const state = makeState({
-      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
-      trolls: [makeTroll('troll-7', 300, 250)],
+      clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', enemyId: 'enemy-7' } })],
+      enemies: [makeTroll('enemy-7', 300, 250)],
     })
     const result = swingOut(state)
     expect(result.state.clods[0]?.activity.kind).toBe('distracted')

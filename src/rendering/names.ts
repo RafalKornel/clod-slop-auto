@@ -1,4 +1,5 @@
-import type { Clod, SubscriptionTier, TrollVariant } from '../core'
+import { Troll } from '../core'
+import type { Clod, Enemy, SubscriptionTier, TrollVariant } from '../core'
 
 const CLOD_PREFIX = 'clod-'
 
@@ -41,4 +42,10 @@ const TROLL_NAMES: Readonly<Record<TrollVariant, string>> = {
 
 export function trollName(variant: TrollVariant): string {
   return TROLL_NAMES[variant]
+}
+
+/** The name of any enemy. A kind without a name yet is shown as "Enemy". */
+export function enemyName(enemy: Enemy): string {
+  if (enemy instanceof Troll) return trollName(enemy.variant)
+  return 'Enemy'
 }

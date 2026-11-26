@@ -62,7 +62,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     }),
     player: makePlayer(),
     clods: [makeClod()],
-    trolls: [],
+    enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
     shop: makeShop(),

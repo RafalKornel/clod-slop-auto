@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GameState, Office, PortProgress, Player, Shop, Troll, type GameAction } from '../core'
+import { GameState, Office, PortProgress, Player, Shop, Troll, type Enemy, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -8,7 +8,7 @@ const STEP = 1 / 60
 function makeState(
   x: number,
   y: number,
-  trolls: readonly Troll[] = [],
+  enemies: readonly Enemy[] = [],
 ): GameState {
   return new GameState({
     office: new Office({
@@ -35,7 +35,7 @@ function makeState(
       whipLevel: 0,
     }),
     clods: [],
-    trolls,
+    enemies,
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
     shop: new Shop({
@@ -169,7 +169,7 @@ describe('Maestro desk', () => {
 describe('troll movement', () => {
   const makeTroll = (activity: Troll['activity']): Troll =>
     new Troll({
-      id: 'troll-1',
+      id: 'enemy-1',
       variant: 'eta-guy',
       position: { x: 300, y: 250 },
       radius: 10,
@@ -182,31 +182,31 @@ describe('troll movement', () => {
 
   it('walks toward its target', () => {
     const next = run(makeState(50, 50, [walkingTo(300, 150)]), [], 60)
-    expect(next.trolls[0]?.position.y).toBeCloseTo(
-      250 - DEFAULT_PHYSICS_TUNING.trollSpeed,
+    expect(next.enemies[0]?.position.y).toBeCloseTo(
+      250 - DEFAULT_PHYSICS_TUNING.enemySpeed,
     )
   })
 
   it('stops at the target without overshooting', () => {
     const next = run(makeState(50, 50, [walkingTo(300, 240)]), [], 10)
-    expect(next.trolls[0]?.position.y).toBeGreaterThanOrEqual(238)
-    expect(next.trolls[0]?.position.y).toBeLessThan(242)
+    expect(next.enemies[0]?.position.y).toBeGreaterThanOrEqual(238)
+    expect(next.enemies[0]?.position.y).toBeLessThan(242)
   })
 
   it('does not move a spamming troll', () => {
     const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1' })
     const next = run(makeState(50, 50, [spamming]), [], 10)
-    expect(next.trolls[0]?.position).toEqual({ x: 300, y: 250 })
+    expect(next.enemies[0]?.position).toEqual({ x: 300, y: 250 })
   })
 
   it('leaves the activity to the game module', () => {
     const next = run(makeState(50, 50, [walkingTo(300, 240)]), [], 10)
-    expect(next.trolls[0]?.activity.kind).toBe('walking')
+    expect(next.enemies[0]?.activity.kind).toBe('walking')
   })
 
   it('can walk through a desk to reach it', () => {
     const troll = walkingTo(132, 116).movedTo({ x: 132, y: 60 })
     const next = run(makeState(300, 250, [troll]), [], 120)
-    expect(next.trolls[0]?.position.y).toBeGreaterThan(113)
+    expect(next.enemies[0]?.position.y).toBeGreaterThan(113)
   })
 })

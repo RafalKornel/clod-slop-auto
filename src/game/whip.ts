@@ -9,7 +9,7 @@ import { unchanged } from './step-result'
 import { planSwing } from './whip-aim'
 import { whipStats } from './whip-stats'
 import type { WhipStats } from './whip-stats'
-import { damageTroll } from './trolls'
+import { damageEnemy } from './enemies'
 import type { GameTuning } from './tuning'
 
 /**
@@ -23,9 +23,9 @@ type SweptRange = { readonly from: number; readonly to: number }
 const BEFORE_START = -1
 
 /**
- * Hits every Clod and troll in the sector that the leading edge reaches within
- * `swept`: Clods first, then trolls, in state order. `stats` are the whip's
- * current upgrade stats (refill per Clod hit, damage per troll hit).
+ * Hits every Clod and enemy in the sector that the leading edge reaches within
+ * `swept`: Clods first, then enemies, in state order. `stats` are the whip's
+ * current upgrade stats (refill per Clod hit, damage per enemy hit).
  */
 function sweep(
   state: GameState,
@@ -54,9 +54,9 @@ function sweep(
     return hit.clod
   })
   current = current.withClods(clods).earn(tokens)
-  for (const troll of state.trolls) {
-    if (!reachedBox(troll.position, fullTuning.troll.hitBox)) continue
-    const damaged = damageTroll(current, troll.id, stats.trollDamage)
+  for (const enemy of state.enemies) {
+    if (!reachedBox(enemy.position, fullTuning.enemies[enemy.kind].hitBox)) continue
+    const damaged = damageEnemy(current, enemy.id, stats.enemyDamage)
     current = damaged.state
     events.push(...damaged.events)
   }

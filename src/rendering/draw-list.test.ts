@@ -4,7 +4,7 @@ import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import { makeState } from './test-fixtures'
 
-const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, troll: { width: 36, height: 36 } } }
+const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }
 const build = (state: GameState, time: number): readonly DrawCommand[] =>
   buildDrawList(state, time, CONFIG, { showHitboxes: false })
 
@@ -99,15 +99,15 @@ describe('buildDrawList', () => {
     expect(bars).toEqual([14])
   })
 
-  it('marks spamming trolls', () => {
+  it('marks spamming enemies', () => {
     const base = makeState()
-    const state = base.withTrolls(base.trolls.map((troll) => troll.startSpamming('clod-1')))
+    const state = base.withEnemies(base.enemies.map((troll) => troll.startSpamming('clod-1')))
     expect(texts(build(state, 0))).toContain('@#!?')
   })
 
   it('draws a troll health bar from health over max', () => {
     const base = makeState()
-    const state = base.withTrolls(base.trolls.map((troll) => troll.damaged(2)))
+    const state = base.withEnemies(base.enemies.map((troll) => troll.damaged(2)))
     const widths = build(state, 0).flatMap((c) =>
       c.kind === 'rect' && c.color === '#ff5e5e' ? [c.bounds.width] : [],
     )

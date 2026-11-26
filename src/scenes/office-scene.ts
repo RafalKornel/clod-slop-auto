@@ -30,7 +30,7 @@ export function createOfficeScene(): Scene {
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
-      troll: DEFAULT_GAME_TUNING.troll.hitBox,
+      enemy: { troll: DEFAULT_GAME_TUNING.enemies.troll.hitBox },
     },
   }
   return {

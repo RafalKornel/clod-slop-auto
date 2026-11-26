@@ -53,7 +53,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       whipLevel: 0,
     }),
     clods,
-    trolls: [],
+    enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
     shop: new Shop({

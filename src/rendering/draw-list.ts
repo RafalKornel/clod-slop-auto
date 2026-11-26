@@ -1,6 +1,6 @@
 import type { SpriteId } from '../assets'
 import { distance } from '../core'
-import type { Clod, Desk, Direction, GameState, Player, Rect, Troll, Vec2 } from '../core'
+import type { Clod, Desk, Direction, GameState, Player, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { highlightCommands } from './highlight'
@@ -10,23 +10,11 @@ import { floorCommands } from './office-commands'
 import { COLORS, LOOK } from './palette'
 import type { DebugView, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
-import { clodTooltip, tooltipCommands, trollTooltip } from './tooltip'
-import { trollHealthBar } from './troll-bar'
+import { bodySize, centeredRect, labelCommands, shadow } from './figure'
+import type { Figure } from './figure'
+import { enemyFigure } from './enemy-figure'
+import { clodTooltip, tooltipCommands } from './tooltip'
 import { tvCommands } from './tv'
-
-/** An entity drawn with a sprite, plus the overlays that must sit above every sprite. */
-type Figure = {
-  /** Bottom of the body in world y, used for depth order. */
-  readonly sortY: number
-  readonly body: readonly DrawCommand[]
-  readonly overlay: readonly DrawCommand[]
-  /** Name tag; drawn above everything, and only for entities near the player. */
-  readonly tooltip: readonly DrawCommand[]
-}
-
-function centeredRect(center: Vec2, width: number, height: number): Rect {
-  return { x: center.x - width / 2, y: center.y - height / 2, width, height }
-}
 
 function bob(timeSeconds: number, phase: number): number {
   return Math.sin((timeSeconds * LOOK.bobHertz + phase) * Math.PI) * LOOK.bobHeight
@@ -110,11 +98,6 @@ function clodLabel(clod: Clod): string {
   }
 }
 
-function labelCommands(text: string, above: Vec2): readonly DrawCommand[] {
-  if (text === '') return []
-  return [{ kind: 'text', text, position: above, size: LOOK.labelSize, color: COLORS.text }]
-}
-
 function clodFigure(clod: Clod, position: Vec2, timeSeconds: number, near: boolean): Figure {
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x, y: position.y + lift }
@@ -136,50 +119,6 @@ function clodFigure(clod: Clod, position: Vec2, timeSeconds: number, near: boole
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
     tooltip: near ? tooltipCommands(clodTooltip(clod), { x: position.x, y: tagBottom }) : [],
-  }
-}
-
-function bodySize(radius: number): number {
-  return radius * 2 * LOOK.bodySpriteFactor
-}
-
-function shadow(position: Vec2, radius: number): DrawCommand {
-  return {
-    kind: 'circle',
-    center: { x: position.x, y: position.y + radius * 0.6 },
-    radius: radius * 0.9,
-    color: COLORS.shadow,
-  }
-}
-
-function trollFigure(troll: Troll, near: boolean): Figure {
-  const size = bodySize(troll.radius)
-  const top = troll.position.y - size / 2
-  const spamming = troll.activity.kind === 'spamming'
-  return {
-    sortY: troll.position.y + troll.radius,
-    body: [
-      shadow(troll.position, troll.radius),
-      {
-        kind: 'sprite',
-        sprite: 'troll',
-        bounds: centeredRect(troll.position, size, size),
-        flipX: false,
-      },
-    ],
-    overlay: [
-      ...trollHealthBar(troll, { x: troll.position.x, y: top - LOOK.trollBarGap }),
-      ...labelCommands(spamming ? '@#!?' : '', {
-        x: troll.position.x,
-        y: top - LOOK.trollBarGap - LOOK.labelSize,
-      }),
-    ],
-    tooltip: near
-      ? tooltipCommands(trollTooltip(troll), {
-          x: troll.position.x,
-          y: top - LOOK.trollBarGap - LOOK.labelSize * 2,
-        })
-      : [],
   }
 }
 
@@ -235,8 +174,8 @@ export function buildDrawList(
     const position = clod.positionAt(seat)
     figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position)))
   }
-  for (const troll of state.trolls) {
-    figures.push(trollFigure(troll, isNear(state, troll.position)))
+  for (const enemy of state.enemies) {
+    figures.push(enemyFigure(enemy, isNear(state, enemy.position)))
   }
   figures.push(playerFigure(state.player, timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)

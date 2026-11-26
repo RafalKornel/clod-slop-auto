@@ -20,7 +20,7 @@ function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
 
 function troll(position: Vec2): Troll {
   return new Troll({
-    id: 'troll-1',
+    id: 'enemy-1',
     variant: 'eta-guy',
     position,
     radius: 10,
@@ -30,7 +30,7 @@ function troll(position: Vec2): Troll {
   })
 }
 
-function makeState(clod: Clod, player: Vec2, trolls: readonly Troll[] = []): GameState {
+function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): GameState {
   return new GameState({
     office: new Office({
       level: 1,
@@ -56,7 +56,7 @@ function makeState(clod: Clod, player: Vec2, trolls: readonly Troll[] = []): Gam
       whipLevel: 0,
     }),
     clods: [clod],
-    trolls,
+    enemies,
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
     shop: new Shop({
@@ -163,7 +163,7 @@ describe('physics system with fleeing Clods', () => {
     const system = createPhysicsSystem(tuning)
     const result = system(state, { actions: [], stepSeconds: STEP, random: noRandom })
     expect(position(result.state.clods[0] ?? clod).x).toBeGreaterThan(200)
-    expect(result.state.trolls).toEqual(state.trolls)
+    expect(result.state.enemies).toEqual(state.enemies)
     expect(result.events).toEqual([])
   })
 })

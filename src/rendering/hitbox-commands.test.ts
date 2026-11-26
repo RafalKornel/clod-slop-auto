@@ -7,7 +7,7 @@ import { makeState } from './test-fixtures'
 
 const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
-  troll: { width: 36, height: 36 },
+  enemy: { troll: { width: 36, height: 36 } },
 }
 
 function withSwing(state: GameState): GameState {
@@ -34,7 +34,7 @@ describe('hitboxCommands', () => {
   it('draws each troll hit rectangle centred on its body', () => {
     const base = makeState()
     const troll = new Troll({
-      id: 'troll-1',
+      id: 'enemy-1',
       variant: 'eta-guy',
       position: { x: 50, y: 60 },
       radius: 10,
@@ -42,11 +42,11 @@ describe('hitboxCommands', () => {
       maxHealth: 3,
       activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
     })
-    const state = base.withTrolls([troll])
+    const state = base.withEnemies([troll])
     expect(hitboxCommands(state, BOXES)).toContainEqual({
       kind: 'rect',
       bounds: { x: 32, y: 42, width: 36, height: 36 },
-      color: HITBOX.troll,
+      color: HITBOX.enemy,
     })
   })
 

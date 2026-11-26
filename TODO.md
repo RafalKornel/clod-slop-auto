@@ -95,6 +95,7 @@ Note: A2 (spammable whip) is still the top priority in this list.
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | R1 | Refactor core state to classes | `core` | none | done | agent (R1) |
+| R2 | Generic enemies: base `Enemy` class, troll as a subclass | `core`, `game`, `physics`, `rendering`, `audio` | none | done | coordinator |
 
 ## Later
 
@@ -109,6 +110,16 @@ _None yet._
 ## Handoff notes
 
 Format: `ID, date, what was done, what the next agent needs to know, open issues.`
+
+- **R2, 2026-11-26.** Enemies are generic; trolls are the first kind.
+  - `core`: `Enemy` (`state/enemy.ts`) is an abstract base class. `Troll` extends it with `variant`. Transitions return the same subclass. `GameState.trolls` is now `enemies` (`enemyById`, `withEnemy`, `withEnemies`, `addEnemy`, `withoutEnemy`). `TrollId` is now `EnemyId` (`enemy-N`). Events are `enemy-arrived`, `enemy-hit`, `enemy-defeated`, `enemy-removed`, each with `enemyId` and `enemyKind`. `Clod`'s `distracted` activity uses `enemyId`. The overridable behaviour is `engagePoint`. `hitClod` is an empty placeholder (enemies do not hit Clods yet).
+  - `game`: `enemies.ts` holds the generic rules (follow, spam, distract, remove, damage). `troll-spawner.ts` holds the troll spawn timer. Body values are per kind in `tuning.enemies` (radius, hit box, health, spam and arrival distances). `troll` keeps only spawn timing. `trollDamage` is now `enemyDamage`.
+  - `physics`: walking enemies use `enemySpeed` (was `trollSpeed`).
+  - `rendering`: `enemy-figure.ts` dispatches per kind (`troll-figure.ts` for trolls, a placeholder circle otherwise). `figure.ts` holds the shared figure helpers. `enemy-bar.ts` is the health bar for any enemy. `names.ts` and `tooltip.ts` give `enemyName` and `enemyTooltip`, with troll content kept per kind.
+  - `audio`: `ENEMY_SOUNDS` maps each kind to its sounds. It is exhaustive over `EnemyKind`.
+  - Behaviour is unchanged on purpose. Tests were renamed and the event expectations gained `enemyKind`. New tests cover subclass fields surviving a change, the `engagePoint` override, and the placeholder visuals.
+  - Not done: per-kind pursuit and spawn rules beyond trolls, and a second enemy kind. The placeholder for unknown kinds is only visible when a kind has no figure of its own.
+  - Checks: `tsc -b`, oxlint, vitest (553 passing) and `vite build` all pass. Not committed.
 
 - **A1, 2026-11-26.** The interaction panel (action, info, Maestro desk, TV) is now pinned to the top-right corner (`CornerPanel.tsx`, `hud-styles.ts` `corner`), not placed over the world object. `PromptView` no longer has an `anchor`. Removed `PlacedPanel.tsx` and `placement.ts` (and its test). `Hud` no longer takes `worldToScreen`; `GameView` stops passing it.
   - Left alone: `promptAnchor` in `core` (still tested, now unused by the UI) and `worldToScreen` on the engine. Remove them in a `core` contract task if nobody needs them.

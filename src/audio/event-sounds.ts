@@ -1,5 +1,5 @@
 import { clamp } from '../core'
-import type { GameEvent, PurchaseRejection } from '../core'
+import type { EnemyKind, GameEvent, PurchaseRejection } from '../core'
 import type { SoundCue } from './sound-cue'
 import type { SoundId } from './sound-recipe'
 
@@ -36,6 +36,24 @@ function soundForRejection(reason: PurchaseRejection): SoundId {
   }
 }
 
+/** The sounds of one enemy kind's events. */
+type EnemySounds = {
+  readonly arrived: SoundId
+  readonly hit: SoundId
+  readonly defeated: SoundId
+  readonly removed: SoundId
+}
+
+/** Exhaustive over `EnemyKind`: a new enemy kind fails to compile until it has sounds. */
+const ENEMY_SOUNDS: Readonly<Record<EnemyKind, EnemySounds>> = {
+  troll: {
+    arrived: 'troll-ping',
+    hit: 'troll-hit',
+    defeated: 'troll-defeat',
+    removed: 'troll-removed',
+  },
+}
+
 function cue(id: SoundId, pitch = 1): SoundCue {
   return { id, pitch }
 }
@@ -63,14 +81,14 @@ export function cueForEvent(event: GameEvent): SoundCue {
       return cue('office-upgrade')
     case 'purchase-rejected':
       return cue(soundForRejection(event.reason))
-    case 'troll-arrived':
-      return cue('troll-ping')
-    case 'troll-hit':
-      return cue('troll-hit')
-    case 'troll-defeated':
-      return cue('troll-defeat')
-    case 'troll-removed':
-      return cue('troll-removed')
+    case 'enemy-arrived':
+      return cue(ENEMY_SOUNDS[event.enemyKind].arrived)
+    case 'enemy-hit':
+      return cue(ENEMY_SOUNDS[event.enemyKind].hit)
+    case 'enemy-defeated':
+      return cue(ENEMY_SOUNDS[event.enemyKind].defeated)
+    case 'enemy-removed':
+      return cue(ENEMY_SOUNDS[event.enemyKind].removed)
     case 'milestone-reached':
       return cue('milestone')
     case 'stage-completed':

@@ -11,11 +11,11 @@ import {
 import { moveCircle } from './collision'
 import type { PhysicsTuning } from './tuning'
 
-/** The nearest threat (the player or a troll) within `radius` of `from`, or null. */
+/** The nearest threat (the player or an enemy) within `radius` of `from`, or null. */
 function nearestThreat(from: Vec2, state: GameState, radius: number): Vec2 | null {
   let best: Vec2 | null = null
   let bestDistance = Infinity
-  const threats = [state.player.position, ...state.trolls.map((troll) => troll.position)]
+  const threats = [state.player.position, ...state.enemies.map((enemy) => enemy.position)]
   for (const threat of threats) {
     const gap = distance(from, threat)
     if (gap > 0 && gap <= radius && gap < bestDistance) {

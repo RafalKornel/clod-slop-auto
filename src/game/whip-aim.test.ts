@@ -91,14 +91,14 @@ describe('findWhipTarget precedence', () => {
     // A Clod seat 40 away; a troll 50 away, straight to the right.
     const state = makeState({
       player: makePlayer({ position: { x: 100, y: 140 } }),
-      trolls: [troll('troll-1', 150, 140)],
+      enemies: [troll('enemy-1', 150, 140)],
     })
     expect(findWhipTarget(state, tuning, range)).toEqual({ x: 150, y: 140 })
   })
 
   it('picks the nearest enemy when there are several', () => {
     const state = makeState({
-      trolls: [troll('troll-1', 100, 60), troll('troll-2', 100, 120)],
+      enemies: [troll('enemy-1', 100, 60), troll('enemy-2', 100, 120)],
     })
     expect(findWhipTarget(state, tuning, range)).toEqual({ x: 100, y: 120 })
   })
@@ -140,20 +140,20 @@ describe('findWhipTarget precedence', () => {
   it('keeps the enemy first even when a Clod has lower motivation', () => {
     const state = makeState({
       clods: [makeClod({ id: 'clod-1', deskId: 'desk-1', motivation: 0 })],
-      trolls: [troll('troll-1', 150, 140)],
+      enemies: [troll('enemy-1', 150, 140)],
     })
     expect(findWhipTarget(state, tuning, range)).toEqual({ x: 150, y: 140 })
   })
 
   it('ignores an enemy out of reach and takes a Clod instead', () => {
     const state = makeState({
-      trolls: [troll('troll-1', 100, -200)],
+      enemies: [troll('enemy-1', 100, -200)],
     })
     expect(findWhipTarget(state, tuning, range)).toEqual({ x: 100, y: 100 })
   })
 
   it('is null with nothing in reach', () => {
-    const state = makeState({ clods: [], trolls: [] })
+    const state = makeState({ clods: [], enemies: [] })
     expect(findWhipTarget(state, tuning, range)).toBeNull()
   })
 })

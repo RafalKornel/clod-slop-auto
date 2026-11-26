@@ -59,7 +59,7 @@ export function createOfficeState(): GameState {
         activity: { kind: 'working' },
       }),
     ],
-    trolls: [],
+    enemies: [],
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     tokens: 0,
     shop: new Shop({

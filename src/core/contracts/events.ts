@@ -1,5 +1,6 @@
 import type { MilestoneId } from '../milestones'
-import type { ClodId, DeskId, DeskSpotId, TrollId } from '../state/ids'
+import type { EnemyKind } from '../state/enemy'
+import type { ClodId, DeskId, DeskSpotId, EnemyId } from '../state/ids'
 import type { StageId } from '../state/progress'
 import type { SubscriptionTier } from '../state/tier'
 
@@ -43,15 +44,17 @@ export type GameEvent =
   | { readonly kind: 'office-upgraded'; readonly level: number }
   | { readonly kind: 'whip-upgraded'; readonly level: number }
   | { readonly kind: 'purchase-rejected'; readonly reason: PurchaseRejection }
-  | { readonly kind: 'troll-arrived'; readonly trollId: TrollId }
+  /** An enemy reached the Clod it was walking to and started spamming it. */
+  | { readonly kind: 'enemy-arrived'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   | {
-      readonly kind: 'troll-hit'
-      readonly trollId: TrollId
+      readonly kind: 'enemy-hit'
+      readonly enemyId: EnemyId
+      readonly enemyKind: EnemyKind
       readonly damage: number
     }
-  | { readonly kind: 'troll-defeated'; readonly trollId: TrollId }
-  /** A troll left without being defeated (for example, no Clod to spam). */
-  | { readonly kind: 'troll-removed'; readonly trollId: TrollId }
+  | { readonly kind: 'enemy-defeated'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
+  /** An enemy left without being defeated (for example, no Clod to spam). */
+  | { readonly kind: 'enemy-removed'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   | { readonly kind: 'milestone-reached'; readonly milestoneId: MilestoneId }
   | { readonly kind: 'stage-completed'; readonly stage: StageId }
   | { readonly kind: 'stage-started'; readonly stage: StageId }

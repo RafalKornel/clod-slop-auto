@@ -1,4 +1,4 @@
-import type { HitBoxSize, StageId, SubscriptionTier } from '../core'
+import type { EnemyKind, HitBoxSize, StageId, SubscriptionTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -14,6 +14,23 @@ export type TierEffects = {
   readonly rateLimitSeconds: number
   /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). */
   readonly tokenMultiplier: number
+}
+
+/** Body and pursuit values of one enemy kind. */
+export type EnemyTuning = {
+  /** Body radius of a new enemy (physics and the drawn body). */
+  readonly radius: number
+  /** Size of the enemy's whip hit rectangle, centred on its body. A little bigger than the sprite. */
+  readonly hitBox: HitBoxSize
+  /** Health of a new enemy, which is also its max health. */
+  readonly maxHealth: number
+  /** A walking enemy this close to the spot beside its Clod starts spamming. */
+  readonly arrivalDistance: number
+  /**
+   * Centre-to-centre distance an enemy keeps from the Clod it walks to: just
+   * touching its body. Enemies walk to the Clod itself, so they follow it.
+   */
+  readonly spamDistance: number
 }
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
@@ -38,25 +55,15 @@ export type GameTuning = {
     /** A distracted Clod drains this many times faster than a working one. */
     readonly distractedDrainMultiplier: number
   }
+  /** Body stats of every enemy kind. Generic enemy rules read the entry for the enemy's kind. */
+  readonly enemies: Readonly<Record<EnemyKind, EnemyTuning>>
+  /** When new trolls spawn. */
   readonly troll: {
-    /** Body radius of a new troll (physics and the drawn body). */
-    readonly radius: number
-    /** Size of a troll's whip hit rectangle, centred on its body. A little bigger than the sprite. */
-    readonly hitBox: HitBoxSize
-    /** Health of a new troll, which is also its max health. */
-    readonly maxHealth: number
     /** Seconds between spawns are drawn from this range. */
     readonly minIntervalSeconds: number
     readonly maxIntervalSeconds: number
-    /** No new troll spawns while this many are in the office. */
+    /** No new troll spawns while this many trolls are in the office. */
     readonly maxSimultaneous: number
-    /** A walking troll this close to the spot beside its Clod starts spamming. */
-    readonly arrivalDistance: number
-    /**
-     * Centre-to-centre distance a troll keeps from the Clod it walks to: just
-     * touching its body. Trolls walk to the Clod itself, so they follow it.
-     */
-    readonly spamDistance: number
   }
   readonly whip: {
     /** How far from the player the whip reaches. */
@@ -71,8 +78,8 @@ export type GameTuning = {
     readonly maxTokens: number
     /** Every hit that is not ignored or rate-limiting pays at least this. */
     readonly minTokensPerHit: number
-    /** Health a troll loses per hit, with the starting whip (level 0). */
-    readonly trollDamage: number
+    /** Health an enemy loses per hit, with the starting whip (level 0). */
+    readonly enemyDamage: number
     /** Whip upgrades, bought at the Maestro's desk. Each level adds the steps below. */
     readonly upgrade: {
       /** Highest whip level. */
@@ -85,7 +92,7 @@ export type GameTuning = {
       readonly rangeStep: number
       /** Extra motivation a hit on a Clod refills per level (added to the tier's refill). */
       readonly refillStep: number
-      /** Extra health a hit takes off a troll per level. */
+      /** Extra health a hit takes off an enemy per level. */
       readonly damageStep: number
     }
   }
@@ -161,15 +168,19 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     returnArrivalDistance: 2,
     distractedDrainMultiplier: 2,
   },
+  enemies: {
+    troll: {
+      radius: 10,
+      maxHealth: 3,
+      arrivalDistance: 3,
+      spamDistance: 20,
+      hitBox: { width: 36, height: 36 },
+    },
+  },
   troll: {
-    radius: 10,
-    maxHealth: 3,
     minIntervalSeconds: 25,
     maxIntervalSeconds: 45,
     maxSimultaneous: 2,
-    arrivalDistance: 3,
-    spamDistance: 20,
-    hitBox: { width: 36, height: 36 },
   },
   whip: {
     range: 56,
@@ -178,7 +189,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     swingSeconds: 0.35,
     maxTokens: 10,
     minTokensPerHit: 1,
-    trollDamage: 1,
+    enemyDamage: 1,
     upgrade: {
       maxLevel: 4,
       firstPrice: 40,

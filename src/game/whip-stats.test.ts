@@ -9,7 +9,7 @@ describe('whipStats', () => {
     expect(whipStats(whip, 0)).toEqual({
       range: whip.range,
       refillBonus: 0,
-      trollDamage: whip.trollDamage,
+      enemyDamage: whip.enemyDamage,
     })
   })
 
@@ -17,7 +17,7 @@ describe('whipStats', () => {
     const level2 = whipStats(whip, 2)
     expect(level2.range).toBe(whip.range + 2 * whip.upgrade.rangeStep)
     expect(level2.refillBonus).toBeCloseTo(2 * whip.upgrade.refillStep)
-    expect(level2.trollDamage).toBe(whip.trollDamage + 2 * whip.upgrade.damageStep)
+    expect(level2.enemyDamage).toBe(whip.enemyDamage + 2 * whip.upgrade.damageStep)
   })
 
   it('stops at the maximum level', () => {

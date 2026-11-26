@@ -10,7 +10,7 @@ const RADIUS = 10
 const STEP = 5
 const { range } = DEFAULT_GAME_TUNING.interaction
 const whipRange = DEFAULT_GAME_TUNING.whip.range
-const trollTuning = DEFAULT_GAME_TUNING.troll
+const trollTuning = DEFAULT_GAME_TUNING.enemies.troll
 
 function deskId(number: number): DeskId {
   return `desk-${number}`

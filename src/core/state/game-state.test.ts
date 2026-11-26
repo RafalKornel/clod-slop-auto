@@ -22,7 +22,7 @@ const clod2 = new Clod({
   activity: { kind: 'working' },
 })
 
-function makeTroll(id: 'troll-1' | 'troll-2', clodId: 'clod-1' | 'clod-2'): Troll {
+function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Troll {
   return new Troll({
     id,
     variant: 'eta-guy',
@@ -57,7 +57,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       whipLevel: 0,
     }),
     clods: [clod1, clod2],
-    trolls: [],
+    enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 10,
     shop: new Shop({
@@ -82,14 +82,14 @@ describe('GameState lookups', () => {
   })
 
   it('finds a troll by id, or null when it is not in the office', () => {
-    const troll = makeTroll('troll-1', 'clod-1')
-    const state = makeState({ trolls: [troll] })
-    expect(state.trollById('troll-1')).toBe(troll)
-    expect(state.trollById('troll-2')).toBeNull()
+    const troll = makeTroll('enemy-1', 'clod-1')
+    const state = makeState({ enemies: [troll] })
+    expect(state.enemyById('enemy-1')).toBe(troll)
+    expect(state.enemyById('enemy-2')).toBeNull()
   })
 
-  it('lists the Clods that trolls already spam or walk to', () => {
-    const state = makeState({ trolls: [makeTroll('troll-1', 'clod-2')] })
+  it('lists the Clods that enemies already spam or walk to', () => {
+    const state = makeState({ enemies: [makeTroll('enemy-1', 'clod-2')] })
     expect(state.claimedClodIds()).toEqual(new Set(['clod-2']))
     expect(makeState().claimedClodIds().size).toBe(0)
   })
@@ -135,29 +135,29 @@ describe('GameState Clod changes', () => {
 })
 
 describe('GameState troll changes', () => {
-  const troll1 = makeTroll('troll-1', 'clod-1')
-  const troll2 = makeTroll('troll-2', 'clod-2')
+  const troll1 = makeTroll('enemy-1', 'clod-1')
+  const troll2 = makeTroll('enemy-2', 'clod-2')
 
   it('replaces the troll with the same id and keeps the others', () => {
     const hurt = troll1.damaged(1)
-    const next = makeState({ trolls: [troll1, troll2] }).withTroll(hurt)
-    expect(next.trolls).toEqual([hurt, troll2])
+    const next = makeState({ enemies: [troll1, troll2] }).withEnemy(hurt)
+    expect(next.enemies).toEqual([hurt, troll2])
   })
 
-  it('sets all the trolls', () => {
-    expect(makeState({ trolls: [troll1] }).withTrolls([troll2]).trolls).toEqual([troll2])
+  it('sets all the enemies', () => {
+    expect(makeState({ enemies: [troll1] }).withEnemies([troll2]).enemies).toEqual([troll2])
   })
 
   it('adds a troll after the others and consumes one entity number', () => {
-    const next = makeState({ trolls: [troll1] }).addTroll(troll2)
-    expect(next.trolls).toEqual([troll1, troll2])
+    const next = makeState({ enemies: [troll1] }).addEnemy(troll2)
+    expect(next.enemies).toEqual([troll1, troll2])
     expect(next.nextEntityNumber).toBe(4)
   })
 
   it('removes a troll and leaves its Clod as it is', () => {
-    const state = makeState({ trolls: [troll1, troll2] })
-    const next = state.withoutTroll('troll-1')
-    expect(next.trolls).toEqual([troll2])
+    const state = makeState({ enemies: [troll1, troll2] })
+    const next = state.withoutEnemy('enemy-1')
+    expect(next.enemies).toEqual([troll2])
     expect(next.clods).toBe(state.clods)
   })
 })
@@ -227,8 +227,8 @@ describe('GameState immutability', () => {
       state.consumeEntityNumbers(1),
       state.withClods([]),
       state.addClod(clod1),
-      state.withTrolls([]),
-      state.withoutTroll('troll-1'),
+      state.withEnemies([]),
+      state.withoutEnemy('enemy-1'),
       state.withTrollSchedule({ secondsUntilNext: 1 }),
     ]
     for (const next of changes) {
@@ -238,7 +238,7 @@ describe('GameState immutability', () => {
     expect(state.tokens).toBe(10)
     expect(state.clods).toEqual([clod1, clod2])
     expect(state.nextEntityNumber).toBe(3)
-    expect(state.trolls).toEqual([])
+    expect(state.enemies).toEqual([])
     expect(state.trollSchedule).toEqual({ secondsUntilNext: 30 })
   })
 })

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Troll, type TrollData } from './troll'
 
 const data: TrollData = {
-  id: 'troll-1',
+  id: 'enemy-1',
   variant: 'eta-guy',
   position: { x: 50, y: 60 },
   radius: 10,

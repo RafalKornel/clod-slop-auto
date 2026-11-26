@@ -36,9 +36,9 @@ export function makeState(): GameState {
         activity: { kind: 'working' },
       }),
     ],
-    trolls: [
+    enemies: [
       new Troll({
-        id: 'troll-1',
+        id: 'enemy-1',
         variant: 'eta-guy',
         position: { x: 200, y: 100 },
         radius: 12,

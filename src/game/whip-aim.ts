@@ -46,18 +46,17 @@ function nearestInReach(
 }
 
 /**
- * The whip's auto-target: the nearest troll in reach, or if there is none, the
+ * The whip's auto-target: the nearest enemy in reach, or if there is none, the
  * Clod in reach with the lowest motivation (the nearest among equals). Enemies
  * always come before Clods, even when a Clod is closer. Null if nothing is in reach.
  */
 export function findWhipTarget(state: GameState, tuning: GameTuning, range: number): Vec2 | null {
   const origin = state.player.position
-  const trollSize = tuning.troll.hitBox
-  const trolls: Candidate[] = state.trolls.map((troll) => ({
-    center: troll.position,
-    halfSize: largerSide(trollSize) / 2,
+  const enemies: Candidate[] = state.enemies.map((enemy) => ({
+    center: enemy.position,
+    halfSize: largerSide(tuning.enemies[enemy.kind].hitBox) / 2,
   }))
-  const enemy = nearestInReach(trolls, origin, range)
+  const enemy = nearestInReach(enemies, origin, range)
   if (enemy !== null) return enemy
   const clodSize = largerSide(tuning.whip.clodHitBox) / 2
   const positions: ClodCandidate[] = []

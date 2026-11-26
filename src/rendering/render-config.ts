@@ -1,4 +1,4 @@
-import type { HitBoxSize } from '../core'
+import type { EnemyKind, HitBoxSize } from '../core'
 
 /** Values the renderer needs from outside (`game` tuning is passed in by `engine`). */
 export type RenderConfig = {
@@ -8,14 +8,14 @@ export type RenderConfig = {
   readonly hitBoxes: HitBoxes
 }
 
-/** Whip hit rectangles of the entities that have one: a Clod (on its seat) and a troll (on its body). */
+/** Whip hit rectangles of the entities that have one: a Clod (on its seat) and each enemy kind (on its body). */
 export type HitBoxes = {
   readonly clod: HitBoxSize
-  readonly troll: HitBoxSize
+  readonly enemy: Readonly<Record<EnemyKind, HitBoxSize>>
 }
 
 /** Debug overlays, decided per frame by the renderer (see `hitbox-flag.ts`). */
 export type DebugView = {
-  /** Draw the hit rectangles of Clods and trolls, the player's body and the swing's sector. */
+  /** Draw the hit rectangles of Clods and enemies, the player's body and the swing's sector. */
   readonly showHitboxes: boolean
 }
