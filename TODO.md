@@ -88,7 +88,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | in progress | Sonnet agent |
 | D7 | Interact key and sweep aim | `input` | D1 | in progress | Sonnet agent |
 | D8 | Sounds for new events | `audio` | D1 | in progress | Sonnet agent |
-| D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
+| D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | in progress | Sonnet agent |
 
 Run sequentially D1 → D9 (user decision).
 
@@ -373,3 +373,18 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - **Text fields:** while typing in an input, textarea, select or contenteditable, key presses are ignored and not `preventDefault`ed. Key releases and blur always go through.
   - **Buffering:** none in `input`. A click during a swing is dropped by `game`; added to D9 as a game-side buffer.
   - **Open:** bound keys with Ctrl/Meta/Alt are still `preventDefault`ed, so for example Ctrl+D is swallowed. Same as B4.
+- **D8, 2026-11-26.** Sounds in `src/audio/`: `sound-cue.ts`, `pitch-shift.ts`, and new recipes. Reviewed:
+  - pitch ceiling set to 10 tokens;
+  - rejection mapping made exhaustive;
+  - non-finite pitch guarded;
+  - smack and troll-hit levels lowered.
+
+  `npm run check` passes (394 tests). Not checked by ear.
+  - **Mapping:**
+    - `whip-cracked` → `whip-swish` (quiet, 0.12 s cooldown).
+    - `clod-whipped` → `clod-smack` (0.08 s cooldown). Pitch is 1 + 0.5·clamp(tokens/10).
+    - `troll-hit` → thud and squeak. `troll-defeated` → pop and poof.
+    - `clod-purchased` → arpeggio. `desk-purchased` → clunk and ching. `clod-upgraded` → rising arpeggio. `office-upgraded` → fanfare. `stage-started` → jingle.
+    - `purchase-rejected` → buzzer for not enough tokens, a double tick for other reasons.
+  - **Burst rule:** in one `handleEvents` call each sound plays at most once, at the highest pitch. One sweep hitting several Clods plays one smack.
+  - **Open:** levels and timbres are tuned in code only.
