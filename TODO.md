@@ -80,7 +80,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| D1 | Contracts for phase D | `core` | C2 | todo | |
+| D1 | Contracts for phase D | `core` | C2 | in progress | Sonnet agent |
 | D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | todo | |
 | D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | todo | |
 | D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | todo | |
@@ -90,7 +90,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D8 | Sounds for new events | `audio` | D1 | todo | |
 | D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
 
-D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel with them once D1 is done.
+Run sequentially D1 → D9 (user decision).
 
 ### D1: Contracts for phase D (`core`)
 - **Whip:** the swing becomes an arc sweep: aim angle, arc width, range, swing progress. Drop the single `target` point.
