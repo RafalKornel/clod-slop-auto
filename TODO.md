@@ -64,7 +64,7 @@ Each report, about one page:
 | B4 | Keyboard and mouse actions | `input` | A4 | done | Sonnet agent |
 | B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | in progress | Sonnet agent |
 | B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | in progress | Sonnet agent |
-| B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | in progress | Sonnet agent |
+| B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | done | Sonnet agent |
 
 ## Phase C: integration (sequential)
 
@@ -115,3 +115,8 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Behaviour: held movement is returned on every `takeActions()` call, normalised, omitted when net zero. Whip and buy fire once per press; auto-repeat is ignored; at most one `whip` per step (last aim wins). Mouse aim is converted with `screenToWorld` at click time. Window `blur` clears held keys. `preventDefault` only for bound keys.
   - C1: create the state with the engine's `ScreenToWorld`, call `bindInput(window, canvasEl, state)` once, pass `state` to the step, call unbind on teardown. Mouse listeners are on the canvas, key listeners on the window. `ui` buttons use `ActionSink`, not keys.
   - Open: no remapping; keys are not filtered when a text field has focus; no touch; no hold-to-auto-whip (deliberate, to avoid over-whipping). A movement tap shorter than one step produces no move.
+- **B7, 2026-11-26.** HUD in `src/ui/`. Reviewed (fixed "1 tokens" pluralisation). `npm run check` passes.
+  - Public API (`src/ui/index.ts`): `<Hud reader={StateReader} dispatch={ActionSink} />`, plus pure `deriveHud(state)` and `deriveBuyClodStatus(state)` with types `HudModel`, `ProgressView`, `ShopView`, `BuyClodStatus`.
+  - Behaviour: top-left progress bar with stage label, percent, milestone ticks and "Next: <milestone>". Top-right token counter and "Buy a Clod (N tokens)" button, price from `state.shop.clodPrice`. A click dispatches `{ kind: 'buy-clod' }`. The button looks disabled (`aria-disabled`) when there is no free desk (`clods.length >= desks.length`) or not enough tokens, but stays clickable so `game` can emit `purchase-rejected`.
+  - C1: mount `Hud` in a `position: relative` container over the canvas (the overlay is `pointer-events: none` except its panels). `StateReader.getState` must return a stable reference until the state changes and `subscribe` must fire on each change (`useSyncExternalStore`). `engine` queues `dispatch` actions for the next step.
+  - Open: clickable-blocked vs truly disabled button. The free-desk rule duplicates what `game` enforces; keep them in sync. Clod motivation bars and alerts are not part of B7. Placeholder styling (system monospace, inline styles).
