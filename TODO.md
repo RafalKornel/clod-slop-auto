@@ -96,6 +96,21 @@ Recorded only, not started. Do not spawn until the user asks. Decisions and open
 
 Note: A2 (spammable whip) is still the top priority in this list.
 
+## Phase G: Clod tiers (2026-11-27)
+
+Recorded only, not started. Do not spawn until the user asks.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| G1 | Clod tiers: visually differentiate each tier, and unlock them by stage progress | `game`, `rendering`, `ui` | none | todo (needs design) | |
+
+### G1: Clod tiers tied to progress
+- Each tier looks different on the Clod (placeholder art: a colour, badge or outline per tier is enough). The tooltip and prompt already show the tier name.
+- Tier order is Free → Plus → Pro → Ultra. The request calls the third tier "Max", but `GAME_DESIGN.md` section 13a and the code (`SubscriptionTier` `'pro'`) say "Pro". Confirm the name before renaming anything.
+- Unlock by progress: stage 1 offers only Free. Each later stage unlocks the next tier (stage 2 Plus, stage 3 Pro, stage 4 Ultra). This mapping is a guess; confirm it and whether a tier unlocks at the start of its stage or when it completes.
+- Upgrade offers (`game/shop.ts`, `core/tiers.ts`) must stop at the highest unlocked tier. Show the locked tier as not yet available, not as maxed.
+- Tuning and prices stay in `game/tuning.ts` (C3).
+
 ## Refactor
 
 | ID | Task | Module | Depends on | Status | Owner |
