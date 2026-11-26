@@ -80,8 +80,8 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| D1 | Contracts for phase D | `core` | C2 | in progress | Sonnet agent |
-| D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | todo | |
+| D1 | Contracts for phase D | `core` | C2 | done | Sonnet agent |
+| D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | in progress | Sonnet agent |
 | D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | todo | |
 | D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | todo | |
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | todo | |
@@ -256,3 +256,23 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Tuning (`DEFAULT_GAME_TUNING.troll`): first troll at 20 s (scene), then every 25–45 s (random), cap 2, one troll per Clod, radius 10, arrival distance 3 (must stay ≥ physics' 2), desk gap 6. Distracted Clods drain ×2 (0.16/s).
   - Behaviour: spawns at `office.entrance` and walks to a spot just below an unclaimed Clod's desk (y=148 in the C1 layout). On arrival it spams the nearest free Clod (`troll-arrived`), or is removed if there is none. Spammed working Clods become `distracted`: no progress, double drain, `slacking` at 0 (fixes the B3 stuck case). A whip within 28 of a troll removes it (`troll-removed`) and takes priority over Clods; the Clod goes back to working. Whipping a distracted Clod restores motivation and pays tokens but it stays distracted. Orphaned trolls and Clods are cleaned up.
   - Open: over-whipping a distracted Clod replaces `distracted` with `rate-limited`, and the troll re-distracts it after the cooldown. A walking troll's target Clod is inferred from its target position (a `clodId` on `walking` would need a `core` change). Trolls pass through desks and the player. No HUD alert for trolls.
+- **D1, 2026-11-26.** Phase D contracts in `src/core/`, with minimal stubs elsewhere. Reviewed (no fixes needed). `npm run check` passes (198 tests).
+  - **Whip:** `ready | swinging{ aimAngle, arcWidth, range, progress }`. Angle in radians, 0 points right, positive turns down. Progress runs 0..1. There is no record of what a swing already hit, so hits apply on the step the swing starts unless D2 adds a field.
+  - **Troll:** `variant` (`eta-guy | old-gpu-guy | fake-download-guy`), `health`, `maxHealth`. `walking` now carries `clodId`.
+  - **Clod:** `tier: SubscriptionTier` (`free | plus | pro | ultra`). `core/tiers.ts` has `TIER_ORDER` and `nextTier`. No `Clod.name` and no variant display names yet; D5/D6 derive them, or add a small `core` helper if both need it.
+  - **Office:** `level`, `desks`, `deskSpots` (`{ id: 'spot-N', bounds, seat }`), `tv { bounds }` (not solid), `maestroDesk { bounds }` (solid in physics). Buying a spot replaces it with a `Desk` with the same bounds and seat.
+  - **Shop:** `clodPrice`, `deskPrice`, `tierUpgradePrices` per upgradable tier, `officeUpgrade: locked | available{ price } | max-level`, `unlockedOfficeLevel`. `game` keeps the last two consistent.
+  - **Progress:** five `StageId`s, `PortProgress = { stage, completion, completedStages }`, 20 milestones. `core/stages.ts` has `STAGE_ORDER`, `STAGE_NAMES`, `nextStage`, `stageStatus`.
+  - **Interactables:** in `core/interactables.ts`, `listInteractables`, `nearestInteractable(state, range)` (inclusive, from player centre to nearest point of bounds), `offerFor` (an action, or `view tv`, which `game` ignores) and `promptAnchor`.
+  - **Actions:** `move | whip | interact | buy-desk{spotId} | buy-clod{deskId} | upgrade-clod{clodId} | upgrade-office`.
+  - **Events:** `whip-cracked{aimAngle}`, `troll-hit`, `troll-defeated`, `desk-purchased`, `clod-upgraded`, `office-upgraded`, `stage-started`. `troll-removed` is kept for a troll that leaves undefeated. `PurchaseRejection` gains `out-of-range`, `desk-occupied`, `unknown-*`, `tier-maxed`, `office-upgrade-locked`, `office-max-level`.
+  - **Port:** `WorldToScreen` (world → CSS px relative to the canvas, live camera).
+  - Stubs left for D2–D9 are marked `// D2:` … `// D8:`. Highlights:
+    - Whip still point-hit and removes trolls at once.
+    - Shop only handles `buy-clod` without a range check.
+    - Progress does not start the next stage and may re-emit `stage-completed`.
+    - Layout is still single-level (TV at the top, Maestro's desk bottom-left).
+    - Rendering draws the whip as a line.
+    - HUD Buy button buys at the first free desk.
+    - `KeyE` sends `interact` (B removed).
+    - New events map to existing sounds.
