@@ -83,6 +83,12 @@ describe('deriveHud', () => {
     expect(hud.shop.buyLabel).toBe('Buy a Clod (12 tokens)')
   })
 
+  it('uses the singular for one token', () => {
+    const hud = deriveHud(makeState({ tokens: 1, price: 1 }))
+    expect(hud.tokensLabel).toBe('1 token')
+    expect(hud.shop.buyLabel).toBe('Buy a Clod (1 token)')
+  })
+
   it('rounds progress to whole percent', () => {
     const hud = deriveHud(makeState({ completion: 0.376 }))
     expect(hud.progress.percent).toBe(38)

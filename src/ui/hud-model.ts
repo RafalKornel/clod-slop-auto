@@ -38,6 +38,10 @@ export type HudModel = {
   readonly shop: ShopView
 }
 
+function tokenText(count: number): string {
+  return count === 1 ? '1 token' : `${count} tokens`
+}
+
 function toPercent(fraction: number): number {
   return Math.round(clamp(fraction, 0, 1) * 100)
 }
@@ -74,11 +78,11 @@ export function deriveHud(state: GameState): HudModel {
   const price = state.shop.clodPrice
   return {
     tokens: state.tokens,
-    tokensLabel: `${state.tokens} tokens`,
+    tokensLabel: tokenText(state.tokens),
     progress: deriveProgress(state),
     shop: {
       price,
-      buyLabel: `Buy a Clod (${price} tokens)`,
+      buyLabel: `Buy a Clod (${tokenText(price)})`,
       status: deriveBuyClodStatus(state),
     },
   }
