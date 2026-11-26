@@ -14,7 +14,6 @@ export const COLORS = {
   barMid: '#ffcc33',
   barLow: '#ff4d4d',
   text: '#ffffff',
-  troll: '#9dff9d',
 } as const
 
 export const LOOK = {
