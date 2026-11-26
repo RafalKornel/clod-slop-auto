@@ -21,6 +21,14 @@ describe('motivation rule', () => {
     expect(again.events).toEqual([])
   })
 
+  it('walks a Clod that froze off its seat back to the seat when the cooldown ends', () => {
+    const frozen = { kind: 'rate-limited' as const, remainingSeconds: 0.5, position: { x: 150, y: 60 } }
+    const state = makeState({ clods: [makeClod({ motivation: 0.2, activity: frozen })] })
+    const after = rule(state, makeInput({ stepSeconds: 0.5 })).state.clods[0]
+    expect(after?.activity).toEqual({ kind: 'returning', position: { x: 150, y: 60 } })
+    expect(after?.motivation).toBe(0.5)
+  })
+
   it('puts a returning Clod back to work once it reaches its seat', () => {
     const seat = { x: 100, y: 100 }
     const arrived = makeState({
@@ -44,12 +52,13 @@ describe('motivation rule', () => {
 
   it('counts a rate limit down, then resumes work at recovered motivation', () => {
     const state = makeState({
-      clods: [makeClod({ activity: { kind: 'rate-limited', remainingSeconds: 1 } })],
+      clods: [makeClod({ activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })],
     })
     const mid = rule(state, makeInput({ stepSeconds: 0.5 }))
     expect(mid.state.clods[0]?.activity).toEqual({
       kind: 'rate-limited',
       remainingSeconds: 0.5,
+      position: null,
     })
     expect(mid.state.clods[0]?.motivation).toBe(1)
     const done = rule(mid.state, makeInput({ stepSeconds: 0.5 }))

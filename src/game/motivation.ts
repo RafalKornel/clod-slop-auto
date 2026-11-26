@@ -28,7 +28,7 @@ function advanceClod(
       const remainingSeconds = activity.remainingSeconds - seconds
       if (remainingSeconds <= 0) {
         return {
-          clod: clod.withMotivation(tuning.motivation.recoveredMotivation).backToWork(),
+          clod: clod.withMotivation(tuning.motivation.recoveredMotivation).endRateLimit(),
           events: [],
         }
       }

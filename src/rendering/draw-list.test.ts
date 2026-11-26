@@ -50,7 +50,7 @@ describe('buildDrawList', () => {
           deskId: 'desk-1',
           tier: 'free',
           motivation: 0,
-          activity: { kind: 'rate-limited', remainingSeconds: 2.2 },
+          activity: { kind: 'rate-limited', remainingSeconds: 2.2, position: null },
         }),
       ],
     })

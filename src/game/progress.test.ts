@@ -23,7 +23,7 @@ describe('progress rule', () => {
         makeClod({
           id: 'clod-2',
           deskId: 'desk-2',
-          activity: { kind: 'rate-limited', remainingSeconds: 1 },
+          activity: { kind: 'rate-limited', remainingSeconds: 1, position: null },
         }),
       ],
     })

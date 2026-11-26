@@ -28,13 +28,13 @@ describe('Clod', () => {
   describe('isWorking', () => {
     it('is true only for a working Clod', () => {
       expect(clodDoing({ kind: 'working' }).isWorking).toBe(true)
-      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).isWorking).toBe(false)
+      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1, position: null }).isWorking).toBe(false)
     })
   })
 
   describe('isRateLimited', () => {
     it('is true only for a rate-limited Clod', () => {
-      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).isRateLimited).toBe(true)
+      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1, position: null }).isRateLimited).toBe(true)
       expect(clodDoing({ kind: 'working' }).isRateLimited).toBe(false)
     })
   })
@@ -48,7 +48,7 @@ describe('Clod', () => {
 
     it('is false at work or rate-limited', () => {
       expect(clodDoing({ kind: 'working' }).isOffSeat).toBe(false)
-      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).isOffSeat).toBe(false)
+      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1, position: null }).isOffSeat).toBe(false)
     })
   })
 
@@ -58,7 +58,7 @@ describe('Clod', () => {
     })
 
     it('is the seat for a rate-limited Clod', () => {
-      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1 }).positionAt(seat)).toEqual(seat)
+      expect(clodDoing({ kind: 'rate-limited', remainingSeconds: 1, position: null }).positionAt(seat)).toEqual(seat)
     })
 
     it('is the Clod\'s own position while walking back to its seat', () => {
@@ -95,7 +95,7 @@ describe('Clod', () => {
 
   describe('backToWork', () => {
     it('sets a Clod working again and keeps its motivation', () => {
-      const resting = clodDoing({ kind: 'rate-limited', remainingSeconds: 1 })
+      const resting = clodDoing({ kind: 'rate-limited', remainingSeconds: 1, position: null })
       const working = resting.backToWork()
       expect(working.activity).toEqual({ kind: 'working' })
       expect(working.motivation).toBe(0.5)
@@ -105,8 +105,35 @@ describe('Clod', () => {
   describe('rateLimitedFor', () => {
     it('rate-limits the Clod for the given seconds', () => {
       const limited = new Clod(data).rateLimitedFor(3)
-      expect(limited.activity).toEqual({ kind: 'rate-limited', remainingSeconds: 3 })
+      expect(limited.activity).toEqual({ kind: 'rate-limited', remainingSeconds: 3, position: null })
       expect(limited.motivation).toBe(0.5)
+    })
+
+    it('freezes a walking-back Clod where it is', () => {
+      const position = { x: 90, y: 70 }
+      const frozen = clodDoing({ kind: 'returning', position }).rateLimitedFor(3)
+      expect(frozen.activity).toEqual({ kind: 'rate-limited', remainingSeconds: 3, position })
+      expect(frozen.positionAt(seat)).toEqual(position)
+      expect(frozen.isOffSeat).toBe(true)
+    })
+
+    it('keeps the frozen position while the cooldown counts down', () => {
+      const position = { x: 90, y: 70 }
+      const frozen = clodDoing({ kind: 'rate-limited', remainingSeconds: 3, position }).rateLimitedFor(2)
+      expect(frozen.activity).toEqual({ kind: 'rate-limited', remainingSeconds: 2, position })
+    })
+  })
+
+  describe('endRateLimit', () => {
+    it('sends a Clod that froze at its seat back to work', () => {
+      const clod = clodDoing({ kind: 'rate-limited', remainingSeconds: 0, position: null })
+      expect(clod.endRateLimit().activity).toEqual({ kind: 'working' })
+    })
+
+    it('walks a Clod that froze off its seat back to the seat', () => {
+      const position = { x: 90, y: 70 }
+      const clod = clodDoing({ kind: 'rate-limited', remainingSeconds: 0, position })
+      expect(clod.endRateLimit().activity).toEqual({ kind: 'returning', position })
     })
   })
 

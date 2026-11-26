@@ -9,7 +9,7 @@ describe('names', () => {
 
   it('names tiers, states and troll variants', () => {
     expect(tierName('ultra')).toBe('Ultra')
-    expect(activityName({ kind: 'rate-limited', remainingSeconds: 1 })).toBe('rate-limited')
+    expect(activityName({ kind: 'rate-limited', remainingSeconds: 1, position: null })).toBe('rate-limited')
     expect(activityName({ kind: 'working' })).toBe('working')
     expect(trollName('eta-guy')).toBe('ETA?? guy')
     expect(trollName('old-gpu-guy')).toBe('Old GPU guy')

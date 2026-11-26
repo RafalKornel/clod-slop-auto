@@ -51,14 +51,25 @@ describe('hitClod', () => {
       expect(result.clod.activity).toEqual({
         kind: 'rate-limited',
         remainingSeconds: free.rateLimitSeconds,
+      position: null,
       })
       expect(result.tokens).toBe(0)
       expect(result.events).toEqual([{ kind: 'clod-rate-limited', clodId: 'clod-1' }])
     }
   })
 
+  it('freezes a walking-back Clod where it is when a hit rate-limits it', () => {
+    const returning = { kind: 'returning' as const, position: { x: 150, y: 60 } }
+    const result = hitClod(makeClod({ motivation: 1, activity: returning }), tuning, free)
+    expect(result.clod.activity).toEqual({
+      kind: 'rate-limited',
+      remainingSeconds: free.rateLimitSeconds,
+      position: { x: 150, y: 60 },
+    })
+  })
+
   it('ignores a rate-limited Clod', () => {
-    const clod = makeClod({ motivation: 0.1, activity: { kind: 'rate-limited', remainingSeconds: 1 } })
+    const clod = makeClod({ motivation: 0.1, activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })
     expect(hitClod(clod, tuning, free)).toEqual({ clod, events: [], tokens: 0 })
   })
 
@@ -113,6 +124,7 @@ describe('tier effects on a hit', () => {
     expect(hitClod(full, tuning, tiers.ultra).clod.activity).toEqual({
       kind: 'rate-limited',
       remainingSeconds: tiers.ultra.rateLimitSeconds,
+      position: null,
     })
     expect(tiers.ultra.rateLimitSeconds).toBeLessThan(tiers.free.rateLimitSeconds)
   })

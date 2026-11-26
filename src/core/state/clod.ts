@@ -22,7 +22,16 @@ export type ClodActivity =
    * hittable while it walks. It works again on arrival.
    */
   | { readonly kind: 'returning'; readonly position: Vec2 }
-  | { readonly kind: 'rate-limited'; readonly remainingSeconds: number }
+  /**
+   * Cooling down after a rate limit. `position` is where the Clod froze: null when it
+   * is at its seat, or the spot it was at when a hit rate-limited it while walking back.
+   * It stays there until the cooldown ends.
+   */
+  | {
+      readonly kind: 'rate-limited'
+      readonly remainingSeconds: number
+      readonly position: Vec2 | null
+    }
 
 /** The data of a Clod. Build a `Clod` from it with `new Clod(data)`. */
 export type ClodData = {
@@ -64,17 +73,20 @@ export class Clod {
     return this.activity.kind === 'rate-limited'
   }
 
-  /** True while the Clod is away from its seat: fleeing, or walking back to it. */
+  /** True while the Clod is away from its seat: fleeing, walking back, or frozen away from its seat. */
   get isOffSeat(): boolean {
-    return this.activity.kind === 'fleeing' || this.activity.kind === 'returning'
+    const { activity } = this
+    if (activity.kind === 'rate-limited') return activity.position !== null
+    return activity.kind === 'fleeing' || activity.kind === 'returning'
   }
 
   /**
-   * Where the Clod is: its own position while fleeing or walking back, otherwise
-   * the given seat.
+   * Where the Clod is: its own position while fleeing, walking back or frozen away
+   * from its seat, otherwise the given seat.
    */
   positionAt(seat: Vec2): Vec2 {
     const { activity } = this
+    if (activity.kind === 'rate-limited') return activity.position ?? seat
     return activity.kind === 'fleeing' || activity.kind === 'returning' ? activity.position : seat
   }
 
@@ -93,9 +105,31 @@ export class Clod {
     return this.with({ activity: { kind: 'working' } })
   }
 
-  /** This Clod rate-limited for `seconds` more. Also used to count the cooldown down. */
+  /**
+   * This Clod rate-limited for `seconds` more. It freezes where it is: a fleeing or
+   * walking-back Clod keeps its position, and a Clod already rate-limited keeps where
+   * it froze. Also used to count the cooldown down.
+   */
   rateLimitedFor(seconds: number): Clod {
-    return this.with({ activity: { kind: 'rate-limited', remainingSeconds: seconds } })
+    const { activity } = this
+    const position =
+      activity.kind === 'fleeing' || activity.kind === 'returning'
+        ? activity.position
+        : activity.kind === 'rate-limited'
+          ? activity.position
+          : null
+    return this.with({ activity: { kind: 'rate-limited', remainingSeconds: seconds, position } })
+  }
+
+  /**
+   * The end of a rate limit: a Clod that froze away from its seat walks back to it,
+   * and one at its seat goes back to work. Motivation is unchanged.
+   */
+  endRateLimit(): Clod {
+    const { activity } = this
+    if (activity.kind !== 'rate-limited') return this
+    if (activity.position === null) return this.backToWork()
+    return this.with({ activity: { kind: 'returning', position: activity.position } })
   }
 
   /**
