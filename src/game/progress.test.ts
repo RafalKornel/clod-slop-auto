@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createProgressRule } from './progress'
-import { makeClod, makeInput, makeState } from './testing'
+import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const rule = createProgressRule(DEFAULT_GAME_TUNING)
+const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 const perSecond = DEFAULT_GAME_TUNING.progress.perWorkingClodPerSecond
 
 describe('progress rule', () => {
@@ -38,16 +38,19 @@ describe('progress rule', () => {
     expect(rule(result.state, makeInput({ stepSeconds: 1 })).events).toEqual([])
   })
 
-  it('completes the stage at 1, clamps and stops', () => {
+  it('completes the stage at 1 and starts the next (see stages.test.ts)', () => {
     const state = makeState({ progress: { stage: 'it-boots', completion: 0.999, completedStages: [] } })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
-    expect(result.state.progress.completion).toBe(1)
-    expect(result.state.progress.completedStages).toEqual(['it-boots'])
-    expect(result.events).toEqual([
-      { kind: 'milestone-reached', milestoneId: 'boot-menu' },
-      { kind: 'stage-completed', stage: 'it-boots' },
+    expect(result.state.progress).toEqual({
+      stage: 'it-runs',
+      completion: 0,
+      completedStages: ['it-boots'],
+    })
+    expect(result.events.map((event) => event.kind)).toEqual([
+      'milestone-reached',
+      'stage-completed',
+      'stage-started',
     ])
-    expect(rule(result.state, makeInput({ stepSeconds: 1 })).events).toEqual([])
   })
 
   it('reports several milestones crossed in one step', () => {

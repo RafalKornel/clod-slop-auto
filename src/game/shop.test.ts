@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { GameAction, GameState, Vec2 } from '../core'
 import { createShopRule } from './shop'
-import { makeClod, makeInput, makeShop, makeState } from './testing'
+import { makeClod, makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const tuning = DEFAULT_GAME_TUNING
-const rule = createShopRule(tuning)
+const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 
 const NEAR_SPOT = { id: 'spot-3', bounds: { x: 60, y: 176, width: 32, height: 32 }, seat: { x: 76, y: 192 } } as const
 const FAR_SPOT = { id: 'spot-4', bounds: { x: 300, y: 200, width: 32, height: 32 }, seat: { x: 316, y: 216 } } as const
@@ -160,11 +160,17 @@ describe('buy-clod', () => {
   })
 
   it('raises the price without float noise and by at least one token', () => {
-    const noisy = createShopRule({ ...tuning, shop: { ...tuning.shop, priceGrowth: 1.1 } })
+    const noisy = createShopRule(
+      { ...tuning, shop: { ...tuning.shop, priceGrowth: 1.1 } },
+      TEST_OFFICE_LEVELS,
+    )
     const state = near(20)
     const result = noisy(state, makeInput({ actions: [buy] }))
     expect(result.state.shop.clodPrice).toBe(22)
-    const flat = createShopRule({ ...tuning, shop: { ...tuning.shop, priceGrowth: 1 } })
+    const flat = createShopRule(
+      { ...tuning, shop: { ...tuning.shop, priceGrowth: 1 } },
+      TEST_OFFICE_LEVELS,
+    )
     expect(flat(near(20), makeInput({ actions: [buy] })).state.shop.clodPrice).toBe(21)
   })
 })
@@ -285,7 +291,7 @@ describe('upgrade-office', () => {
   const atMaestro = (shop = makeShop()) =>
     playerAt(stateWith({ tokens: 1000, shop }), { x: 354, y: 140 })
 
-  it('is locked until a stage is done (D4)', () => {
+  it('is locked until a stage is done', () => {
     const state = atMaestro()
     expect(act(state, upgrade)).toEqual({ state, events: rejection('office-upgrade-locked') })
   })
@@ -298,6 +304,52 @@ describe('upgrade-office', () => {
   it('rejects when out of range, first', () => {
     const state = stateWith({ tokens: 1000 })
     expect(act(state, upgrade).events).toEqual(rejection('out-of-range'))
+  })
+
+  const available = makeShop({
+    officeUpgrade: { kind: 'available', price: 150 },
+    unlockedOfficeLevel: 2,
+  })
+
+  it('rejects when there are not enough tokens', () => {
+    const state = { ...atMaestro(available), tokens: 149 }
+    expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('charges, raises the level, applies the layout and refreshes the offer', () => {
+    const state = atMaestro(available)
+    const result = act(state, upgrade)
+    expect(result.events).toEqual([{ kind: 'office-upgraded', level: 2 }])
+    expect(result.state.tokens).toBe(850)
+    expect(result.state.office.level).toBe(2)
+    expect(result.state.office.bounds.height).toBe(400)
+    expect(result.state.office.entrance).toEqual({ x: 200, y: 390 })
+    // Existing entities stay; new spots take ids from the counter.
+    expect(result.state.office.desks).toEqual(state.office.desks)
+    expect(result.state.office.deskSpots.map((s) => s.id)).toEqual([
+      'spot-3',
+      'spot-4',
+      'spot-10',
+      'spot-11',
+    ])
+    expect(result.state.nextEntityNumber).toBe(12)
+    expect(result.state.clods).toEqual(state.clods)
+    expect(result.state.office.tv).toEqual(state.office.tv)
+    expect(result.state.office.maestroDesk).toEqual(state.office.maestroDesk)
+    // Level 2 reached, level 3 not unlocked yet.
+    expect(result.state.shop.officeUpgrade).toEqual({ kind: 'locked' })
+  })
+
+  it('offers the next level when it is already unlocked, then reaches max level', () => {
+    const state = atMaestro(
+      makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
+    )
+    const second = act(state, upgrade).state
+    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 450 })
+    const third = act(second, upgrade)
+    expect(third.state.office.level).toBe(3)
+    expect(third.state.shop.officeUpgrade).toEqual({ kind: 'max-level' })
+    expect(act(third.state, upgrade).events).toEqual(rejection('office-max-level'))
   })
 })
 

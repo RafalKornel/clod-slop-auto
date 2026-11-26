@@ -1,4 +1,5 @@
 import type { Clod, DeskId, GameState, Shop, StepInput } from '../core'
+import type { OfficeLevels, SpotPlace } from './office-levels'
 
 /** Builders for tests only. */
 export function makeClod(overrides: Partial<Clod> = {}): Clod {
@@ -65,3 +66,29 @@ export function makeState(overrides: Partial<GameState> = {}): GameState {
 export function makeInput(overrides: Partial<StepInput> = {}): StepInput {
   return { actions: [], stepSeconds: 1 / 60, random: () => 0.5, ...overrides }
 }
+
+function makeSpot(centerX: number, top: number): SpotPlace {
+  return {
+    bounds: { x: centerX - 16, y: top, width: 32, height: 32 },
+    seat: { x: centerX, y: top + 16 },
+  }
+}
+
+/** Three levels matching `makeState`'s room (400x300): level 1 adds no spots. */
+export const TEST_OFFICE_LEVELS: OfficeLevels = [
+  {
+    bounds: { x: 0, y: 0, width: 400, height: 300 },
+    entrance: { x: 200, y: 290 },
+    newSpots: [],
+  },
+  {
+    bounds: { x: 0, y: 0, width: 400, height: 400 },
+    entrance: { x: 200, y: 390 },
+    newSpots: [makeSpot(100, 200), makeSpot(200, 200)],
+  },
+  {
+    bounds: { x: 0, y: 0, width: 500, height: 400 },
+    entrance: { x: 250, y: 390 },
+    newSpots: [makeSpot(400, 200)],
+  },
+]

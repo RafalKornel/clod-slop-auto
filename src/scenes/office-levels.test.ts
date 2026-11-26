@@ -1,0 +1,206 @@
+import { describe, expect, it } from 'vitest'
+import { circleOverlapsRect, closestPointInRect, distance } from '../core'
+import type { DeskId, GameState, Rect, Vec2 } from '../core'
+import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
+import { createOfficeState } from './office-layout'
+import { OFFICE_LEVELS } from './office-levels'
+
+const RADIUS = 10
+const STEP = 5
+const { range } = DEFAULT_GAME_TUNING.interaction
+const whipRange = DEFAULT_GAME_TUNING.whip.range
+const trollTuning = DEFAULT_GAME_TUNING.troll
+
+function deskId(number: number): DeskId {
+  return `desk-${number}`
+}
+
+/** The state at `level`, optionally with every spot turned into a desk. */
+function stateAt(level: number, allBought: boolean): GameState {
+  let state = createOfficeState()
+  for (let next = 2; next <= level; next += 1) {
+    const layout = OFFICE_LEVELS[next - 1]
+    if (layout === undefined) throw new Error(`no level ${next}`)
+    state = applyOfficeLevel(state, next, layout)
+  }
+  if (!allBought) return state
+  const bought = state.office.deskSpots.map((spot) => ({
+    id: deskId(Number(spot.id.replace('spot-', ''))),
+    bounds: spot.bounds,
+    seat: spot.seat,
+  }))
+  return {
+    ...state,
+    office: { ...state.office, desks: [...state.office.desks, ...bought], deskSpots: [] },
+  }
+}
+
+function inside(rect: Rect, outer: Rect): boolean {
+  return (
+    rect.x >= outer.x &&
+    rect.y >= outer.y &&
+    rect.x + rect.width <= outer.x + outer.width &&
+    rect.y + rect.height <= outer.y + outer.height
+  )
+}
+
+function apart(a: Rect, b: Rect): boolean {
+  return (
+    a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+  )
+}
+
+/** Everything the player cannot walk through (the TV is not solid). */
+function solids(state: GameState): readonly Rect[] {
+  return [
+    ...state.office.desks.map((desk) => desk.bounds),
+    ...state.office.deskSpots.map((spot) => spot.bounds),
+    state.office.maestroDesk.bounds,
+  ]
+}
+
+function circleFree(state: GameState, position: Vec2): boolean {
+  const { bounds } = state.office
+  if (
+    position.x < bounds.x + RADIUS ||
+    position.x > bounds.x + bounds.width - RADIUS ||
+    position.y < bounds.y + RADIUS ||
+    position.y > bounds.y + bounds.height - RADIUS
+  ) {
+    return false
+  }
+  return !solids(state).some((rect) => circleOverlapsRect(position, RADIUS, rect))
+}
+
+/** Grid positions the player can reach from the entrance. */
+function reachable(state: GameState): readonly Vec2[] {
+  const { bounds, entrance } = state.office
+  const columns = Math.floor((bounds.width - 2 * RADIUS) / STEP) + 1
+  const rows = Math.floor((bounds.height - 2 * RADIUS) / STEP) + 1
+  const at = (column: number, row: number): Vec2 => ({
+    x: bounds.x + RADIUS + column * STEP,
+    y: bounds.y + RADIUS + row * STEP,
+  })
+  const seen = new Set<number>()
+  const queue: [number, number][] = []
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      if (distance(at(column, row), entrance) <= STEP && circleFree(state, at(column, row))) {
+        seen.add(row * columns + column)
+        queue.push([column, row])
+      }
+    }
+  }
+  const found: Vec2[] = []
+  for (let head = 0; head < queue.length; head += 1) {
+    const cell = queue[head]
+    if (cell === undefined) continue
+    const [column, row] = cell
+    found.push(at(column, row))
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nc = column + dc
+      const nr = row + dr
+      if (nc < 0 || nr < 0 || nc >= columns || nr >= rows) continue
+      const key = nr * columns + nc
+      if (seen.has(key) || !circleFree(state, at(nc, nr))) continue
+      seen.add(key)
+      queue.push([nc, nr])
+    }
+  }
+  return found
+}
+
+function distanceToRect(point: Vec2, rect: Rect): number {
+  return distance(point, closestPointInRect(rect, point))
+}
+
+describe('office levels data', () => {
+  it('has five levels, each growing the room and adding spots', () => {
+    expect(OFFICE_LEVELS).toHaveLength(5)
+    OFFICE_LEVELS.forEach((layout, index) => {
+      expect(layout.newSpots.length).toBeGreaterThan(0)
+      const previous = OFFICE_LEVELS[index - 1]
+      if (previous !== undefined) {
+        expect(inside(previous.bounds, layout.bounds)).toBe(true)
+        expect(layout.bounds.width * layout.bounds.height).toBeGreaterThan(
+          previous.bounds.width * previous.bounds.height,
+        )
+      }
+    })
+  })
+
+  it('keeps every existing entity in place when a level is applied', () => {
+    for (let level = 2; level <= OFFICE_LEVELS.length; level += 1) {
+      const before = stateAt(level - 1, false)
+      const after = stateAt(level, false)
+      expect(after.office.desks).toEqual(before.office.desks)
+      expect(after.office.deskSpots.slice(0, before.office.deskSpots.length)).toEqual(
+        before.office.deskSpots,
+      )
+      expect(after.office.tv).toEqual(before.office.tv)
+      expect(after.office.maestroDesk).toEqual(before.office.maestroDesk)
+      expect(after.clods).toEqual(before.clods)
+      expect(after.office.level).toBe(level)
+    }
+  })
+
+  for (let level = 1; level <= 5; level += 1) {
+    for (const allBought of [false, true]) {
+      describe(`level ${level}${allBought ? ' with every spot bought' : ''}`, () => {
+        const state = stateAt(level, allBought)
+        const { office } = state
+        const places = [...office.desks, ...office.deskSpots]
+
+        it('keeps everything inside the room and apart', () => {
+          const rects = [...places.map((p) => p.bounds), office.tv.bounds, office.maestroDesk.bounds]
+          for (const [index, rect] of rects.entries()) {
+            expect(inside(rect, office.bounds)).toBe(true)
+            for (const other of rects.slice(index + 1)) expect(apart(rect, other)).toBe(true)
+          }
+          for (const place of places) {
+            expect(distanceToRect(place.seat, place.bounds)).toBe(0)
+          }
+        })
+
+        it('has unique ids and a fresh entity counter', () => {
+          const ids = [...places.map((p) => p.id), ...state.clods.map((c) => c.id)]
+          expect(new Set(ids).size).toBe(ids.length)
+          const numbers = ids.map((id) => Number(id.replace(/^\D+/, '')))
+          expect(state.nextEntityNumber).toBeGreaterThan(Math.max(...numbers))
+        })
+
+        it('has a free entrance on the room', () => {
+          expect(circleFree(state, office.entrance)).toBe(true)
+          expect(circleOverlapsRect(office.entrance, RADIUS, office.tv.bounds)).toBe(false)
+        })
+
+        it('lets the player reach every desk and spot to interact and to whip', () => {
+          const cells = reachable(state)
+          expect(cells.length).toBeGreaterThan(0)
+          for (const place of places) {
+            expect(cells.some((cell) => distanceToRect(cell, place.bounds) <= range)).toBe(true)
+            expect(cells.some((cell) => distance(cell, place.seat) <= whipRange)).toBe(true)
+          }
+          expect(cells.some((cell) => distanceToRect(cell, office.maestroDesk.bounds) <= range)).toBe(
+            true,
+          )
+          expect(cells.some((cell) => distanceToRect(cell, office.tv.bounds) <= range)).toBe(true)
+        })
+
+        it('puts troll targets inside the room, clear of desks, and reachable', () => {
+          const cells = reachable(state)
+          for (const desk of office.desks) {
+            const target = {
+              x: desk.seat.x,
+              y: desk.bounds.y + desk.bounds.height + trollTuning.radius + trollTuning.deskGap,
+            }
+            expect(inside({ x: target.x - 10, y: target.y - 10, width: 20, height: 20 }, office.bounds)).toBe(true)
+            expect(circleFree(state, target)).toBe(true)
+            expect(circleOverlapsRect(target, trollTuning.radius, office.tv.bounds)).toBe(false)
+            expect(cells.some((cell) => distance(cell, target) <= whipRange)).toBe(true)
+          }
+        })
+      })
+    }
+  }
+})
