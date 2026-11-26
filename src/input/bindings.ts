@@ -15,8 +15,8 @@ export const MOVE_BINDINGS: Readonly<Record<string, Vec2>> = {
 /** Whips toward the facing direction. */
 export const WHIP_FACING_KEYS: readonly string[] = ['Space']
 
-/** Buys a Clod. */
-export const BUY_CLOD_KEYS: readonly string[] = ['KeyB']
+/** Interacts with the nearest interactable. */
+export const INTERACT_KEYS: readonly string[] = ['KeyE']
 
 /** Mouse button that whips toward the pointer (0 is the primary button). */
 export const WHIP_MOUSE_BUTTON = 0
@@ -24,6 +24,6 @@ export const WHIP_MOUSE_BUTTON = 0
 /** Codes the browser should not handle itself (page scroll, button activation). */
 export function isBoundKey(code: string): boolean {
   return (
-    code in MOVE_BINDINGS || WHIP_FACING_KEYS.includes(code) || BUY_CLOD_KEYS.includes(code)
+    code in MOVE_BINDINGS || WHIP_FACING_KEYS.includes(code) || INTERACT_KEYS.includes(code)
   )
 }

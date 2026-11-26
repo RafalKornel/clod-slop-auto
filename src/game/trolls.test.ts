@@ -14,17 +14,23 @@ const SPOT = { x: 100, y: 128 }
 function walkingTroll(position = SPOT, id: Troll['id'] = 'troll-7'): Troll {
   return {
     id,
+    variant: 'eta-guy',
     position,
     radius: 10,
-    activity: { kind: 'walking', target: SPOT },
+    health: 3,
+    maxHealth: 3,
+    activity: { kind: 'walking', target: SPOT, clodId: 'clod-1' },
   }
 }
 
 function spammingTroll(clodId: ClodId): Troll {
   return {
     id: 'troll-7',
+    variant: 'eta-guy',
     position: SPOT,
     radius: 10,
+    health: 3,
+    maxHealth: 3,
     activity: { kind: 'spamming', clodId },
   }
 }
@@ -43,9 +49,12 @@ describe('troll schedule', () => {
     expect(result.state.trolls).toEqual([
       {
         id: 'troll-2',
+        variant: 'eta-guy',
         position: state.office.entrance,
         radius: tuning.radius,
-        activity: { kind: 'walking', target: SPOT },
+        health: tuning.health,
+        maxHealth: tuning.health,
+        activity: { kind: 'walking', target: SPOT, clodId: 'clod-1' },
       },
     ])
     expect(result.state.nextEntityNumber).toBe(3)

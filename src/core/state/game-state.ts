@@ -2,12 +2,8 @@ import type { Clod } from './clod'
 import type { Office } from './office'
 import type { Player } from './player'
 import type { PortProgress } from './progress'
+import type { Shop } from './shop'
 import type { Troll } from './troll'
-
-export type Shop = {
-  /** Current price of one more Clod, in tokens. */
-  readonly clodPrice: number
-}
 
 export type TrollSchedule = {
   readonly secondsUntilNext: number

@@ -65,7 +65,7 @@ describe('createOfficeState', () => {
 describe('chainSystems', () => {
   it('runs systems in order and collects events', () => {
     const order: string[] = []
-    const event: GameEvent = { kind: 'purchase-rejected', reason: 'no-free-desk' }
+    const event: GameEvent = { kind: 'purchase-rejected', reason: 'desk-occupied' }
     const make =
       (name: string, tokens: number, events: readonly GameEvent[]): System =>
       (state) => {
@@ -114,7 +114,7 @@ describe('createOfficeScene', () => {
   it('buys a Clod once the player has enough tokens', () => {
     const scene = createOfficeScene()
     const rich: GameState = { ...scene.initialState, tokens: 20 }
-    const result = scene.step(rich, { ...baseInput, actions: [{ kind: 'buy-clod' }] })
+    const result = scene.step(rich, { ...baseInput, actions: [{ kind: 'buy-clod', deskId: 'desk-2' }] })
     expect(result.state.clods).toHaveLength(2)
     expect(result.state.tokens).toBe(0)
   })

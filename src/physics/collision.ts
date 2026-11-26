@@ -77,7 +77,7 @@ export function moveCircle(
   return result
 }
 
-/** Solid rectangles of an office (the desks). */
+/** Solid rectangles of an office (desks and the Maestro's desk). */
 export function officeSolids(office: Office): readonly Rect[] {
-  return office.desks.map((desk) => desk.bounds)
+  return [...office.desks.map((desk) => desk.bounds), office.maestroDesk.bounds]
 }

@@ -1,13 +1,11 @@
-import { STAGE_MILESTONES, clamp, nextMilestone } from '../core'
-import type { GameState, StageId } from '../core'
-
-const STAGE_NAMES: Readonly<Record<StageId, string>> = {
-  'it-boots': 'It boots',
-}
-
-const STAGE_NUMBERS: Readonly<Record<StageId, number>> = {
-  'it-boots': 1,
-}
+import {
+  STAGE_MILESTONES,
+  STAGE_NAMES,
+  STAGE_ORDER,
+  clamp,
+  nextMilestone,
+} from '../core'
+import type { DeskId, GameState } from '../core'
 
 export type BuyClodStatus =
   | { readonly kind: 'available' }
@@ -29,6 +27,8 @@ export type ShopView = {
   readonly price: number
   readonly buyLabel: string
   readonly status: BuyClodStatus
+  /** The desk a click buys at: the first without a Clod. D6 removes this button. */
+  readonly targetDeskId: DeskId | null
 }
 
 export type HudModel = {
@@ -46,8 +46,13 @@ function toPercent(fraction: number): number {
   return Math.round(clamp(fraction, 0, 1) * 100)
 }
 
+function firstFreeDeskId(state: GameState): DeskId | null {
+  const taken = new Set(state.clods.map((clod) => clod.deskId))
+  return state.office.desks.find((desk) => !taken.has(desk.id))?.id ?? null
+}
+
 export function deriveBuyClodStatus(state: GameState): BuyClodStatus {
-  if (state.clods.length >= state.office.desks.length) {
+  if (firstFreeDeskId(state) === null) {
     return { kind: 'no-free-desk' }
   }
   if (state.tokens < state.shop.clodPrice) {
@@ -64,7 +69,7 @@ function deriveProgress(state: GameState): ProgressView {
   const percent = toPercent(completion)
   const next = nextMilestone(stage, completion)
   return {
-    stageLabel: `Stage ${STAGE_NUMBERS[stage]}: ${STAGE_NAMES[stage]}`,
+    stageLabel: `Stage ${STAGE_ORDER.indexOf(stage) + 1}: ${STAGE_NAMES[stage]}`,
     percent,
     percentLabel: `${percent}%`,
     milestoneLabel:
@@ -84,6 +89,7 @@ export function deriveHud(state: GameState): HudModel {
       price,
       buyLabel: `Buy a Clod (${tokenText(price)})`,
       status: deriveBuyClodStatus(state),
+      targetDeskId: firstFreeDeskId(state),
     },
   }
 }

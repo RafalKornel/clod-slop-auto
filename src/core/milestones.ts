@@ -1,10 +1,31 @@
 import type { StageId } from './state/progress'
 
 export type MilestoneId =
+  // Stage 1: it boots
   | 'recompile-runtime'
   | 'black-screen'
   | 'first-crash-log'
   | 'boot-menu'
+  // Stage 2: it runs
+  | 'load-scene'
+  | 'player-model'
+  | 'physics-simulation'
+  | 'game-loop'
+  // Stage 3: it renders
+  | 'translate-shaders'
+  | 'textures'
+  | 'lighting'
+  | 'fix-visual-glitches'
+  // Stage 4: it performs
+  | 'fps-15'
+  | 'fps-30'
+  | 'fps-60'
+  | 'kill-stutter'
+  // Stage 5: master race
+  | 'resolution-4k'
+  | 'fps-120'
+  | 'ray-tracing'
+  | 'dlss-ish'
 
 export type Milestone = {
   readonly id: MilestoneId
@@ -21,6 +42,38 @@ export const STAGE_MILESTONES: Readonly<Record<StageId, readonly Milestone[]>> =
       { id: 'black-screen', label: 'Black screen', reachedAt: 0.5 },
       { id: 'first-crash-log', label: 'First crash log', reachedAt: 0.75 },
       { id: 'boot-menu', label: 'Boot menu', reachedAt: 1 },
+    ],
+    'it-runs': [
+      { id: 'load-scene', label: 'Load a scene', reachedAt: 0.25 },
+      { id: 'player-model', label: 'Player model', reachedAt: 0.5 },
+      {
+        id: 'physics-simulation',
+        label: 'Physics simulation',
+        reachedAt: 0.75,
+      },
+      { id: 'game-loop', label: 'Game loop', reachedAt: 1 },
+    ],
+    'it-renders': [
+      { id: 'translate-shaders', label: 'Translate shaders', reachedAt: 0.25 },
+      { id: 'textures', label: 'Textures', reachedAt: 0.5 },
+      { id: 'lighting', label: 'Lighting', reachedAt: 0.75 },
+      {
+        id: 'fix-visual-glitches',
+        label: 'Fix visual glitches',
+        reachedAt: 1,
+      },
+    ],
+    'it-performs': [
+      { id: 'fps-15', label: '15 FPS', reachedAt: 0.25 },
+      { id: 'fps-30', label: '30 FPS', reachedAt: 0.5 },
+      { id: 'fps-60', label: '60 FPS', reachedAt: 0.75 },
+      { id: 'kill-stutter', label: 'Kill stutter', reachedAt: 1 },
+    ],
+    'master-race': [
+      { id: 'resolution-4k', label: '4K', reachedAt: 0.25 },
+      { id: 'fps-120', label: '120 FPS', reachedAt: 0.5 },
+      { id: 'ray-tracing', label: 'Ray tracing', reachedAt: 0.75 },
+      { id: 'dlss-ish', label: 'DLSS-ish upscaling', reachedAt: 1 },
     ],
   }
 

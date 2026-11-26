@@ -30,14 +30,14 @@ describe('createStateStore', () => {
 describe('createActionQueue', () => {
   it('delivers each action once', () => {
     const queue = createActionQueue()
-    queue.push({ kind: 'buy-clod' })
-    expect(queue.drain()).toEqual([{ kind: 'buy-clod' }])
+    queue.push({ kind: 'interact' })
+    expect(queue.drain()).toEqual([{ kind: 'interact' }])
     expect(queue.drain()).toEqual([])
   })
 })
 
 describe('createSimulation', () => {
-  const event: GameEvent = { kind: 'purchase-rejected', reason: 'no-free-desk' }
+  const event: GameEvent = { kind: 'purchase-rejected', reason: 'desk-occupied' }
 
   function setup() {
     const inputs: StepInput[] = []
@@ -63,11 +63,11 @@ describe('createSimulation', () => {
 
   it('steps with input and queued actions, stepSeconds and random', () => {
     const { simulation, inputs, held, random } = setup()
-    simulation.dispatch({ kind: 'buy-clod' })
+    simulation.dispatch({ kind: 'interact' })
     const events = simulation.step(1 / 60)
     simulation.step(1 / 60)
     expect(events).toEqual([event])
-    expect(inputs[0]?.actions).toEqual([held, { kind: 'buy-clod' }])
+    expect(inputs[0]?.actions).toEqual([held, { kind: 'interact' }])
     expect(inputs[1]?.actions).toEqual([held])
     expect(inputs[0]?.stepSeconds).toBe(1 / 60)
     expect(inputs[0]?.random).toBe(random)

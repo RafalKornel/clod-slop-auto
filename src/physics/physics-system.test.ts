@@ -12,6 +12,7 @@ function makeState(
 ): GameState {
   return {
     office: {
+      level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
       entrance: { x: 200, y: 290 },
       desks: [
@@ -21,6 +22,9 @@ function makeState(
           seat: { x: 132, y: 140 },
         },
       ],
+      deskSpots: [],
+      tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
+      maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
     },
     player: {
       position: { x, y },
@@ -33,8 +37,14 @@ function makeState(
     trolls,
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
-    shop: { clodPrice: 10 },
-    progress: { stage: 'it-boots', completion: 0 },
+    shop: {
+      clodPrice: 10,
+      deskPrice: 30,
+      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      officeUpgrade: { kind: 'locked' },
+      unlockedOfficeLevel: 1,
+    },
+    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
     nextEntityNumber: 1,
   }
 }
@@ -146,15 +156,26 @@ describe('player movement', () => {
   })
 })
 
+describe('Maestro desk', () => {
+  it('is solid like other desks', () => {
+    // Heading right along y=216 from x=250 into the desk at x=340.
+    const next = run(makeState(250, 216), [move(1, 0)], 120)
+    expect(next.player.position.x).toBeLessThanOrEqual(340 - 10)
+  })
+})
+
 describe('troll movement', () => {
   const makeTroll = (activity: Troll['activity']): Troll => ({
     id: 'troll-1',
+    variant: 'eta-guy',
     position: { x: 300, y: 250 },
     radius: 10,
+    health: 3,
+    maxHealth: 3,
     activity,
   })
   const walkingTo = (x: number, y: number): Troll =>
-    makeTroll({ kind: 'walking', target: { x, y } })
+    makeTroll({ kind: 'walking', target: { x, y }, clodId: 'clod-1' })
 
   it('walks toward its target', () => {
     const next = run(makeState(50, 50, [walkingTo(300, 150)]), [], 60)

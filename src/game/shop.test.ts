@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { createShopRule } from './shop'
-import { makeClod, makeInput, makeState } from './testing'
+import { makeClod, makeInput, makeShop, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createShopRule(DEFAULT_GAME_TUNING)
-const buy = makeInput({ actions: [{ kind: 'buy-clod' }] })
+const buy = makeInput({
+  actions: [{ kind: 'buy-clod', deskId: 'desk-2' }],
+})
 
 describe('shop rule', () => {
   it('buys a Clod at the first free desk, pays and raises the price', () => {
@@ -16,6 +18,7 @@ describe('shop rule', () => {
     expect(result.state.clods[1]).toEqual({
       id: 'clod-2',
       deskId: 'desk-2',
+      tier: 'free',
       motivation: 1,
       activity: { kind: 'working' },
     })
@@ -31,14 +34,14 @@ describe('shop rule', () => {
     ])
   })
 
-  it('rejects when no desk is free', () => {
+  it('rejects when the desk already has a Clod', () => {
     const state = makeState({
       tokens: 100,
       clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
     })
     const result = rule(state, buy)
     expect(result.state).toEqual(state)
-    expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'no-free-desk' }])
+    expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'desk-occupied' }])
   })
 
   it('ignores steps without a purchase', () => {
@@ -51,9 +54,9 @@ describe('shop rule', () => {
       ...DEFAULT_GAME_TUNING,
       shop: { priceGrowth: 1.1 },
     })
-    const result = noisy(makeState({ tokens: 20, shop: { clodPrice: 20 } }), buy)
+    const result = noisy(makeState({ tokens: 20, shop: makeShop() }), buy)
     expect(result.state.shop.clodPrice).toBe(22)
     const flat = createShopRule({ ...DEFAULT_GAME_TUNING, shop: { priceGrowth: 1 } })
-    expect(flat(makeState({ tokens: 20, shop: { clodPrice: 20 } }), buy).state.shop.clodPrice).toBe(21)
+    expect(flat(makeState({ tokens: 20, shop: makeShop() }), buy).state.shop.clodPrice).toBe(21)
   })
 })

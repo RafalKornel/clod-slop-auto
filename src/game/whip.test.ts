@@ -41,7 +41,7 @@ describe('whip rule', () => {
     expect(result.state.clods[0]?.motivation).toBe(1)
     expect(result.state.tokens).toBe(8)
     expect(result.events).toEqual([
-      { kind: 'whip-cracked', target: { x: 100, y: 84 } },
+      { kind: 'whip-cracked', aimAngle: -Math.PI / 2 },
       { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 8 },
     ])
   })

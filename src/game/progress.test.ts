@@ -30,7 +30,7 @@ describe('progress rule', () => {
   })
 
   it('reports a milestone when it is crossed, once', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.249 } })
+    const state = makeState({ progress: { stage: 'it-boots', completion: 0.249, completedStages: [] } })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },
@@ -39,9 +39,10 @@ describe('progress rule', () => {
   })
 
   it('completes the stage at 1, clamps and stops', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.999 } })
+    const state = makeState({ progress: { stage: 'it-boots', completion: 0.999, completedStages: [] } })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.state.progress.completion).toBe(1)
+    expect(result.state.progress.completedStages).toEqual(['it-boots'])
     expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'boot-menu' },
       { kind: 'stage-completed', stage: 'it-boots' },
@@ -50,7 +51,7 @@ describe('progress rule', () => {
   })
 
   it('reports several milestones crossed in one step', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.2 } })
+    const state = makeState({ progress: { stage: 'it-boots', completion: 0.2, completedStages: [] } })
     const result = rule(state, makeInput({ stepSeconds: 100 }))
     expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },

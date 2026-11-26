@@ -5,6 +5,7 @@ import type { DrawingSurface, Viewport } from './surface'
 export function makeState(): GameState {
   return {
     office: {
+      level: 1,
       bounds: { x: 0, y: 0, width: 320, height: 192 },
       entrance: { x: 160, y: 192 },
       desks: [
@@ -14,6 +15,9 @@ export function makeState(): GameState {
           seat: { x: 96, y: 80 },
         },
       ],
+      deskSpots: [],
+      tv: { bounds: { x: 200, y: 8, width: 40, height: 20 } },
+      maestroDesk: { bounds: { x: 250, y: 40, width: 48, height: 32 } },
     },
     player: {
       position: { x: 100, y: 120 },
@@ -26,6 +30,7 @@ export function makeState(): GameState {
       {
         id: 'clod-1',
         deskId: 'desk-1',
+        tier: 'free',
         motivation: 0.5,
         activity: { kind: 'working' },
       },
@@ -33,15 +38,24 @@ export function makeState(): GameState {
     trolls: [
       {
         id: 'troll-1',
+        variant: 'eta-guy',
         position: { x: 200, y: 100 },
         radius: 12,
-        activity: { kind: 'walking', target: { x: 10, y: 10 } },
+        health: 3,
+        maxHealth: 3,
+        activity: { kind: 'walking', target: { x: 10, y: 10 }, clodId: 'clod-1' },
       },
     ],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
-    shop: { clodPrice: 10 },
-    progress: { stage: 'it-boots', completion: 0 },
+    shop: {
+      clodPrice: 10,
+      deskPrice: 30,
+      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      officeUpgrade: { kind: 'locked' },
+      unlockedOfficeLevel: 1,
+    },
+    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
     nextEntityNumber: 2,
   }
 }

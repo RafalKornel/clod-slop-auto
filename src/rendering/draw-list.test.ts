@@ -41,6 +41,7 @@ describe('buildDrawList', () => {
         {
           id: 'clod-1',
           deskId: 'desk-1',
+          tier: 'free',
           motivation: 0,
           activity: { kind: 'rate-limited', remainingSeconds: 2.2 },
         },
@@ -76,7 +77,7 @@ describe('buildDrawList', () => {
         ...base,
         player: {
           ...base.player,
-          whip: { kind: 'swinging', target: { x: 150, y: 120 }, remainingSeconds: 0.1 },
+          whip: { kind: 'swinging', aimAngle: 0, arcWidth: 1.6, range: 50, progress: 0.3 },
         },
       },
       0,

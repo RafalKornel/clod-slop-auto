@@ -11,6 +11,8 @@ export type GameTuning = {
   readonly troll: {
     /** Body radius of a new troll. */
     readonly radius: number
+    /** Health of a new troll. */
+    readonly health: number
     /** Seconds between spawns are drawn from this range. */
     readonly minIntervalSeconds: number
     readonly maxIntervalSeconds: number
@@ -26,6 +28,8 @@ export type GameTuning = {
     readonly range: number
     /** How close a Clod's seat must be to the whip target to be hit. */
     readonly hitRadius: number
+    /** Full width of the sweep arc, in radians. */
+    readonly arcWidth: number
     /** Seconds the whip stays swinging, which is also its cooldown. */
     readonly swingSeconds: number
     /** Whipping a Clod below this motivation helps it. */
@@ -54,6 +58,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   troll: {
     radius: 10,
+    health: 3,
     minIntervalSeconds: 25,
     maxIntervalSeconds: 45,
     maxSimultaneous: 2,
@@ -63,6 +68,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   whip: {
     range: 56,
     hitRadius: 28,
+    arcWidth: 1.6,
     swingSeconds: 0.35,
     usefulBelow: 0.7,
     overWhipFrom: 0.9,

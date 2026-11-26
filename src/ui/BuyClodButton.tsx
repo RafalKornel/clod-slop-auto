@@ -35,7 +35,8 @@ export function BuyClodButton({
           ...(blocked ? hudStyles.buttonBlocked : {}),
         }}
         onClick={() => {
-          dispatch({ kind: 'buy-clod' })
+          if (shop.targetDeskId === null) return
+          dispatch({ kind: 'buy-clod', deskId: shop.targetDeskId })
         }}
       >
         {shop.buyLabel}

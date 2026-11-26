@@ -13,16 +13,26 @@ export function soundForEvent(event: GameEvent): SoundId {
     case 'clod-rate-limited':
       return 'rate-limit'
     case 'clod-purchased':
+    case 'desk-purchased':
+    case 'clod-upgraded':
+    case 'office-upgraded':
+      // D8: own sounds for desks, tier upgrades and office upgrades.
       return 'purchase'
     case 'purchase-rejected':
       return 'denied'
     case 'troll-arrived':
       return 'troll-ping'
+    case 'troll-hit':
+      // D8: own hit sound.
+      return 'whip-crack'
+    case 'troll-defeated':
     case 'troll-removed':
       return 'troll-removed'
     case 'milestone-reached':
       return 'milestone'
     case 'stage-completed':
+    case 'stage-started':
+      // D8: own sound for the stage start.
       return 'stage-complete'
   }
 }

@@ -184,22 +184,28 @@ function playerSprite(facing: Direction): { sprite: SpriteId; flipX: boolean } {
   }
 }
 
+function whipLine(
+  origin: Vec2,
+  whip: Extract<Player['whip'], { readonly kind: 'swinging' }>,
+): readonly DrawCommand[] {
+  const tip = {
+    x: origin.x + Math.cos(whip.aimAngle) * whip.range,
+    y: origin.y + Math.sin(whip.aimAngle) * whip.range,
+  }
+  return [
+    { kind: 'line', from: origin, to: tip, width: LOOK.whipWidth, color: COLORS.whip },
+    { kind: 'circle', center: tip, radius: 3, color: COLORS.whip },
+  ]
+}
+
 function playerFigure(player: Player, timeSeconds: number): Figure {
   const size = bodySize(player.radius)
   const lift = player.motion === 'walking' ? bob(timeSeconds, 0) : 0
   const center = { x: player.position.x, y: player.position.y + lift }
+  // D5: draw the arc sweep with a trail instead of one line to the tip.
   const whip: readonly DrawCommand[] =
     player.whip.kind === 'swinging'
-      ? [
-          {
-            kind: 'line',
-            from: player.position,
-            to: player.whip.target,
-            width: LOOK.whipWidth,
-            color: COLORS.whip,
-          },
-          { kind: 'circle', center: player.whip.target, radius: 3, color: COLORS.whip },
-        ]
+      ? whipLine(player.position, player.whip)
       : []
   return {
     sortY: player.position.y + player.radius,
