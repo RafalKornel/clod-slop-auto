@@ -1,4 +1,4 @@
-import { rectAround, sweepFraction } from '../core'
+import { clodPosition, rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
 import type { GameEvent, GameState, StepResult, Vec2 } from '../core'
 import { sweepEntryForRect } from './arc'
@@ -45,7 +45,7 @@ function sweep(
   const clods = state.clods.map((clod) => {
     const desk = state.office.desks.find((d) => d.id === clod.deskId)
     if (desk === undefined) return clod
-    if (!reachedBox(desk.seat, tuning.clodHitBox)) return clod
+    if (!reachedBox(clodPosition(clod, desk.seat), tuning.clodHitBox)) return clod
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
     const hit = hitClod(clod, tuning, effects)

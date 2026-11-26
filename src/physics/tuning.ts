@@ -6,6 +6,22 @@ export type PhysicsTuning = {
   readonly arrivalDistance: number
   /** Largest distance a body moves in one sub-step, as a fraction of its radius. */
   readonly maxSubstepRadiusFraction: number
+  /** Body radius of a Clod that is fleeing (it has no solid body while at its seat). */
+  readonly clodRadius: number
+  /**
+   * A fleeing Clod runs from the nearest threat (the player or a troll) within this
+   * distance of its centre. Hardcoded, not linked to the whip's range.
+   */
+  readonly fleeRadius: number
+  /** Speed of a fleeing Clod running from a threat. */
+  readonly fleeSpeed: number
+  /** Speed of a fleeing Clod roaming with no threat near. Slower than running. */
+  readonly roamSpeed: number
+  /** Speed of a Clod walking back to its seat after a whip hit. */
+  readonly returnSpeed: number
+  /** A roaming Clod picks a new heading after a time drawn from this range. */
+  readonly roamMinSeconds: number
+  readonly roamMaxSeconds: number
 }
 
 export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
@@ -13,4 +29,11 @@ export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
   trollSpeed: 70,
   arrivalDistance: 2,
   maxSubstepRadiusFraction: 0.5,
+  clodRadius: 8,
+  fleeRadius: 112,
+  fleeSpeed: 120,
+  roamSpeed: 25,
+  returnSpeed: 60,
+  roamMinSeconds: 1,
+  roamMaxSeconds: 3,
 }

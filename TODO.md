@@ -33,7 +33,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 | A2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | none | done | agent (A2) |
 | A3 | Wider whip arc (about 120–130°) and whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | done | agent (A3) |
 | A5 | Tutorial explaining each part of the game | `ui`, `game`? | A1 | todo | |
-| A6 | Idea: low-motivation Clods flee, chase and whip them back | `core`, `game`, `physics` | A2 | todo (needs design) | |
+| A6 | Fleeing Clods: at 0 motivation a Clod runs away, roams and is whipped back to work | `core`, `game`, `physics` | A2 | done | agent (A6) |
 | A7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | none | todo (needs design) | |
 | A8 | Whip look and feel ("not really whipping") | `rendering`, `audio` | A2 | todo (needs design) | |
 
@@ -57,9 +57,15 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 - The game is unreadable now. Explain each part: moving and whipping, motivation and slacking, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades.
 - Format (step-by-step first run, contextual hints, or both) is open.
 
-### A6: Fleeing Clods (idea)
-- When a Clod's motivation gets too low, it leaves its desk and runs away. The player chases it and whips it until it goes back to work.
-- Open: threshold, flee behaviour, hits needed, whether it replaces or adds to slacking.
+### A6: Fleeing Clods (decided)
+- Trigger: motivation at 0. Same threshold as slacking. This flee behaviour **replaces** slacking completely.
+- Recovery: one whip hit sends the Clod back to work (it only takes one hit to restore it).
+- Flee behaviour, in order:
+  1. **Run from the player** whenever the player is within a flee radius. The radius is a constant, about 2 whip lengths for now. Hardcode it: do not import the whip distance.
+  2. **Roam** when the player is out of range: move slowly in random directions.
+  3. **Bounce off walls**: a fleeing Clod must never get stuck at a wall.
+  4. **Flee the nearest enemy** (troll) too.
+- Open: none for the design. Tune the radius and speeds in `tuning.ts` (C3).
 
 ### A7: Trolls and the player (idea)
 - Trolls should interact with the Maestro, for example push him away. Open: when and how strong.
@@ -126,3 +132,13 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Tests: `whip-aim.test.ts` (new) and `whip.test.ts` updated; the arc-edge and cancel-retarget tests were rewritten for targeting. The retarget-cancel test was removed because the first swing now aims at the seat; the mid-swing restart test still covers cancelling.
   - Not verified by eye in a browser: whether the turn reads well, and whether a facing swing feels right when a target is just out of reach.
   - Checks: `tsc -b`, oxlint, vitest (423 passing) and `vite build` all pass. Not committed.
+- **A6, 2026-11-26.** Fleeing Clods replace slacking. A Clod at 0 motivation runs from threats, roams when none is near, and one whip hit sends it back to work.
+  - `core`: `ClodActivity` `slacking` becomes `fleeing` with `position`, `heading` and `secondsUntilTurn`. New `clodPosition(clod, seat)` (exported): the Clod's own position while fleeing, otherwise its seat. Event `clod-started-slacking` becomes `clod-started-fleeing`. The `Clod` comment now says it has a position only while fleeing.
+  - `game`: new `flee.ts` (`startFleeing`). Motivation at 0 starts fleeing from the seat, as does a distracted Clod whose troll leaves at 0. A hit on a fleeing Clod works again. Whip hits and auto-aim read `clodPosition`, so a fleeing Clod is hit where it runs, and at 0 motivation it is the first Clod the whip turns to.
+  - `physics`: new `clod-movement.ts` (`moveFleeingClod`, `walkBackClod`), called from the physics system. It runs from the nearest threat (player or troll) within `fleeRadius` at `fleeSpeed`. Otherwise it roams at `roamSpeed` and picks a random heading every 1–3 s. Walls stop it (no bounce). It ignores desks. Tuning is in `physics/tuning.ts` (`fleeRadius` 112, hardcoded, not linked to the whip range). `physics` now also writes fleeing Clods' position and heading, and returning Clods' position (contract updated in `core/contracts/simulation.ts`).
+  - `rendering`: a fleeing Clod is drawn and hit-boxed at its position, with the `!!` label. Its sprite is still the placeholder `clod-slacking` (id kept, so the art can be renamed later). The flee sound is still the `slack` cue.
+  - Follow-up after playtest feedback: (1) wall bounce removed; (2) a whipped Clod now walks back to its seat (new `returning` activity, `returnSpeed` 60 in `physics/tuning.ts`) and works again on arrival (`motivation.returnArrivalDistance` 2). A returning Clod is still a whip target and can be hit again; (3) trolls target the Clod, not the desk: each troll follows its Clod's live position and spams from `troll.spamDistance` (20) beside it, and chases again if the Clod flees or walks back. `deskGap` is removed. Trolls use the same flee radius as the player.
+  - Choices to check by playing: a spam spot can sit over the desk's footprint, since trolls ignore desks (the troll draws over the desk). Trolls cannot catch a fleeing Clod (it runs faster); they catch it once it roams or walks back. A Clod that runs into a wall or corner while fleeing stops there until the threat leaves or its roam timer picks a new heading. Trolls still spam a fleeing Clod with no effect on it (F3 covers troll behaviour).
+  - Test change: `office-playthrough.test.ts` sets fleeing Clods back to work in its stage-1 shortcut (it previously set motivation only, which a fleeing Clod ignores).
+  - Not verified by eye in a browser: flee speed against the player's 160, roam speed, the walk back, and trolls chasing a moving Clod.
+  - Checks: `tsc -b`, oxlint, vitest (450 passing) and `vite build` all pass. Not committed.

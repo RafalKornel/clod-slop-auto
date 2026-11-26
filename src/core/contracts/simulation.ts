@@ -21,11 +21,12 @@ export type StepResult = {
  * from one to the next and collecting their events.
  *
  * Field ownership, so that systems do not overwrite each other:
- * - `physics` writes `player.position`, `player.facing`, `player.motion`
- *   and `trolls[].position`. It reads `office.bounds`, `office.desks[].bounds`
- *   and `office.maestroDesk.bounds` (all solid) and never changes `office`.
- * - `game` writes every other field: `player.whip`, `clods`, `trolls` (except
- *   positions), `trollSchedule`, `tokens`, `shop` (all prices and the office
+ * - `physics` writes `player.position`, `player.facing`, `player.motion`,
+ *   `trolls[].position` and the position and heading of fleeing Clods and the
+ *   position of returning Clods (`clods[].activity`). It reads `office.bounds`, `office.desks[].bounds`
+ *   and `office.maestroDesk.bounds` (solid for the player only) and never changes `office`.
+ * - `game` writes every other field: `player.whip`, `clods` (except fleeing
+ *   positions), `trolls` (except positions), `trollSchedule`, `tokens`, `shop` (all prices and the office
  *   upgrade offer), `progress` (including `completedStages`), `office` (level,
  *   bounds, desks, desk spots, TV, Maestro's desk, entrance: changed by desk
  *   purchases and office upgrades) and `nextEntityNumber`. It also adds and

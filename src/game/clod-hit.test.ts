@@ -62,10 +62,19 @@ describe('hitClod', () => {
     expect(hitClod(clod, tuning, free)).toEqual({ clod, events: [], tokens: 0 })
   })
 
-  it('puts a slacking Clod back to work', () => {
-    const result = hitClod(makeClod({ motivation: 0, activity: { kind: 'slacking' } }), tuning, free)
-    expect(result.clod.activity).toEqual({ kind: 'working' })
+  it('sends a fleeing Clod walking back from where it is, with one hit', () => {
+    const fleeing = { kind: 'fleeing' as const, position: { x: 150, y: 60 }, heading: 1, secondsUntilTurn: 2 }
+    const result = hitClod(makeClod({ motivation: 0, activity: fleeing }), tuning, free)
+    expect(result.clod.activity).toEqual({ kind: 'returning', position: { x: 150, y: 60 } })
     expect(result.tokens).toBe(10)
+  })
+
+  it('keeps a returning Clod walking back when it is hit again, and pays for it', () => {
+    const returning = { kind: 'returning' as const, position: { x: 150, y: 60 } }
+    const result = hitClod(makeClod({ motivation: 0.2, activity: returning }), tuning, free)
+    expect(result.clod.activity).toEqual(returning)
+    expect(result.clod.motivation).toBeCloseTo(0.4)
+    expect(result.tokens).toBeGreaterThan(0)
   })
 
   it('refills a distracted Clod but keeps it distracted', () => {

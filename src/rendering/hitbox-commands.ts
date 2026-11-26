@@ -1,4 +1,4 @@
-import { rectAround } from '../core'
+import { clodPosition, rectAround } from '../core'
 import type { GameState, HitBoxSize, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { HITBOX } from './palette'
@@ -36,7 +36,7 @@ export function hitboxCommands(state: GameState, boxes: HitBoxes): readonly Draw
   const clods = state.clods.flatMap((clod): DrawCommand[] => {
     const seat = seats.get(clod.deskId)
     if (seat === undefined) return []
-    return [rectCommand(seat, boxes.clod, HITBOX.clod)]
+    return [rectCommand(clodPosition(clod, seat), boxes.clod, HITBOX.clod)]
   })
   const trolls = state.trolls.map((troll) => rectCommand(troll.position, boxes.troll, HITBOX.troll))
   const player: DrawCommand = {

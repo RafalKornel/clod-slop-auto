@@ -1,5 +1,5 @@
 import type { SpriteId } from '../assets'
-import { distance } from '../core'
+import { clodPosition, distance } from '../core'
 import type { Clod, Desk, Direction, GameState, Player, Rect, Troll, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
@@ -84,8 +84,10 @@ function clodSprite(clod: Clod): SpriteId {
   switch (clod.activity.kind) {
     case 'working':
       return 'clod-working'
-    case 'slacking':
+    case 'fleeing':
       return 'clod-slacking'
+    case 'returning':
+      return 'clod-working'
     case 'distracted':
       return 'clod-distracted'
     case 'rate-limited':
@@ -97,8 +99,10 @@ function clodLabel(clod: Clod): string {
   switch (clod.activity.kind) {
     case 'working':
       return ''
-    case 'slacking':
-      return 'zZ'
+    case 'fleeing':
+      return '!!'
+    case 'returning':
+      return ''
     case 'distracted':
       return '!'
     case 'rate-limited':
@@ -111,14 +115,14 @@ function labelCommands(text: string, above: Vec2): readonly DrawCommand[] {
   return [{ kind: 'text', text, position: above, size: LOOK.labelSize, color: COLORS.text }]
 }
 
-function clodFigure(clod: Clod, seat: Vec2, timeSeconds: number, near: boolean): Figure {
+function clodFigure(clod: Clod, position: Vec2, timeSeconds: number, near: boolean): Figure {
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
-  const center = { x: seat.x, y: seat.y + lift }
-  const top = seat.y - LOOK.clodSize / 2
+  const center = { x: position.x, y: position.y + lift }
+  const top = position.y - LOOK.clodSize / 2
   const labelled = clodLabel(clod) !== ''
   const tagBottom = top - (labelled ? LOOK.clodTagGapLabelled : LOOK.clodTagGap)
   return {
-    sortY: seat.y + LOOK.clodSize / 2,
+    sortY: position.y + LOOK.clodSize / 2,
     body: [
       {
         kind: 'sprite',
@@ -128,10 +132,10 @@ function clodFigure(clod: Clod, seat: Vec2, timeSeconds: number, near: boolean):
       },
     ],
     overlay: [
-      ...motivationBar({ x: seat.x, y: top - LOOK.barGap }, clod.motivation),
-      ...labelCommands(clodLabel(clod), { x: seat.x, y: top - LOOK.barGap - LOOK.labelSize }),
+      ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation),
+      ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
-    tooltip: near ? tooltipCommands(clodTooltip(clod), { x: seat.x, y: tagBottom }) : [],
+    tooltip: near ? tooltipCommands(clodTooltip(clod), { x: position.x, y: tagBottom }) : [],
   }
 }
 
@@ -227,7 +231,9 @@ export function buildDrawList(
   const figures: Figure[] = []
   for (const clod of state.clods) {
     const seat = seats.get(clod.deskId)
-    if (seat !== undefined) figures.push(clodFigure(clod, seat, timeSeconds, isNear(state, seat)))
+    if (seat === undefined) continue
+    const position = clodPosition(clod, seat)
+    figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position)))
   }
   for (const troll of state.trolls) {
     figures.push(trollFigure(troll, isNear(state, troll.position)))

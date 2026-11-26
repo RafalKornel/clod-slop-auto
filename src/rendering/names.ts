@@ -22,8 +22,10 @@ export function activityName(activity: Clod['activity']): string {
   switch (activity.kind) {
     case 'working':
       return 'working'
-    case 'slacking':
-      return 'slacking'
+    case 'fleeing':
+      return 'fleeing'
+    case 'returning':
+      return 'returning'
     case 'distracted':
       return 'distracted'
     case 'rate-limited':

@@ -47,7 +47,7 @@ export function cueForEvent(event: GameEvent): SoundCue {
       return cue('whip-swish')
     case 'clod-whipped':
       return cue('clod-smack', smackPitch(event.tokensEarned))
-    case 'clod-started-slacking':
+    case 'clod-started-fleeing':
       return cue('slack')
     case 'clod-rate-limited':
       return cue('rate-limit')

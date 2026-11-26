@@ -7,12 +7,12 @@ import { DEFAULT_GAME_TUNING } from './tuning'
 const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 
 describe('game system', () => {
-  it('lets an idle Clod drain, slack and stall progress until whipped', () => {
+  it('lets an idle Clod drain, flee and stall progress until whipped', () => {
     let state: GameState = makeState({ clods: [makeClod({ motivation: 0.05 })] })
     for (let i = 0; i < 60; i += 1) {
       state = system(state, makeInput({ stepSeconds: 0.1 })).state
     }
-    expect(state.clods[0]?.activity.kind).toBe('slacking')
+    expect(state.clods[0]?.activity.kind).toBe('fleeing')
     const stalled = state.progress.completion
     state = system(state, makeInput({ stepSeconds: 1 })).state
     expect(state.progress.completion).toBe(stalled)

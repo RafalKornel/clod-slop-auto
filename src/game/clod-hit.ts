@@ -29,8 +29,8 @@ export function tokensForHit(
  * - Rate-limited: ignored.
  * - Motivation at or above the tier's `rateLimitFrom` before the hit: rate-limited, no pay.
  * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), tokens are paid
- *   from the motivation before the hit, and a slacking Clod works again. A
- *   distracted Clod stays distracted.
+ *   from the motivation before the hit. A fleeing Clod starts walking back to its
+ *   seat (a returning Clod keeps walking). A distracted Clod stays distracted.
  */
 export function hitClod(
   clod: Clod,
@@ -52,7 +52,9 @@ export function hitClod(
   }
   const tokens = tokensForHit(clod.motivation, tuning, effects.tokenMultiplier)
   const activity =
-    clod.activity.kind === 'slacking' ? { kind: 'working' as const } : clod.activity
+    clod.activity.kind === 'fleeing'
+      ? { kind: 'returning' as const, position: clod.activity.position }
+      : clod.activity
   return {
     clod: {
       ...clod,

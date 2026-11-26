@@ -1,4 +1,4 @@
-import { distance, swingStartAngle } from '../core'
+import { clodPosition, distance, swingStartAngle } from '../core'
 import type { Direction, GameState, HitBoxSize, Vec2 } from '../core'
 import type { GameTuning } from './tuning'
 
@@ -19,7 +19,7 @@ export type SwingPlan = {
 /** A target: where it is, and how far its hit box reaches from its centre. */
 type Candidate = { readonly center: Vec2; readonly halfSize: number }
 
-/** A Clod's seat, with the motivation that decides which Clod the whip turns to. */
+/** A Clod's position (its seat, or where it runs to), with the motivation that decides which Clod the whip turns to. */
 type ClodCandidate = Candidate & { readonly motivation: number }
 
 /**
@@ -60,14 +60,18 @@ export function findWhipTarget(state: GameState, tuning: GameTuning, range: numb
   const enemy = nearestInReach(trolls, origin, range)
   if (enemy !== null) return enemy
   const clodSize = largerSide(tuning.whip.clodHitBox) / 2
-  const seats: ClodCandidate[] = []
+  const positions: ClodCandidate[] = []
   for (const clod of state.clods) {
     const desk = state.office.desks.find((candidate) => candidate.id === clod.deskId)
     if (desk !== undefined) {
-      seats.push({ center: desk.seat, halfSize: clodSize, motivation: clod.motivation })
+      positions.push({
+        center: clodPosition(clod, desk.seat),
+        halfSize: clodSize,
+        motivation: clod.motivation,
+      })
     }
   }
-  return lowestMotivationInReach(seats, origin, range)
+  return lowestMotivationInReach(positions, origin, range)
 }
 
 /**

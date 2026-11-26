@@ -7,7 +7,7 @@ import { SOUND_RECIPES } from './sound-recipes'
 const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] = [
   { event: { kind: 'whip-cracked', aimAngle: 0 }, sound: 'whip-swish' },
   { event: { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5 }, sound: 'clod-smack' },
-  { event: { kind: 'clod-started-slacking', clodId: 'clod-1' }, sound: 'slack' },
+  { event: { kind: 'clod-started-fleeing', clodId: 'clod-1' }, sound: 'slack' },
   { event: { kind: 'clod-rate-limited', clodId: 'clod-1' }, sound: 'rate-limit' },
   { event: { kind: 'clod-purchased', clodId: 'clod-1' }, sound: 'clod-purchase' },
   { event: { kind: 'desk-purchased', deskId: 'desk-1', spotId: 'spot-1' }, sound: 'desk-purchase' },

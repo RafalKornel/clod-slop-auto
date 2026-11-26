@@ -15,10 +15,10 @@ describe('progress rule', () => {
     expect(result.state.progress.completion).toBeCloseTo(2 * perSecond)
   })
 
-  it('does not advance for slacking or rate-limited Clods', () => {
+  it('does not advance for fleeing or rate-limited Clods', () => {
     const state = makeState({
       clods: [
-        makeClod({ activity: { kind: 'slacking' } }),
+        makeClod({ activity: { kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 0 } }),
         makeClod({
           id: 'clod-2',
           deskId: 'desk-2',

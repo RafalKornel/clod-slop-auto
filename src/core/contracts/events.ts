@@ -27,7 +27,7 @@ export type GameEvent =
       readonly clodId: ClodId
       readonly tokensEarned: number
     }
-  | { readonly kind: 'clod-started-slacking'; readonly clodId: ClodId }
+  | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }
   | { readonly kind: 'clod-rate-limited'; readonly clodId: ClodId }
   | { readonly kind: 'clod-purchased'; readonly clodId: ClodId }
   | {

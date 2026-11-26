@@ -11,30 +11,44 @@ describe('motivation rule', () => {
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.92)
   })
 
-  it('sends an empty Clod slacking once, with an event', () => {
+  it('sends an empty Clod fleeing from its seat once, with an event', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.01 })] })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.state.clods[0]?.motivation).toBe(0)
-    expect(result.state.clods[0]?.activity).toEqual({ kind: 'slacking' })
-    expect(result.events).toEqual([{ kind: 'clod-started-slacking', clodId: 'clod-1' }])
+    expect(result.state.clods[0]?.activity).toEqual({ kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 0 })
+    expect(result.events).toEqual([{ kind: 'clod-started-fleeing', clodId: 'clod-1' }])
     const again = rule(result.state, makeInput({ stepSeconds: 1 }))
     expect(again.events).toEqual([])
   })
 
-  it('drains a distracted Clod faster and sends it slacking at zero', () => {
+  it('drains a distracted Clod faster and sends it fleeing at zero', () => {
     const distracted = { kind: 'distracted', trollId: 'troll-1' } as const
     const state = makeState({ clods: [makeClod({ activity: distracted })] })
     const drained = rule(state, makeInput({ stepSeconds: 1 }))
     expect(drained.state.clods[0]?.motivation).toBeCloseTo(0.84)
     const empty = makeState({ clods: [makeClod({ motivation: 0.01, activity: distracted })] })
     const result = rule(empty, makeInput({ stepSeconds: 1 }))
-    expect(result.state.clods[0]?.activity).toEqual({ kind: 'slacking' })
-    expect(result.events).toEqual([{ kind: 'clod-started-slacking', clodId: 'clod-1' }])
+    expect(result.state.clods[0]?.activity).toEqual({ kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 0 })
+    expect(result.events).toEqual([{ kind: 'clod-started-fleeing', clodId: 'clod-1' }])
   })
 
-  it('leaves slacking Clods alone', () => {
+  it('puts a returning Clod back to work once it reaches its seat', () => {
+    const seat = { x: 100, y: 100 }
+    const arrived = makeState({
+      clods: [makeClod({ motivation: 0.2, activity: { kind: 'returning', position: { x: 101, y: 100 } } })],
+    })
+    expect(rule(arrived, makeInput()).state.clods[0]?.activity).toEqual({ kind: 'working' })
+    const far = makeState({
+      clods: [makeClod({ motivation: 0.2, activity: { kind: 'returning', position: { x: 150, y: 100 } } })],
+    })
+    const stillWalking = rule(far, makeInput()).state.clods[0]
+    expect(stillWalking?.activity).toEqual({ kind: 'returning', position: { x: 150, y: 100 } })
+    expect(seat).toEqual({ x: 100, y: 100 })
+  })
+
+  it('leaves fleeing Clods alone here (physics moves them)', () => {
     const state = makeState({
-      clods: [makeClod({ motivation: 0, activity: { kind: 'slacking' } })],
+      clods: [makeClod({ motivation: 0, activity: { kind: 'fleeing', position: { x: 150, y: 60 }, heading: 0, secondsUntilTurn: 0 } })],
     })
     expect(rule(state, makeInput()).state).toEqual(state)
   })

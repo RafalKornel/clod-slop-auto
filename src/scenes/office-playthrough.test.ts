@@ -151,11 +151,16 @@ describe('scripted office playthrough', () => {
     }
     expect(run.elapsed()).toBeGreaterThan(150)
 
-    // Stage 1 is nearly done: let the simulation finish it.
+    // Stage 1 is nearly done: let the simulation finish it. Fleeing Clods that ran
+    // out of whip reach are set back to work, as a whip hit would do.
     run.patch((state) => ({
       ...state,
       progress: { ...state.progress, completion: 0.999 },
-      clods: state.clods.map((clod) => ({ ...clod, motivation: 1 })),
+      clods: state.clods.map((clod) =>
+        clod.activity.kind === 'fleeing'
+          ? { ...clod, motivation: 1, activity: { kind: 'working' } }
+          : { ...clod, motivation: 1 },
+      ),
     }))
     for (let i = 0; run.state().progress.completedStages.length === 0; i++) {
       if (i > 60 * 60) throw new Error('stage 1 did not complete')

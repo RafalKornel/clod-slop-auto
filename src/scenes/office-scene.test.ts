@@ -251,7 +251,7 @@ describe('createOfficeScene', () => {
     expect(events.filter((kind) => kind === 'troll-defeated')).toHaveLength(1)
     expect(events.indexOf('troll-defeated')).toBe(events.lastIndexOf('troll-hit') + 1)
     expect(current.trolls).toHaveLength(0)
-    // The freed Clod has motivation left, so it goes back to work, not to slacking.
+    // The freed Clod has motivation left, so it goes back to work, not to fleeing.
     expect(current.clods[0]?.activity).toEqual({ kind: 'working' })
   })
 

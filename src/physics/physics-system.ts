@@ -8,6 +8,7 @@ import {
   type Troll,
 } from '../core'
 import { moveCircle, officeSolids } from './collision'
+import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
 import type { PhysicsTuning } from './tuning'
@@ -37,10 +38,10 @@ function moveTroll(
 }
 
 /**
- * Moves the player from `move` actions (blocked by walls and desks) and walks
- * trolls toward their target. Trolls ignore desks, because they have to reach
- * them, but stay inside the office. Writes only the fields `System` allows.
- * Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
+ * Moves the player from `move` actions (blocked by walls and desks), walks
+ * trolls toward their target, and moves fleeing and returning Clods. Trolls ignore desks, because
+ * they have to reach them, but stay inside the office. Writes only the fields
+ * `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
 export function createPhysicsSystem(tuning: PhysicsTuning): System {
   return (state, input) => {
@@ -65,6 +66,11 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
     const trolls = state.trolls.map((troll) =>
       moveTroll(troll, state, input.stepSeconds, tuning),
     )
-    return { state: { ...state, player: nextPlayer, trolls }, events: [] }
+    const moved = { ...state, player: nextPlayer, trolls }
+    const clods = state.clods.map((clod) => {
+      const fled = moveFleeingClod(clod, moved, input.stepSeconds, input.random, tuning)
+      return walkBackClod(fled, moved, input.stepSeconds, tuning)
+    })
+    return { state: { ...moved, clods }, events: [] }
   }
 }

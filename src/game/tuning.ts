@@ -33,6 +33,8 @@ export type GameTuning = {
     readonly drainPerSecond: number
     /** Motivation a Clod has after a rate-limit cooldown ends. */
     readonly recoveredMotivation: number
+    /** A Clod walking back to its seat works again once this close to it. */
+    readonly returnArrivalDistance: number
     /** A distracted Clod drains this many times faster than a working one. */
     readonly distractedDrainMultiplier: number
   }
@@ -48,10 +50,13 @@ export type GameTuning = {
     readonly maxIntervalSeconds: number
     /** No new troll spawns while this many are in the office. */
     readonly maxSimultaneous: number
-    /** A walking troll this close to its target starts spamming. */
+    /** A walking troll this close to the spot beside its Clod starts spamming. */
     readonly arrivalDistance: number
-    /** Free space between a desk and the troll's spot below it. */
-    readonly deskGap: number
+    /**
+     * Centre-to-centre distance a troll keeps from the Clod it walks to: just
+     * touching its body. Trolls walk to the Clod itself, so they follow it.
+     */
+    readonly spamDistance: number
   }
   readonly whip: {
     /** How far from the player the whip reaches. */
@@ -153,6 +158,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   motivation: {
     drainPerSecond: 0.08,
     recoveredMotivation: 0.5,
+    returnArrivalDistance: 2,
     distractedDrainMultiplier: 2,
   },
   troll: {
@@ -162,7 +168,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     maxIntervalSeconds: 45,
     maxSimultaneous: 2,
     arrivalDistance: 3,
-    deskGap: 6,
+    spamDistance: 20,
     hitBox: { width: 36, height: 36 },
   },
   whip: {

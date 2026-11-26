@@ -187,15 +187,12 @@ describe('office levels data', () => {
           expect(cells.some((cell) => distanceToRect(cell, office.tv.bounds) <= range)).toBe(true)
         })
 
-        it('puts troll targets inside the room, clear of desks, and reachable', () => {
+        it('puts the spot a troll spams from inside the room, off the TV, and reachable', () => {
           const cells = reachable(state)
           for (const desk of office.desks) {
-            const target = {
-              x: desk.seat.x,
-              y: desk.bounds.y + desk.bounds.height + trollTuning.radius + trollTuning.deskGap,
-            }
+            // Trolls stand spamDistance below a seat when they come from below it.
+            const target = { x: desk.seat.x, y: desk.seat.y + trollTuning.spamDistance }
             expect(inside({ x: target.x - 10, y: target.y - 10, width: 20, height: 20 }, office.bounds)).toBe(true)
-            expect(circleFree(state, target)).toBe(true)
             expect(circleOverlapsRect(target, trollTuning.radius, office.tv.bounds)).toBe(false)
             expect(cells.some((cell) => distance(cell, target) <= whipRange)).toBe(true)
           }
