@@ -139,11 +139,14 @@ describe('createOfficeScene', () => {
       ...state,
       player: { ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } },
     }
-    let current = whipper
+    let current: GameState = {
+      ...whipper,
+      clods: whipper.clods.map((clod) => ({ ...clod, motivation: 0.5 })),
+    }
     const events: string[] = []
     for (let swing = 0; swing < 3; swing += 1) {
-      // Wait out the cooldown, then swing again.
-      current = scene.step(current, { ...baseInput, stepSeconds: 1 }).state
+      // Wait out the swing (0.35 s), then swing again.
+      current = scene.step(current, { ...baseInput, stepSeconds: 0.4 }).state
       const result = scene.step(current, {
         ...baseInput,
         actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
@@ -152,9 +155,10 @@ describe('createOfficeScene', () => {
       events.push(...result.events.map((event) => event.kind))
     }
     expect(events.filter((kind) => kind === 'troll-hit')).toHaveLength(3)
-    expect(events).toContain('troll-defeated')
-    const result = { state: current }
-    expect(result.state.trolls).toHaveLength(0)
-    expect(result.state.clods[0]?.activity.kind).not.toBe('distracted')
+    expect(events.filter((kind) => kind === 'troll-defeated')).toHaveLength(1)
+    expect(events.indexOf('troll-defeated')).toBe(events.lastIndexOf('troll-hit') + 1)
+    expect(current.trolls).toHaveLength(0)
+    // The freed Clod has motivation left, so it goes back to work, not to slacking.
+    expect(current.clods[0]?.activity).toEqual({ kind: 'working' })
   })
 })
