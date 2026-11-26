@@ -1,7 +1,7 @@
 import { Troll } from '../core'
 import type { Clod, Enemy, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
-import { activityName, clodName, enemyName, tierName, trollName } from './names'
+import { activityName, enemyName, tierName, trollName } from './names'
 import { COLORS, LOOK } from './palette'
 import { textWidth } from './text-metrics'
 
@@ -13,8 +13,8 @@ export type TooltipLines = {
 
 export function clodTooltip(clod: Clod): TooltipLines {
   return {
-    title: clodName(clod.id),
-    subtitle: `${tierName(clod.tier)} - ${activityName(clod.activity)}`,
+    title: `Clod ${tierName(clod.tier)}`,
+    subtitle: activityName(clod.activity),
   }
 }
 

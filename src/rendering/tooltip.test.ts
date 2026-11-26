@@ -7,9 +7,9 @@ describe('tooltips', () => {
   const clod = state.clods[0]
   const troll = state.enemies[0]
 
-  it('shows Clod name, tier and state', () => {
+  it('shows the Clod tier in the header and its state in the subheader', () => {
     if (clod === undefined) throw new Error('fixture')
-    expect(clodTooltip(clod)).toEqual({ title: 'Clod #1', subtitle: 'Free - working' })
+    expect(clodTooltip(clod)).toEqual({ title: 'Clod Free', subtitle: 'working' })
   })
 
   it('shows the troll variant name only', () => {
