@@ -180,6 +180,25 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 - Original characters that evoke a reference without copying it (see `ART_AUDIO.md`).
 - Whipping stays clearly slapstick.
 
+## 13a. Decisions from the first playtest (2026-11-26)
+
+- **Whip is a sweep:** a melee range attack that sweeps an arc from the Maestro out to max range, with a swing effect. It hits everything in the arc: Clods, so a sloppy sweep can rate-limit motivated ones, and trolls.
+- **Enemies have health:** a health bar shows above each troll, and a troll takes several hits.
+- **Tooltips:** above Clods and enemies, but not the player, so it is clear what everything is.
+- **All interaction is in the room:** there are no shop buttons in the HUD. Walk near something and a prompt appears above it. Press E or click the prompt.
+  - At a Clod: upgrade its subscription.
+  - At an empty desk: buy a Clod.
+  - At an empty desk spot: buy a desk.
+  - At the office upgrade spot: upgrade the office.
+- **Subscription tiers per Clod:** Free → Plus → Pro → Ultra. Each tier gives faster work, slower motivation drain, fewer rate limits and a bigger whip payout.
+- **Stages and office levels:**
+  - All five stages from section 5 are in.
+  - Completing a stage starts the next one at once.
+  - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with more desk spots.
+  - Desks are bought one by one within the current level.
+  - Work needed and prices grow exponentially, so to progress well the player must invest in more Clods and better subscriptions.
+- **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
+
 ## 13. Open questions
 
 1. Session length: a 10–15 minute run, or a long idle/tycoon game?

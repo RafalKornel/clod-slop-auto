@@ -72,11 +72,100 @@ Each report, about one page:
 |---|---|---|---|---|
 | C1 | Office scene and engine wiring | B1–B7 | done | Sonnet agent |
 | C2 | Troll event | C1 | done | Sonnet agent |
-| C3 | Playtest and tune: is whipping and juggling fun? | C2 | todo | |
+| C3 | Playtest and tune: is whipping and juggling fun? | D1–D9 | todo | |
+
+## Phase D: first playtest feedback (2026-11-26)
+
+The user played C1–C2 and liked it overall (effects, textures). Changes requested, with decisions in `GAME_DESIGN.md` section 13a. C3 waits for this phase.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| D1 | Contracts for phase D | `core` | C2 | todo | |
+| D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | todo | |
+| D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | todo | |
+| D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | todo | |
+| D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | todo | |
+| D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | todo | |
+| D7 | Interact key and sweep aim | `input` | D1 | todo | |
+| D8 | Sounds for new events | `audio` | D1 | todo | |
+| D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | todo | |
+
+D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel with them once D1 is done.
+
+### D1: Contracts for phase D (`core`)
+- **Whip:** the swing becomes an arc sweep: aim angle, arc width, range, swing progress. Drop the single `target` point.
+- **Troll:** add `health` and `maxHealth`, and a variant for the tooltip name (for example the "ETA??" guy or the "will it run on my old GPU?" guy). Consider a `clodId` on `walking` (C2 open issue).
+- **Clod:** add a `SubscriptionTier`: `free | plus | pro | ultra`.
+- **Office:**
+  - `level`.
+  - Desk spots: empty places where a desk can be bought.
+  - A TV position.
+  - An office-upgrade spot.
+- **Interactables:** a pure helper in `core` that both `game` and `ui` use. It returns the nearest interactable in range of the player and what it offers: buy desk, buy Clod at an empty desk, upgrade a Clod's tier, upgrade the office, view the TV.
+- **Progress:** `StageId` for stages 1–5 with milestones from `GAME_DESIGN.md` section 5. Keep completion per stage.
+- **Actions:**
+  - `interact` (nearest, from the E key).
+  - Explicit targeted actions for clicks: `buy-desk(spotId)`, `buy-clod(deskId)`, `upgrade-clod(clodId)` and `upgrade-office`.
+  - Remove the untargeted `buy-clod`.
+- **Events:**
+  - `troll-hit` with the damage dealt.
+  - `troll-defeated`.
+  - `desk-purchased`, `clod-upgraded`, `office-upgraded` and `stage-started`.
+  - More `purchase-rejected` reasons.
+- **Ports:** `WorldToScreen` for `ui`, so it can place prompts over world objects without importing `rendering`.
+- Update `System` field-ownership docs. Fix all compile errors in other modules with minimal stubs, so `npm run check` passes; the real behaviour comes in D2–D9.
+
+### D2: Sweep whip and troll health (`game`)
+- **Sweep:** the whip sweeps an arc in front of the player, aimed at the facing direction or the mouse. It covers everything from the player's body out to max range.
+- **Hits:** it hits every Clod and troll in the arc. Clods follow the existing motivation rules, including rate limiting for over-whipped Clods. Trolls take damage.
+- **Troll health:** trolls have health, about 3 hits to start. At 0 they are removed (`troll-defeated`) and their Clod is freed.
+- **Tuning:** all values go in `tuning.ts`. Replace the C2 "troll priority" rule.
+
+### D3: Interactions, tiers and buying (`game`)
+- **Interact:** resolve `interact` (nearest) and the targeted actions with the `core` helper. Purchases need the player in range.
+- **Buying Clods:** a Clod is bought at an empty desk.
+- **Buying desks:** a desk is bought at an empty desk spot of the current office level.
+- **Subscription tiers:** Free → Plus → Pro → Ultra, upgraded per Clod. Each tier improves:
+  - work speed,
+  - motivation drain (slower),
+  - rate limiting (higher threshold, shorter cooldown),
+  - whip token payout.
+- **Prices:** all prices grow exponentially. This is the player's main lever for progressing faster.
+
+### D4: Stages 1–5, office levels, exponential costs (`game`, `scenes`)
+- **Stages:** completing a stage starts the next one at once. Work needed and prices grow exponentially per stage.
+- **Office upgrade:** completing a stage unlocks a paid office upgrade. The upgrade enlarges the room and adds more desk spots.
+- **Layouts:** office level layouts are data from `scenes`, passed to `createGameSystem` as config, so `game` does not import `scenes`.
+
+### D5: World rendering (`rendering`, `assets`)
+- **Sweep effect:** a visible arc swing with a trail, replacing the leash and particle line.
+- **Health bars:** above trolls.
+- **Tooltips:** above Clods and trolls, but not the player. A Clod shows its name, tier and state; a troll shows its variant name.
+- **TV:** a sprite with a small progress-bar preview on its screen.
+- **Desks:** empty desk spots are drawn as outlines. Office level visuals.
+- **Highlight:** the nearest interactable is highlighted.
+
+### D6: In-world UI (`ui`)
+- **Remove:** the Buy-a-Clod HUD button. Keep the token counter in the HUD.
+- **Prompts:** when the player is near an interactable, a prompt sits above it with the action and price, for example "Upgrade to Plus (40)", "Buy Clod (20)", "Buy desk", "Upgrade office". It is clickable and also shows the E key hint. It uses the `WorldToScreen` port.
+- **TV panel:** near the TV, an expanded panel shows all stages, the current stage's completion and its milestones.
+- **Old progress bar:** move the top-left progress bar into the TV, or keep it as a small HUD bar. Decide in D6 and note it.
+
+### D7: Input (`input`)
+- `E` sends `interact`.
+- A click or `Space` sweeps the whip toward the pointer or the facing direction.
+
+### D8: Audio (`audio`)
+- Sounds for the sweep swish, troll hit, troll defeated, purchases, tier upgrade, office upgrade and stage start.
+
+### D9: Wiring (`engine`, `scenes`)
+- Pass the office level layouts and the new config to the game system.
+- Give `ui` the `WorldToScreen` port.
+- Hand-check list for the user.
 
 ## Later
 
-Adaptive drumming audio, takedown, announcement channel, raids, stages 2–5, Vow Guy Easter egg, final art style.
+Adaptive drumming audio, takedown, announcement channel, raids, Vow Guy Easter egg, final art style.
 
 - **R1–R6, 2026-11-26.** Six Sonnet agents wrote one report each in `docs/research/`. R2 used prior knowledge only (no web). OpenGameArt blocked automated fetches. Most terms and prices are unverified.
 - **R7, 2026-11-26.** Merged into `docs/RESEARCH.md`. Conclusion: no new dependencies for the first playable; `zzfx` is the only optional candidate.
