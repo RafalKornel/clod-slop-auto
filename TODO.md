@@ -62,7 +62,7 @@ Each report, about one page:
 | B2 | Movement and collisions | `physics` | A4 | done | Sonnet agent |
 | B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | done | Sonnet agent |
 | B4 | Keyboard and mouse actions | `input` | A4 | done | Sonnet agent |
-| B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | in progress | Sonnet agent |
+| B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | done | Sonnet agent |
 | B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | done | Sonnet agent |
 | B7 | HUD: progress, tokens, buy a Clod | `ui` | A4 | done | Sonnet agent |
 
@@ -139,3 +139,8 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Shop: `buy-clod` takes the first free desk and charges `shop.clodPrice`; the price then grows ×1.5 (rounded, at least +1). Rejections emit `purchase-rejected` with `no-free-desk` or `not-enough-tokens`. New Clods get `clod-${nextEntityNumber}`.
   - C1: initial state needs `office.desks`, one Clod at a desk, tokens 0, a starting `shop.clodPrice` (20 works) and `nextEntityNumber` above existing ids. Desks must be within about 84 units of where the player can stand. Pass `stepSeconds` and `random` in `StepInput` (`random` is unused until C2). `testing.ts` has test-only state builders.
   - Open: distracted Clods and the troll schedule are untouched (C2); a distracted Clod at 0 never slacks, and whipping it does not clear the distraction. Nothing happens after Stage 1 completes. Over-whip rate limiting is implemented although the design marks it as a suggestion. No combo or beat bonus. All numbers untuned (C3).
+- **B5, 2026-11-26.** Placeholder rendering in `src/rendering/` and pixel-grid sprites in `src/assets/`. Reviewed (no bugs; removed an unused colour). `npm run check` passes.
+  - Public API: `createRenderer(createCanvasSurface(canvas))` returns `{ render(frame), camera(), screenToWorld }`, with `RenderFrame = { previous, current, alpha, timeSeconds }`. `DrawingSurface` is the Canvas 2D port (only `canvas-surface.ts` touches the DOM). `buildDrawList(state, t)` is the pure what-to-draw list. `fitCamera`, `worldToScreen`, `screenToWorld` are the transforms. `assets` exposes `SpriteId` and `getSpriteImage(id)`.
+  - Behaviour: the office plus a 32-unit wall margin is centred in the canvas, with whole-number zoom at 1× or above; devicePixelRatio is handled in the adapter. Only player and troll positions are interpolated. Figures are y-sorted; overlays (motivation bars green/amber/red, labels `zZ` / `!` / `Ns`, troll `@#!?`, whip line while swinging) draw on top. Eight 12×12 sprites defined as text rows. Clods are 36 units square at their desk seat; player and trolls are 3.2 × radius (constants in `palette.ts`).
+  - C1: `engine` must keep the previous state and pass `renderer.screenToWorld` to `input` (valid after the first `render`; identity camera before). The canvas must be sized by CSS. The first frame can pass the same state as `previous` and `current`. `timeSeconds` is cosmetic only.
+  - Open: `core` has no Clod size, whip duration or clock. No event-driven feedback (flashes, particles) yet; it would need an event feed into `render`. Text uses bold monospace. Pixel snapping is in CSS pixels, so edges may look soft at fractional devicePixelRatio.
