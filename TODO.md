@@ -31,8 +31,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 |---|---|---|---|---|---|
 | A1 | Interaction panel in a fixed screen corner | `ui` | none | done | agent (A1) |
 | A2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | none | done | agent (A2) |
-| A3 | Wider whip arc, about 120–130° | `game` (tuning) | none | todo | |
-| A4 | Whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | todo | |
+| A3 | Wider whip arc (about 120–130°) and whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | todo | |
 | A5 | Tutorial explaining each part of the game | `ui`, `game`? | A1 | todo | |
 | A6 | Idea: low-motivation Clods flee, chase and whip them back | `core`, `game`, `physics` | A2 | todo (needs design) | |
 | A7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | none | todo (needs design) | |
@@ -47,12 +46,12 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 - Pressing whip during a swing ends the current swing at once and starts a new one. Targets that the rest of the old swing would have reached are not hit.
 - This needs progressive hits: a target is hit when the sweep passes its angle. Today all hits apply on the first step of a swing. Each target is hit at most once per swing, so the swing needs a record of what it has hit, or the swept angle so far.
 
-### A3: Wider arc
-- `arcWidth` is 1.6 rad (about 92°). Make it about 120–130° (about 2.1–2.3 rad).
-
-### A4: Whip upgrades
-- The whip is upgradable, like Clod tiers. Upgrades raise range, motivation refilled per Clod hit, and damage per troll hit.
+### A3: Wider arc and whip upgrades
+- Arc: `arcWidth` is 1.6 rad (about 92°). Make it about 120–130° (about 2.1–2.3 rad). Tuning only (`game`).
+- Upgrades: the whip is upgradable, like Clod tiers. Upgrades raise range, motivation refilled per Clod hit, and damage per troll hit.
 - Where it is bought (the Maestro's desk?) and the price curve are open.
+- Maestro is right handed, so whip should start from start (looking from top at maestro facing up)
+- Whip swing shuold start not from - (120/2) deg, but from (120/4) deg starting from character axis. In other words, swing is asymetrical, starts in front of the character and continues a bit over his shoulder
 
 ### A5: Tutorial
 - The game is unreadable now. Explain each part: moving and whipping, motivation and slacking, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades.
@@ -80,7 +79,7 @@ Recorded only, not started. Do not spawn until the user asks. Decisions and open
 | F4 | Movement speed: increase, progression, upgrade or power-up (choose one) | `game` (tuning), `core` | F1 | todo (needs design) | |
 | F5 | Power-ups: drop from a fully fed Clod or a killed enemy | `core`, `game`, `rendering` | F1 | todo (needs design) | |
 | F6 | GTA-style HUD: tokens top right, progress top left | `ui` | F2 | todo (needs design) | |
-| F7 | Stars (HEAD): heat rises with level; raises troll and DMCA (takedown) rates | `core`, `game`, `ui` | F1, A4 | todo (needs design) | |
+| F7 | Stars (HEAD): heat rises with level; raises troll and DMCA (takedown) rates | `core`, `game`, `ui` | F1, A3 | todo (needs design) | |
 | F8 | Channel and DMCA (takedown) claims: briefed at the start, not built yet | `game`, `ui` | F7 | todo (needs design) | |
 
 Note: A2 (spammable whip) is still the top priority in this list.
