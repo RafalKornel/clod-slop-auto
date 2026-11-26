@@ -1,30 +1,24 @@
-import { isBoundKey } from './bindings'
+import { createDomHandlers } from './dom-handlers'
 import type { InputState } from './input-state'
 
 /**
  * Thin DOM adapter: attaches browser listeners that feed `state`.
- * Keyboard and blur listen on `target` (the window); clicks on `canvas`.
+ * Keyboard and blur listen on `target` (the window); clicks only on `canvas`,
+ * so clicks on HUD panels (which sit above it) never whip.
  * Returns a function that removes the listeners.
  */
 export function bindInput(target: Window, canvas: HTMLElement, state: InputState): () => void {
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (isBoundKey(event.code)) event.preventDefault()
-    state.keyDown(event.code)
-  }
-  const onKeyUp = (event: KeyboardEvent): void => state.keyUp(event.code)
-  const onBlur = (): void => state.releaseAll()
-  const onMouseDown = (event: MouseEvent): void =>
-    state.mouseDown(event.button, { x: event.clientX, y: event.clientY })
+  const handlers = createDomHandlers(state)
 
-  target.addEventListener('keydown', onKeyDown)
-  target.addEventListener('keyup', onKeyUp)
-  target.addEventListener('blur', onBlur)
-  canvas.addEventListener('mousedown', onMouseDown)
+  target.addEventListener('keydown', handlers.keyDown)
+  target.addEventListener('keyup', handlers.keyUp)
+  target.addEventListener('blur', handlers.blur)
+  canvas.addEventListener('mousedown', handlers.mouseDown)
 
   return () => {
-    target.removeEventListener('keydown', onKeyDown)
-    target.removeEventListener('keyup', onKeyUp)
-    target.removeEventListener('blur', onBlur)
-    canvas.removeEventListener('mousedown', onMouseDown)
+    target.removeEventListener('keydown', handlers.keyDown)
+    target.removeEventListener('keyup', handlers.keyUp)
+    target.removeEventListener('blur', handlers.blur)
+    canvas.removeEventListener('mousedown', handlers.mouseDown)
   }
 }

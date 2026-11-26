@@ -1,0 +1,56 @@
+import { isBoundKey } from './bindings'
+import type { InputState } from './input-state'
+
+/** The parts of a `KeyboardEvent` the handlers read, so tests need no DOM. */
+export type KeyEventLike = {
+  readonly code: string
+  readonly target: EventTarget | null
+  readonly preventDefault: () => void
+}
+
+/** The parts of a `MouseEvent` the handlers read. */
+export type MouseEventLike = {
+  readonly button: number
+  readonly clientX: number
+  readonly clientY: number
+}
+
+export type DomHandlers = {
+  readonly keyDown: (event: KeyEventLike) => void
+  readonly keyUp: (event: KeyEventLike) => void
+  readonly mouseDown: (event: MouseEventLike) => void
+  readonly blur: () => void
+}
+
+/** True when typing goes to a text field, so game keys must be left alone. */
+export function isTextEntryTarget(target: EventTarget | null): boolean {
+  if (target === null) return false
+  if ('isContentEditable' in target && target.isContentEditable === true) return true
+  if (!('tagName' in target) || typeof target.tagName !== 'string') return false
+  const tag = target.tagName.toUpperCase()
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+}
+
+/**
+ * Pure event handlers that feed `state`. Key presses are ignored (and not
+ * prevented) while a text field has focus; key releases always go through so
+ * nothing stays held.
+ */
+export function createDomHandlers(state: InputState): DomHandlers {
+  return {
+    keyDown(event) {
+      if (isTextEntryTarget(event.target)) return
+      if (isBoundKey(event.code)) event.preventDefault()
+      state.keyDown(event.code)
+    },
+    keyUp(event) {
+      state.keyUp(event.code)
+    },
+    mouseDown(event) {
+      state.mouseDown(event.button, { x: event.clientX, y: event.clientY })
+    },
+    blur() {
+      state.releaseAll()
+    },
+  }
+}
