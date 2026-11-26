@@ -70,7 +70,7 @@ Each report, about one page:
 
 | ID | Task | Depends on | Status | Owner |
 |---|---|---|---|---|
-| C1 | Office scene and engine wiring | B1–B7 | todo | |
+| C1 | Office scene and engine wiring | B1–B7 | in progress | Sonnet agent |
 | C2 | Troll event | C1 | todo | |
 | C3 | Playtest and tune: is whipping and juggling fun? | C2 | todo | |
 
