@@ -3,6 +3,7 @@ import { DEFAULT_GAME_TUNING, createGameSystem } from '../game'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
+import { OFFICE_LEVELS } from './office-levels'
 
 export type Scene = {
   readonly initialState: GameState
@@ -15,7 +16,7 @@ export function createOfficeScene(): Scene {
     initialState: createOfficeState(),
     step: chainSystems([
       createPhysicsSystem(DEFAULT_PHYSICS_TUNING),
-      createGameSystem(DEFAULT_GAME_TUNING),
+      createGameSystem(DEFAULT_GAME_TUNING, OFFICE_LEVELS),
     ]),
   }
 }

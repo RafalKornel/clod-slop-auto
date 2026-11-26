@@ -1,4 +1,4 @@
-import type { SubscriptionTier } from '../core'
+import type { StageId, SubscriptionTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -70,6 +70,17 @@ export type GameTuning = {
   readonly progress: {
     /** Stage completion gained per second by each working Clod. */
     readonly perWorkingClodPerSecond: number
+    /**
+     * Work a stage needs, relative to stage 1 (which is 1: one Free Clod takes
+     * 1 / perWorkingClodPerSecond = 250 s). Grows exponentially.
+     */
+    readonly stageWork: Readonly<Record<StageId, number>>
+  }
+  readonly office: {
+    /** Price of the upgrade to level 2, in tokens. */
+    readonly firstUpgradePrice: number
+    /** Each further level costs this many times the one before. */
+    readonly upgradePriceGrowth: number
   }
   readonly shop: {
     /** Clod price multiplier applied after each Clod bought. */
@@ -145,7 +156,17 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     minTokensPerHit: 1,
     trollDamage: 1,
   },
-  progress: { perWorkingClodPerSecond: 0.004 },
+  progress: {
+    perWorkingClodPerSecond: 0.004,
+    stageWork: {
+      'it-boots': 1,
+      'it-runs': 2.5,
+      'it-renders': 6,
+      'it-performs': 15,
+      'master-race': 40,
+    },
+  },
+  office: { firstUpgradePrice: 150, upgradePriceGrowth: 3 },
   shop: {
     priceGrowth: 1.5,
     deskPriceGrowth: 1.6,

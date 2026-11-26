@@ -1,14 +1,21 @@
 import type { GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
+import { applyOfficeLevel } from './office-levels'
+import type { OfficeLevels } from './office-levels'
+import { withOfficeOffer } from './office-offer'
 import { rejected } from './purchase'
 import type { GameTuning } from './tuning'
 
 /**
- * The office upgrade at the Maestro's desk. Checks the player is in range,
- * then the shop offer. D4: stages unlock upgrades and set `shop.officeUpgrade`;
- * until then it is always `locked`, so nothing can be bought.
+ * The office upgrade at the Maestro's desk. Checks, in order: player in range,
+ * the offer (locked or max level), enough tokens. Then charges the price,
+ * raises the level, applies the next level's layout and refreshes the offer.
  */
-export function upgradeOffice(state: GameState, tuning: GameTuning): StepResult {
+export function upgradeOffice(
+  state: GameState,
+  tuning: GameTuning,
+  levels: OfficeLevels,
+): StepResult {
   if (!withinRange(state, state.office.maestroDesk.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
@@ -18,8 +25,20 @@ export function upgradeOffice(state: GameState, tuning: GameTuning): StepResult 
       return rejected(state, 'office-upgrade-locked')
     case 'max-level':
       return rejected(state, 'office-max-level')
-    case 'available':
-      // D4: charge `offer.price`, raise the level, swap the layout, emit `office-upgraded`.
-      return rejected(state, 'office-upgrade-locked')
+    case 'available': {
+      const layout = levels[state.office.level]
+      if (layout === undefined) return rejected(state, 'office-max-level')
+      if (state.tokens < offer.price) return rejected(state, 'not-enough-tokens')
+      const level = state.office.level + 1
+      const paid = { ...state, tokens: state.tokens - offer.price }
+      return {
+        state: withOfficeOffer(
+          applyOfficeLevel(paid, level, layout),
+          tuning.office,
+          levels.length,
+        ),
+        events: [{ kind: 'office-upgraded', level }],
+      }
+    }
   }
 }

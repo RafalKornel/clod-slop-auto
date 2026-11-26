@@ -2,6 +2,7 @@ import type { GameAction, GameEvent, GameState, StepResult } from '../core'
 import { buyClod } from './buy-clod'
 import { buyDesk } from './buy-desk'
 import { resolveInteract } from './interaction'
+import type { OfficeLevels } from './office-levels'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
 import { upgradeClod } from './upgrade-clod'
@@ -11,6 +12,7 @@ function perform(
   state: GameState,
   action: GameAction,
   tuning: GameTuning,
+  levels: OfficeLevels,
 ): StepResult {
   switch (action.kind) {
     case 'interact': {
@@ -18,7 +20,7 @@ function perform(
       // `resolveInteract` never returns `interact` itself, so this cannot loop.
       return resolved === null
         ? { state, events: [] }
-        : perform(state, resolved, tuning)
+        : perform(state, resolved, tuning, levels)
     }
     case 'buy-clod':
       return buyClod(state, action.deskId, tuning)
@@ -27,7 +29,7 @@ function perform(
     case 'upgrade-clod':
       return upgradeClod(state, action.clodId, tuning)
     case 'upgrade-office':
-      return upgradeOffice(state, tuning)
+      return upgradeOffice(state, tuning, levels)
     case 'move':
     case 'whip':
       return { state, events: [] }
@@ -39,12 +41,12 @@ function perform(
  * state at that moment; the TV and empty space do nothing) and the targeted
  * purchases. Every purchase needs the player in range of its target.
  */
-export function createShopRule(tuning: GameTuning): Rule {
+export function createShopRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {
     let current = state
     const events: GameEvent[] = []
     for (const action of input.actions) {
-      const result = perform(current, action, tuning)
+      const result = perform(current, action, tuning, levels)
       current = result.state
       events.push(...result.events)
     }

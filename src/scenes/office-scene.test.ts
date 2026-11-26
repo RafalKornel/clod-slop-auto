@@ -248,4 +248,29 @@ describe('createOfficeScene', () => {
     // The freed Clod has motivation left, so it goes back to work, not to slacking.
     expect(current.clods[0]?.activity).toEqual({ kind: 'working' })
   })
+
+  it('locks the office upgrade, unlocks it after stage 1 and enlarges the room', () => {
+    const scene = createOfficeScene()
+    const { maestroDesk } = scene.initialState.office
+    const atMaestro: GameState = {
+      ...scene.initialState,
+      tokens: 1000,
+      progress: { stage: 'it-boots', completion: 0.9999, completedStages: [] },
+      player: {
+        ...scene.initialState.player,
+        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
+      },
+    }
+    const upgrade = { ...baseInput, actions: [{ kind: 'upgrade-office' }] } as const
+    expect(scene.step(atMaestro, upgrade).events).toEqual([
+      { kind: 'purchase-rejected', reason: 'office-upgrade-locked' },
+    ])
+    const done = scene.step(atMaestro, { ...baseInput, stepSeconds: 2 })
+    expect(done.events.map((event) => event.kind)).toContain('stage-started')
+    expect(done.state.shop.officeUpgrade.kind).toBe('available')
+    const result = scene.step(done.state, upgrade)
+    expect(result.events).toEqual([{ kind: 'office-upgraded', level: 2 }])
+    expect(result.state.office.bounds.width).toBe(800)
+    expect(result.state.office.deskSpots).toHaveLength(8)
+  })
 })

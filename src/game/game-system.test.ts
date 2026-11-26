@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState } from '../core'
 import { createGameSystem } from './game-system'
-import { makeClod, makeInput, makeState } from './testing'
+import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const system = createGameSystem(DEFAULT_GAME_TUNING)
+const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 
 describe('game system', () => {
   it('lets an idle Clod drain, slack and stall progress until whipped', () => {
