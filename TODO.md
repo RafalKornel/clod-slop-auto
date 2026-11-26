@@ -81,8 +81,8 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | D1 | Contracts for phase D | `core` | C2 | done | Sonnet agent |
-| D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | in progress | Sonnet agent |
-| D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | todo | |
+| D2 | Sweep whip and troll health | `game` (whip, trolls) | D1 | done | Sonnet agent |
+| D3 | Interactions, subscription tiers, buying desks and Clods | `game` (shop, interaction, motivation, progress rates) | D2 | in progress | Sonnet agent |
 | D4 | Stages 1–5, office levels, exponential costs | `game` (progress, office), `scenes` (level layouts) | D3 | todo | |
 | D5 | World rendering: sweep arc, troll health bars, tooltips, TV, desk spots, interaction highlight | `rendering`, `assets` | D1 | todo | |
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | todo | |
@@ -276,3 +276,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
     - HUD Buy button buys at the first free desk.
     - `KeyE` sends `interact` (B removed).
     - New events map to existing sounds.
+- **D2, 2026-11-26.** Sweep whip, partial refill and troll health in `src/game/` (`arc.ts`, `clod-hit.ts`, `troll-variants.ts`). Reviewed (end-to-end troll test made precise). `npm run check` passes.
+  - **Sweep:** a whip starts a swing and applies all hits on that step. The hit zone is a sector from the player's centre out to `range` 56, with `arcWidth` 1.6 rad. Clods are circles of radius 6 at their seat; trolls are their own circle. Everything in the sector is hit, Clods first, then trolls. There is no line-of-sight check. Facing angles: right 0, down π/2, left π, up −π/2. `aimAngle(state, aim)` is exported. The next swing is allowed after `swingSeconds` 0.35.
+  - **Clod hit (`hitClod`):** a rate-limited Clod ignores the hit. A hit at motivation ≥ 0.98 rate-limits the Clod for 3 s and pays nothing. Otherwise motivation goes up by 0.2 (capped at 1) and the hit pays `max(1, round(10·(1−m)))`, so five hits from 0 pay 10, 8, 6, 4, 2. A slacking Clod goes back to working; a distracted one stays distracted.
+  - **Trolls:** max health 3, 1 damage per hit. Each hit emits `troll-hit`; at 0, `troll-defeated` and the Clod is freed. `troll-removed` is only for other exits. The variant is random; the troll timer always draws `random` 3 times.
+  - **D3:** put per-tier refill and payout into `hitClod`, which takes `GameTuning['whip']`.
+  - **D5:** draw the sweep from `Whip.swinging.progress`, and drive hit flashes from events.
