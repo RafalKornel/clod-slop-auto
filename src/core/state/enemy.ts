@@ -42,6 +42,8 @@ export type EnemyData = {
   readonly health: number
   readonly maxHealth: number
   readonly activity: EnemyActivity
+  /** Seconds until the enemy can repel the player again. At 0 or below it repels the player in reach. */
+  readonly secondsUntilAttack: number
 }
 
 /**
@@ -63,6 +65,7 @@ export abstract class Enemy {
   readonly health: number
   readonly maxHealth: number
   readonly activity: EnemyActivity
+  readonly secondsUntilAttack: number
 
   constructor(data: EnemyData) {
     this.id = data.id
@@ -71,6 +74,7 @@ export abstract class Enemy {
     this.health = data.health
     this.maxHealth = data.maxHealth
     this.activity = data.activity
+    this.secondsUntilAttack = data.secondsUntilAttack
   }
 
   /** Health left as a share of max, from 0 to 1. */
@@ -121,6 +125,11 @@ export abstract class Enemy {
     return this.with({ position })
   }
 
+  /** This enemy with its next attack on the player due in `seconds`. */
+  withSecondsUntilAttack(seconds: number): Enemy {
+    return this.with({ secondsUntilAttack: seconds })
+  }
+
   /** This enemy walking to `target`, on its way to engage `clodId`. */
   walkTo(target: Vec2, clodId: ClodId): Enemy {
     return this.with({ activity: { kind: 'walking', target, clodId } })
@@ -163,6 +172,7 @@ export abstract class Enemy {
       health: this.health,
       maxHealth: this.maxHealth,
       activity: this.activity,
+      secondsUntilAttack: this.secondsUntilAttack,
       ...changes,
     })
   }

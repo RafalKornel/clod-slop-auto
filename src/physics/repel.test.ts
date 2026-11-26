@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { GameState, Office, Player, PortProgress, Shop } from '../core'
+import { createPhysicsSystem } from './physics-system'
+import { DEFAULT_PHYSICS_TUNING } from './tuning'
+
+// An open office with no desks, so the only things in the way are the walls.
+function stateWithPlayer(player: Player): GameState {
+  return new GameState({
+    office: new Office({
+      level: 1,
+      bounds: { x: 0, y: 0, width: 400, height: 300 },
+      entrance: { x: 200, y: 290 },
+      desks: [],
+      deskSpots: [],
+      tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
+      maestroDesk: { bounds: { x: 380, y: 290, width: 10, height: 10 } },
+    }),
+    player,
+    clods: [],
+    enemies: [],
+    trollSchedule: { secondsUntilNext: 10 },
+    tokens: 0,
+    shop: new Shop({
+      clodPrice: 10,
+      deskPrice: 30,
+      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      officeUpgrade: { kind: 'locked' },
+      whipUpgrade: { kind: 'available', price: 40 },
+      unlockedOfficeLevel: 1,
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
+    nextEntityNumber: 1,
+  })
+}
+
+function playerAt(x: number, y: number, repel: Player['repel']): Player {
+  return new Player({
+    position: { x, y },
+    radius: 10,
+    facing: 'down',
+    motion: 'still',
+    whip: { kind: 'ready' },
+    whipLevel: 0,
+    repel,
+  })
+}
+
+const STEP = 1 / 60
+
+function stepOnce(state: GameState): GameState {
+  return createPhysicsSystem(DEFAULT_PHYSICS_TUNING)(state, {
+    actions: [],
+    stepSeconds: STEP,
+    random: () => 0.5,
+  }).state
+}
+
+function stepUntilSettled(state: GameState, maxSteps = 600): GameState {
+  let current = state
+  for (let i = 0; i < maxSteps && current.player.repel.kind === 'pushed'; i++) {
+    current = stepOnce(current)
+  }
+  return current
+}
+
+describe('player repel (physics)', () => {
+  it('slides the player out to the repel distance, away from the enemy', () => {
+    const state = stateWithPlayer(
+      playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
+    )
+    const settled = stepUntilSettled(state)
+    expect(settled.player.position.x).toBeCloseTo(140, 6)
+    expect(settled.player.position.y).toBeCloseTo(100, 6)
+    expect(settled.player.repel).toEqual({ kind: 'none' })
+  })
+
+  it('is not instant: the player moves only part of the way in one step', () => {
+    const state = stateWithPlayer(
+      playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
+    )
+    const first = stepOnce(state)
+    expect(first.player.position.x).toBeGreaterThan(110)
+    expect(first.player.position.x).toBeLessThan(140)
+    expect(first.player.repel.kind).toBe('pushed')
+  })
+
+  it('stops at a wall and ends the push there', () => {
+    const state = stateWithPlayer(
+      playerAt(20, 100, { kind: 'pushed', from: { x: 40, y: 100 }, distance: 40 }),
+    )
+    const settled = stepUntilSettled(state)
+    expect(settled.player.position.x).toBe(10)
+    expect(settled.player.repel).toEqual({ kind: 'none' })
+  })
+
+  it('leaves the player where it is without a push', () => {
+    const state = stateWithPlayer(playerAt(110, 100, { kind: 'none' }))
+    expect(stepOnce(state).player.position).toEqual({ x: 110, y: 100 })
+  })
+})

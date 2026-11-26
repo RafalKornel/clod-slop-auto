@@ -26,6 +26,7 @@ function troll(position: Vec2): Troll {
     radius: 10,
     health: 3,
     maxHealth: 3,
+    secondsUntilAttack: 0,
     activity: { kind: 'walking', target: position, clodId: 'clod-1' },
   })
 }
@@ -54,6 +55,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
+      repel: { kind: 'none' },
     }),
     clods: [clod],
     enemies,

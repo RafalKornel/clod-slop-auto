@@ -34,7 +34,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 | A3 | Wider whip arc (about 120–130°) and whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | done | agent (A3) |
 | A5 | Tutorial explaining each part of the game | `ui`, `game`? | A1 | todo | |
 | A6 | Fleeing Clods: at 0 motivation a Clod runs away, roams and is whipped back to work | `core`, `game`, `physics` | A2 | done | agent (A6) |
-| A7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | none | todo (needs design) | |
+| A7 | Trolls attack and repel the player out of their reach | `game`, `physics` | none | done | agent (A7) |
 | A8 | Whip look and feel ("not really whipping") | `rendering`, `audio` | A2 | todo (needs design) | |
 | A9 | Troll attack animation: a spamming troll visibly hits its Clod (the current spamming animation only shows the `@#!?` label) | `rendering` | none | todo | |
 
@@ -68,8 +68,8 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
   4. **Flee the nearest enemy** (troll) too.
 - Open: none for the design. Tune the radius and speeds in `tuning.ts` (C3).
 
-### A7: Trolls and the player (idea)
-- Trolls should interact with the Maestro, for example push him away. Open: when and how strong.
+### A7: Trolls and the player (decided)
+- A troll attacks the player: when the player is in its reach and its attack timer is due, the player is pushed out of the troll's reach. Animation is the same as a Clod attack, so it waits for A9.
 
 ### A9: Troll attack animation
 - A spamming troll hits its Clod about once a second (`enemies.troll.hitIntervalSeconds`), but the only cue is the `@#!?` label in `troll-figure.ts`.
@@ -131,6 +131,15 @@ _None yet._
 ## Handoff notes
 
 Format: `ID, date, what was done, what the next agent needs to know, open issues.`
+
+- **A7, 2026-11-26.** Trolls repel the player. Worked in worktree `/home/nerqus/Work/fgr-game-a7` on branch `a7-troll-repels` from `master`. Not committed.
+  - `core`: `Player.repel` (`Repel`: `none` or `pushed` with `from` and `distance`) and `Player.withRepel`. `Enemy.secondsUntilAttack` (every enemy kind; `withSecondsUntilAttack`). Event `player-repelled` (`enemyId`, `enemyKind`). Contract: `game` starts a push (writes `player.repel`); `physics` slides the player and clears the push.
+  - `game`: new `enemy-attacks.ts` (`createEnemyAttackRule`, runs after the enemy rule). A due enemy with the player within `attackReach` pushes the player to `repelDistance`. At most one push per step; the others wait at 0. Tuning in `tuning.enemies.troll`: `attackReach` 26, `attackIntervalSeconds` 0.5, `repelDistance` 64 (player and troll radius are 10 each). Raised after playtest: the push was too small and the repel came too slowly.
+  - `physics`: new `repel.ts` (`repelStep`). `physics-system` slides the player towards the push's goal at `repelSpeed` (400) before its own movement, stopped by walls and desks. The push ends on arrival or at a wall. A push is not restarted while one is in progress.
+  - `audio`: `player-repelled` plays the troll hit sound (`ENEMY_SOUNDS.troll.repelled`). Placeholder until a sound is chosen.
+  - Not done (A9): no animation. The push is a fast slide (about 0.16 s for 64 units), not a jump. Check by eye.
+  - Not verified in a browser: the reach and push distances and the attack interval (C3 tuning).
+  - Checks: `npm run check` passes (tsc, oxlint, vitest 568 passing, vite build).
 
 - **Troll hits replace distraction, 2026-11-26 (no task ID, requested directly).** Distraction is gone. A spamming troll now hits its Clod about once a second instead. The "Attack" note in the troll pursuit entry below is superseded.
   - `core`: the `distracted` Clod activity, `Clod.distractedBy` and the `clod-distracted` sprite are removed. A removed troll leaves its Clod unchanged. Spamming carries `secondsUntilHit` (0 on arrival, so the first hit lands at once). `hitClod(clod, motivationLoss)` lowers motivation by the loss, down to 0.

@@ -51,6 +51,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
+      repel: { kind: 'none' },
     }),
     clods,
     enemies: [],

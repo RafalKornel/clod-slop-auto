@@ -55,6 +55,8 @@ export type GameEvent =
   | { readonly kind: 'enemy-defeated'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   /** An enemy left without being defeated (for example, no Clod to spam). */
   | { readonly kind: 'enemy-removed'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
+  /** An enemy repelled the player out of its reach. */
+  | { readonly kind: 'player-repelled'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   | { readonly kind: 'milestone-reached'; readonly milestoneId: MilestoneId }
   | { readonly kind: 'stage-completed'; readonly stage: StageId }
   | { readonly kind: 'stage-started'; readonly stage: StageId }

@@ -42,6 +42,8 @@ type EnemySounds = {
   readonly hit: SoundId
   readonly defeated: SoundId
   readonly removed: SoundId
+  /** The enemy repels the player (its attack). */
+  readonly repelled: SoundId
 }
 
 /** Exhaustive over `EnemyKind`: a new enemy kind fails to compile until it has sounds. */
@@ -51,6 +53,7 @@ const ENEMY_SOUNDS: Readonly<Record<EnemyKind, EnemySounds>> = {
     hit: 'troll-hit',
     defeated: 'troll-defeat',
     removed: 'troll-removed',
+    repelled: 'troll-hit',
   },
 }
 
@@ -89,6 +92,8 @@ export function cueForEvent(event: GameEvent): SoundCue {
       return cue(ENEMY_SOUNDS[event.enemyKind].defeated)
     case 'enemy-removed':
       return cue(ENEMY_SOUNDS[event.enemyKind].removed)
+    case 'player-repelled':
+      return cue(ENEMY_SOUNDS[event.enemyKind].repelled)
     case 'milestone-reached':
       return cue('milestone')
     case 'stage-completed':

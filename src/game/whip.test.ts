@@ -39,6 +39,7 @@ function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
     radius: 10,
     health,
     maxHealth: 3,
+    secondsUntilAttack: 0,
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }

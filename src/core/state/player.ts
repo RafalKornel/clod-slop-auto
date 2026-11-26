@@ -5,6 +5,21 @@ export type Direction = 'up' | 'down' | 'left' | 'right'
 export type Motion = 'still' | 'walking'
 
 /**
+ * A push an enemy gave the player. `game` starts it; `physics` slides the player
+ * out to `distance` from `from`, along the line from `from` through the player,
+ * stopped by walls and desks. `physics` clears it on arrival or at a wall.
+ */
+export type Repel =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'pushed'
+      /** Centre of the enemy that pushed the player. */
+      readonly from: Vec2
+      /** Centre-to-centre distance the player is pushed to. */
+      readonly distance: number
+    }
+
+/**
  * An arc sweep from the player's body out to `range`, `arcWidth` wide, starting
  * at `startAngle`. The swing points at `aimAngle` (a target or the facing).
  * There is no single target point.
@@ -38,6 +53,7 @@ export type PlayerData = {
   readonly whip: Whip
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
+  readonly repel: Repel
 }
 
 /** The player. Immutable: every change returns a new `Player`. */
@@ -50,6 +66,7 @@ export class Player {
   readonly whip: Whip
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
+  readonly repel: Repel
 
   constructor(data: PlayerData) {
     this.position = data.position
@@ -58,6 +75,12 @@ export class Player {
     this.motion = data.motion
     this.whip = data.whip
     this.whipLevel = data.whipLevel
+    this.repel = data.repel
+  }
+
+  /** This player with `repel` set. Everything else is unchanged. */
+  withRepel(repel: Repel): Player {
+    return this.with({ repel })
   }
 
   /** This player at `position`, facing `facing`, walking or standing still as `motion` says. */
@@ -94,6 +117,7 @@ export class Player {
       motion: this.motion,
       whip: this.whip,
       whipLevel: this.whipLevel,
+      repel: this.repel,
       ...changes,
     })
   }
