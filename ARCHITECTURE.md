@@ -44,6 +44,12 @@ src/
 - No non-null assertions (`!`) and no `as` casts to silence errors (`as const` is fine).
 - Enforce with the compiler and Oxlint rules, not only by review.
 
+## Game state
+
+- Entities in `core/state` (`GameState`, `Office`, `Player`, `Clod`, `Troll`, `Shop`, `PortProgress`) are classes holding data and the behaviour that belongs to that object. Types with no behaviour (ids, unions, `Desk`, `DeskSpot`, `Tv`, `MaestroDesk`, `TrollSchedule`) stay plain types.
+- They are immutable: a change returns a new instance. Never spread an instance (`{...troll}` loses its methods); use or add a method.
+- Rules that need tuning, randomness, level data or events stay in `game` and `physics` and pass values into the methods.
+
 ## Dependencies
 
 The user controls all dependencies and installs them personally. Agents never install, update or remove packages; they request them in `TODO.md`. Prefer the platform (Canvas 2D, Web Audio, DOM) over adding a package.

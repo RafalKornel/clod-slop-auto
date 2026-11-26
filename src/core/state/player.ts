@@ -25,7 +25,11 @@ export type Whip =
       readonly progress: number
     }
 
-export type Player = {
+/** What a new swing needs. Its progress starts at 0. */
+export type SwingStart = Omit<Extract<Whip, { readonly kind: 'swinging' }>, 'kind' | 'progress'>
+
+/** The data of the player. Build a `Player` from it with `new Player(data)`. */
+export type PlayerData = {
   /** Center of the player's circular body. */
   readonly position: Vec2
   readonly radius: number
@@ -34,4 +38,63 @@ export type Player = {
   readonly whip: Whip
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
+}
+
+/** The player. Immutable: every change returns a new `Player`. */
+export class Player {
+  /** Center of the player's circular body. */
+  readonly position: Vec2
+  readonly radius: number
+  readonly facing: Direction
+  readonly motion: Motion
+  readonly whip: Whip
+  /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
+  readonly whipLevel: number
+
+  constructor(data: PlayerData) {
+    this.position = data.position
+    this.radius = data.radius
+    this.facing = data.facing
+    this.motion = data.motion
+    this.whip = data.whip
+    this.whipLevel = data.whipLevel
+  }
+
+  /** This player at `position`, facing `facing`, walking or standing still as `motion` says. */
+  movedTo(position: Vec2, facing: Direction, motion: Motion): Player {
+    return this.with({ position, facing, motion })
+  }
+
+  /** This player with a new swing started at once. Any swing in progress is cancelled. */
+  startSwing(swing: SwingStart): Player {
+    return this.with({ whip: { ...swing, kind: 'swinging', progress: 0 } })
+  }
+
+  /**
+   * This player with its swing moved on to `progress`. Reaching 1 or more ends
+   * the swing and the whip is ready again. Without a swing in progress, unchanged.
+   */
+  advanceSwing(progress: number): Player {
+    const { whip } = this
+    if (whip.kind !== 'swinging') return this
+    if (progress >= 1) return this.with({ whip: { kind: 'ready' } })
+    return this.with({ whip: { ...whip, progress } })
+  }
+
+  /** This player with the whip raised to `level`. The caller checks the level is allowed. */
+  whipUpgradedTo(level: number): Player {
+    return this.with({ whipLevel: level })
+  }
+
+  private with(changes: Partial<PlayerData>): Player {
+    return new Player({
+      position: this.position,
+      radius: this.radius,
+      facing: this.facing,
+      motion: this.motion,
+      whip: this.whip,
+      whipLevel: this.whipLevel,
+      ...changes,
+    })
+  }
 }

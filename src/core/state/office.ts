@@ -1,5 +1,6 @@
 import type { Rect } from '../math/rect'
 import type { Vec2 } from '../math/vec2'
+import type { Clod } from './clod'
 import type { DeskId, DeskSpotId } from './ids'
 
 export type Desk = {
@@ -33,11 +34,8 @@ export type MaestroDesk = {
   readonly bounds: Rect
 }
 
-/**
- * World units are logical pixels at 1x scale (a tile is 32).
- * The origin is top-left, x grows right and y grows down.
- */
-export type Office = {
+/** The data of an office. Build an `Office` from it with `new Office(data)`. */
+export type OfficeData = {
   /** Starts at 1. Raised by the office upgrade. */
   readonly level: number
   /** Walkable floor. Everything outside is wall. */
@@ -49,4 +47,104 @@ export type Office = {
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly maestroDesk: MaestroDesk
+}
+
+/**
+ * World units are logical pixels at 1x scale (a tile is 32).
+ * The origin is top-left, x grows right and y grows down.
+ * Immutable: every change returns a new `Office`.
+ */
+export class Office {
+  /** Starts at 1. Raised by the office upgrade. */
+  readonly level: number
+  /** Walkable floor. Everything outside is wall. */
+  readonly bounds: Rect
+  /** Where visitors appear. */
+  readonly entrance: Vec2
+  readonly desks: readonly Desk[]
+  /** Empty desk spots of the current level that can still be bought. */
+  readonly deskSpots: readonly DeskSpot[]
+  readonly tv: Tv
+  readonly maestroDesk: MaestroDesk
+
+  constructor(data: OfficeData) {
+    this.level = data.level
+    this.bounds = data.bounds
+    this.entrance = data.entrance
+    this.desks = data.desks
+    this.deskSpots = data.deskSpots
+    this.tv = data.tv
+    this.maestroDesk = data.maestroDesk
+  }
+
+  /** The desk with this id, or null if there is none. */
+  deskById(id: DeskId): Desk | null {
+    return this.desks.find((desk) => desk.id === id) ?? null
+  }
+
+  /**
+   * The empty desk spot with this id, or null if it is not there (already bought, or
+   * never was).
+   */
+  spotById(id: DeskSpotId): DeskSpot | null {
+    return this.deskSpots.find((spot) => spot.id === id) ?? null
+  }
+
+  /** The seat of the Clod's desk, or null if the desk is gone. */
+  seatOf(clod: Clod): Vec2 | null {
+    return this.deskById(clod.deskId)?.seat ?? null
+  }
+
+  /**
+   * Where the Clod is in the office (its own position while fleeing or walking
+   * back, otherwise its seat), or null if its desk is gone.
+   */
+  positionOf(clod: Clod): Vec2 | null {
+    const seat = this.seatOf(clod)
+    return seat === null ? null : clod.positionAt(seat)
+  }
+
+  /** Solid rectangles of the office: every desk and the Maestro's desk. */
+  solidRects(): readonly Rect[] {
+    return [...this.desks.map((desk) => desk.bounds), this.maestroDesk.bounds]
+  }
+
+  /**
+   * This office with a desk built on `spot`: the spot is removed and a desk with
+   * the same bounds and seat is added after the existing desks.
+   */
+  buildDeskOn(spot: DeskSpot, deskId: DeskId): Office {
+    const desk: Desk = { id: deskId, bounds: spot.bounds, seat: spot.seat }
+    return this.with({
+      desks: [...this.desks, desk],
+      deskSpots: this.deskSpots.filter((candidate) => candidate.id !== spot.id),
+    })
+  }
+
+  /**
+   * This office moved to `level`: the room is `bounds`, visitors appear at
+   * `entrance`, and `newSpots` are added after the empty spots already there.
+   * Desks, the TV and the Maestro's desk never move.
+   */
+  withLevel(level: number, bounds: Rect, entrance: Vec2, newSpots: readonly DeskSpot[]): Office {
+    return this.with({
+      level,
+      bounds,
+      entrance,
+      deskSpots: [...this.deskSpots, ...newSpots],
+    })
+  }
+
+  private with(changes: Partial<OfficeData>): Office {
+    return new Office({
+      level: this.level,
+      bounds: this.bounds,
+      entrance: this.entrance,
+      desks: this.desks,
+      deskSpots: this.deskSpots,
+      tv: this.tv,
+      maestroDesk: this.maestroDesk,
+      ...changes,
+    })
+  }
 }

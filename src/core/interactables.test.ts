@@ -5,8 +5,12 @@ import {
   offerFor,
   promptAnchor,
 } from './interactables'
-import type { Clod } from './state/clod'
-import type { GameState } from './state/game-state'
+import { Clod, type ClodData } from './state/clod'
+import { Office } from './state/office'
+import { Player } from './state/player'
+import { PortProgress } from './state/progress'
+import { Shop } from './state/shop'
+import { GameState } from './state/game-state'
 
 const RANGE = 24
 
@@ -14,21 +18,21 @@ function rect(x: number, y: number) {
   return { x, y, width: 32, height: 32 }
 }
 
-function makeClod(overrides: Partial<Clod> = {}): Clod {
-  return {
+function makeClod(overrides: Partial<ClodData> = {}): Clod {
+  return new Clod({
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',
     motivation: 1,
     activity: { kind: 'working' },
     ...overrides,
-  }
+  })
 }
 
 /** Desk 1 (with a Clod) at x 0..32, desk 2 (empty) at 100, spot 1 at 200, Maestro at 300, TV at 400. All at y 0..32. */
 function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
-  const state: GameState = {
-    office: {
+  const state = new GameState({
+    office: new Office({
       level: 1,
       bounds: { x: 0, y: -100, width: 600, height: 400 },
       entrance: { x: 300, y: 250 },
@@ -39,30 +43,30 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       deskSpots: [{ id: 'spot-1', bounds: rect(200, 0), seat: { x: 216, y: 16 } }],
       tv: { bounds: rect(400, 0) },
       maestroDesk: { bounds: rect(300, 0) },
-    },
-    player: {
+    }),
+    player: new Player({
       position: { x: playerX, y: 50 },
       radius: 10,
       facing: 'up',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods,
     trolls: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
-    shop: {
+    shop: new Shop({
       clodPrice: 20,
       deskPrice: 50,
       tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: 2,
-  }
+  })
   return state
 }
 

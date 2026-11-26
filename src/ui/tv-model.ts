@@ -3,7 +3,6 @@ import {
   STAGE_NAMES,
   STAGE_ORDER,
   clamp,
-  stageStatus,
 } from '../core'
 import type { GameState, StageStatus } from '../core'
 
@@ -33,7 +32,7 @@ export function deriveTv(state: GameState): TvView {
   return {
     stages: STAGE_ORDER.map((stage, index) => ({
       label: `${index + 1}. ${STAGE_NAMES[stage]}`,
-      status: stageStatus(progress, stage),
+      status: progress.stageStatus(stage),
     })),
     currentLabel: STAGE_NAMES[progress.stage],
     percent,

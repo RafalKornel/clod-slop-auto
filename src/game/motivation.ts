@@ -1,6 +1,5 @@
 import { clamp, distance } from '../core'
-import type { Clod, GameEvent, GameState, Vec2 } from '../core'
-import { startFleeing } from './flee'
+import type { Clod, GameEvent, Vec2 } from '../core'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
 
@@ -25,32 +24,25 @@ function advanceClod(
       const motivation = clamp(clod.motivation - rate * seconds, 0, 1)
       if (motivation <= 0 && seat !== null) {
         return {
-          clod: { ...clod, motivation, activity: startFleeing(seat) },
+          clod: clod.withMotivation(motivation).startFleeing(seat),
           events: [{ kind: 'clod-started-fleeing', clodId: clod.id }],
         }
       }
-      return { clod: { ...clod, motivation }, events: [] }
+      return { clod: clod.withMotivation(motivation), events: [] }
     }
     case 'rate-limited': {
       const remainingSeconds = activity.remainingSeconds - seconds
       if (remainingSeconds <= 0) {
         return {
-          clod: {
-            ...clod,
-            motivation: tuning.motivation.recoveredMotivation,
-            activity: { kind: 'working' },
-          },
+          clod: clod.withMotivation(tuning.motivation.recoveredMotivation).backToWork(),
           events: [],
         }
       }
-      return {
-        clod: { ...clod, activity: { kind: 'rate-limited', remainingSeconds } },
-        events: [],
-      }
+      return { clod: clod.rateLimitedFor(remainingSeconds), events: [] }
     }
     case 'returning': {
       const arrived = seat !== null && distance(activity.position, seat) <= tuning.motivation.returnArrivalDistance
-      return { clod: arrived ? { ...clod, activity: { kind: 'working' } } : clod, events: [] }
+      return { clod: arrived ? clod.backToWork() : clod, events: [] }
     }
     case 'fleeing':
       return { clod, events: [] }
@@ -66,15 +58,10 @@ export function createMotivationRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const events: GameEvent[] = []
     const clods = state.clods.map((clod) => {
-      const advanced = advanceClod(clod, input.stepSeconds, tuning, seatOf(state, clod))
+      const advanced = advanceClod(clod, input.stepSeconds, tuning, state.office.seatOf(clod))
       events.push(...advanced.events)
       return advanced.clod
     })
-    return { state: { ...state, clods }, events }
+    return { state: state.withClods(clods), events }
   }
-}
-
-/** The seat of a Clod's desk, or null if the desk is gone. */
-export function seatOf(state: GameState, clod: Clod): Vec2 | null {
-  return state.office.desks.find((desk) => desk.id === clod.deskId)?.seat ?? null
 }

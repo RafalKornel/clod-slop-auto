@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameState } from '../core'
+import { Player, Troll, type GameState } from '../core'
 import { hitboxCommands } from './hitbox-commands'
 import { HITBOX } from './palette'
 import type { HitBoxes } from './render-config'
@@ -11,13 +11,12 @@ const BOXES: HitBoxes = {
 }
 
 function withSwing(state: GameState): GameState {
-  return {
-    ...state,
-    player: {
+  return state.withPlayer(
+    new Player({
       ...state.player,
       whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.5, arcWidth: 2, range: 60, progress: 0.2 },
-    },
-  }
+    }),
+  )
 }
 
 describe('hitboxCommands', () => {
@@ -34,7 +33,7 @@ describe('hitboxCommands', () => {
 
   it('draws each troll hit rectangle centred on its body', () => {
     const base = makeState()
-    const troll = {
+    const troll = new Troll({
       id: 'troll-1',
       variant: 'eta-guy',
       position: { x: 50, y: 60 },
@@ -42,8 +41,8 @@ describe('hitboxCommands', () => {
       health: 3,
       maxHealth: 3,
       activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
-    } as const
-    const state = { ...base, trolls: [troll] }
+    })
+    const state = base.withTrolls([troll])
     expect(hitboxCommands(state, BOXES)).toContainEqual({
       kind: 'rect',
       bounds: { x: 32, y: 42, width: 36, height: 36 },

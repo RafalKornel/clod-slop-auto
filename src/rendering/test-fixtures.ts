@@ -1,10 +1,10 @@
-import type { GameState } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop, Troll } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
 
 /** Small office with one desk, one Clod, one troll. Test data only. */
 export function makeState(): GameState {
-  return {
-    office: {
+  return new GameState({
+    office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 320, height: 192 },
       entrance: { x: 160, y: 192 },
@@ -18,26 +18,26 @@ export function makeState(): GameState {
       deskSpots: [],
       tv: { bounds: { x: 200, y: 8, width: 40, height: 20 } },
       maestroDesk: { bounds: { x: 250, y: 40, width: 48, height: 32 } },
-    },
-    player: {
+    }),
+    player: new Player({
       position: { x: 100, y: 120 },
       radius: 12,
       facing: 'down',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods: [
-      {
+      new Clod({
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
         motivation: 0.5,
         activity: { kind: 'working' },
-      },
+      }),
     ],
     trolls: [
-      {
+      new Troll({
         id: 'troll-1',
         variant: 'eta-guy',
         position: { x: 200, y: 100 },
@@ -45,21 +45,21 @@ export function makeState(): GameState {
         health: 3,
         maxHealth: 3,
         activity: { kind: 'walking', target: { x: 10, y: 10 }, clodId: 'clod-1' },
-      },
+      }),
     ],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
-    shop: {
+    shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
       tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: 2,
-  }
+  })
 }
 
 export type SurfaceCall = { readonly method: string; readonly args: readonly unknown[] }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Clod, GameState, Troll, Vec2 } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop, Troll, type Vec2 } from '../core'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
@@ -9,17 +9,17 @@ const tuning = DEFAULT_PHYSICS_TUNING
 const BOUNDS = { x: 0, y: 0, width: 400, height: 300 }
 
 function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
-  return {
+  return new Clod({
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',
     motivation: 0,
     activity: { kind: 'fleeing', position, heading, secondsUntilTurn },
-  }
+  })
 }
 
 function troll(position: Vec2): Troll {
-  return {
+  return new Troll({
     id: 'troll-1',
     variant: 'eta-guy',
     position,
@@ -27,12 +27,12 @@ function troll(position: Vec2): Troll {
     health: 3,
     maxHealth: 3,
     activity: { kind: 'walking', target: position, clodId: 'clod-1' },
-  }
+  })
 }
 
 function makeState(clod: Clod, player: Vec2, trolls: readonly Troll[] = []): GameState {
-  return {
-    office: {
+  return new GameState({
+    office: new Office({
       level: 1,
       bounds: BOUNDS,
       entrance: { x: 200, y: 290 },
@@ -46,30 +46,30 @@ function makeState(clod: Clod, player: Vec2, trolls: readonly Troll[] = []): Gam
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
       maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
-    },
-    player: {
+    }),
+    player: new Player({
       position: player,
       radius: 10,
       facing: 'down',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods: [clod],
     trolls,
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
-    shop: {
+    shop: new Shop({
       clodPrice: 20,
       deskPrice: 50,
       tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'max-level' },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: 2,
-  }
+  })
 }
 
 function position(clod: Clod): Vec2 {
@@ -150,7 +150,7 @@ describe('moveFleeingClod', () => {
   })
 
   it('leaves Clods that are not fleeing unchanged', () => {
-    const working: Clod = { ...fleeingClod({ x: 0, y: 0 }), activity: { kind: 'working' } }
+    const working = fleeingClod({ x: 0, y: 0 }).backToWork()
     const state = makeState(working, { x: 150, y: 150 })
     expect(moveFleeingClod(working, state, STEP, noRandom, tuning)).toBe(working)
   })
@@ -169,10 +169,8 @@ describe('physics system with fleeing Clods', () => {
 })
 
 describe('walkBackClod', () => {
-  const returning = (position: Vec2): Clod => ({
-    ...fleeingClod(position),
-    activity: { kind: 'returning', position },
-  })
+  const returning = (position: Vec2): Clod =>
+    fleeingClod(position).startWalkingBack()
 
   it('walks a returning Clod towards its seat at return speed', () => {
     const clod = returning({ x: 300, y: 250 })

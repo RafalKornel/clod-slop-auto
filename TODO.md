@@ -90,6 +90,12 @@ Recorded only, not started. Do not spawn until the user asks. Decisions and open
 
 Note: A2 (spammable whip) is still the top priority in this list.
 
+## Refactor
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| R1 | Refactor core state to classes | `core` | none | done | agent (R1) |
+
 ## Later
 
 Adaptive drumming audio, takedown, announcement channel, raids, Vow Guy Easter egg, final art style.
@@ -142,3 +148,8 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Test change: `office-playthrough.test.ts` sets fleeing Clods back to work in its stage-1 shortcut (it previously set motivation only, which a fleeing Clod ignores).
   - Not verified by eye in a browser: flee speed against the player's 160, roam speed, the walk back, and trolls chasing a moving Clod.
   - Checks: `tsc -b`, oxlint, vitest (450 passing) and `vite build` all pass. Not committed.
+- **R1, 2026-11-26.** Refactor core state to classes. `GameState`, `Office`, `Player`, `Clod`, `Troll`, `Shop` and `PortProgress` are now immutable classes in `core/state`, with the behaviour that belongs to each object as methods.
+  - `clodPosition`, `game/flee.ts`, `stageStatus` and `officeSolids` are replaced by methods: `Clod.positionAt`, `Clod.startFleeing`, `PortProgress.stageStatus` and `Office.solidRects`.
+  - Call sites updated in `game`, `physics`, `rendering`, `scenes`, `ui` and tests. Never spread an instance; use or add a method.
+  - Checks: `npm run check` passes with 544 tests.
+  - Not checked by playing in a browser.

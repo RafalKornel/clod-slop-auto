@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameAction, GameState, Troll } from '../core'
+import { GameState, Office, PortProgress, Player, Shop, Troll, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -10,8 +10,8 @@ function makeState(
   y: number,
   trolls: readonly Troll[] = [],
 ): GameState {
-  return {
-    office: {
+  return new GameState({
+    office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
       entrance: { x: 200, y: 290 },
@@ -25,30 +25,30 @@ function makeState(
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
       maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
-    },
-    player: {
+    }),
+    player: new Player({
       position: { x, y },
       radius: 10,
       facing: 'down',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods: [],
     trolls,
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
-    shop: {
+    shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
       tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: 1,
-  }
+  })
 }
 
 function run(
@@ -167,15 +167,16 @@ describe('Maestro desk', () => {
 })
 
 describe('troll movement', () => {
-  const makeTroll = (activity: Troll['activity']): Troll => ({
-    id: 'troll-1',
-    variant: 'eta-guy',
-    position: { x: 300, y: 250 },
-    radius: 10,
-    health: 3,
-    maxHealth: 3,
-    activity,
-  })
+  const makeTroll = (activity: Troll['activity']): Troll =>
+    new Troll({
+      id: 'troll-1',
+      variant: 'eta-guy',
+      position: { x: 300, y: 250 },
+      radius: 10,
+      health: 3,
+      maxHealth: 3,
+      activity,
+    })
   const walkingTo = (x: number, y: number): Troll =>
     makeTroll({ kind: 'walking', target: { x, y }, clodId: 'clod-1' })
 
@@ -204,10 +205,7 @@ describe('troll movement', () => {
   })
 
   it('can walk through a desk to reach it', () => {
-    const troll: Troll = {
-      ...walkingTo(132, 116),
-      position: { x: 132, y: 60 },
-    }
+    const troll = walkingTo(132, 116).movedTo({ x: 132, y: 60 })
     const next = run(makeState(300, 250, [troll]), [], 120)
     expect(next.trolls[0]?.position.y).toBeGreaterThan(113)
   })

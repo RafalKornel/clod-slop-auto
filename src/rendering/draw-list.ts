@@ -1,5 +1,5 @@
 import type { SpriteId } from '../assets'
-import { clodPosition, distance } from '../core'
+import { distance } from '../core'
 import type { Clod, Desk, Direction, GameState, Player, Rect, Troll, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
@@ -232,7 +232,7 @@ export function buildDrawList(
   for (const clod of state.clods) {
     const seat = seats.get(clod.deskId)
     if (seat === undefined) continue
-    const position = clodPosition(clod, seat)
+    const position = clod.positionAt(seat)
     figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position)))
   }
   for (const troll of state.trolls) {

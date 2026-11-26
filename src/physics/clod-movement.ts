@@ -68,10 +68,7 @@ export function moveFleeingClod(
     [],
     tuning.maxSubstepRadiusFraction,
   )
-  return {
-    ...clod,
-    activity: { kind: 'fleeing', position, heading, secondsUntilTurn },
-  }
+  return clod.fleeTo(position, heading, secondsUntilTurn)
 }
 
 /**
@@ -87,12 +84,12 @@ export function walkBackClod(
 ): Clod {
   const { activity } = clod
   if (activity.kind !== 'returning') return clod
-  const desk = state.office.desks.find((candidate) => candidate.id === clod.deskId)
-  if (desk === undefined) return clod
-  const remaining = distance(activity.position, desk.seat)
+  const seat = state.office.seatOf(clod)
+  if (seat === null) return clod
+  const remaining = distance(activity.position, seat)
   const travel = Math.min(tuning.returnSpeed * stepSeconds, remaining)
   if (travel <= 0) return clod
-  const delta = scale(normalize(subtract(desk.seat, activity.position)), travel)
+  const delta = scale(normalize(subtract(seat, activity.position)), travel)
   const position = moveCircle(
     activity.position,
     tuning.clodRadius,
@@ -101,5 +98,5 @@ export function walkBackClod(
     [],
     tuning.maxSubstepRadiusFraction,
   )
-  return { ...clod, activity: { kind: 'returning', position } }
+  return clod.walkBackTo(position)
 }

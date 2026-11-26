@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { PortProgress } from '../core'
 import { createProgressRule } from './progress'
 import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -30,7 +31,7 @@ describe('progress rule', () => {
   })
 
   it('reports a milestone when it is crossed, once', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.249, completedStages: [] } })
+    const state = makeState({ progress: new PortProgress({ stage: 'it-boots', completion: 0.249, completedStages: [] }) })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },
@@ -39,7 +40,7 @@ describe('progress rule', () => {
   })
 
   it('completes the stage at 1 and starts the next (see stages.test.ts)', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.999, completedStages: [] } })
+    const state = makeState({ progress: new PortProgress({ stage: 'it-boots', completion: 0.999, completedStages: [] }) })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.state.progress).toEqual({
       stage: 'it-runs',
@@ -54,7 +55,7 @@ describe('progress rule', () => {
   })
 
   it('reports several milestones crossed in one step', () => {
-    const state = makeState({ progress: { stage: 'it-boots', completion: 0.2, completedStages: [] } })
+    const state = makeState({ progress: new PortProgress({ stage: 'it-boots', completion: 0.2, completedStages: [] }) })
     const result = rule(state, makeInput({ stepSeconds: 100 }))
     expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },

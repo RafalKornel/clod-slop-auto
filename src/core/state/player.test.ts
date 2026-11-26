@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+import { Player, type PlayerData } from './player'
+
+const data: PlayerData = {
+  position: { x: 100, y: 140 },
+  radius: 10,
+  facing: 'up',
+  motion: 'still',
+  whip: { kind: 'ready' },
+  whipLevel: 0,
+}
+
+const swingingWhip = {
+  kind: 'swinging' as const,
+  aimAngle: 0,
+  startAngle: -0.8,
+  arcWidth: 1.6,
+  range: 56,
+  progress: 0.25,
+}
+
+function playerWith(overrides: Partial<PlayerData>): Player {
+  return new Player({ ...data, ...overrides })
+}
+
+describe('Player', () => {
+  it('keeps the data it is built from', () => {
+    const player = new Player(data)
+    expect(player).toMatchObject(data)
+  })
+
+  describe('movedTo', () => {
+    it('moves to the position with the facing and motion given', () => {
+      const moved = playerWith({}).movedTo({ x: 120, y: 90 }, 'left', 'walking')
+      expect(moved).toMatchObject({ position: { x: 120, y: 90 }, facing: 'left', motion: 'walking' })
+    })
+
+    it('keeps the radius, whip and whip level', () => {
+      const player = playerWith({ radius: 12, whip: swingingWhip, whipLevel: 2 })
+      const moved = player.movedTo({ x: 1, y: 2 }, 'down', 'still')
+      expect(moved).toMatchObject({ radius: 12, whip: swingingWhip, whipLevel: 2 })
+    })
+
+    it('leaves the original player unchanged', () => {
+      const player = playerWith({})
+      player.movedTo({ x: 120, y: 90 }, 'left', 'walking')
+      expect(player.position).toEqual({ x: 100, y: 140 })
+      expect(player.facing).toBe('up')
+      expect(player.motion).toBe('still')
+    })
+  })
+
+  describe('startSwing', () => {
+    const swing = { aimAngle: 1, startAngle: 0.2, arcWidth: 1.6, range: 56 }
+
+    it('starts a swing at progress 0 with the given aim, arc and range', () => {
+      const started = playerWith({}).startSwing(swing)
+      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0 })
+    })
+
+    it('cancels a swing in progress and starts the new one at once', () => {
+      const started = playerWith({ whip: swingingWhip }).startSwing(swing)
+      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0 })
+    })
+
+    it('leaves position, facing and whip level alone', () => {
+      const player = playerWith({ facing: 'right', whipLevel: 3 })
+      const started = player.startSwing(swing)
+      expect(started).toMatchObject({ position: data.position, facing: 'right', whipLevel: 3 })
+    })
+  })
+
+  describe('advanceSwing', () => {
+    it('moves a swing on to the given progress', () => {
+      const advanced = playerWith({ whip: swingingWhip }).advanceSwing(0.5)
+      expect(advanced.whip).toEqual({ ...swingingWhip, progress: 0.5 })
+    })
+
+    it('ends the swing and the whip is ready again at progress 1', () => {
+      const advanced = playerWith({ whip: swingingWhip }).advanceSwing(1)
+      expect(advanced.whip).toEqual({ kind: 'ready' })
+    })
+
+    it('ends the swing when progress goes past 1', () => {
+      const advanced = playerWith({ whip: swingingWhip }).advanceSwing(1.2)
+      expect(advanced.whip).toEqual({ kind: 'ready' })
+    })
+
+    it('leaves a ready whip unchanged', () => {
+      const player = playerWith({})
+      expect(player.advanceSwing(0.5)).toBe(player)
+    })
+  })
+
+  describe('whipUpgradedTo', () => {
+    it('sets the whip level and nothing else', () => {
+      const upgraded = playerWith({ whip: swingingWhip }).whipUpgradedTo(2)
+      expect(upgraded).toMatchObject({ whipLevel: 2, whip: swingingWhip, position: data.position })
+    })
+  })
+})

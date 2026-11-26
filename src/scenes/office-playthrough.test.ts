@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Desk, GameAction, GameEvent, GameState, Vec2 } from '../core'
+import { GameState, Player } from '../core'
+import type { Desk, GameAction, GameEvent, Vec2 } from '../core'
 import { createOfficeScene } from './office-scene'
 
 const STEP = 1 / 60
@@ -69,7 +70,7 @@ function startRun(): Run {
       checkInvariants()
     },
     teleport(position) {
-      state = { ...state, player: { ...state.player, position } }
+      state = state.withPlayer(new Player({ ...state.player, position }))
     },
     patch(change) {
       state = change(state)
@@ -153,15 +154,15 @@ describe('scripted office playthrough', () => {
 
     // Stage 1 is nearly done: let the simulation finish it. Fleeing Clods that ran
     // out of whip reach are set back to work, as a whip hit would do.
-    run.patch((state) => ({
-      ...state,
-      progress: { ...state.progress, completion: 0.999 },
-      clods: state.clods.map((clod) =>
-        clod.activity.kind === 'fleeing'
-          ? { ...clod, motivation: 1, activity: { kind: 'working' } }
-          : { ...clod, motivation: 1 },
+    run.patch((state) =>
+      state.withProgress(state.progress.withCompletion(0.999)).withClods(
+        state.clods.map((clod) =>
+          clod.activity.kind === 'fleeing'
+            ? clod.withMotivation(1).backToWork()
+            : clod.withMotivation(1),
+        ),
       ),
-    }))
+    )
     for (let i = 0; run.state().progress.completedStages.length === 0; i++) {
       if (i > 60 * 60) throw new Error('stage 1 did not complete')
       run.step([])
@@ -171,7 +172,7 @@ describe('scripted office playthrough', () => {
     expect(kinds).toContain('stage-started')
     expect(run.state().shop.officeUpgrade.kind).toBe('available')
 
-    run.patch((state) => ({ ...state, tokens: 1000 }))
+    run.patch((state) => new GameState({ ...state, tokens: 1000 }))
     const maestro = run.state().office.maestroDesk
     run.teleport({
       x: maestro.bounds.x + maestro.bounds.width / 2,

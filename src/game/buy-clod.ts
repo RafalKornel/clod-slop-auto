@@ -1,4 +1,5 @@
-import type { Clod, ClodId, DeskId, GameState, StepResult } from '../core'
+import { Clod } from '../core'
+import type { ClodId, DeskId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
 import { grownPrice } from './prices'
 import { rejected } from './purchase'
@@ -13,8 +14,8 @@ export function buyClod(
   deskId: DeskId,
   tuning: GameTuning,
 ): StepResult {
-  const desk = state.office.desks.find((d) => d.id === deskId)
-  if (desk === undefined) return rejected(state, 'unknown-desk')
+  const desk = state.office.deskById(deskId)
+  if (desk === null) return rejected(state, 'unknown-desk')
   if (!withinRange(state, desk.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
@@ -23,24 +24,18 @@ export function buyClod(
   }
   if (state.tokens < state.shop.clodPrice) return rejected(state, 'not-enough-tokens')
   const clodId: ClodId = `clod-${state.nextEntityNumber}`
-  const clod: Clod = {
+  const clod = new Clod({
     id: clodId,
     deskId: desk.id,
     tier: 'free',
     motivation: tuning.shop.newClodMotivation,
     activity: { kind: 'working' },
-  }
+  })
   return {
-    state: {
-      ...state,
-      tokens: state.tokens - state.shop.clodPrice,
-      shop: {
-        ...state.shop,
-        clodPrice: grownPrice(state.shop.clodPrice, tuning.shop.priceGrowth),
-      },
-      clods: [...state.clods, clod],
-      nextEntityNumber: state.nextEntityNumber + 1,
-    },
+    state: state
+      .pay(state.shop.clodPrice)
+      .withShop(state.shop.withClodPrice(grownPrice(state.shop.clodPrice, tuning.shop.priceGrowth)))
+      .addClod(clod),
     events: [{ kind: 'clod-purchased', clodId }],
   }
 }

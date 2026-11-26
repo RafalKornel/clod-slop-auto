@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest'
+import { Clod, type ClodActivity } from './clod'
+import type { DeskId } from './ids'
+import type { Desk, DeskSpot, OfficeData } from './office'
+import { Office } from './office'
+
+const desk1: Desk = {
+  id: 'desk-1',
+  bounds: { x: 0, y: 0, width: 32, height: 32 },
+  seat: { x: 16, y: 16 },
+}
+const desk2: Desk = {
+  id: 'desk-2',
+  bounds: { x: 100, y: 0, width: 32, height: 32 },
+  seat: { x: 116, y: 16 },
+}
+const spot: DeskSpot = {
+  id: 'spot-3',
+  bounds: { x: 200, y: 0, width: 32, height: 32 },
+  seat: { x: 216, y: 16 },
+}
+
+const data: OfficeData = {
+  level: 1,
+  bounds: { x: 0, y: -100, width: 600, height: 400 },
+  entrance: { x: 300, y: 250 },
+  desks: [desk1, desk2],
+  deskSpots: [spot],
+  tv: { bounds: { x: 400, y: 0, width: 32, height: 32 } },
+  maestroDesk: { bounds: { x: 300, y: 0, width: 48, height: 32 } },
+}
+
+function officeWith(overrides: Partial<OfficeData>): Office {
+  return new Office({ ...data, ...overrides })
+}
+
+function clodAt(deskId: DeskId, activity: ClodActivity): Clod {
+  return new Clod({
+    id: 'clod-1',
+    deskId,
+    tier: 'free',
+    motivation: 0.5,
+    activity,
+  })
+}
+
+describe('Office', () => {
+  it('keeps the data it is built from', () => {
+    const office = new Office(data)
+    expect(office).toMatchObject(data)
+  })
+
+  describe('deskById', () => {
+    it('finds the desk with that id', () => {
+      expect(new Office(data).deskById('desk-2')).toBe(desk2)
+    })
+
+    it('is null for an id that is not one of the desks', () => {
+      expect(new Office(data).deskById('desk-9')).toBeNull()
+    })
+  })
+
+  describe('spotById', () => {
+    it('finds the empty spot with that id', () => {
+      expect(new Office(data).spotById('spot-3')).toBe(spot)
+    })
+
+    it('is null for a spot that is not there', () => {
+      expect(new Office(data).spotById('spot-9')).toBeNull()
+    })
+  })
+
+  describe('seatOf', () => {
+    it("is the seat of the Clod's desk", () => {
+      expect(new Office(data).seatOf(clodAt('desk-2', { kind: 'working' }))).toEqual({
+        x: 116,
+        y: 16,
+      })
+    })
+
+    it('is null when the desk is gone', () => {
+      expect(new Office(data).seatOf(clodAt('desk-9', { kind: 'working' }))).toBeNull()
+    })
+  })
+
+  describe('positionOf', () => {
+    it('is the seat for a Clod at work', () => {
+      const office = new Office(data)
+      expect(office.positionOf(clodAt('desk-1', { kind: 'working' }))).toEqual({ x: 16, y: 16 })
+    })
+
+    it('is the Clod own position while it is fleeing or walking back', () => {
+      const office = new Office(data)
+      const roaming = clodAt('desk-1', {
+        kind: 'fleeing',
+        position: { x: 50, y: 60 },
+        heading: 0,
+        secondsUntilTurn: 1,
+      })
+      const returning = clodAt('desk-1', { kind: 'returning', position: { x: 70, y: 80 } })
+      expect(office.positionOf(roaming)).toEqual({ x: 50, y: 60 })
+      expect(office.positionOf(returning)).toEqual({ x: 70, y: 80 })
+    })
+
+    it('is null when the desk is gone', () => {
+      expect(new Office(data).positionOf(clodAt('desk-9', { kind: 'working' }))).toBeNull()
+    })
+  })
+
+  describe('solidRects', () => {
+    it('is every desk in order, then the Maestro desk', () => {
+      expect(new Office(data).solidRects()).toEqual([
+        desk1.bounds,
+        desk2.bounds,
+        { x: 300, y: 0, width: 48, height: 32 },
+      ])
+    })
+
+    it('does not include desk spots or the TV', () => {
+      const rects = new Office(data).solidRects()
+      expect(rects).not.toContainEqual(spot.bounds)
+      expect(rects).not.toContainEqual({ x: 400, y: 0, width: 32, height: 32 })
+    })
+  })
+
+  describe('buildDeskOn', () => {
+    it('removes the spot and adds a desk with its bounds and seat at the end', () => {
+      const office = new Office(data).buildDeskOn(spot, 'desk-3')
+      expect(office.desks).toEqual([
+        desk1,
+        desk2,
+        { id: 'desk-3', bounds: spot.bounds, seat: spot.seat },
+      ])
+      expect(office.deskSpots).toEqual([])
+    })
+
+    it('keeps the other spots and returns a new office, leaving this one unchanged', () => {
+      const other: DeskSpot = { ...spot, id: 'spot-4' }
+      const original = officeWith({ deskSpots: [spot, other] })
+      const office = original.buildDeskOn(spot, 'desk-3')
+      expect(office.deskSpots).toEqual([other])
+      expect(original.desks).toEqual([desk1, desk2])
+      expect(original.deskSpots).toEqual([spot, other])
+    })
+  })
+
+  describe('withLevel', () => {
+    it('sets the level, room and entrance and adds the new spots after the old ones', () => {
+      const newSpot: DeskSpot = { ...spot, id: 'spot-7' }
+      const bounds = { x: 0, y: -100, width: 800, height: 400 }
+      const entrance = { x: 400, y: 290 }
+      const office = new Office(data).withLevel(2, bounds, entrance, [newSpot])
+      expect(office.level).toBe(2)
+      expect(office.bounds).toEqual(bounds)
+      expect(office.entrance).toEqual(entrance)
+      expect(office.deskSpots).toEqual([spot, newSpot])
+    })
+
+    it('keeps desks, the TV and the Maestro desk', () => {
+      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [])
+      expect(office.desks).toEqual(data.desks)
+      expect(office.tv).toEqual(data.tv)
+      expect(office.maestroDesk).toEqual(data.maestroDesk)
+    })
+  })
+})

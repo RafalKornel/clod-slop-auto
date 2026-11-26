@@ -37,30 +37,21 @@ export function hitClod(
   tuning: GameTuning['whip'],
   effects: TierEffects,
 ): ClodHit {
-  if (clod.activity.kind === 'rate-limited') {
+  if (clod.isRateLimited) {
     return { clod, events: [], tokens: 0 }
   }
   if (clod.motivation >= effects.rateLimitFrom) {
     return {
-      clod: {
-        ...clod,
-        activity: { kind: 'rate-limited', remainingSeconds: effects.rateLimitSeconds },
-      },
+      clod: clod.rateLimitedFor(effects.rateLimitSeconds),
       events: [{ kind: 'clod-rate-limited', clodId: clod.id }],
       tokens: 0,
     }
   }
   const tokens = tokensForHit(clod.motivation, tuning, effects.tokenMultiplier)
-  const activity =
-    clod.activity.kind === 'fleeing'
-      ? { kind: 'returning' as const, position: clod.activity.position }
-      : clod.activity
   return {
-    clod: {
-      ...clod,
-      motivation: clamp(clod.motivation + effects.refillPerHit, 0, 1),
-      activity,
-    },
+    clod: clod
+      .withMotivation(clamp(clod.motivation + effects.refillPerHit, 0, 1))
+      .startWalkingBack(),
     events: [{ kind: 'clod-whipped', clodId: clod.id, tokensEarned: tokens }],
     tokens,
   }

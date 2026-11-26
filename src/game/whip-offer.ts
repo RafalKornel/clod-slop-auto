@@ -17,8 +17,5 @@ function offerFor(state: GameState, tuning: GameTuning['whip']): WhipUpgradeOffe
  * whip level and the tuning.
  */
 export function withWhipOffer(state: GameState, tuning: GameTuning['whip']): GameState {
-  return {
-    ...state,
-    shop: { ...state.shop, whipUpgrade: offerFor(state, tuning) },
-  }
+  return state.withShop(state.shop.withWhipUpgrade(offerFor(state, tuning)))
 }

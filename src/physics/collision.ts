@@ -5,7 +5,6 @@ import {
   length,
   scale,
   subtract,
-  type Office,
   type Rect,
   type Vec2,
 } from '../core'
@@ -75,9 +74,4 @@ export function moveCircle(
     result = resolve(add(result, part), radius, solids, bounds)
   }
   return result
-}
-
-/** Solid rectangles of an office (desks and the Maestro's desk). */
-export function officeSolids(office: Office): readonly Rect[] {
-  return [...office.desks.map((desk) => desk.bounds), office.maestroDesk.bounds]
 }

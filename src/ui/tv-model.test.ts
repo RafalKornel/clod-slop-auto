@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { PortProgress } from '../core'
 import { makeState } from './test-state'
 import { deriveTv } from './tv-model'
 
 describe('deriveTv', () => {
   it('lists every stage with done, current and locked status', () => {
     const state = makeState('tv', {
-      progress: {
+      progress: new PortProgress({
         stage: 'it-renders',
         completion: 0.5,
         completedStages: ['it-boots', 'it-runs'],
-      },
+      }),
     })
     const tv = deriveTv(state)
     expect(tv.stages.map((s) => s.status)).toEqual([

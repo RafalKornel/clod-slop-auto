@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { GameAction, GameEvent, GameState, StepInput, System } from '../core'
+import { GameState } from '../core'
+import type { GameAction, GameEvent, StepInput, System } from '../core'
 import { createOfficeState } from '../scenes'
 import { createActionQueue } from './action-queue'
 import { createSimulation } from './simulation'
@@ -17,12 +18,12 @@ describe('createStateStore', () => {
     expect(store.reader.getState()).toBe(initial)
     store.set(initial)
     expect(calls).toBe(0)
-    const next: GameState = { ...initial, tokens: 5 }
+    const next = new GameState({ ...initial, tokens: 5 })
     store.set(next)
     expect(calls).toBe(1)
     expect(store.reader.getState()).toBe(next)
     unsubscribe()
-    store.set({ ...initial, tokens: 6 })
+    store.set(new GameState({ ...initial, tokens: 6 }))
     expect(calls).toBe(1)
   })
 })
@@ -43,7 +44,7 @@ describe('createSimulation', () => {
     const inputs: StepInput[] = []
     const system: System = (state, input) => {
       inputs.push(input)
-      return { state: { ...state, tokens: state.tokens + 1 }, events: [event] }
+      return { state: state.earn(1), events: [event] }
     }
     const held: GameAction = { kind: 'move', direction: { x: 1, y: 0 } }
     const random = () => 0.25

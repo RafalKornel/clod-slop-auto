@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { Player } from '../core'
 import { interpolateState } from './interpolate'
 import { createRenderer } from './renderer'
 import { makeRecordingSurface, makeState } from './test-fixtures'
@@ -7,11 +8,9 @@ const viewport = { width: 704, height: 512, clientOrigin: { x: 50, y: 30 } }
 
 describe('interpolateState', () => {
   const previous = makeState()
-  const current = {
-    ...previous,
-    player: { ...previous.player, position: { x: 120, y: 140 } },
-    trolls: previous.trolls.map((troll) => ({ ...troll, position: { x: 220, y: 100 } })),
-  }
+  const current = previous
+    .withPlayer(new Player({ ...previous.player, position: { x: 120, y: 140 } }))
+    .withTrolls(previous.trolls.map((troll) => troll.movedTo({ x: 220, y: 100 })))
 
   it('blends player and troll positions', () => {
     const state = interpolateState(previous, current, 0.5)
@@ -25,7 +24,7 @@ describe('interpolateState', () => {
   })
 
   it('draws a new troll where it is', () => {
-    const state = interpolateState({ ...previous, trolls: [] }, current, 0.5)
+    const state = interpolateState(previous.withTrolls([]), current, 0.5)
     expect(state.trolls[0]?.position).toEqual({ x: 220, y: 100 })
   })
 })
@@ -62,7 +61,7 @@ describe('createRenderer', () => {
     const state = makeState()
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
     const before = renderer.worldToScreen({ x: 0, y: 0 })
-    const moved = { ...state, player: { ...state.player, position: { x: 200, y: 120 } } }
+    const moved = state.withPlayer(new Player({ ...state.player, position: { x: 200, y: 120 } }))
     renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0 })
     expect(renderer.worldToScreen({ x: 0, y: 0 }).x).toBeLessThan(before.x)
   })

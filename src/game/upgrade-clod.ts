@@ -16,10 +16,10 @@ export function upgradeClod(
   clodId: ClodId,
   tuning: GameTuning,
 ): StepResult {
-  const clod = state.clods.find((c) => c.id === clodId)
-  if (clod === undefined) return rejected(state, 'unknown-clod')
-  const desk = state.office.desks.find((d) => d.id === clod.deskId)
-  if (desk === undefined) return rejected(state, 'unknown-clod')
+  const clod = state.clodById(clodId)
+  if (clod === null) return rejected(state, 'unknown-clod')
+  const desk = state.office.deskById(clod.deskId)
+  if (desk === null) return rejected(state, 'unknown-clod')
   if (!withinRange(state, desk.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
@@ -30,18 +30,15 @@ export function upgradeClod(
   const price = state.shop.tierUpgradePrices[from]
   if (state.tokens < price) return rejected(state, 'not-enough-tokens')
   return {
-    state: {
-      ...state,
-      tokens: state.tokens - price,
-      shop: {
-        ...state.shop,
-        tierUpgradePrices: {
-          ...state.shop.tierUpgradePrices,
-          [from]: grownPrice(price, tuning.shop.tierUpgradePriceGrowth),
-        },
-      },
-      clods: state.clods.map((c) => (c.id === clod.id ? { ...c, tier: next.tier } : c)),
-    },
+    state: state
+      .pay(price)
+      .withShop(
+        state.shop.withTierUpgradePrice(
+          from,
+          grownPrice(price, tuning.shop.tierUpgradePriceGrowth),
+        ),
+      )
+      .withClod(clod.upgradedTo(next.tier)),
     events: [{ kind: 'clod-upgraded', clodId: clod.id, tier: next.tier }],
   }
 }

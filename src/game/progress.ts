@@ -19,7 +19,7 @@ function unlockOfficeLevel(
     ),
   )
   return withOfficeOffer(
-    { ...state, shop: { ...state.shop, unlockedOfficeLevel: unlocked } },
+    state.withShop(state.shop.withUnlockedOfficeLevel(unlocked)),
     tuning.office,
     levels.length,
   )
@@ -33,14 +33,12 @@ function unlockOfficeLevel(
  */
 export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {
-    const { stage, completion: before, completedStages } = state.progress
-    if (completedStages.includes(stage)) return { state, events: [] }
+    const { progress } = state
+    const { stage, completion: before } = progress
+    if (progress.isCurrentStageDone) return { state, events: [] }
     // Each working Clod contributes its tier's work speed.
     const speed = state.clods.reduce(
-      (sum, clod) =>
-        clod.activity.kind === 'working'
-          ? sum + tuning.tiers[clod.tier].workSpeed
-          : sum,
+      (sum, clod) => (clod.isWorking ? sum + tuning.tiers[clod.tier].workSpeed : sum),
       0,
     )
     if (speed === 0) return { state, events: [] }
@@ -56,20 +54,16 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     }
     if (after < 1) {
       return {
-        state: { ...state, progress: { stage, completion: after, completedStages } },
+        state: state.withProgress(progress.withCompletion(after)),
         events,
       }
     }
     events.push({ kind: 'stage-completed', stage })
-    const done = [...completedStages, stage]
     const next = nextStage(stage)
-    const progress =
-      next.kind === 'next'
-        ? { stage: next.stage, completion: 0, completedStages: done }
-        : { stage, completion: 1, completedStages: done }
+    const completed = progress.completeStage(next)
     if (next.kind === 'next') events.push({ kind: 'stage-started', stage: next.stage })
     // Unlock from the completed stage's index, then move on.
     const unlocked = unlockOfficeLevel(state, tuning, levels)
-    return { state: { ...unlocked, progress }, events }
+    return { state: unlocked.withProgress(completed), events }
   }
 }

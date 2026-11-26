@@ -1,4 +1,5 @@
-import type { Desk, DeskId, GameState } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import type { Desk, DeskId } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel, withOfficeOffer, withWhipOffer } from '../game'
 import { placeBounds, placeSeat } from './desk-place'
 import type { DeskPlace } from './desk-place'
@@ -31,8 +32,8 @@ function makeDesk(number: number, place: DeskPlace): Desk {
 export function createOfficeState(): GameState {
   const [first] = OFFICE_LEVELS
   if (first === undefined) throw new Error('no office levels')
-  const base: GameState = {
-    office: {
+  const base = new GameState({
+    office: new Office({
       level: 1,
       bounds: first.bounds,
       entrance: first.entrance,
@@ -40,38 +41,38 @@ export function createOfficeState(): GameState {
       deskSpots: [],
       tv: { bounds: { x: 280, y: 16, width: 80, height: 24 } },
       maestroDesk: { bounds: { x: 40, y: 280, width: 64, height: 32 } },
-    },
-    player: {
+    }),
+    player: new Player({
       position: { x: first.bounds.width / 2, y: 250 },
       radius: PLAYER_RADIUS,
       facing: 'up',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods: [
-      {
+      new Clod({
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
         motivation: STARTING_MOTIVATION,
         activity: { kind: 'working' },
-      },
+      }),
     ],
     trolls: [],
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     tokens: 0,
-    shop: {
+    shop: new Shop({
       clodPrice: STARTING_CLOD_PRICE,
       deskPrice: STARTING_DESK_PRICE,
       tierUpgradePrices: STARTING_TIER_UPGRADE_PRICES,
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: LEVEL_1_DESKS.length + 1,
-  }
+  })
   // The offers are derived, never hand-written: `withOfficeOffer` and `withWhipOffer` are their only writers.
   return withWhipOffer(
     withOfficeOffer(

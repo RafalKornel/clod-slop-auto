@@ -20,11 +20,7 @@ export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
     case 'available': {
       if (state.tokens < offer.price) return rejected(state, 'not-enough-tokens')
       const level = state.player.whipLevel + 1
-      const paid: GameState = {
-        ...state,
-        tokens: state.tokens - offer.price,
-        player: { ...state.player, whipLevel: level },
-      }
+      const paid = state.pay(offer.price).withPlayer(state.player.whipUpgradedTo(level))
       return {
         state: withWhipOffer(paid, tuning.whip),
         events: [{ kind: 'whip-upgraded', level }],

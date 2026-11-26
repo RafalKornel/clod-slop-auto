@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { GameState } from '../core'
+import { GameState, Player } from '../core'
+import type { GameStateData } from '../core'
 import { createShopRule } from './shop'
 import { TEST_OFFICE_LEVELS, makeInput, makeShop, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -10,20 +11,17 @@ const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 const upgrade = { kind: 'upgrade-whip' } as const
 
 /** Player just beside the Maestro's desk (330..378, 80..112), so in range. */
-function atMaestro(overrides: Partial<GameState> = {}): GameState {
+function atMaestro(overrides: Partial<GameStateData> = {}): GameState {
   const base = makeState()
-  return {
+  return new GameState({
     ...base,
-    player: { ...base.player, position: { x: 340, y: 120 } },
+    player: new Player({ ...base.player, position: { x: 340, y: 120 } }),
     ...overrides,
-  }
+  })
 }
 
 function withLevel(state: GameState, whipLevel: number): GameState {
-  return withWhipOffer(
-    { ...state, player: { ...state.player, whipLevel } },
-    tuning.whip,
-  )
+  return withWhipOffer(state.withPlayer(new Player({ ...state.player, whipLevel })), tuning.whip)
 }
 
 describe('whipUpgradePrice', () => {

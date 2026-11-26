@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { GameAction, GameState, Vec2 } from '../core'
+import { Clod, GameState, Office, Player } from '../core'
+import type { GameAction, GameStateData, Vec2 } from '../core'
 import { createShopRule } from './shop'
 import { makeClod, makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -15,14 +16,14 @@ function act(state: GameState, ...actions: readonly GameAction[]) {
 }
 
 function playerAt(state: GameState, position: Vec2): GameState {
-  return { ...state, player: { ...state.player, position } }
+  return state.withPlayer(new Player({ ...state.player, position }))
 }
 
 /** Player at (100, 140) is near desk-1 and the near spot, far from desk-2, the far spot and the Maestro's desk. */
-function stateWith(overrides: Partial<GameState> = {}): GameState {
+function stateWith(overrides: Partial<GameStateData> = {}): GameState {
   const base = makeState()
   return makeState({
-    office: { ...base.office, deskSpots: [NEAR_SPOT, FAR_SPOT] },
+    office: new Office({ ...base.office, deskSpots: [NEAR_SPOT, FAR_SPOT] }),
     // Above every id used by the fixtures, so new ids never collide.
     nextEntityNumber: 10,
     ...overrides,
@@ -109,13 +110,15 @@ describe('buy-clod', () => {
     expect(result.state.tokens).toBe(5)
     expect(result.state.shop.clodPrice).toBe(30)
     expect(result.state.nextEntityNumber).toBe(11)
-    expect(result.state.clods[1]).toEqual({
-      id: 'clod-10',
-      deskId: 'desk-2',
-      tier: 'free',
-      motivation: tuning.shop.newClodMotivation,
-      activity: { kind: 'working' },
-    })
+    expect(result.state.clods[1]).toEqual(
+      new Clod({
+        id: 'clod-10',
+        deskId: 'desk-2',
+        tier: 'free',
+        motivation: tuning.shop.newClodMotivation,
+        activity: { kind: 'working' },
+      }),
+    )
     expect(result.events).toEqual([{ kind: 'clod-purchased', clodId: 'clod-10' }])
   })
 
@@ -154,7 +157,7 @@ describe('buy-clod', () => {
     for (let desk = 2; desk <= 5; desk += 1) {
       prices.push(state.shop.clodPrice)
       const next = playerAt(state, { x: 200, y: 140 })
-      state = act({ ...next, clods: [makeClod()] }, buy).state
+      state = act(next.withClods([makeClod()]), buy).state
     }
     expect(prices).toEqual([20, 30, 45, 68])
   })
@@ -220,7 +223,7 @@ describe('buy-desk', () => {
     let state = stateWith({ tokens: 100000, shop: makeShop({ deskPrice: 30 }) })
     const prices: number[] = []
     const spots = [NEAR_SPOT, { ...NEAR_SPOT, id: 'spot-5' }, { ...NEAR_SPOT, id: 'spot-6' }] as const
-    state = { ...state, office: { ...state.office, deskSpots: spots } }
+    state = state.withOffice(new Office({ ...state.office, deskSpots: spots }))
     for (const spot of spots) {
       prices.push(state.shop.deskPrice)
       state = act(state, { kind: 'buy-desk', spotId: spot.id }).state
@@ -312,7 +315,7 @@ describe('upgrade-office', () => {
   })
 
   it('rejects when there are not enough tokens', () => {
-    const state = { ...atMaestro(available), tokens: 149 }
+    const state = new GameState({ ...atMaestro(available), tokens: 149 })
     expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
   })
 

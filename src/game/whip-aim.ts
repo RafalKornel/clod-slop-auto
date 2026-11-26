@@ -1,4 +1,4 @@
-import { clodPosition, distance, swingStartAngle } from '../core'
+import { distance, swingStartAngle } from '../core'
 import type { Direction, GameState, HitBoxSize, Vec2 } from '../core'
 import type { GameTuning } from './tuning'
 
@@ -62,10 +62,10 @@ export function findWhipTarget(state: GameState, tuning: GameTuning, range: numb
   const clodSize = largerSide(tuning.whip.clodHitBox) / 2
   const positions: ClodCandidate[] = []
   for (const clod of state.clods) {
-    const desk = state.office.desks.find((candidate) => candidate.id === clod.deskId)
-    if (desk !== undefined) {
+    const center = state.office.positionOf(clod)
+    if (center !== null) {
       positions.push({
-        center: clodPosition(clod, desk.seat),
+        center,
         halfSize: clodSize,
         motivation: clod.motivation,
       })

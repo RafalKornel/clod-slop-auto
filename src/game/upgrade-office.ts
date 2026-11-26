@@ -30,7 +30,7 @@ export function upgradeOffice(
       if (layout === undefined) return rejected(state, 'office-max-level')
       if (state.tokens < offer.price) return rejected(state, 'not-enough-tokens')
       const level = state.office.level + 1
-      const paid = { ...state, tokens: state.tokens - offer.price }
+      const paid = state.pay(offer.price)
       return {
         state: withOfficeOffer(
           applyOfficeLevel(paid, level, layout),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { circleOverlapsRect, closestPointInRect, distance } from '../core'
+import { Office } from '../core'
 import type { DeskId, GameState, Rect, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
 import { createOfficeState } from './office-layout'
@@ -29,10 +30,9 @@ function stateAt(level: number, allBought: boolean): GameState {
     bounds: spot.bounds,
     seat: spot.seat,
   }))
-  return {
-    ...state,
-    office: { ...state.office, desks: [...state.office.desks, ...bought], deskSpots: [] },
-  }
+  return state.withOffice(
+    new Office({ ...state.office, desks: [...state.office.desks, ...bought], deskSpots: [] }),
+  )
 }
 
 function inside(rect: Rect, outer: Rect): boolean {

@@ -42,8 +42,8 @@ export type InteractOffer =
 export function listInteractables(state: GameState): readonly Interactable[] {
   const occupied = new Set(state.clods.map((clod) => clod.deskId))
   const clods = state.clods.flatMap((clod): Interactable[] => {
-    const desk = state.office.desks.find((d) => d.id === clod.deskId)
-    return desk === undefined
+    const desk = state.office.deskById(clod.deskId)
+    return desk === null
       ? []
       : [
           {

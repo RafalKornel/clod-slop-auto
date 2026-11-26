@@ -1,4 +1,5 @@
 import type { Clod } from './clod'
+import type { ClodId, TrollId } from './ids'
 import type { Office } from './office'
 import type { Player } from './player'
 import type { PortProgress } from './progress'
@@ -9,8 +10,8 @@ export type TrollSchedule = {
   readonly secondsUntilNext: number
 }
 
-/** Plain, immutable data. Each simulation step returns a new value. */
-export type GameState = {
+/** The data of the game state. Build a `GameState` from it with `new GameState(data)`. */
+export type GameStateData = {
   readonly office: Office
   readonly player: Player
   readonly clods: readonly Clod[]
@@ -22,4 +23,156 @@ export type GameState = {
   readonly progress: PortProgress
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
+}
+
+/**
+ * The whole game at one simulation step. Immutable: every change returns a new
+ * `GameState`, and the ones that change nothing return the state they were called on.
+ * Rules that need tuning, randomness or level data live in `game` and `physics`.
+ */
+export class GameState {
+  readonly office: Office
+  readonly player: Player
+  readonly clods: readonly Clod[]
+  readonly trolls: readonly Troll[]
+  readonly trollSchedule: TrollSchedule
+  /** Whole number, never negative. */
+  readonly tokens: number
+  readonly shop: Shop
+  readonly progress: PortProgress
+  /** Number for the next new entity id. Increment when used. */
+  readonly nextEntityNumber: number
+
+  constructor(data: GameStateData) {
+    this.office = data.office
+    this.player = data.player
+    this.clods = data.clods
+    this.trolls = data.trolls
+    this.trollSchedule = data.trollSchedule
+    this.tokens = data.tokens
+    this.shop = data.shop
+    this.progress = data.progress
+    this.nextEntityNumber = data.nextEntityNumber
+  }
+
+  /** The Clod with this id, or null if there is none. */
+  clodById(id: ClodId): Clod | null {
+    return this.clods.find((clod) => clod.id === id) ?? null
+  }
+
+  /** The troll with this id, or null if it is not in the office. */
+  trollById(id: TrollId): Troll | null {
+    return this.trolls.find((troll) => troll.id === id) ?? null
+  }
+
+  /** The ids of the Clods that a troll already spams or walks to. */
+  claimedClodIds(): Set<ClodId> {
+    return new Set<ClodId>(this.trolls.map((troll) => troll.clodId))
+  }
+
+  /**
+   * This state with the Clod that has `clod`'s id replaced by `clod`. The other Clods are
+   * unchanged.
+   */
+  withClod(clod: Clod): GameState {
+    return this.withClods(
+      this.clods.map((candidate) => (candidate.id === clod.id ? clod : candidate)),
+    )
+  }
+
+  /** This state with its Clods set to `clods`. */
+  withClods(clods: readonly Clod[]): GameState {
+    return this.with({ clods })
+  }
+
+  /** This state with `clod` added after the existing Clods. Consumes one entity number. */
+  addClod(clod: Clod): GameState {
+    return this.with({
+      clods: [...this.clods, clod],
+      nextEntityNumber: this.nextEntityNumber + 1,
+    })
+  }
+
+  /**
+   * This state with the troll that has `troll`'s id replaced by `troll`. The other trolls are
+   * unchanged.
+   */
+  withTroll(troll: Troll): GameState {
+    return this.withTrolls(
+      this.trolls.map((candidate) => (candidate.id === troll.id ? troll : candidate)),
+    )
+  }
+
+  /** This state with its trolls set to `trolls`. */
+  withTrolls(trolls: readonly Troll[]): GameState {
+    return this.with({ trolls })
+  }
+
+  /** This state with `troll` added after the existing trolls. Consumes one entity number. */
+  addTroll(troll: Troll): GameState {
+    return this.with({
+      trolls: [...this.trolls, troll],
+      nextEntityNumber: this.nextEntityNumber + 1,
+    })
+  }
+
+  /** This state without the troll `trollId`. Clods it was spamming are not released here. */
+  withoutTroll(trollId: TrollId): GameState {
+    return this.withTrolls(this.trolls.filter((troll) => troll.id !== trollId))
+  }
+
+  /** This state with `price` tokens paid. The caller checks there are enough. */
+  pay(price: number): GameState {
+    return this.with({ tokens: this.tokens - price })
+  }
+
+  /** This state with `amount` tokens earned. */
+  earn(amount: number): GameState {
+    return this.with({ tokens: this.tokens + amount })
+  }
+
+  /** This state with `count` entity numbers used up by new entities (desks, spots). */
+  consumeEntityNumbers(count: number): GameState {
+    return this.with({ nextEntityNumber: this.nextEntityNumber + count })
+  }
+
+  /** This state with the player set to `player`. */
+  withPlayer(player: Player): GameState {
+    return this.with({ player })
+  }
+
+  /** This state with the office set to `office`. */
+  withOffice(office: Office): GameState {
+    return this.with({ office })
+  }
+
+  /** This state with the shop set to `shop`. */
+  withShop(shop: Shop): GameState {
+    return this.with({ shop })
+  }
+
+  /** This state with the port progress set to `progress`. */
+  withProgress(progress: PortProgress): GameState {
+    return this.with({ progress })
+  }
+
+  /** This state with the troll schedule set to `schedule`. */
+  withTrollSchedule(schedule: TrollSchedule): GameState {
+    return this.with({ trollSchedule: schedule })
+  }
+
+  private with(changes: Partial<GameStateData>): GameState {
+    return new GameState({
+      office: this.office,
+      player: this.player,
+      clods: this.clods,
+      trolls: this.trolls,
+      trollSchedule: this.trollSchedule,
+      tokens: this.tokens,
+      shop: this.shop,
+      progress: this.progress,
+      nextEntityNumber: this.nextEntityNumber,
+      ...changes,
+    })
+  }
 }

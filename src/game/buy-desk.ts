@@ -1,4 +1,4 @@
-import type { Desk, DeskId, DeskSpotId, GameState, StepResult } from '../core'
+import type { DeskId, DeskSpotId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
 import { grownPrice } from './prices'
 import { rejected } from './purchase'
@@ -14,29 +14,21 @@ export function buyDesk(
   spotId: DeskSpotId,
   tuning: GameTuning,
 ): StepResult {
-  const spot = state.office.deskSpots.find((s) => s.id === spotId)
-  if (spot === undefined) return rejected(state, 'unknown-desk-spot')
+  const spot = state.office.spotById(spotId)
+  if (spot === null) return rejected(state, 'unknown-desk-spot')
   if (!withinRange(state, spot.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
   if (state.tokens < state.shop.deskPrice) return rejected(state, 'not-enough-tokens')
   const deskId: DeskId = `desk-${state.nextEntityNumber}`
-  const desk: Desk = { id: deskId, bounds: spot.bounds, seat: spot.seat }
   return {
-    state: {
-      ...state,
-      tokens: state.tokens - state.shop.deskPrice,
-      shop: {
-        ...state.shop,
-        deskPrice: grownPrice(state.shop.deskPrice, tuning.shop.deskPriceGrowth),
-      },
-      office: {
-        ...state.office,
-        desks: [...state.office.desks, desk],
-        deskSpots: state.office.deskSpots.filter((s) => s.id !== spot.id),
-      },
-      nextEntityNumber: state.nextEntityNumber + 1,
-    },
+    state: state
+      .pay(state.shop.deskPrice)
+      .withShop(
+        state.shop.withDeskPrice(grownPrice(state.shop.deskPrice, tuning.shop.deskPriceGrowth)),
+      )
+      .withOffice(state.office.buildDeskOn(spot, deskId))
+      .consumeEntityNumbers(1),
     events: [{ kind: 'desk-purchased', deskId, spotId: spot.id }],
   }
 }

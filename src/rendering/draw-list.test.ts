@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameState } from '../core'
+import { Clod, GameState, Office, Player } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import { makeState } from './test-fixtures'
@@ -42,18 +42,18 @@ describe('buildDrawList', () => {
   })
 
   it('picks Clod sprites and labels from activity', () => {
-    const state: GameState = {
+    const state = new GameState({
       ...makeState(),
       clods: [
-        {
+        new Clod({
           id: 'clod-1',
           deskId: 'desk-1',
           tier: 'free',
           motivation: 0,
           activity: { kind: 'rate-limited', remainingSeconds: 2.2 },
-        },
+        }),
       ],
-    }
+    })
     const list = build(state, 0)
     expect(sprites(list)).toContain('clod-rate-limited')
     expect(texts(list)).toContain('3s')
@@ -61,14 +61,14 @@ describe('buildDrawList', () => {
 
   it('skips a Clod whose desk is missing', () => {
     const base = makeState()
-    const state: GameState = { ...base, office: { ...base.office, desks: [] } }
+    const state = base.withOffice(new Office({ ...base.office, desks: [] }))
     expect(sprites(build(state, 0))).not.toContain('clod-working')
   })
 
   it('mirrors the side sprite for facing left but not right', () => {
     const base = makeState()
     const flipFor = (facing: 'left' | 'right'): boolean | null => {
-      const list = build({ ...base, player: { ...base.player, facing } }, 0)
+      const list = build(base.withPlayer(new Player({ ...base.player, facing })), 0)
       const found = list.find((c) => c.kind === 'sprite' && c.sprite === 'player-side')
       return found !== undefined && found.kind === 'sprite' ? found.flipX : null
     }
@@ -80,13 +80,12 @@ describe('buildDrawList', () => {
     const base = makeState()
     const idle = build(base, 0)
     const swinging = build(
-      {
-        ...base,
-        player: {
+      base.withPlayer(
+        new Player({
           ...base.player,
           whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 50, progress: 0.3 },
-        },
-      },
+        }),
+      ),
       0,
     )
     expect(idle.some((c) => c.kind === 'wedge')).toBe(false)
@@ -102,22 +101,13 @@ describe('buildDrawList', () => {
 
   it('marks spamming trolls', () => {
     const base = makeState()
-    const state: GameState = {
-      ...base,
-      trolls: base.trolls.map((troll) => ({
-        ...troll,
-        activity: { kind: 'spamming', clodId: 'clod-1' },
-      })),
-    }
+    const state = base.withTrolls(base.trolls.map((troll) => troll.startSpamming('clod-1')))
     expect(texts(build(state, 0))).toContain('@#!?')
   })
 
   it('draws a troll health bar from health over max', () => {
     const base = makeState()
-    const state: GameState = {
-      ...base,
-      trolls: base.trolls.map((troll) => ({ ...troll, health: 1 })),
-    }
+    const state = base.withTrolls(base.trolls.map((troll) => troll.damaged(2)))
     const widths = build(state, 0).flatMap((c) =>
       c.kind === 'rect' && c.color === '#ff5e5e' ? [c.bounds.width] : [],
     )
@@ -128,27 +118,27 @@ describe('buildDrawList', () => {
     const base = makeState()
     const near = texts(build(base, 0))
     expect(near).toEqual(expect.arrayContaining(['Clod #1', 'Free - working']))
-    const farPlayer: GameState = { ...base, player: { ...base.player, position: { x: 300, y: 180 } } }
+    const farPlayer = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
     expect(texts(build(farPlayer, 0))).not.toContain('Clod #1')
     expect(texts(build(farPlayer, 0))).not.toContain('ETA?? guy')
   })
 
   it('shows a troll variant name when the player is close', () => {
     const base = makeState()
-    const state: GameState = { ...base, player: { ...base.player, position: { x: 190, y: 120 } } }
+    const state = base.withPlayer(new Player({ ...base.player, position: { x: 190, y: 120 } }))
     expect(texts(build(state, 0))).toContain('ETA?? guy')
   })
 
   it('draws the TV stage label, the Maestro token count and ghost desks', () => {
     const base = makeState()
-    const state: GameState = {
+    const state = new GameState({
       ...base,
       tokens: 1234,
-      office: {
+      office: new Office({
         ...base.office,
         deskSpots: [{ id: 'spot-2', bounds: { x: 150, y: 100, width: 64, height: 32 }, seat: { x: 180, y: 140 } }],
-      },
-    }
+      }),
+    })
     const list = build(state, 0)
     expect(texts(list)).toEqual(expect.arrayContaining(['It boots', '1234']))
     expect(list).toContainEqual(expect.objectContaining({ color: 'rgba(255, 255, 255, 0.06)' }))
@@ -158,7 +148,7 @@ describe('buildDrawList', () => {
     const base = makeState()
     const color = '#fff27a'
     const has = (state: GameState): boolean => build(state, 0).some((c) => c.kind === 'rect' && c.color === color)
-    expect(has({ ...base, player: { ...base.player, position: { x: 96, y: 75 } } })).toBe(true)
-    expect(has({ ...base, player: { ...base.player, position: { x: 10, y: 180 } } })).toBe(false)
+    expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 96, y: 75 } })))).toBe(true)
+    expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 10, y: 180 } })))).toBe(false)
   })
 })

@@ -7,7 +7,7 @@ import {
   type System,
   type Troll,
 } from '../core'
-import { moveCircle, officeSolids } from './collision'
+import { moveCircle } from './collision'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
@@ -34,7 +34,7 @@ function moveTroll(
     [],
     tuning.maxSubstepRadiusFraction,
   )
-  return { ...troll, position }
+  return troll.movedTo(position)
 }
 
 /**
@@ -53,24 +53,23 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       player.radius,
       delta,
       state.office.bounds,
-      officeSolids(state.office),
+      state.office.solidRects(),
       tuning.maxSubstepRadiusFraction,
     )
     const moving = intent.x !== 0 || intent.y !== 0
-    const nextPlayer = {
-      ...player,
+    const nextPlayer = player.movedTo(
       position,
-      facing: facingFor(intent, player.facing),
-      motion: moving ? ('walking' as const) : ('still' as const),
-    }
+      facingFor(intent, player.facing),
+      moving ? 'walking' : 'still',
+    )
     const trolls = state.trolls.map((troll) =>
       moveTroll(troll, state, input.stepSeconds, tuning),
     )
-    const moved = { ...state, player: nextPlayer, trolls }
+    const moved = state.withPlayer(nextPlayer).withTrolls(trolls)
     const clods = state.clods.map((clod) => {
       const fled = moveFleeingClod(clod, moved, input.stepSeconds, input.random, tuning)
       return walkBackClod(fled, moved, input.stepSeconds, tuning)
     })
-    return { state: { ...moved, clods }, events: [] }
+    return { state: moved.withClods(clods), events: [] }
   }
 }

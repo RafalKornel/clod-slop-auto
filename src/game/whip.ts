@@ -1,4 +1,4 @@
-import { clodPosition, rectAround, sweepFraction } from '../core'
+import { rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
 import type { GameEvent, GameState, StepResult, Vec2 } from '../core'
 import { sweepEntryForRect } from './arc'
@@ -43,9 +43,9 @@ function sweep(
   const events: GameEvent[] = []
   let tokens = 0
   const clods = state.clods.map((clod) => {
-    const desk = state.office.desks.find((d) => d.id === clod.deskId)
-    if (desk === undefined) return clod
-    if (!reachedBox(clodPosition(clod, desk.seat), tuning.clodHitBox)) return clod
+    const at = state.office.positionOf(clod)
+    if (at === null) return clod
+    if (!reachedBox(at, tuning.clodHitBox)) return clod
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
     const hit = hitClod(clod, tuning, effects)
@@ -53,7 +53,7 @@ function sweep(
     tokens += hit.tokens
     return hit.clod
   })
-  current = { ...current, clods, tokens: current.tokens + tokens }
+  current = current.withClods(clods).earn(tokens)
   for (const troll of state.trolls) {
     if (!reachedBox(troll.position, fullTuning.troll.hitBox)) continue
     const damaged = damageTroll(current, troll.id, stats.trollDamage)
@@ -68,20 +68,14 @@ function crack(state: GameState, fullTuning: GameTuning): StepResult {
   const tuning = fullTuning.whip
   const stats = whipStats(tuning, state.player.whipLevel)
   const plan = planSwing(state, fullTuning, stats.range)
-  const started = {
-    ...state,
-    player: {
-      ...state.player,
-      whip: {
-        kind: 'swinging' as const,
-        aimAngle: plan.aimAngle,
-        startAngle: plan.startAngle,
-        arcWidth: tuning.arcWidth,
-        range: stats.range,
-        progress: 0,
-      },
-    },
-  }
+  const started = state.withPlayer(
+    state.player.startSwing({
+      aimAngle: plan.aimAngle,
+      startAngle: plan.startAngle,
+      arcWidth: tuning.arcWidth,
+      range: stats.range,
+    }),
+  )
   const sector: Sector = {
     origin: state.player.position,
     startAngle: plan.startAngle,
@@ -110,7 +104,6 @@ function advance(
 ): StepResult {
   const tuning = fullTuning.whip
   const progress = swing.progress + stepSeconds / tuning.swingSeconds
-  const next = progress >= 1 ? { kind: 'ready' as const } : { ...swing, progress }
   const swept: SweptRange = {
     from: sweepFraction(swing.progress),
     to: sweepFraction(progress),
@@ -124,7 +117,7 @@ function advance(
   const stats = whipStats(tuning, state.player.whipLevel)
   const hits = sweep(state, sector, swept, stats, fullTuning)
   return {
-    state: { ...hits.state, player: { ...hits.state.player, whip: next } },
+    state: hits.state.withPlayer(hits.state.player.advanceSwing(progress)),
     events: hits.events,
   }
 }

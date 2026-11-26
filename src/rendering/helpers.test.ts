@@ -1,32 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import { PortProgress, Player } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import { highlightedInteractable } from './highlight'
 import { formatTokens, maestroDeskCommands } from './maestro-desk'
 import { floorColor } from './office-commands'
 import { dashedOutlineCommands } from './outline'
 import { makeState } from './test-fixtures'
-import { healthFraction } from './troll-bar'
 import { tvBarFraction, tvCommands, tvLabel } from './tv'
-
-describe('troll health', () => {
-  it('is health over max, clamped', () => {
-    const troll = makeState().trolls[0]
-    if (troll === undefined) throw new Error('fixture')
-    expect(healthFraction(troll)).toBe(1)
-    expect(healthFraction({ ...troll, health: 1 })).toBeCloseTo(1 / 3)
-    expect(healthFraction({ ...troll, health: -1 })).toBe(0)
-    expect(healthFraction({ ...troll, maxHealth: 0 })).toBe(0)
-  })
-})
 
 describe('highlight selection', () => {
   const base = makeState()
   it('picks the nearest interactable within range', () => {
-    const state = { ...base, player: { ...base.player, position: { x: 96, y: 75 } } }
+    const state = base.withPlayer(new Player({ ...base.player, position: { x: 96, y: 75 } }))
     expect(highlightedInteractable(state, 48)).toMatchObject({ kind: 'clod' })
   })
   it('picks nothing out of range', () => {
-    const state = { ...base, player: { ...base.player, position: { x: 10, y: 180 } } }
+    const state = base.withPlayer(new Player({ ...base.player, position: { x: 10, y: 180 } }))
     expect(highlightedInteractable(state, 20)).toBeNull()
   })
 })
@@ -49,7 +38,7 @@ describe('desk spots', () => {
 
 describe('TV', () => {
   const tv = { bounds: { x: 0, y: 0, width: 80, height: 24 } }
-  const progress = { stage: 'it-runs', completion: 0.25, completedStages: ['it-boots'] } as const
+  const progress = new PortProgress({ stage: 'it-runs', completion: 0.25, completedStages: ['it-boots'] })
   it('shows the stage label and a bar filled to completion', () => {
     expect(tvLabel(progress, 74)).toBe('It runs')
     expect(tvBarFraction(progress)).toBe(0.25)
@@ -57,7 +46,8 @@ describe('TV', () => {
     expect(fill[0]).toMatchObject({ bounds: { width: 66 * 0.25 } })
   })
   it('drops the label when it does not fit', () => {
-    expect(tvLabel({ ...progress, stage: 'master-race' }, 20)).toBe('')
+    const master = new PortProgress({ stage: 'master-race', completion: 0.25, completedStages: ['it-boots'] })
+    expect(tvLabel(master, 20)).toBe('')
   })
 })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { STAGE_ORDER } from '../core'
-import type { GameState, StageId } from '../core'
+import { Office, PortProgress, STAGE_ORDER } from '../core'
+import type { GameState, GameStateData, StageId } from '../core'
 import { createProgressRule } from './progress'
 import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -9,8 +9,11 @@ const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 const perSecond = DEFAULT_GAME_TUNING.progress.perWorkingClodPerSecond
 const big = makeInput({ stepSeconds: 100000 })
 
-function at(stage: StageId, completion: number, overrides: Partial<GameState> = {}): GameState {
-  return makeState({ progress: { stage, completion, completedStages: [] }, ...overrides })
+function at(stage: StageId, completion: number, overrides: Partial<GameStateData> = {}): GameState {
+  return makeState({
+    progress: new PortProgress({ stage, completion, completedStages: [] }),
+    ...overrides,
+  })
 }
 
 describe('stage transitions', () => {
@@ -59,11 +62,11 @@ describe('stage transitions', () => {
 
   it('wins after the last stage: stays at 1 and fires nothing more', () => {
     const last = at('master-race', 0.9999, {
-      progress: {
+      progress: new PortProgress({
         stage: 'master-race',
         completion: 0.9999,
         completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs'],
-      },
+      }),
     })
     const result = rule(last, big)
     expect(result.events.map((event) => event.kind)).toEqual([
@@ -106,10 +109,10 @@ describe('office upgrade unlock', () => {
     const first = rule(at('it-boots', 0.9999), big).state
     expect(first.shop.unlockedOfficeLevel).toBe(2)
     expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
-    const second = rule({ ...first, progress: { ...first.progress, completion: 0.9999 } }, big).state
+    const second = rule(first.withProgress(first.progress.withCompletion(0.9999)), big).state
     expect(second.shop.unlockedOfficeLevel).toBe(3)
     // Only three test levels, so stage 3 cannot unlock more.
-    const third = rule({ ...second, progress: { ...second.progress, completion: 0.9999 } }, big).state
+    const third = rule(second.withProgress(second.progress.withCompletion(0.9999)), big).state
     expect(third.shop.unlockedOfficeLevel).toBe(3)
     // The office is still level 1, so the offer is the level 2 price.
     expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
@@ -117,12 +120,12 @@ describe('office upgrade unlock', () => {
 
   it('stays locked when the unlocked level is already built, and shows max level', () => {
     const built = at('it-boots', 0.9999, {
-      office: { ...makeState().office, level: 2 },
+      office: new Office({ ...makeState().office, level: 2 }),
       shop: makeShop({ unlockedOfficeLevel: 2 }),
     })
     expect(rule(built, big).state.shop.officeUpgrade).toEqual({ kind: 'locked' })
     const max = at('it-runs', 0.9999, {
-      office: { ...makeState().office, level: 3 },
+      office: new Office({ ...makeState().office, level: 3 }),
       shop: makeShop({ unlockedOfficeLevel: 3 }),
     })
     expect(rule(max, big).state.shop.officeUpgrade).toEqual({ kind: 'max-level' })

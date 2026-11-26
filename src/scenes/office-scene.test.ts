@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { circleOverlapsRect, distance } from '../core'
-import type { GameEvent, GameState, System } from '../core'
+import { GameState, PortProgress, Player, circleOverlapsRect, distance } from '../core'
+import type { GameEvent, System } from '../core'
 import { DEFAULT_GAME_TUNING } from '../game'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -108,7 +108,7 @@ describe('chainSystems', () => {
       (name: string, tokens: number, events: readonly GameEvent[]): System =>
       (state) => {
         order.push(name)
-        return { state: { ...state, tokens }, events }
+        return { state: new GameState({ ...state, tokens }), events }
       }
     const result = chainSystems([make('a', 1, []), make('b', 2, [event])])(
       createOfficeState(),
@@ -134,13 +134,12 @@ describe('createOfficeScene', () => {
     const scene = createOfficeScene()
     const [desk] = scene.initialState.office.desks
     if (desk === undefined) throw new Error('no desk')
-    const start: GameState = {
-      ...scene.initialState,
-      player: {
+    const start = scene.initialState.withPlayer(
+      new Player({
         ...scene.initialState.player,
         position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
-      },
-    }
+      }),
+    )
     const cracked = scene.step(start, {
       ...baseInput,
       actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
@@ -159,14 +158,13 @@ describe('createOfficeScene', () => {
     const desk = scene.initialState.office.desks[1]
     if (desk === undefined) throw new Error('no desk')
     const buy = { ...baseInput, actions: [{ kind: 'buy-clod', deskId: desk.id }] } as const
-    const far: GameState = { ...scene.initialState, tokens: 20 }
+    const far = new GameState({ ...scene.initialState, tokens: 20 })
     expect(scene.step(far, buy).events).toEqual([
       { kind: 'purchase-rejected', reason: 'out-of-range' },
     ])
-    const near: GameState = {
-      ...far,
-      player: { ...far.player, position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 } },
-    }
+    const near = far.withPlayer(
+      new Player({ ...far.player, position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 } }),
+    )
     const result = scene.step(near, buy)
     expect(result.state.clods).toHaveLength(2)
     expect(result.state.tokens).toBe(0)
@@ -177,11 +175,11 @@ describe('createOfficeScene', () => {
     const spot = scene.initialState.office.deskSpots[0]
     if (spot === undefined) throw new Error('no spot')
     const below = { x: spot.seat.x, y: spot.bounds.y + spot.bounds.height + 18 }
-    const start: GameState = {
+    const start = new GameState({
       ...scene.initialState,
       tokens: 1000,
-      player: { ...scene.initialState.player, position: below },
-    }
+      player: new Player({ ...scene.initialState.player, position: below }),
+    })
     const bought = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(bought.events.map((event) => event.kind)).toEqual(['desk-purchased'])
     expect(bought.state.office.desks).toHaveLength(3)
@@ -196,14 +194,14 @@ describe('createOfficeScene', () => {
     const scene = createOfficeScene()
     const [desk] = scene.initialState.office.desks
     if (desk === undefined) throw new Error('no desk')
-    const start: GameState = {
+    const start = new GameState({
       ...scene.initialState,
       tokens: 40,
-      player: {
+      player: new Player({
         ...scene.initialState.player,
         position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
-      },
-    }
+      }),
+    })
     const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(upgraded.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
     const free = scene.step(start, baseInput).state.progress.completion
@@ -213,10 +211,7 @@ describe('createOfficeScene', () => {
 
   it('sends a troll in, distracts the Clod on arrival, and three whips defeat it', () => {
     const scene = createOfficeScene()
-    let state: GameState = {
-      ...scene.initialState,
-      trollSchedule: { secondsUntilNext: 0.01 },
-    }
+    let state = scene.initialState.withTrollSchedule({ secondsUntilNext: 0.01 })
     const kinds: string[] = []
     for (let i = 0; i < 60 * 12 && !kinds.includes('troll-arrived'); i += 1) {
       const result = scene.step(state, baseInput)
@@ -227,14 +222,10 @@ describe('createOfficeScene', () => {
     expect(state.clods[0]?.activity.kind).toBe('distracted')
     const troll = state.trolls[0]
     if (troll === undefined) throw new Error('no troll')
-    const whipper: GameState = {
-      ...state,
-      player: { ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } },
-    }
-    let current: GameState = {
-      ...whipper,
-      clods: whipper.clods.map((clod) => ({ ...clod, motivation: 0.5 })),
-    }
+    const whipper = state.withPlayer(
+      new Player({ ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } }),
+    )
+    let current = whipper.withClods(whipper.clods.map((clod) => clod.withMotivation(0.5)))
     const events: string[] = []
     for (let swing = 0; swing < 3; swing += 1) {
       // Crack, then let the swing run out (0.4 s covers it), collecting events from both steps.
@@ -258,15 +249,15 @@ describe('createOfficeScene', () => {
   it('locks the office upgrade, unlocks it after stage 1 and enlarges the room', () => {
     const scene = createOfficeScene()
     const { maestroDesk } = scene.initialState.office
-    const atMaestro: GameState = {
+    const atMaestro = new GameState({
       ...scene.initialState,
       tokens: 1000,
-      progress: { stage: 'it-boots', completion: 0.9999, completedStages: [] },
-      player: {
+      progress: new PortProgress({ stage: 'it-boots', completion: 0.9999, completedStages: [] }),
+      player: new Player({
         ...scene.initialState.player,
         position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
-      },
-    }
+      }),
+    })
     const upgrade = { ...baseInput, actions: [{ kind: 'upgrade-office' }] } as const
     expect(scene.step(atMaestro, upgrade).events).toEqual([
       { kind: 'purchase-rejected', reason: 'office-upgrade-locked' },

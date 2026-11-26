@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { Player } from '../core'
 import { derivePrompt } from './prompt-model'
 import { makeState } from './test-state'
 
@@ -8,7 +9,7 @@ describe('derivePrompt', () => {
   it('shows nothing away from every interactable', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
-      player: { ...base.player, position: { x: 250, y: 90 } },
+      player: new Player({ ...base.player, position: { x: 250, y: 90 } }),
     })
     expect(derivePrompt(state, RANGE)).toBeNull()
   })
@@ -34,7 +35,7 @@ describe('derivePrompt', () => {
   it('says max tier for an Ultra Clod', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
-      clods: base.clods.map((c) => ({ ...c, tier: 'ultra' })),
+      clods: base.clods.map((c) => c.upgradedTo('ultra')),
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',
@@ -80,7 +81,7 @@ describe('derivePrompt', () => {
   it('says the whip is maxed at the Maestro desk', () => {
     const base = makeState('maestro-desk', {})
     const state = makeState('maestro-desk', {
-      shop: { ...base.shop, whipUpgrade: { kind: 'max-level' } },
+      shop: base.shop.withWhipUpgrade({ kind: 'max-level' }),
     })
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'maestro' && prompt.whip).toEqual({
@@ -92,11 +93,9 @@ describe('derivePrompt', () => {
   it('offers the office upgrade when available', () => {
     const base = makeState('maestro-desk', {})
     const state = makeState('maestro-desk', {
-      shop: {
-        ...base.shop,
-        officeUpgrade: { kind: 'available', price: 100 },
-        unlockedOfficeLevel: 2,
-      },
+      shop: base.shop
+        .withOfficeUpgrade({ kind: 'available', price: 100 })
+        .withUnlockedOfficeLevel(2),
     })
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'maestro' && prompt.office).toEqual({
@@ -112,7 +111,7 @@ describe('derivePrompt', () => {
   it('says the office is maxed', () => {
     const base = makeState('maestro-desk', {})
     const state = makeState('maestro-desk', {
-      shop: { ...base.shop, officeUpgrade: { kind: 'max-level' } },
+      shop: base.shop.withOfficeUpgrade({ kind: 'max-level' }),
     })
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'maestro' && prompt.office).toEqual({

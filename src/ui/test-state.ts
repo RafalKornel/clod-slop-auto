@@ -1,4 +1,5 @@
-import type { ClodId, DeskId, DeskSpotId, GameState, Vec2 } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import type { ClodId, DeskId, DeskSpotId, GameStateData, Vec2 } from '../core'
 
 export type Where = 'clod' | 'empty-desk' | 'desk-spot' | 'maestro-desk' | 'tv'
 
@@ -15,12 +16,12 @@ function box(x: number) {
 }
 
 /** Test fixture: one object of each kind, 100 apart. The player stands on `where`. */
-export function makeState(where: Where, overrides: Partial<GameState>): GameState {
+export function makeState(where: Where, overrides: Partial<GameStateData>): GameState {
   const deskId = (i: number): DeskId => `desk-${i}`
   const clodId: ClodId = 'clod-0'
   const spotId: DeskSpotId = 'spot-0'
-  const base: GameState = {
-    office: {
+  const base: GameStateData = {
+    office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 500, height: 100 },
       entrance: { x: 0, y: 0 },
@@ -31,37 +32,37 @@ export function makeState(where: Where, overrides: Partial<GameState>): GameStat
       deskSpots: [{ id: spotId, bounds: box(200), seat: { x: 0, y: 0 } }],
       tv: { bounds: box(400) },
       maestroDesk: { bounds: box(300) },
-    },
-    player: {
+    }),
+    player: new Player({
       position: CENTRES[where],
       radius: 8,
       facing: 'down',
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
-    },
+    }),
     clods: [
-      {
+      new Clod({
         id: clodId,
         deskId: deskId(0),
         tier: 'free',
         motivation: 1,
         activity: { kind: 'working' },
-      },
+      }),
     ],
     trolls: [],
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 50,
-    shop: {
+    shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
       tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
-    },
-    progress: { stage: 'it-boots', completion: 0.3, completedStages: [] },
+    }),
+    progress: new PortProgress({ stage: 'it-boots', completion: 0.3, completedStages: [] }),
     nextEntityNumber: 10,
   }
-  return { ...base, ...overrides }
+  return new GameState({ ...base, ...overrides })
 }

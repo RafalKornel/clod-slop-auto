@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { Player } from '../core'
 import type { GameState } from '../core'
 import { createGameSystem } from './game-system'
 import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS } from './testing'
@@ -30,7 +31,7 @@ describe('game system', () => {
   it('whips and buys in one step in a sensible order', () => {
     // At (140, 125) both desks are within interaction range (and the whip still reaches desk 1).
     const base = makeState({ tokens: 12, clods: [makeClod({ motivation: 0.1 })] })
-    const state = { ...base, player: { ...base.player, position: { x: 140, y: 125 } } }
+    const state = base.withPlayer(new Player({ ...base.player, position: { x: 140, y: 125 } }))
     const result = system(
       state,
       makeInput({

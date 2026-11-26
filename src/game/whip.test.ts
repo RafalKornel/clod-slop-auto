@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { GameState, StepInput, StepResult, Troll } from '../core'
-import { makeClod, makeInput, makeState } from './testing'
+import { Office, Player, Troll, type GameState, type StepInput, type StepResult } from '../core'
+import { makeClod, makeInput, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { createWhipRule } from './whip'
 
@@ -32,7 +32,7 @@ function swingOut(
 
 // Default state: player at (100, 140) facing up; desk-1 seat (100, 100), desk-2 seat (200, 100).
 function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
-  return {
+  return new Troll({
     id,
     variant: 'eta-guy',
     position: { x, y },
@@ -40,11 +40,11 @@ function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
     health,
     maxHealth: 3,
     activity: { kind: 'spamming', clodId: 'clod-1' },
-  }
+  })
 }
 
-function playerAt(x: number, y: number) {
-  return { ...makeState().player, position: { x, y } }
+function playerAt(x: number, y: number): Player {
+  return makePlayer({ position: { x, y } })
 }
 
 /** Player at the origin with two Clods (desk-1, desk-2) on the given seats. */
@@ -59,7 +59,7 @@ function seatedClods(seats: readonly { x: number; y: number }[]) {
     makeClod({ id: 'clod-1', deskId: 'desk-1', motivation: 0.2 }),
     makeClod({ id: 'clod-2', deskId: 'desk-2', motivation: 0.2 }),
   ]
-  return { ...base, office: { ...base.office, desks }, clods }
+  return base.withOffice(new Office({ ...base.office, desks })).withClods(clods)
 }
 
 describe('sweep', () => {
@@ -155,7 +155,7 @@ describe('sweep', () => {
     if (desk1 === undefined || desk2 === undefined) throw new Error('no desks')
     // Both seats 30 ahead and 15 to each side of a player at (115, 130).
     const state = makeState({
-      office: { ...base.office, desks: [desk1, { ...desk2, seat: { x: 130, y: 100 } }] },
+      office: new Office({ ...base.office, desks: [desk1, { ...desk2, seat: { x: 130, y: 100 } }] }),
       clods: [
         makeClod({ id: 'clod-1', deskId: 'desk-1', motivation: 0.2 }),
         makeClod({ id: 'clod-2', deskId: 'desk-2', motivation: 0.6 }),
@@ -200,14 +200,14 @@ describe('sweep', () => {
     const base = makeState({ clods: [makeClod({ motivation: 0.2 })] })
     const desk = base.office.desks[0]
     if (desk === undefined) throw new Error('no desk')
-    const far = { ...base, office: { ...base.office, desks: [{ ...desk, seat }] } }
+    const far = base.withOffice(new Office({ ...base.office, desks: [{ ...desk, seat }] }))
     expect(swingOut(far).state.clods[0]?.motivation).toBe(0.2)
-    const upgraded = { ...far, player: { ...far.player, whipLevel: 1 } }
+    const upgraded = far.withPlayer(new Player({ ...far.player, whipLevel: 1 }))
     // Starting refill 0.2 plus one level's refill step (0.05).
     expect(swingOut(upgraded).state.clods[0]?.motivation).toBeCloseTo(0.45)
 
     const troll = makeTroll('troll-1', 100, 140 - 30, 5)
-    const stronger = makeState({ trolls: [troll], player: { ...makeState().player, whipLevel: 2 } })
+    const stronger = makeState({ trolls: [troll], player: makePlayer({ whipLevel: 2 }) })
     expect(swingOut(stronger).state.trolls[0]?.health).toBe(5 - (tuning.trollDamage + 2))
   })
 
@@ -261,12 +261,10 @@ describe('swing timing', () => {
     const desk = base.office.desks[0]
     if (desk === undefined) throw new Error('no desk')
     // A seat dead ahead: the edge reaches it at about progress 0.09 (fraction 0.18).
-    const state = {
-      ...base,
-      player: playerAt(0, 0),
-      office: { ...base.office, desks: [{ ...desk, seat: { x: 0, y: -40 } }] },
-      clods: [makeClod({ motivation: 0.2 })],
-    }
+    const state = base
+      .withPlayer(playerAt(0, 0))
+      .withOffice(new Office({ ...base.office, desks: [{ ...desk, seat: { x: 0, y: -40 } }] }))
+      .withClods([makeClod({ motivation: 0.2 })])
     const cracked = pointRule(state, whipInput)
     expect(cracked.state.clods[0]?.motivation).toBe(0.2)
     const early = pointRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.05 }))

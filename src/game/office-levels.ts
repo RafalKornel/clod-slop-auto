@@ -38,15 +38,7 @@ export function applyOfficeLevel(
     bounds: place.bounds,
     seat: place.seat,
   }))
-  return {
-    ...state,
-    office: {
-      ...state.office,
-      level,
-      bounds: layout.bounds,
-      entrance: layout.entrance,
-      deskSpots: [...state.office.deskSpots, ...spots],
-    },
-    nextEntityNumber: state.nextEntityNumber + spots.length,
-  }
+  return state
+    .withOffice(state.office.withLevel(level, layout.bounds, layout.entrance, spots))
+    .consumeEntityNumbers(spots.length)
 }

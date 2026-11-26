@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ClodId, GameState, Troll } from '../core'
+import { Troll, type ClodId, type GameState } from '../core'
 import { makeClod, makeInput, makeState } from './testing'
 import { createTrollRule, damageTroll, removeTroll } from './trolls'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -12,7 +12,7 @@ const SPOT = { x: 100, y: 120 }
 const SEAT = { x: 100, y: 100 }
 
 function walkingTroll(position = SPOT, id: Troll['id'] = 'troll-7'): Troll {
-  return {
+  return new Troll({
     id,
     variant: 'eta-guy',
     position,
@@ -20,11 +20,11 @@ function walkingTroll(position = SPOT, id: Troll['id'] = 'troll-7'): Troll {
     health: 3,
     maxHealth: 3,
     activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
-  }
+  })
 }
 
 function spammingTroll(clodId: ClodId): Troll {
-  return {
+  return new Troll({
     id: 'troll-7',
     variant: 'eta-guy',
     position: SPOT,
@@ -32,7 +32,7 @@ function spammingTroll(clodId: ClodId): Troll {
     health: 3,
     maxHealth: 3,
     activity: { kind: 'spamming', clodId },
-  }
+  })
 }
 
 describe('troll schedule', () => {
@@ -232,7 +232,7 @@ describe('damageTroll', () => {
   })
 
   it('defeats the troll at zero health and frees its Clod', () => {
-    const weak: Troll = { ...spammingTroll('clod-1'), health: 1 }
+    const weak = spammingTroll('clod-1').damaged(2)
     const state = makeState({ clods: [distracted], trolls: [weak] })
     const result = damageTroll(state, 'troll-7', 1)
     expect(result.state.trolls).toHaveLength(0)

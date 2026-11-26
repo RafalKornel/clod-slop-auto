@@ -26,8 +26,5 @@ export function withOfficeOffer(
   tuning: GameTuning['office'],
   maxLevel: number,
 ): GameState {
-  return {
-    ...state,
-    shop: { ...state.shop, officeUpgrade: offerFor(state, tuning, maxLevel) },
-  }
+  return state.withShop(state.shop.withOfficeUpgrade(offerFor(state, tuning, maxLevel)))
 }

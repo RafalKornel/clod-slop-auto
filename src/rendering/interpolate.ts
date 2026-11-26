@@ -8,10 +8,10 @@ function lerpPoint(from: Vec2, to: Vec2, alpha: number): Vec2 {
   return { x: lerp(from.x, to.x, alpha), y: lerp(from.y, to.y, alpha) }
 }
 
-function interpolateTroll(previous: readonly Troll[], current: Troll, alpha: number): Troll {
-  const before = previous.find((troll) => troll.id === current.id)
-  if (before === undefined) return current
-  return { ...current, position: lerpPoint(before.position, current.position, alpha) }
+function interpolateTroll(previous: GameState, current: Troll, alpha: number): Troll {
+  const before = previous.trollById(current.id)
+  if (before === null) return current
+  return current.movedTo(lerpPoint(before.position, current.position, alpha))
 }
 
 /**
@@ -24,12 +24,12 @@ export function interpolateState(
   current: GameState,
   alpha: number,
 ): GameState {
-  return {
-    ...current,
-    player: {
-      ...current.player,
-      position: lerpPoint(previous.player.position, current.player.position, alpha),
-    },
-    trolls: current.trolls.map((troll) => interpolateTroll(previous.trolls, troll, alpha)),
-  }
+  const player = current.player.movedTo(
+    lerpPoint(previous.player.position, current.player.position, alpha),
+    current.player.facing,
+    current.player.motion,
+  )
+  return current
+    .withPlayer(player)
+    .withTrolls(current.trolls.map((troll) => interpolateTroll(previous, troll, alpha)))
 }
