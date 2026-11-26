@@ -7,10 +7,12 @@ const toWorld = (p: { x: number; y: number }) => ({ x: p.x, y: p.y })
 class FakeElement extends EventTarget {
   readonly tagName: string
   readonly isContentEditable: boolean
+  readonly type: string
 
-  constructor(tagName: string, isContentEditable: boolean) {
+  constructor(tagName: string, isContentEditable: boolean, type = 'text') {
     super()
     this.tagName = tagName
+    this.type = type
     this.isContentEditable = isContentEditable
   }
 }
@@ -35,7 +37,11 @@ describe('isTextEntryTarget', () => {
     expect(isTextEntryTarget(new FakeElement('textarea', false))).toBe(true)
     expect(isTextEntryTarget(new FakeElement('DIV', true))).toBe(true)
     expect(isTextEntryTarget(new FakeElement('DIV', false))).toBe(false)
+    expect(isTextEntryTarget(new FakeElement('SELECT', false))).toBe(true)
     expect(isTextEntryTarget(new FakeElement('BUTTON', false))).toBe(false)
+    expect(isTextEntryTarget(new FakeElement('INPUT', false, 'checkbox'))).toBe(false)
+    expect(isTextEntryTarget(new FakeElement('INPUT', false, 'RANGE'))).toBe(false)
+    expect(isTextEntryTarget(new FakeElement('INPUT', false, 'password'))).toBe(true)
     expect(isTextEntryTarget(new EventTarget())).toBe(false)
     expect(isTextEntryTarget(null)).toBe(false)
   })

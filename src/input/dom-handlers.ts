@@ -22,13 +22,32 @@ export type DomHandlers = {
   readonly blur: () => void
 }
 
-/** True when typing goes to a text field, so game keys must be left alone. */
+/** `<input type>` values that do not take typed text (Space or arrows act on them differently). */
+const NON_TEXT_INPUT_TYPES: readonly string[] = [
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+]
+
+/**
+ * True when typing goes to a text field, so game keys must be left alone.
+ * Buttons, checkboxes and similar inputs do not count; selects do (arrow keys).
+ */
 export function isTextEntryTarget(target: EventTarget | null): boolean {
   if (target === null) return false
   if ('isContentEditable' in target && target.isContentEditable === true) return true
   if (!('tagName' in target) || typeof target.tagName !== 'string') return false
   const tag = target.tagName.toUpperCase()
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+  if (tag === 'TEXTAREA' || tag === 'SELECT') return true
+  if (tag !== 'INPUT') return false
+  const type = 'type' in target && typeof target.type === 'string' ? target.type.toLowerCase() : ''
+  return !NON_TEXT_INPUT_TYPES.includes(type)
 }
 
 /**
