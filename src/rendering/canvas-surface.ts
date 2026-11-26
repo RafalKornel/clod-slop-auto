@@ -45,6 +45,14 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.arc(x, y, radius, 0, Math.PI * 2)
       context.fill()
     },
+    fillWedge(x, y, radius, startAngle, endAngle, color) {
+      context.fillStyle = color
+      context.beginPath()
+      context.moveTo(x, y)
+      context.arc(x, y, radius, startAngle, endAngle)
+      context.closePath()
+      context.fill()
+    },
     strokeLine(from: Vec2, to: Vec2, lineWidth, color) {
       context.strokeStyle = color
       context.lineWidth = lineWidth

@@ -19,6 +19,15 @@ export type DrawCommand =
       readonly color: string
     }
   | {
+      /** Filled pie slice. Angles in radians, 0 points right, positive turns down. */
+      readonly kind: 'wedge'
+      readonly center: Vec2
+      readonly radius: number
+      readonly startAngle: number
+      readonly endAngle: number
+      readonly color: string
+    }
+  | {
       readonly kind: 'sprite'
       readonly sprite: SpriteId
       /** Where the whole sprite is stretched to. */

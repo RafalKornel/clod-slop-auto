@@ -19,6 +19,15 @@ export type DrawingSurface = {
   readonly fillRect: (x: number, y: number, width: number, height: number, color: string) => void
   readonly fillCircle: (x: number, y: number, radius: number, color: string) => void
   readonly strokeLine: (from: Vec2, to: Vec2, lineWidth: number, color: string) => void
+  /** Pie slice; angles in radians, 0 points right, positive turns down. */
+  readonly fillWedge: (
+    x: number,
+    y: number,
+    radius: number,
+    startAngle: number,
+    endAngle: number,
+    color: string,
+  ) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
 }

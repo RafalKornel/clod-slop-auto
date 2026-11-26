@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { clodTooltip, tooltipCommands, trollTooltip } from './tooltip'
+import { makeState } from './test-fixtures'
+
+describe('tooltips', () => {
+  const state = makeState()
+  const clod = state.clods[0]
+  const troll = state.trolls[0]
+
+  it('shows Clod name, tier and state', () => {
+    if (clod === undefined) throw new Error('fixture')
+    expect(clodTooltip(clod)).toEqual({ title: 'Clod #1', subtitle: 'Free - working' })
+  })
+
+  it('shows the troll variant name only', () => {
+    if (troll === undefined) throw new Error('fixture')
+    expect(trollTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: '' })
+  })
+
+  it('draws a box ending at the anchor with one text per line', () => {
+    const commands = tooltipCommands({ title: 'A', subtitle: 'B' }, { x: 50, y: 40 })
+    const [box] = commands
+    if (box === undefined || box.kind !== 'rect') throw new Error('box')
+    expect(box.bounds.y + box.bounds.height).toBe(40)
+    expect(commands.filter((c) => c.kind === 'text')).toHaveLength(2)
+  })
+})

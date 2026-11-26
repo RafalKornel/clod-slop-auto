@@ -1,7 +1,17 @@
 import type { SpriteId } from '../assets'
+import { distance } from '../core'
 import type { Clod, Desk, Direction, GameState, Player, Rect, Troll, Vec2 } from '../core'
+import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
+import { highlightCommands } from './highlight'
+import { maestroDeskCommands } from './maestro-desk'
+import { floorCommands } from './office-commands'
 import { COLORS, LOOK } from './palette'
+import type { RenderConfig } from './render-config'
+import { sweepCommands } from './sweep'
+import { clodTooltip, tooltipCommands, trollTooltip } from './tooltip'
+import { trollHealthBar } from './troll-bar'
+import { tvCommands } from './tv'
 
 /** An entity drawn with a sprite, plus the overlays that must sit above every sprite. */
 type Figure = {
@@ -9,6 +19,8 @@ type Figure = {
   readonly sortY: number
   readonly body: readonly DrawCommand[]
   readonly overlay: readonly DrawCommand[]
+  /** Name tag; drawn above everything, and only for entities near the player. */
+  readonly tooltip: readonly DrawCommand[]
 }
 
 function centeredRect(center: Vec2, width: number, height: number): Rect {
@@ -23,26 +35,6 @@ function phaseOf(entityKey: string): number {
   let sum = 0
   for (const char of entityKey) sum += char.charCodeAt(0)
   return sum % 7
-}
-
-function floorCommands(state: GameState): readonly DrawCommand[] {
-  const { bounds } = state.office
-  const commands: DrawCommand[] = [{ kind: 'rect', bounds, color: COLORS.floor }]
-  for (let x = bounds.x + LOOK.tile; x < bounds.x + bounds.width; x += LOOK.tile) {
-    commands.push({
-      kind: 'rect',
-      bounds: { x, y: bounds.y, width: 1, height: bounds.height },
-      color: COLORS.floorGrid,
-    })
-  }
-  for (let y = bounds.y + LOOK.tile; y < bounds.y + bounds.height; y += LOOK.tile) {
-    commands.push({
-      kind: 'rect',
-      bounds: { x: bounds.x, y, width: bounds.width, height: 1 },
-      color: COLORS.floorGrid,
-    })
-  }
-  return commands
 }
 
 function deskCommands(desk: Desk): readonly DrawCommand[] {
@@ -118,10 +110,12 @@ function labelCommands(text: string, above: Vec2): readonly DrawCommand[] {
   return [{ kind: 'text', text, position: above, size: LOOK.labelSize, color: COLORS.text }]
 }
 
-function clodFigure(clod: Clod, seat: Vec2, timeSeconds: number): Figure {
+function clodFigure(clod: Clod, seat: Vec2, timeSeconds: number, near: boolean): Figure {
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: seat.x, y: seat.y + lift }
   const top = seat.y - LOOK.clodSize / 2
+  const labelled = clodLabel(clod) !== ''
+  const tagBottom = top - (labelled ? LOOK.clodTagGapLabelled : LOOK.clodTagGap)
   return {
     sortY: seat.y + LOOK.clodSize / 2,
     body: [
@@ -136,6 +130,7 @@ function clodFigure(clod: Clod, seat: Vec2, timeSeconds: number): Figure {
       ...motivationBar({ x: seat.x, y: top - LOOK.barGap }, clod.motivation),
       ...labelCommands(clodLabel(clod), { x: seat.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
+    tooltip: near ? tooltipCommands(clodTooltip(clod), { x: seat.x, y: tagBottom }) : [],
   }
 }
 
@@ -152,7 +147,7 @@ function shadow(position: Vec2, radius: number): DrawCommand {
   }
 }
 
-function trollFigure(troll: Troll): Figure {
+function trollFigure(troll: Troll, near: boolean): Figure {
   const size = bodySize(troll.radius)
   const top = troll.position.y - size / 2
   const spamming = troll.activity.kind === 'spamming'
@@ -167,7 +162,19 @@ function trollFigure(troll: Troll): Figure {
         flipX: false,
       },
     ],
-    overlay: labelCommands(spamming ? '@#!?' : '', { x: troll.position.x, y: top - LOOK.labelSize / 2 }),
+    overlay: [
+      ...trollHealthBar(troll, { x: troll.position.x, y: top - LOOK.trollBarGap }),
+      ...labelCommands(spamming ? '@#!?' : '', {
+        x: troll.position.x,
+        y: top - LOOK.trollBarGap - LOOK.labelSize,
+      }),
+    ],
+    tooltip: near
+      ? tooltipCommands(trollTooltip(troll), {
+          x: troll.position.x,
+          y: top - LOOK.trollBarGap - LOOK.labelSize * 2,
+        })
+      : [],
   }
 }
 
@@ -184,29 +191,12 @@ function playerSprite(facing: Direction): { sprite: SpriteId; flipX: boolean } {
   }
 }
 
-function whipLine(
-  origin: Vec2,
-  whip: Extract<Player['whip'], { readonly kind: 'swinging' }>,
-): readonly DrawCommand[] {
-  const tip = {
-    x: origin.x + Math.cos(whip.aimAngle) * whip.range,
-    y: origin.y + Math.sin(whip.aimAngle) * whip.range,
-  }
-  return [
-    { kind: 'line', from: origin, to: tip, width: LOOK.whipWidth, color: COLORS.whip },
-    { kind: 'circle', center: tip, radius: 3, color: COLORS.whip },
-  ]
-}
-
 function playerFigure(player: Player, timeSeconds: number): Figure {
   const size = bodySize(player.radius)
   const lift = player.motion === 'walking' ? bob(timeSeconds, 0) : 0
   const center = { x: player.position.x, y: player.position.y + lift }
-  // D5: draw the arc sweep with a trail instead of one line to the tip.
   const whip: readonly DrawCommand[] =
-    player.whip.kind === 'swinging'
-      ? whipLine(player.position, player.whip)
-      : []
+    player.whip.kind === 'swinging' ? sweepCommands(player.position, player.whip) : []
   return {
     sortY: player.position.y + player.radius,
     body: [
@@ -214,28 +204,44 @@ function playerFigure(player: Player, timeSeconds: number): Figure {
       { kind: 'sprite', ...playerSprite(player.facing), bounds: centeredRect(center, size, size) },
     ],
     overlay: whip,
+    tooltip: [],
   }
+}
+
+function isNear(state: GameState, point: Vec2): boolean {
+  return distance(state.player.position, point) <= LOOK.tooltipRange
 }
 
 /**
  * Everything to draw for one frame, back to front. Pure: same state and time
- * give the same list. `timeSeconds` only drives cosmetic wobble.
+ * give the same list. `timeSeconds` only drives cosmetic wobble and pulses.
  */
-export function buildDrawList(state: GameState, timeSeconds: number): readonly DrawCommand[] {
+export function buildDrawList(
+  state: GameState,
+  timeSeconds: number,
+  config: RenderConfig,
+): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
   for (const clod of state.clods) {
     const seat = seats.get(clod.deskId)
-    if (seat !== undefined) figures.push(clodFigure(clod, seat, timeSeconds))
+    if (seat !== undefined) figures.push(clodFigure(clod, seat, timeSeconds, isNear(state, seat)))
   }
-  for (const troll of state.trolls) figures.push(trollFigure(troll))
+  for (const troll of state.trolls) {
+    figures.push(trollFigure(troll, isNear(state, troll.position)))
+  }
   figures.push(playerFigure(state.player, timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)
 
   return [
     ...floorCommands(state),
+    ...state.office.deskSpots.flatMap(deskSpotCommands),
+    ...tvCommands(state.office.tv, state.progress),
+    ...maestroDeskCommands(state.office.maestroDesk, state.tokens),
     ...state.office.desks.flatMap(deskCommands),
+    ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
     ...figures.flatMap((figure) => figure.overlay),
+    ...figures.flatMap((figure) => figure.tooltip),
   ]
 }

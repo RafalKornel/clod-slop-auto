@@ -73,6 +73,7 @@ export function makeRecordingSurface(viewport: Viewport): RecordingSurface {
     clear: (...args) => calls.push({ method: 'clear', args }),
     fillRect: (...args) => calls.push({ method: 'fillRect', args }),
     fillCircle: (...args) => calls.push({ method: 'fillCircle', args }),
+    fillWedge: (...args) => calls.push({ method: 'fillWedge', args }),
     strokeLine: (...args) => calls.push({ method: 'strokeLine', args }),
     fillText: (...args) => calls.push({ method: 'fillText', args }),
   }
