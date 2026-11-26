@@ -1,5 +1,7 @@
-/** React HUD and shop. */
+/** React HUD: in-world prompts and panels. */
 export { Hud } from './Hud'
 export type { HudProps } from './Hud'
-export { deriveBuyClodStatus, deriveHud } from './hud-model'
-export type { BuyClodStatus, HudModel, ProgressView, ShopView } from './hud-model'
+export { derivePrompt } from './prompt-model'
+export type { ActionRow, OfficeRow, PromptView } from './prompt-model'
+export { deriveTv } from './tv-model'
+export type { MilestoneRow, StageRow, TvView } from './tv-model'

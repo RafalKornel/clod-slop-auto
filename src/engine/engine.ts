@@ -1,4 +1,4 @@
-import type { ActionSink, StateReader } from '../core'
+import type { ActionSink, StateReader, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -12,6 +12,10 @@ export type Engine = {
   /** For the HUD. */
   readonly reader: StateReader
   readonly dispatch: ActionSink
+  /** For HUD prompts: world to CSS px over the canvas, through the live camera. */
+  readonly worldToScreen: WorldToScreen
+  /** For HUD prompts: the range the game uses to resolve `interact`. */
+  readonly interactionRange: number
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */
   readonly teardown: () => void
@@ -65,6 +69,8 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   return {
     reader: simulation.reader,
     dispatch: simulation.dispatch,
+    worldToScreen: renderer.worldToScreen,
+    interactionRange: DEFAULT_GAME_TUNING.interaction.range,
     start: () => {
       if (!tornDown) loop.start()
     },

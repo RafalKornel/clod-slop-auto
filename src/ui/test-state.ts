@@ -1,0 +1,65 @@
+import type { ClodId, DeskId, DeskSpotId, GameState, Vec2 } from '../core'
+
+export type Where = 'clod' | 'empty-desk' | 'desk-spot' | 'maestro-desk' | 'tv'
+
+const CENTRES: Readonly<Record<Where, Vec2>> = {
+  clod: { x: 10, y: 10 },
+  'empty-desk': { x: 110, y: 10 },
+  'desk-spot': { x: 210, y: 10 },
+  'maestro-desk': { x: 310, y: 10 },
+  tv: { x: 410, y: 10 },
+}
+
+function box(x: number) {
+  return { x, y: 0, width: 20, height: 20 }
+}
+
+/** Test fixture: one object of each kind, 100 apart. The player stands on `where`. */
+export function makeState(where: Where, overrides: Partial<GameState>): GameState {
+  const deskId = (i: number): DeskId => `desk-${i}`
+  const clodId: ClodId = 'clod-0'
+  const spotId: DeskSpotId = 'spot-0'
+  const base: GameState = {
+    office: {
+      level: 1,
+      bounds: { x: 0, y: 0, width: 500, height: 100 },
+      entrance: { x: 0, y: 0 },
+      desks: [
+        { id: deskId(0), bounds: box(0), seat: { x: 0, y: 0 } },
+        { id: deskId(1), bounds: box(100), seat: { x: 0, y: 0 } },
+      ],
+      deskSpots: [{ id: spotId, bounds: box(200), seat: { x: 0, y: 0 } }],
+      tv: { bounds: box(400) },
+      maestroDesk: { bounds: box(300) },
+    },
+    player: {
+      position: CENTRES[where],
+      radius: 8,
+      facing: 'down',
+      motion: 'still',
+      whip: { kind: 'ready' },
+    },
+    clods: [
+      {
+        id: clodId,
+        deskId: deskId(0),
+        tier: 'free',
+        motivation: 1,
+        activity: { kind: 'working' },
+      },
+    ],
+    trolls: [],
+    trollSchedule: { secondsUntilNext: 10 },
+    tokens: 50,
+    shop: {
+      clodPrice: 20,
+      deskPrice: 30,
+      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      officeUpgrade: { kind: 'locked' },
+      unlockedOfficeLevel: 1,
+    },
+    progress: { stage: 'it-boots', completion: 0.3, completedStages: [] },
+    nextEntityNumber: 10,
+  }
+  return { ...base, ...overrides }
+}
