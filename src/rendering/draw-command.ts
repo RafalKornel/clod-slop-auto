@@ -1,0 +1,36 @@
+import type { Rect, Vec2 } from '../core'
+import type { SpriteId } from '../assets'
+
+/** One thing to draw, in world units. A draw list is just an ordered array of these. */
+export type DrawCommand =
+  | { readonly kind: 'rect'; readonly bounds: Rect; readonly color: string }
+  | {
+      readonly kind: 'circle'
+      readonly center: Vec2
+      readonly radius: number
+      readonly color: string
+    }
+  | {
+      readonly kind: 'line'
+      readonly from: Vec2
+      readonly to: Vec2
+      /** World units. */
+      readonly width: number
+      readonly color: string
+    }
+  | {
+      readonly kind: 'sprite'
+      readonly sprite: SpriteId
+      /** Where the whole sprite is stretched to. */
+      readonly bounds: Rect
+      readonly flipX: boolean
+    }
+  | {
+      readonly kind: 'text'
+      readonly text: string
+      /** Middle of the text. */
+      readonly position: Vec2
+      /** Height in world units. */
+      readonly size: number
+      readonly color: string
+    }
