@@ -18,6 +18,8 @@ export type PhysicsTuning = {
   readonly fleeSpeed: number
   /** Speed of a fleeing Clod roaming with no threat near. Slower than running. */
   readonly roamSpeed: number
+  /** Speed of the player sliding out of reach after an enemy's push. High, but not instant. */
+  readonly repelSpeed: number
   /** Speed of a Clod walking back to its seat after a whip hit. */
   readonly returnSpeed: number
   /** A roaming Clod picks a new heading after a time drawn from this range. */
@@ -34,6 +36,7 @@ export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
   fleeRadius: 112,
   fleeSpeed: 120,
   roamSpeed: 25,
+  repelSpeed: 400,
   returnSpeed: 60,
   roamMinSeconds: 1,
   roamMaxSeconds: 3,

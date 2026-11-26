@@ -40,6 +40,7 @@ describe('hitboxCommands', () => {
       radius: 10,
       health: 3,
       maxHealth: 3,
+      secondsUntilAttack: 0,
       activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
     })
     const state = base.withEnemies([troll])

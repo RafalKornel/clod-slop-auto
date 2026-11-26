@@ -8,6 +8,7 @@ const data: TrollData = {
   radius: 10,
   health: 3,
   maxHealth: 3,
+  secondsUntilAttack: 0,
   activity: { kind: 'walking', target: { x: 80, y: 60 }, clodId: 'clod-1' },
 }
 

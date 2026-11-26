@@ -8,6 +8,7 @@ const data: PlayerData = {
   motion: 'still',
   whip: { kind: 'ready' },
   whipLevel: 0,
+  repel: { kind: 'none' },
 }
 
 const swingingWhip = {
@@ -97,5 +98,12 @@ describe('Player', () => {
       const upgraded = playerWith({ whip: swingingWhip }).whipUpgradedTo(2)
       expect(upgraded).toMatchObject({ whipLevel: 2, whip: swingingWhip, position: data.position })
     })
+  })
+  it('withRepel sets the push and keeps everything else', () => {
+    const player = playerWith({ whipLevel: 2 })
+    const repelled = player.withRepel({ kind: 'pushed', from: { x: 1, y: 2 }, distance: 40 })
+    expect(repelled.repel).toEqual({ kind: 'pushed', from: { x: 1, y: 2 }, distance: 40 })
+    expect(repelled).toMatchObject({ position: data.position, whipLevel: 2 })
+    expect(repelled.withRepel({ kind: 'none' }).repel).toEqual({ kind: 'none' })
   })
 })

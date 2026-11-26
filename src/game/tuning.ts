@@ -35,6 +35,12 @@ export type EnemyTuning = {
   readonly hitIntervalSeconds: number
   /** Motivation a hit takes off the Clod it spams (down to 0). */
   readonly hitMotivationLoss: number
+  /** Centre-to-centre distance at which the enemy can repel the player. */
+  readonly attackReach: number
+  /** Seconds between an enemy's repels of the player. A repel is due at once when the player is in reach. */
+  readonly attackIntervalSeconds: number
+  /** Centre-to-centre distance the player is pushed to. Keep it beyond `attackReach`. */
+  readonly repelDistance: number
 }
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
@@ -177,6 +183,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       spamDistance: 20,
       hitIntervalSeconds: 1,
       hitMotivationLoss: 0.1,
+      attackReach: 26,
+      attackIntervalSeconds: 0.5,
+      repelDistance: 64,
       hitBox: { width: 36, height: 36 },
     },
   },

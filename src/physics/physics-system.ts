@@ -12,6 +12,7 @@ import { moveCircle } from './collision'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
+import { repelStep } from './repel'
 import { roamStep } from './roam'
 import type { PhysicsTuning } from './tuning'
 
@@ -52,7 +53,7 @@ function moveEnemy(
 }
 
 /**
- * Moves the player from `move` actions (blocked by walls and desks), walks
+ * Slides the player along any push it was given, then moves it from `move` actions (blocked by walls and desks), walks
  * enemies toward their target, roams enemies with no target, and moves fleeing and returning Clods. Enemies ignore desks, because
  * they have to reach them, but stay inside the office. Writes only the fields
  * `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
@@ -62,8 +63,9 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
     const intent = moveIntent(input.actions)
     const { player } = state
     const delta = scale(intent, tuning.playerSpeed * input.stepSeconds)
+    const slide = repelStep(player, state, input.stepSeconds, tuning)
     const position = moveCircle(
-      player.position,
+      slide.position,
       player.radius,
       delta,
       state.office.bounds,
@@ -75,7 +77,7 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       position,
       facingFor(intent, player.facing),
       moving ? 'walking' : 'still',
-    )
+    ).withRepel(slide.repel)
     const enemies = state.enemies.map((enemy) =>
       moveEnemy(enemy, state, input.stepSeconds, input.random, tuning),
     )

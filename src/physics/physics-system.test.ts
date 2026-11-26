@@ -33,6 +33,7 @@ function makeState(
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
+      repel: { kind: 'none' },
     }),
     clods: [],
     enemies,
@@ -175,6 +176,7 @@ describe('troll movement', () => {
       radius: 10,
       health: 3,
       maxHealth: 3,
+      secondsUntilAttack: 0,
       activity,
     })
   const walkingTo = (x: number, y: number): Troll =>
@@ -222,6 +224,7 @@ describe('troll movement', () => {
       radius: 10,
       health: 3,
       maxHealth: 3,
+      secondsUntilAttack: 0,
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
     })
     const next = run(makeState(50, 50, [spamming, roaming]), [], 10)

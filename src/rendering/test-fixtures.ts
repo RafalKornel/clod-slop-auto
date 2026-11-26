@@ -26,6 +26,7 @@ export function makeState(): GameState {
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
+      repel: { kind: 'none' },
     }),
     clods: [
       new Clod({
@@ -44,6 +45,7 @@ export function makeState(): GameState {
         radius: 12,
         health: 3,
         maxHealth: 3,
+        secondsUntilAttack: 0,
         activity: { kind: 'walking', target: { x: 10, y: 10 }, clodId: 'clod-1' },
       }),
     ],

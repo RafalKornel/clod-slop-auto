@@ -25,6 +25,7 @@ function walkingTroll(position = SPOT, id: Troll['id'] = 'enemy-7'): Troll {
     radius: 10,
     health: 3,
     maxHealth: 3,
+    secondsUntilAttack: 0,
     activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
   })
 }
@@ -37,6 +38,7 @@ function spammingTroll(clodId: ClodId): Troll {
     radius: 10,
     health: 3,
     maxHealth: 3,
+    secondsUntilAttack: 0,
     activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
@@ -329,6 +331,7 @@ describe('enemy behaviour override', () => {
       radius: base.radius,
       health: base.health,
       maxHealth: base.maxHealth,
+      secondsUntilAttack: 0,
       activity: base.activity,
     })
     const result = rule(makeState({ enemies: [standoff] }), makeInput())

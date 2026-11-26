@@ -38,6 +38,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
     radius: body.radius,
     health: body.maxHealth,
     maxHealth: body.maxHealth,
+    secondsUntilAttack: 0,
     activity: { kind: 'walking', target: entrance, clodId: chosen.id },
   })
   const troll = spawned.walkTo(spawned.engagePoint(at, body.spamDistance), chosen.id)

@@ -40,6 +40,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       motion: 'still',
       whip: { kind: 'ready' },
       whipLevel: 0,
+      repel: { kind: 'none' },
     }),
     clods: [
       new Clod({
