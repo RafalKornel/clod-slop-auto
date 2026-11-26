@@ -41,13 +41,13 @@ describe('createInputState', () => {
 
   it('ignores key auto-repeat for one-off presses but allows a new press', () => {
     const input = createInputState(toWorld)
-    input.keyDown('KeyB')
+    input.keyDown('KeyE')
     input.takeActions()
-    input.keyDown('KeyB')
+    input.keyDown('KeyE')
     expect(input.takeActions()).toEqual([])
-    input.keyUp('KeyB')
-    input.keyDown('KeyB')
-    expect(input.takeActions()).toEqual([{ kind: 'buy-clod' }])
+    input.keyUp('KeyE')
+    input.keyDown('KeyE')
+    expect(input.takeActions()).toEqual([{ kind: 'interact' }])
   })
 
   it('converts a primary click to a world point aim at press time', () => {
@@ -74,12 +74,12 @@ describe('createInputState', () => {
     ])
   })
 
-  it('combines move, whip and buy in one step', () => {
+  it('combines move, whip and interact in one step', () => {
     const input = createInputState(toWorld)
     input.keyDown('KeyS')
     input.keyDown('Space')
-    input.keyDown('KeyB')
-    expect(input.takeActions().map((a) => a.kind)).toEqual(['move', 'whip', 'buy-clod'])
+    input.keyDown('KeyE')
+    expect(input.takeActions().map((a) => a.kind)).toEqual(['move', 'whip', 'interact'])
   })
 
   it('releaseAll stops held movement', () => {

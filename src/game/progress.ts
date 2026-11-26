@@ -22,8 +22,16 @@ export function createProgressRule(tuning: GameTuning): Rule {
       }
     }
     if (after >= 1) events.push({ kind: 'stage-completed', stage })
+    // D4: start the next stage and unlock the office upgrade on completion.
+    const completedStages =
+      after >= 1 && !state.progress.completedStages.includes(stage)
+        ? [...state.progress.completedStages, stage]
+        : state.progress.completedStages
     return {
-      state: { ...state, progress: { stage, completion: after } },
+      state: {
+        ...state,
+        progress: { stage, completion: after, completedStages },
+      },
       events,
     }
   }

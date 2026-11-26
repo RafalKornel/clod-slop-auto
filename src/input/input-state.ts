@@ -1,6 +1,6 @@
 import type { ActionSource, GameAction, ScreenToWorld, Vec2, WhipAim } from '../core'
 import { ZERO, add, normalize } from '../core'
-import { BUY_CLOD_KEYS, MOVE_BINDINGS, WHIP_FACING_KEYS, WHIP_MOUSE_BUTTON } from './bindings'
+import { INTERACT_KEYS, MOVE_BINDINGS, WHIP_FACING_KEYS, WHIP_MOUSE_BUTTON } from './bindings'
 
 export type InputState = ActionSource & {
   readonly keyDown: (code: string) => void
@@ -18,7 +18,7 @@ export type InputState = ActionSource & {
 export function createInputState(screenToWorld: ScreenToWorld): InputState {
   const held = new Set<string>()
   let pendingWhip: WhipAim | null = null
-  let pendingBuy = false
+  let pendingInteract = false
 
   function movement(): Vec2 {
     let sum = ZERO
@@ -35,7 +35,7 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
       if (held.has(code)) return
       held.add(code)
       if (WHIP_FACING_KEYS.includes(code)) pendingWhip = { kind: 'facing' }
-      if (BUY_CLOD_KEYS.includes(code)) pendingBuy = true
+      if (INTERACT_KEYS.includes(code)) pendingInteract = true
     },
     keyUp(code) {
       held.delete(code)
@@ -52,9 +52,9 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
       const direction = movement()
       if (direction.x !== 0 || direction.y !== 0) actions.push({ kind: 'move', direction })
       if (pendingWhip !== null) actions.push({ kind: 'whip', aim: pendingWhip })
-      if (pendingBuy) actions.push({ kind: 'buy-clod' })
+      if (pendingInteract) actions.push({ kind: 'interact' })
       pendingWhip = null
-      pendingBuy = false
+      pendingInteract = false
       return actions
     },
   }

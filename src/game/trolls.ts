@@ -118,9 +118,13 @@ function runSchedule(
   if (target === null) return { ...state, trollSchedule: reset }
   const troll: Troll = {
     id: `troll-${state.nextEntityNumber}`,
+    // D2: pick the variant at random.
+    variant: 'eta-guy',
     position: state.office.entrance,
     radius: tuning.radius,
-    activity: { kind: 'walking', target },
+    health: tuning.health,
+    maxHealth: tuning.health,
+    activity: { kind: 'walking', target, clodId: chosen.id },
   }
   return {
     ...state,

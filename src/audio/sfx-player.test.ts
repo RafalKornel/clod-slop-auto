@@ -34,7 +34,7 @@ function setup(overrides: { volume?: number; muted?: boolean } = {}) {
   }
 }
 
-const whip: GameEvent = { kind: 'whip-cracked', target: { x: 0, y: 0 } }
+const whip: GameEvent = { kind: 'whip-cracked', aimAngle: 0 }
 const milestone: GameEvent = {
   kind: 'milestone-reached',
   milestoneId: 'black-screen',

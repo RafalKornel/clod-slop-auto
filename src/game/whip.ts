@@ -105,15 +105,22 @@ function crack(
   tuning: GameTuning['whip'],
 ): StepResult {
   const target = whipTarget(state, action.aim, tuning.range)
-  const events: GameEvent[] = [{ kind: 'whip-cracked', target }]
+  const aimAngle = Math.atan2(
+    target.y - state.player.position.y,
+    target.x - state.player.position.x,
+  )
+  const events: GameEvent[] = [{ kind: 'whip-cracked', aimAngle }]
   const player = {
     ...state.player,
     whip: {
       kind: 'swinging' as const,
-      target,
-      remainingSeconds: tuning.swingSeconds,
+      aimAngle,
+      arcWidth: tuning.arcWidth,
+      range: tuning.range,
+      progress: 0,
     },
   }
+  // D2: hit everything in the arc instead of the single point at `target`.
   const troll = nearestTrollInReach(state, target, tuning.hitRadius)
   if (troll !== null) {
     // A troll in reach takes the whip instead of any Clod.
@@ -140,11 +147,9 @@ export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const whip = state.player.whip
     if (whip.kind === 'swinging') {
-      const remainingSeconds = whip.remainingSeconds - input.stepSeconds
+      const progress = whip.progress + input.stepSeconds / tuning.whip.swingSeconds
       const next =
-        remainingSeconds <= 0
-          ? { kind: 'ready' as const }
-          : { ...whip, remainingSeconds }
+        progress >= 1 ? { kind: 'ready' as const } : { ...whip, progress }
       return {
         state: { ...state, player: { ...state.player, whip: next } },
         events: [],

@@ -24,6 +24,7 @@ function makeState(overrides: Partial<StateOptions>): GameState {
   const clodId = (i: number): ClodId => `clod-${i}`
   return {
     office: {
+      level: 1,
       bounds: { x: 0, y: 0, width: 100, height: 100 },
       entrance: { x: 0, y: 0 },
       desks: Array.from({ length: o.desks }, (_, i) => ({
@@ -31,6 +32,9 @@ function makeState(overrides: Partial<StateOptions>): GameState {
         bounds: { x: 0, y: 0, width: 1, height: 1 },
         seat: { x: 0, y: 0 },
       })),
+      deskSpots: [],
+      tv: { bounds: { x: 0, y: 0, width: 1, height: 1 } },
+      maestroDesk: { bounds: { x: 0, y: 0, width: 1, height: 1 } },
     },
     player: {
       position: { x: 0, y: 0 },
@@ -42,14 +46,25 @@ function makeState(overrides: Partial<StateOptions>): GameState {
     clods: Array.from({ length: o.clods }, (_, i) => ({
       id: clodId(i),
       deskId: deskId(i),
+      tier: 'free',
       motivation: 1,
       activity: { kind: 'working' },
     })),
     trolls: [],
     trollSchedule: { secondsUntilNext: 10 },
     tokens: o.tokens,
-    shop: { clodPrice: o.price },
-    progress: { stage: 'it-boots', completion: o.completion },
+    shop: {
+      clodPrice: o.price,
+      deskPrice: 30,
+      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      officeUpgrade: { kind: 'locked' },
+      unlockedOfficeLevel: 1,
+    },
+    progress: {
+      stage: 'it-boots',
+      completion: o.completion,
+      completedStages: [],
+    },
     nextEntityNumber: 10,
   }
 }

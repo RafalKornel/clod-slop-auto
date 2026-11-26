@@ -1,4 +1,5 @@
 import type { ClodId, DeskId, TrollId } from './ids'
+import type { SubscriptionTier } from './tier'
 
 export type ClodActivity =
   | { readonly kind: 'working' }
@@ -10,6 +11,7 @@ export type ClodActivity =
 export type Clod = {
   readonly id: ClodId
   readonly deskId: DeskId
+  readonly tier: SubscriptionTier
   /** From 0 (none) to 1 (full). */
   readonly motivation: number
   readonly activity: ClodActivity

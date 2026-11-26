@@ -23,3 +23,10 @@ export type StateReader = {
 
 /** Converts a browser client position (as in mouse events) to world units. */
 export type ScreenToWorld = (clientPoint: Vec2) => Vec2
+
+/**
+ * Converts a world position to CSS pixels relative to the top-left of the
+ * game canvas (the same origin as an overlay placed over it). Uses the current
+ * camera. Implemented by `rendering`, handed to `ui` by `engine`.
+ */
+export type WorldToScreen = (worldPoint: Vec2) => Vec2

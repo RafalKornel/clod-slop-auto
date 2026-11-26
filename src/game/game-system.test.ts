@@ -30,7 +30,7 @@ describe('game system', () => {
     const result = system(
       state,
       makeInput({
-        actions: [{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'buy-clod' }],
+        actions: [{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'buy-clod', deskId: 'desk-2' }],
       }),
     )
     // Purchase runs first with 12 tokens (price 20), so it is rejected.
