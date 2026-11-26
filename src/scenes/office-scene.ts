@@ -21,17 +21,17 @@ export type Scene = {
 }
 
 export function createOfficeScene(): Scene {
-  const tuning = DEFAULT_GAME_TUNING
+  const config: SceneConfig = {
+    tuning: DEFAULT_GAME_TUNING,
+    levels: OFFICE_LEVELS,
+    interactionRange: DEFAULT_GAME_TUNING.interaction.range,
+  }
   return {
-    config: {
-      tuning,
-      levels: OFFICE_LEVELS,
-      interactionRange: tuning.interaction.range,
-    },
+    config,
     initialState: createOfficeState(),
     step: chainSystems([
       createPhysicsSystem(DEFAULT_PHYSICS_TUNING),
-      createGameSystem(tuning, OFFICE_LEVELS),
+      createGameSystem(config.tuning, config.levels),
     ]),
   }
 }
