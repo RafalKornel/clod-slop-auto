@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { circleInSector } from './arc'
+import { circleInSector, sweepEntryFraction } from './arc'
 import type { Sector } from './arc'
 
 // Aims right, 90 degrees wide, range 50, from (0, 0).
@@ -48,5 +48,45 @@ describe('circleInSector', () => {
     const left: Sector = { ...sector, aimAngle: Math.PI }
     expect(circleInSector(left, { x: -30, y: -2 }, 0)).toBe(true)
     expect(circleInSector(left, { x: 30, y: 0 }, 0)).toBe(false)
+  })
+})
+
+// A quarter-circle-ish arc of 1.6 rad pointing right from the origin.
+const wideSector: Sector = { origin: { x: 0, y: 0 }, aimAngle: 0, arcWidth: 1.6, range: 100 }
+
+describe('sweepEntryFraction', () => {
+  it('is 0 for a circle holding the origin', () => {
+    expect(sweepEntryFraction(wideSector, { x: 0, y: 0 }, 5)).toBe(0)
+    expect(sweepEntryFraction(wideSector, { x: 3, y: 0 }, 5)).toBe(0)
+  })
+
+  it('is 0.5 for a centred circle and grows towards the far edge', () => {
+    expect(sweepEntryFraction(wideSector, { x: 50, y: 0 }, 0.001)).toBeCloseTo(0.5)
+    const near = sweepEntryFraction(wideSector, { x: 50, y: 30 }, 1)
+    const far = sweepEntryFraction(wideSector, { x: 50, y: -30 }, 1)
+    expect(near).toBeGreaterThan(0.5)
+    expect(far).toBeLessThan(0.5)
+  })
+
+  it('is earlier for a circle that spans more of the arc', () => {
+    const small = sweepEntryFraction(wideSector, { x: 50, y: 30 }, 1)
+    const large = sweepEntryFraction(wideSector, { x: 50, y: 30 }, 10)
+    expect(large).toBeLessThan(small)
+  })
+
+  it('clamps to the trailing and leading edges', () => {
+    expect(sweepEntryFraction(wideSector, { x: 50, y: -100 }, 1)).toBe(0)
+    expect(sweepEntryFraction(wideSector, { x: 50, y: 100 }, 1)).toBe(1)
+  })
+
+  it('agrees with circleInSector: a circle entered within the arc is in the sector', () => {
+    for (const y of [-40, -20, 0, 20, 40]) {
+      const center = { x: 60, y }
+      if (circleInSector(wideSector, center, 4)) {
+        const fraction = sweepEntryFraction(wideSector, center, 4)
+        expect(fraction).toBeGreaterThanOrEqual(0)
+        expect(fraction).toBeLessThanOrEqual(1)
+      }
+    }
   })
 })

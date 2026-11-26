@@ -141,12 +141,17 @@ describe('createOfficeScene', () => {
         position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
       },
     }
-    const result = scene.step(start, {
+    const cracked = scene.step(start, {
       ...baseInput,
       actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
     })
-    expect(result.events.some((event) => event.kind === 'clod-whipped')).toBe(true)
-    expect(result.state.tokens).toBeGreaterThan(0)
+    // The sweep reaches the seat only at the end of the swing.
+    const swung = scene.step(cracked.state, {
+      ...baseInput,
+      stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds,
+    })
+    expect(swung.events.some((event) => event.kind === 'clod-whipped')).toBe(true)
+    expect(swung.state.tokens).toBeGreaterThan(0)
   })
 
   it('buys a Clod at an empty desk once the player is close and has the tokens', () => {
@@ -232,14 +237,15 @@ describe('createOfficeScene', () => {
     }
     const events: string[] = []
     for (let swing = 0; swing < 3; swing += 1) {
-      // Wait out the swing (0.35 s), then swing again.
-      current = scene.step(current, { ...baseInput, stepSeconds: 0.4 }).state
-      const result = scene.step(current, {
+      // Crack, then let the swing run out (0.4 s covers it), collecting events from both steps.
+      const cracked = scene.step(current, {
         ...baseInput,
         actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
       })
-      current = result.state
-      events.push(...result.events.map((event) => event.kind))
+      const ran = scene.step(cracked.state, { ...baseInput, stepSeconds: 0.4 })
+      current = ran.state
+      events.push(...cracked.events.map((event) => event.kind))
+      events.push(...ran.events.map((event) => event.kind))
     }
     expect(events.filter((kind) => kind === 'troll-hit')).toHaveLength(3)
     expect(events.filter((kind) => kind === 'troll-defeated')).toHaveLength(1)

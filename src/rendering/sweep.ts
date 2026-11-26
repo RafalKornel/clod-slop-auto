@@ -1,3 +1,4 @@
+import { sweepFraction } from '../core'
 import type { Player, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { LOOK, SWEEP_RGB } from './palette'
@@ -22,18 +23,13 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value))
 }
 
-/** Fast start, slow finish: the edge snaps across and settles. */
-function easeOut(t: number): number {
-  return 1 - (1 - t) * (1 - t)
-}
-
 /** Pure arc geometry for a swing at its current progress. */
 export function sweepGeometry(swing: Swing): SweepGeometry {
   const t = clamp01(swing.progress)
   const startAngle = swing.aimAngle - swing.arcWidth / 2
   return {
     startAngle,
-    leadAngle: startAngle + swing.arcWidth * easeOut(t),
+    leadAngle: startAngle + swing.arcWidth * sweepFraction(swing.progress),
     reach: swing.range,
     fade: t < FADE_START ? 1 : clamp01((1 - t) / (1 - FADE_START)),
   }

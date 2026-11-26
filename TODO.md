@@ -30,7 +30,7 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
 | A1 | Interaction panel in a fixed screen corner | `ui` | none | done | agent (A1) |
-| A2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | none | todo | |
+| A2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | none | done | agent (A2) |
 | A3 | Wider whip arc, about 120–130° | `game` (tuning) | none | todo | |
 | A4 | Whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | A2 | todo | |
 | A5 | Tutorial explaining each part of the game | `ui`, `game`? | A1 | todo | |
@@ -104,3 +104,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - The E key hint and click-to-buy still work. Clicks in the corner stop at the panel, as before.
   - Not verified by eye in a browser. Check the corner does not hide anything important, and that the TV panel fits at the chosen size.
   - Checks: `tsc -b`, oxlint, vitest (391 passing) and `vite build` all pass. Not committed.
+- **A2, 2026-11-26.** Spammable whip with progressive hits. A whip press starts a new swing at once, cancelling any swing in progress. A target is hit when the leading edge first reaches it, at most once per swing; targets the old swing had not reached are not hit.
+  - `core`: new `sweepFraction(progress)` (`math/sweep-fraction.ts`, exported). It is the one easing shared by the game's hits and the drawn edge in `rendering/sweep.ts`, so they agree. This is the only `core` change: no `Whip` type change.
+  - `game`: `whip.ts` applies hits per step over the swept range (`from`, `to`]. New `sweepEntryFraction` in `arc.ts` gives where the edge first touches a circle. A press at the crack hits targets at the start of the arc (fraction 0), so the rest hit as the swing runs out. Hits now land a few steps after the crack. Tests that expected an immediate hit now let the swing run out.
+  - Rendering: only the easing changed; no new draw code.
+  - Not verified by eye in a browser: check that spamming feels right and that hits line up with the visible edge. Tuning (swing length, cooldown) is for C3 and A3.
+  - Checks: `tsc -b`, oxlint, vitest (403 passing) and `vite build` all pass. Not committed.

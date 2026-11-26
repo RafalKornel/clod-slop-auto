@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Troll } from '../core'
+import type { GameState, StepInput, StepResult, Troll } from '../core'
 import { makeClod, makeInput, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { aimAngle, createWhipRule } from './whip'
@@ -9,6 +9,13 @@ const { whip: tuning } = DEFAULT_GAME_TUNING
 const whipInput = makeInput({
   actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
 })
+
+/** Cracks the whip, then lets the swing run to its end. Events from both steps. */
+function swingOut(state: GameState, crackInput: StepInput = whipInput): StepResult {
+  const cracked = rule(state, crackInput)
+  const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds }))
+  return { state: done.state, events: [...cracked.events, ...done.events] }
+}
 
 // Default state: player at (100, 140) facing up; desk-1 seat (100, 100), desk-2 seat (200, 100).
 function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
@@ -57,7 +64,7 @@ describe('sweep', () => {
 
   it('hits a Clod in the arc and refills only part of its motivation', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.2 })] })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.tokens).toBe(8)
     expect(result.events).toEqual([
@@ -71,12 +78,12 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2 })],
       player: playerAt(100, 100 + tuning.range),
     })
-    expect(rule(at, whipInput).state.clods[0]?.motivation).toBeCloseTo(0.4)
+    expect(swingOut(at).state.clods[0]?.motivation).toBeCloseTo(0.4)
     const beyond = makeState({
       clods: [makeClod({ motivation: 0.2 })],
       player: playerAt(100, 100 + tuning.range + tuning.clodHitRadius + 1),
     })
-    expect(rule(beyond, whipInput).state.clods[0]?.motivation).toBe(0.2)
+    expect(swingOut(beyond).state.clods[0]?.motivation).toBe(0.2)
   })
 
   it('hits a Clod inside the player body', () => {
@@ -84,7 +91,7 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2 })],
       player: playerAt(100, 104),
     })
-    expect(rule(state, whipInput).state.clods[0]?.motivation).toBeCloseTo(0.4)
+    expect(swingOut(state).state.clods[0]?.motivation).toBeCloseTo(0.4)
   })
 
   it('misses a Clod behind the player', () => {
@@ -92,7 +99,7 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2 })],
       player: playerAt(100, 60),
     })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBe(0.2)
     expect(result.events).toHaveLength(1)
   })
@@ -112,8 +119,8 @@ describe('sweep', () => {
       }
       return { ...base, office: { ...base.office, desks: [{ ...desk, seat }] } }
     }
-    expect(rule(stateWithSeatAt(half - 0.05), whipInput).state.clods[0]?.motivation).toBeCloseTo(0.4)
-    expect(rule(stateWithSeatAt(half + 0.3), whipInput).state.clods[0]?.motivation).toBe(0.2)
+    expect(swingOut(stateWithSeatAt(half - 0.05)).state.clods[0]?.motivation).toBeCloseTo(0.4)
+    expect(swingOut(stateWithSeatAt(half + 0.3)).state.clods[0]?.motivation).toBe(0.2)
   })
 
   it('aims at a point and hits what is there', () => {
@@ -121,7 +128,7 @@ describe('sweep', () => {
       clods: [makeClod({ id: 'clod-2', deskId: 'desk-2', motivation: 0.2 })],
       player: playerAt(150, 100),
     })
-    const result = rule(
+    const result = swingOut(
       state,
       makeInput({ actions: [{ kind: 'whip', aim: { kind: 'point', target: { x: 400, y: 100 } } }] }),
     )
@@ -142,7 +149,7 @@ describe('sweep', () => {
       trolls: [makeTroll('troll-7', 115, 80), makeTroll('troll-8', 115, 300)],
       player: playerAt(115, 130),
     })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.clods[1]?.motivation).toBeCloseTo(0.8)
     expect(result.state.tokens).toBe(8 + 4)
@@ -160,7 +167,7 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
       trolls: [makeTroll('troll-7', 100, 90, 1)],
     })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.trolls).toHaveLength(0)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
@@ -174,13 +181,13 @@ describe('sweep', () => {
 
   it('takes trollDamage off a troll that survives', () => {
     const state = makeState({ clods: [], trolls: [makeTroll('troll-7', 100, 100)] })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.trolls[0]?.health).toBe(3 - tuning.trollDamage)
   })
 
   it('ignores a troll out of the arc', () => {
     const state = makeState({ clods: [], trolls: [makeTroll('troll-7', 300, 250)] })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.trolls[0]?.health).toBe(3)
   })
 
@@ -189,25 +196,85 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })],
       trolls: [makeTroll('troll-7', 300, 250)],
     })
-    const result = rule(state, whipInput)
+    const result = swingOut(state)
     expect(result.state.clods[0]?.activity.kind).toBe('distracted')
     expect(result.state.tokens).toBeGreaterThan(0)
   })
 
   it('rate-limits a full Clod caught in the arc', () => {
-    const result = rule(makeState(), whipInput)
+    const result = swingOut(makeState())
     expect(result.state.clods[0]?.activity.kind).toBe('rate-limited')
     expect(result.state.tokens).toBe(0)
   })
 })
 
 describe('swing timing', () => {
-  it('cannot whip again while swinging, then becomes ready', () => {
+  it('a new whip press mid-swing cancels the old swing and starts a new one', () => {
+    const swung = rule(makeState({ clods: [] }), whipInput).state
+    const mid = rule(swung, makeInput({ stepSeconds: tuning.swingSeconds / 2 })).state
+    const again = rule(mid, whipInput)
+    expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
+    expect(again.state.player.whip).toEqual({
+      kind: 'swinging',
+      aimAngle: -Math.PI / 2,
+      arcWidth: tuning.arcWidth,
+      range: tuning.range,
+      progress: 0,
+    })
+  })
+
+  it('a cancelled swing does not hit what it had not reached, and the new one does', () => {
+    const base = makeState()
+    const desk = base.office.desks[0]
+    if (desk === undefined) throw new Error('no desk')
+    // A seat near the far edge: 0.7 rad from the aim, inside the 0.8 rad half-arc.
+    const seat = { x: Math.cos(-Math.PI / 2 + 0.7) * 40, y: Math.sin(-Math.PI / 2 + 0.7) * 40 }
+    const state = {
+      ...base,
+      player: playerAt(0, 0),
+      office: { ...base.office, desks: [{ ...desk, seat }] },
+      clods: [makeClod({ motivation: 0.2 })],
+    }
+    const cancelled = rule(state, whipInput)
+    const cancelling = rule(
+      cancelled.state,
+      makeInput({ stepSeconds: tuning.swingSeconds * 0.3 }),
+    )
+    expect(cancelling.state.clods[0]?.motivation).toBe(0.2)
+    const restarted = rule(cancelling.state, whipInput).state
+    expect(restarted.clods[0]?.motivation).toBe(0.2)
+    const finished = rule(restarted, makeInput({ stepSeconds: tuning.swingSeconds }))
+    expect(finished.state.clods[0]?.motivation).toBeCloseTo(0.4)
+  })
+
+  it('hits a target once, when the leading edge passes it', () => {
+    const base = makeState()
+    const desk = base.office.desks[0]
+    if (desk === undefined) throw new Error('no desk')
+    // A seat dead ahead: the edge reaches it at about progress 0.29 (fraction 0.5).
+    const state = {
+      ...base,
+      player: playerAt(0, 0),
+      office: { ...base.office, desks: [{ ...desk, seat: { x: 0, y: -40 } }] },
+      clods: [makeClod({ motivation: 0.2 })],
+    }
+    const cracked = rule(state, whipInput)
+    expect(cracked.state.clods[0]?.motivation).toBe(0.2)
+    const early = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.1 }))
+    expect(early.state.clods[0]?.motivation).toBe(0.2)
+    const passed = rule(early.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.4 }))
+    expect(passed.state.clods[0]?.motivation).toBeCloseTo(0.4)
+    const rest = rule(passed.state, makeInput({ stepSeconds: tuning.swingSeconds }))
+    const whipped = [...cracked.events, ...early.events, ...passed.events, ...rest.events]
+      .filter((event) => event.kind === 'clod-whipped')
+    expect(whipped).toHaveLength(1)
+  })
+
+  it('cannot start a swing without input while it is swinging and then becomes ready', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.2 })] })
     const swung = rule(state, whipInput).state
-    const during = rule(swung, whipInput)
-    expect(during.events).toEqual([])
-    expect(during.state.tokens).toBe(swung.tokens)
+    const during = rule(swung, makeInput())
+    expect(during.state.player.whip.kind).toBe('swinging')
     const done = rule(swung, makeInput({ stepSeconds: 1 }))
     expect(done.state.player.whip).toEqual({ kind: 'ready' })
   })

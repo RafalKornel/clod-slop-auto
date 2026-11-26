@@ -17,10 +17,12 @@ describe('game system', () => {
     state = system(state, makeInput({ stepSeconds: 1 })).state
     expect(state.progress.completion).toBe(stalled)
 
-    const whipped = system(
+    const cracked = system(
       state,
       makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] }),
     )
+    // The facing whip reaches the seat only once the sweep passes it, at the end of the swing.
+    const whipped = system(cracked.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
     expect(whipped.state.clods[0]?.activity.kind).toBe('working')
     expect(whipped.state.tokens).toBe(10)
   })
@@ -40,7 +42,9 @@ describe('game system', () => {
       kind: 'purchase-rejected',
       reason: 'not-enough-tokens',
     })
-    expect(result.state.tokens).toBe(12 + 9)
+    // The sweep reaches desk 1's seat at the end of the swing.
+    const swung = system(result.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
+    expect(swung.state.tokens).toBe(12 + 9)
   })
 
   it('does not mutate its input', () => {
