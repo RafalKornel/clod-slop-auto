@@ -58,7 +58,7 @@ Each report, about one page:
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| B1 | Fixed-timestep loop | `loop` | A4 | todo | |
+| B1 | Fixed-timestep loop | `loop` | A4 | done | Sonnet agent |
 | B2 | Movement and collisions | `physics` | A4 | todo | |
 | B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | todo | |
 | B4 | Keyboard and mouse actions | `input` | A4 | todo | |
@@ -103,3 +103,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Tuning values (speeds, drain, whip range, prices) belong to the owning module. The shop price is exposed to `ui` as `state.shop.clodPrice`.
   - `loop`'s own interface is up to B1. There is no initial state or office layout yet (C1, `scenes`); B tasks build their own test data.
   - Open: module dependency rules are not enforced by lint (only import cycles are).
+- **B1, 2026-11-26.** Fixed-timestep loop in `src/loop/`. `npm run check` passes.
+  - Public API (`src/loop/index.ts`): `createGameLoop({ scheduler, callbacks: { step(stepSeconds), render(alpha) }, tuning })` returns `{ start, stop, pause, resume, status }`. `DEFAULT_LOOP_TUNING` is 1/60 s step with a 0.25 s per-frame clamp. `createAccumulator` is exported for reuse.
+  - `FrameScheduler` is a port: `request(cb(timestampMs)) -> handle`, `cancel(handle)`. `engine` must supply the browser adapter around `requestAnimationFrame` (pass `performance.now`-style timestamps, which rAF already gives). `loop` has no DOM.
+  - `step` gets the constant step length, so `engine` should build `StepInput.stepSeconds` from it. Use `render(alpha)` to interpolate drawing between the previous and current state.
+  - Behaviour: the first frame after start or resume renders with zero steps. Paused time is never replayed. Frames longer than `maxFrameSeconds` are clamped, so a background tab cannot cause a burst of steps. `stop()` or `pause()` from inside `step` or `render` is safe.
+  - Open: `engine` must keep the previous state itself if it wants interpolation; the loop only supplies `alpha`.
