@@ -70,8 +70,8 @@ Each report, about one page:
 
 | ID | Task | Depends on | Status | Owner |
 |---|---|---|---|---|
-| C1 | Office scene and engine wiring | B1–B7 | in progress | Sonnet agent |
-| C2 | Troll event | C1 | todo | |
+| C1 | Office scene and engine wiring | B1–B7 | done | Sonnet agent |
+| C2 | Troll event | C1 | in progress | Sonnet agent |
 | C3 | Playtest and tune: is whipping and juggling fun? | C2 | todo | |
 
 ## Later
@@ -144,3 +144,9 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Behaviour: the office plus a 32-unit wall margin is centred in the canvas, with whole-number zoom at 1× or above; devicePixelRatio is handled in the adapter. Only player and troll positions are interpolated. Figures are y-sorted; overlays (motivation bars green/amber/red, labels `zZ` / `!` / `Ns`, troll `@#!?`, whip line while swinging) draw on top. Eight 12×12 sprites defined as text rows. Clods are 36 units square at their desk seat; player and trolls are 3.2 × radius (constants in `palette.ts`).
   - C1: `engine` must keep the previous state and pass `renderer.screenToWorld` to `input` (valid after the first `render`; identity camera before). The canvas must be sized by CSS. The first frame can pass the same state as `previous` and `current`. `timeSeconds` is cosmetic only.
   - Open: `core` has no Clod size, whip duration or clock. No event-driven feedback (flashes, particles) yet; it would need an event feed into `render`. Text uses bold monospace. Pixel snapping is in CSS pixels, so edges may look soft at fractional devicePixelRatio.
+- **C1, 2026-11-26.** Office scene in `src/scenes/`, engine wiring in `src/engine/`, app shell in `src/GameView.tsx` and `src/main.tsx`. Reviewed (no fixes needed). `npm run check` passes. Not yet checked in a browser.
+  - Public API: `scenes` exports `createOfficeScene()` → `{ initialState, step: System }`, plus `createOfficeState()` and `chainSystems(systems)`. `engine` exports `createEngine(canvas, window)` → `{ reader, dispatch, start, teardown }`, plus pure `createSimulation`, `createStateStore`, `createActionQueue`.
+  - Layout: office 640×360, entrance (320, 344). 4 desks 48×32 at top y=100, centres x = 120/240/360/480, seat at desk centre. `clod-1` at `desk-1` with motivation 0.6. Tokens 0, `clodPrice` 20, `nextEntityNumber` 2. Player radius 10 spawns at (320, 250) facing up. `trollSchedule.secondsUntilNext` 30, unused.
+  - Behaviour: physics then game, events concatenated. Each step drains `input.takeActions()` plus HUD-dispatched actions, passes `Math.random` and the step length, sends events to `sfx.handleEvents`. Engine keeps previous/current state for interpolation. State store notifies only on reference change (the HUD re-renders every step). `teardown()` is idempotent; `GameView` creates the engine in `useEffect`, so StrictMode double mount is safe.
+  - C2: add the troll system to the array in `createOfficeScene`. Troll spawn, arrival and activity changes belong in `game` (only `game` writes `trolls[].activity`). `GameState` has no clock; `trollSchedule` is the only timer.
+  - Open: no browser hand-check yet (render, controls, audio unlock, canvas resize). No pause on hidden tab, no mute toggle, AudioContext not closed on teardown.
