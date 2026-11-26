@@ -89,7 +89,7 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D7 | Interact key and sweep aim | `input` | D1 | in progress | Sonnet agent |
 | D8 | Sounds for new events | `audio` | D1 | in progress | Sonnet agent |
 | D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | done | Sonnet agent |
-| D10 | Whip buffer: queue one whip pressed during a swing (`core` `Whip` field + `game`) | `core`, `game` | D9 | todo | |
+| D10 | ~~Whip buffer: queue one whip pressed during a swing~~ Superseded by E2 (cancel and restart instead of queue) | `core`, `game` | D9 | superseded | |
 
 Run sequentially D1 → D9 (user decision).
 
@@ -175,6 +175,69 @@ Run sequentially D1 → D9 (user decision).
 - Give `ui` the `WorldToScreen` port.
 - **Whip buffer (from D7):** in `game`, a whip pressed during the swing is queued, one at most, and fires when the swing ends. Clicks during the swing are not lost, so smashing feels responsive. It cannot be done in `input`.
 - Hand-check list for the user.
+
+## Phase E: second playtest feedback (2026-11-26)
+
+Recorded only, not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` section 13b. Modules and order are a first guess; split into `core` contract tasks when planned.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| E1 | Interaction panel in a fixed screen corner | `ui` | D9 | todo | |
+| E2 | Spammable whip: cancel and restart mid-swing, progressive sweep hits | `core`, `game`, `rendering` | D9 | todo | |
+| E3 | Wider whip arc, about 120–130° | `game` (tuning) | D9 | todo | |
+| E4 | Whip upgrades: range, Clod refill, troll damage | `core`, `game`, `ui` | E2 | todo | |
+| E5 | Tutorial explaining each part of the game | `ui`, `game`? | E1 | todo | |
+| E6 | Idea: low-motivation Clods flee, chase and whip them back | `core`, `game`, `physics` | E2 | todo (needs design) | |
+| E7 | Idea: trolls act on the player, for example push the Maestro away | `game`, `physics` | D9 | todo (needs design) | |
+| E8 | Whip look and feel ("not really whipping") | `rendering`, `audio` | E2 | todo (needs design) | |
+
+### E1: Interaction panel (`ui`)
+- Prompts and panels (upgrade, buy, TV, Maestro's desk) overlap the health bars and tooltips above Clods and trolls.
+- Only one interaction is active at a time, so show it in a fixed corner of the screen instead of above the world object. Keep the E key hint and clickability.
+
+### E2: Spammable whip (high priority)
+- The user wants it tactile: spamming the whip must work.
+- Pressing whip during a swing ends the current swing at once and starts a new one. Targets that the rest of the old swing would have reached are not hit.
+- This needs progressive hits: a target is hit when the sweep passes its angle, not all on the start step (D2 applies all hits on the first step). Each target is hit at most once per swing, so the swing needs a record of what it has hit, or the swept angle so far.
+- Replaces the D10 queue.
+
+### E3: Wider arc
+- `arcWidth` is 1.6 rad (about 92°). Make it about 120–130° (about 2.1–2.3 rad).
+
+### E4: Whip upgrades
+- The whip is upgradable, like Clod tiers. Upgrades raise range, motivation refilled per Clod hit, and damage per troll hit.
+- Where it is bought (the Maestro's desk?) and the price curve are open.
+
+### E5: Tutorial
+- The game is unreadable now. Explain each part: moving and whipping, motivation and slacking, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades.
+- Format (step-by-step first run, contextual hints, or both) is open.
+
+### E6: Fleeing Clods (idea)
+- When a Clod's motivation gets too low, it leaves its desk and runs away. The player chases it and whips it until it goes back to work.
+- Open: threshold, flee behaviour, hits needed, whether it replaces or adds to slacking.
+
+### E7: Trolls and the player (idea)
+- Trolls should interact with the Maestro, for example push him away. Open: when and how strong.
+
+### E8: Whip look and feel
+- The user says it is "not really whipping". Left for now; revisit after E2 and E3.
+
+## Phase F: third vision feedback (2026-11-26)
+
+Recorded only, not started. Do not spawn until the user asks. Decisions and open questions in `GAME_DESIGN.md` section 13c. The user wants a brainstorm to set the direction (Vampire Survivors style chaos) before any of these are planned or built.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| F1 | Brainstorm: direction (Vampire Survivors style), and what the escape-at-zero replacement is | design | E1–E8 | todo (needs brainstorm) | |
+| F2 | Floating pop-ups: `+3 T`, `+1%`, `+1 FPS`, with a continuous progress bar on the TV | `ui`, `rendering` | F1 | todo (needs design) | |
+| F3 | Troll behaviour: stop the escape cascade; troll hits no longer pull Clods away | `game`, `core` | F1 | todo (needs design) | |
+| F4 | Movement speed: increase, progression, upgrade or power-up (choose one) | `game` (tuning), `core` | F1 | todo (needs design) | |
+| F5 | Power-ups: drop from a fully fed Clod or a killed enemy | `core`, `game`, `rendering` | F1 | todo (needs design) | |
+| F6 | GTA-style HUD: tokens top right, progress top left | `ui` | F2 | todo (needs design) | |
+| F7 | Stars (HEAD): heat rises with level; raises troll and DMCA (takedown) rates | `core`, `game`, `ui` | F1, E4 | todo (needs design) | |
+| F8 | Channel and DMCA (takedown) claims: briefed at the start, not built yet | `game`, `ui` | F7 | todo (needs design) | |
+
+Note: E2 (spammable whip) is still the top priority from phase E.
 
 ## Later
 

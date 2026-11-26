@@ -201,6 +201,46 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 - **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD.
 - **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
+## 13b. Feedback from the second playtest (2026-11-26)
+
+Recorded only; nothing is built yet. Tasks are in `TODO.md` phase E.
+
+- **Interaction panel in a fixed corner:** upgrade and interaction prompts overlap Clod and troll tooltips (health, info). Only one interaction is active at a time, so its panel moves to a fixed screen corner instead of floating over the world.
+- **Whip feel (high priority):**
+  - The whip can be spammed. Pressing whip mid-swing cancels the current swing and starts a new one at once. The cancelled swing's untraveled part hits nothing.
+  - So the sweep hits progressively: a target is hit when the sweep passes over it, not all on the first step.
+  - A wider arc: about 120–130° (now about 92°).
+  - The whip "is not really whipping" yet; its look and feel need work later.
+- **Whip upgrades:** the whip is upgradable: range, motivation refilled per hit on a Clod, and damage to trolls.
+- **Fleeing Clods (idea):** a Clod whose motivation gets too low runs away from its desk. The player chases it and whips it to send it back to work.
+- **Trolls act on the player (idea):** for example, a troll pushes the Maestro away.
+- **Tutorial:** the game is hard to read now. A tutorial explains each part: moving and whipping, motivation, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk and office upgrades.
+
+## 13c. Vision feedback, round 3 (2026-11-26)
+
+Recorded only, nothing built. Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions. The brainstorm decides the final direction before anything is built.
+
+- **Claude escapes when hit by a troll (problem):**
+  - Today a Clod runs away when a troll hits it, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
+  - Open: a replacement for the escape at zero health (the user wants a different idea here; not yet chosen).
+- **Visible feedback for tokens and progress (high priority):**
+  - Floating pop-ups on each hit: `+3 T` for tokens, `+1%` for progress, `+1 FPS` for the FPS vow, and similar.
+  - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
+  - The progress bar should move continuously as the coding progresses on the TV.
+- **Movement speed:** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
+- **Power-ups:**
+  - A fully fed Clod (motivation at maximum) drops a power-up, or killing an enemy drops one.
+  - Open: which power-ups exist and how long they last.
+- **GTA-style HUD (idea):**
+  - Tokens sit in the top-right corner, like money.
+  - Progress sits in the top-left corner, like health.
+  - Both are shown on screen, and the TV panel stays for the detail.
+- **Stars: heat from the forces and the community (idea):**
+  - Stars (in the sense of heat, the "HEAD" the user wrote about) rise as the player reaches later levels.
+  - Higher stars raise the troll rate and the DMCA (takedown) rate, and may bring more channel attention.
+  - Open: the star thresholds, what each star adds, and whether stars can drop again.
+  - Connects to sections 6.2 (trolls), 6.3 (takedown notice) and 6.4 (announcement channel).
+
 ## 13. Open questions
 
 1. Session length: a 10–15 minute run, or a long idle/tycoon game?
