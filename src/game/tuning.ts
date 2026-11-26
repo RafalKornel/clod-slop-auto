@@ -11,8 +11,8 @@ export type GameTuning = {
   readonly troll: {
     /** Body radius of a new troll. */
     readonly radius: number
-    /** Health of a new troll. */
-    readonly health: number
+    /** Health of a new troll, which is also its max health. */
+    readonly maxHealth: number
     /** Seconds between spawns are drawn from this range. */
     readonly minIntervalSeconds: number
     readonly maxIntervalSeconds: number
@@ -26,19 +26,23 @@ export type GameTuning = {
   readonly whip: {
     /** How far from the player the whip reaches. */
     readonly range: number
-    /** How close a Clod's seat must be to the whip target to be hit. */
-    readonly hitRadius: number
+    /** Radius of a Clod's hit circle, centred on its seat. */
+    readonly clodHitRadius: number
     /** Full width of the sweep arc, in radians. */
     readonly arcWidth: number
     /** Seconds the whip stays swinging, which is also its cooldown. */
     readonly swingSeconds: number
-    /** Whipping a Clod below this motivation helps it. */
-    readonly usefulBelow: number
-    /** Whipping a Clod at or above this motivation rate-limits it. */
-    readonly overWhipFrom: number
+    /** Motivation a hit adds to a Clod (up to 1). */
+    readonly refillPerHit: number
+    /** A hit on a Clod at or above this motivation rate-limits it. */
+    readonly rateLimitFrom: number
     readonly rateLimitSeconds: number
-    /** Tokens for whipping a Clod with zero motivation. */
+    /** Tokens for a hit on a Clod with zero motivation. */
     readonly maxTokens: number
+    /** Every hit that is not ignored or rate-limiting pays at least this. */
+    readonly minTokensPerHit: number
+    /** Health a troll loses per hit. */
+    readonly trollDamage: number
   }
   readonly progress: {
     /** Stage completion gained per second by each working Clod. */
@@ -58,7 +62,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   troll: {
     radius: 10,
-    health: 3,
+    maxHealth: 3,
     minIntervalSeconds: 25,
     maxIntervalSeconds: 45,
     maxSimultaneous: 2,
@@ -67,13 +71,15 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   whip: {
     range: 56,
-    hitRadius: 28,
+    clodHitRadius: 6,
     arcWidth: 1.6,
     swingSeconds: 0.35,
-    usefulBelow: 0.7,
-    overWhipFrom: 0.9,
+    refillPerHit: 0.2,
+    rateLimitFrom: 0.98,
     rateLimitSeconds: 3,
     maxTokens: 10,
+    minTokensPerHit: 1,
+    trollDamage: 1,
   },
   progress: { perWorkingClodPerSecond: 0.004 },
   shop: { priceGrowth: 1.5 },
