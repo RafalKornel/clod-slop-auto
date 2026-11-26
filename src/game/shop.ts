@@ -1,56 +1,52 @@
-import type { Clod, ClodId, GameEvent } from '../core'
+import type { GameAction, GameEvent, GameState, StepResult } from '../core'
+import { buyClod } from './buy-clod'
+import { buyDesk } from './buy-desk'
+import { resolveInteract } from './interaction'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
+import { upgradeClod } from './upgrade-clod'
+import { upgradeOffice } from './upgrade-office'
+
+function perform(
+  state: GameState,
+  action: GameAction,
+  tuning: GameTuning,
+): StepResult {
+  switch (action.kind) {
+    case 'interact': {
+      const resolved = resolveInteract(state, tuning.interaction.range)
+      // `resolveInteract` never returns `interact` itself, so this cannot loop.
+      return resolved === null
+        ? { state, events: [] }
+        : perform(state, resolved, tuning)
+    }
+    case 'buy-clod':
+      return buyClod(state, action.deskId, tuning)
+    case 'buy-desk':
+      return buyDesk(state, action.spotId, tuning)
+    case 'upgrade-clod':
+      return upgradeClod(state, action.clodId, tuning)
+    case 'upgrade-office':
+      return upgradeOffice(state, tuning)
+    case 'move':
+    case 'whip':
+      return { state, events: [] }
+  }
+}
 
 /**
- * Handles `buy-clod(deskId)`: the desk must exist and be free, and there must
- * be enough tokens; the price then rises.
- *
- * D3: require the player in range, resolve `interact` with `nearestInteractable`,
- * and handle `buy-desk`, `upgrade-clod` and `upgrade-office`.
+ * Handles `interact` (the nearest interactable's offer, resolved against the
+ * state at that moment; the TV and empty space do nothing) and the targeted
+ * purchases. Every purchase needs the player in range of its target.
  */
 export function createShopRule(tuning: GameTuning): Rule {
   return (state, input) => {
     let current = state
     const events: GameEvent[] = []
     for (const action of input.actions) {
-      if (action.kind !== 'buy-clod') continue
-      const desk = current.office.desks.find((d) => d.id === action.deskId)
-      if (desk === undefined) {
-        events.push({ kind: 'purchase-rejected', reason: 'unknown-desk' })
-        continue
-      }
-      if (current.clods.some((clod) => clod.deskId === desk.id)) {
-        events.push({ kind: 'purchase-rejected', reason: 'desk-occupied' })
-        continue
-      }
-      if (current.tokens < current.shop.clodPrice) {
-        events.push({ kind: 'purchase-rejected', reason: 'not-enough-tokens' })
-        continue
-      }
-      const clodId: ClodId = `clod-${current.nextEntityNumber}`
-      const clod: Clod = {
-        id: clodId,
-        deskId: desk.id,
-        tier: 'free',
-        motivation: 1,
-        activity: { kind: 'working' },
-      }
-      current = {
-        ...current,
-        tokens: current.tokens - current.shop.clodPrice,
-        shop: {
-          ...current.shop,
-          // Round (not ceil) to avoid float noise like 22.000000000000004; always rises.
-          clodPrice: Math.max(
-            current.shop.clodPrice + 1,
-            Math.round(current.shop.clodPrice * tuning.shop.priceGrowth),
-          ),
-        },
-        clods: [...current.clods, clod],
-        nextEntityNumber: current.nextEntityNumber + 1,
-      }
-      events.push({ kind: 'clod-purchased', clodId })
+      const result = perform(current, action, tuning)
+      current = result.state
+      events.push(...result.events)
     }
     return { state: current, events }
   }

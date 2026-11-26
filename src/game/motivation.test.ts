@@ -53,4 +53,13 @@ describe('motivation rule', () => {
     expect(done.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(done.state.clods[0]?.motivation).toBe(0.5)
   })
+
+  it('drains slower on better tiers', () => {
+    const remaining = (['free', 'plus', 'pro', 'ultra'] as const).map((tier) => {
+      const state = makeState({ clods: [makeClod({ tier })] })
+      return rule(state, makeInput({ stepSeconds: 1 })).state.clods[0]?.motivation
+    })
+    const expected = [0.92, 0.936, 0.952, 0.968]
+    remaining.forEach((value, index) => expect(value).toBeCloseTo(expected[index] ?? -1))
+  })
 })

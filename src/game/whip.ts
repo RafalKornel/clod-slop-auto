@@ -42,7 +42,7 @@ export function aimAngle(state: GameState, aim: WhipAim): number {
 function sweep(
   state: GameState,
   sector: Sector,
-  tuning: GameTuning['whip'],
+  tuning: GameTuning,
 ): StepResult {
   let current = state
   const events: GameEvent[] = []
@@ -50,8 +50,8 @@ function sweep(
   const clods = state.clods.map((clod) => {
     const desk = state.office.desks.find((d) => d.id === clod.deskId)
     if (desk === undefined) return clod
-    if (!circleInSector(sector, desk.seat, tuning.clodHitRadius)) return clod
-    const hit = hitClod(clod, tuning)
+    if (!circleInSector(sector, desk.seat, tuning.whip.clodHitRadius)) return clod
+    const hit = hitClod(clod, tuning.whip, tuning.tiers[clod.tier])
     events.push(...hit.events)
     tokens += hit.tokens
     return hit.clod
@@ -59,7 +59,7 @@ function sweep(
   current = { ...current, clods, tokens: current.tokens + tokens }
   for (const troll of state.trolls) {
     if (!circleInSector(sector, troll.position, troll.radius)) continue
-    const damaged = damageTroll(current, troll.id, tuning.trollDamage)
+    const damaged = damageTroll(current, troll.id, tuning.whip.trollDamage)
     current = damaged.state
     events.push(...damaged.events)
   }
@@ -69,8 +69,9 @@ function sweep(
 function crack(
   state: GameState,
   action: WhipAction,
-  tuning: GameTuning['whip'],
+  fullTuning: GameTuning,
 ): StepResult {
+  const tuning = fullTuning.whip
   const angle = aimAngle(state, action.aim)
   const swinging = {
     ...state,
@@ -91,7 +92,7 @@ function crack(
     arcWidth: tuning.arcWidth,
     range: tuning.range,
   }
-  const hits = sweep(swinging, sector, tuning)
+  const hits = sweep(swinging, sector, fullTuning)
   return {
     state: hits.state,
     events: [{ kind: 'whip-cracked', aimAngle: angle }, ...hits.events],
@@ -118,6 +119,6 @@ export function createWhipRule(tuning: GameTuning): Rule {
       (candidate): candidate is WhipAction => candidate.kind === 'whip',
     )
     if (action === undefined) return unchanged(state)
-    return crack(state, action, tuning.whip)
+    return crack(state, action, tuning)
   }
 }

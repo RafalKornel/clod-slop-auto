@@ -8,16 +8,18 @@ type Advanced = { readonly clod: Clod; readonly events: readonly GameEvent[] }
 function advanceClod(
   clod: Clod,
   seconds: number,
-  tuning: GameTuning['motivation'],
+  tuning: GameTuning,
 ): Advanced {
   const activity = clod.activity
   switch (activity.kind) {
     case 'working':
     case 'distracted': {
-      const rate =
+      const base =
         activity.kind === 'distracted'
-          ? tuning.drainPerSecond * tuning.distractedDrainMultiplier
-          : tuning.drainPerSecond
+          ? tuning.motivation.drainPerSecond *
+            tuning.motivation.distractedDrainMultiplier
+          : tuning.motivation.drainPerSecond
+      const rate = base * tuning.tiers[clod.tier].drainMultiplier
       const motivation = clamp(clod.motivation - rate * seconds, 0, 1)
       if (motivation <= 0) {
         return {
@@ -33,7 +35,7 @@ function advanceClod(
         return {
           clod: {
             ...clod,
-            motivation: tuning.recoveredMotivation,
+            motivation: tuning.motivation.recoveredMotivation,
             activity: { kind: 'working' },
           },
           events: [],
@@ -49,12 +51,12 @@ function advanceClod(
   }
 }
 
-/** Drains motivation (faster while distracted), sends empty Clods slacking and ends rate-limit cooldowns. */
+/** Drains motivation (faster while distracted, slower on better tiers), sends empty Clods slacking and ends rate-limit cooldowns. */
 export function createMotivationRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const events: GameEvent[] = []
     const clods = state.clods.map((clod) => {
-      const advanced = advanceClod(clod, input.stepSeconds, tuning.motivation)
+      const advanced = advanceClod(clod, input.stepSeconds, tuning)
       events.push(...advanced.events)
       return advanced.clod
     })

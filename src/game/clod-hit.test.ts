@@ -3,24 +3,25 @@ import { hitClod, tokensForHit } from './clod-hit'
 import { makeClod } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const { whip: tuning } = DEFAULT_GAME_TUNING
+const { whip: tuning, tiers } = DEFAULT_GAME_TUNING
+const free = tiers.free
 
 describe('tokensForHit', () => {
   it('pays more the lower the motivation', () => {
-    expect(tokensForHit(0, tuning)).toBe(10)
-    expect(tokensForHit(0.5, tuning)).toBe(5)
-    expect(tokensForHit(0.8, tuning)).toBe(2)
+    expect(tokensForHit(0, tuning, 1)).toBe(10)
+    expect(tokensForHit(0.5, tuning, 1)).toBe(5)
+    expect(tokensForHit(0.8, tuning, 1)).toBe(2)
   })
 
   it('pays at least the minimum for a nearly full Clod', () => {
-    expect(tokensForHit(0.97, tuning)).toBe(tuning.minTokensPerHit)
+    expect(tokensForHit(0.97, tuning, 1)).toBe(tuning.minTokensPerHit)
   })
 })
 
 describe('hitClod', () => {
   it('refills only part of the bar and pays tokens', () => {
-    const result = hitClod(makeClod({ motivation: 0.2 }), tuning)
-    expect(result.clod.motivation).toBeCloseTo(0.2 + tuning.refillPerHit)
+    const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free)
+    expect(result.clod.motivation).toBeCloseTo(0.2 + free.refillPerHit)
     expect(result.tokens).toBe(8)
     expect(result.events).toEqual([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 8 }])
   })
@@ -29,7 +30,7 @@ describe('hitClod', () => {
     let clod = makeClod({ motivation: 0 })
     const paid: number[] = []
     for (let i = 0; i < 5; i += 1) {
-      const result = hitClod(clod, tuning)
+      const result = hitClod(clod, tuning, free)
       paid.push(result.tokens)
       clod = result.clod
     }
@@ -38,18 +39,18 @@ describe('hitClod', () => {
   })
 
   it('does not rate-limit a Clod that is high but not full', () => {
-    const result = hitClod(makeClod({ motivation: 0.9 }), tuning)
+    const result = hitClod(makeClod({ motivation: 0.9 }), tuning, free)
     expect(result.clod.activity).toEqual({ kind: 'working' })
     expect(result.clod.motivation).toBe(1)
     expect(result.tokens).toBe(1)
   })
 
   it('rate-limits a hit at or near full motivation', () => {
-    for (const motivation of [tuning.rateLimitFrom, 1]) {
-      const result = hitClod(makeClod({ motivation }), tuning)
+    for (const motivation of [free.rateLimitFrom, 1]) {
+      const result = hitClod(makeClod({ motivation }), tuning, free)
       expect(result.clod.activity).toEqual({
         kind: 'rate-limited',
-        remainingSeconds: tuning.rateLimitSeconds,
+        remainingSeconds: free.rateLimitSeconds,
       })
       expect(result.tokens).toBe(0)
       expect(result.events).toEqual([{ kind: 'clod-rate-limited', clodId: 'clod-1' }])
@@ -58,19 +59,52 @@ describe('hitClod', () => {
 
   it('ignores a rate-limited Clod', () => {
     const clod = makeClod({ motivation: 0.1, activity: { kind: 'rate-limited', remainingSeconds: 1 } })
-    expect(hitClod(clod, tuning)).toEqual({ clod, events: [], tokens: 0 })
+    expect(hitClod(clod, tuning, free)).toEqual({ clod, events: [], tokens: 0 })
   })
 
   it('puts a slacking Clod back to work', () => {
-    const result = hitClod(makeClod({ motivation: 0, activity: { kind: 'slacking' } }), tuning)
+    const result = hitClod(makeClod({ motivation: 0, activity: { kind: 'slacking' } }), tuning, free)
     expect(result.clod.activity).toEqual({ kind: 'working' })
     expect(result.tokens).toBe(10)
   })
 
   it('refills a distracted Clod but keeps it distracted', () => {
     const clod = makeClod({ motivation: 0.2, activity: { kind: 'distracted', trollId: 'troll-7' } })
-    const result = hitClod(clod, tuning)
+    const result = hitClod(clod, tuning, free)
     expect(result.clod.activity).toEqual(clod.activity)
     expect(result.clod.motivation).toBeGreaterThan(0.2)
+  })
+})
+
+const ALL_TIERS = ['free', 'plus', 'pro', 'ultra'] as const
+
+describe('tier effects on a hit', () => {
+  it('pays more on better tiers', () => {
+    const paid = ALL_TIERS.map(
+      (tier) => hitClod(makeClod({ tier, motivation: 0 }), tuning, tiers[tier]).tokens,
+    )
+    expect(paid).toEqual([10, 15, 23, 35])
+  })
+
+  it('refills more on better tiers', () => {
+    const refilled = ALL_TIERS.map(
+      (tier) => hitClod(makeClod({ tier, motivation: 0 }), tuning, tiers[tier]).clod.motivation,
+    )
+    expect(refilled).toEqual([0.2, 0.25, 0.3, 0.4])
+  })
+
+  it('rate-limits later and for less time on better tiers', () => {
+    const almostFull = makeClod({ motivation: 0.985 })
+    expect(hitClod(almostFull, tuning, tiers.free).clod.activity.kind).toBe('rate-limited')
+    expect(hitClod(almostFull, tuning, tiers.plus).clod.activity.kind).toBe('rate-limited')
+    expect(hitClod(almostFull, tuning, tiers.pro).clod.activity.kind).toBe('working')
+    const nearly = makeClod({ motivation: 0.99 })
+    expect(hitClod(nearly, tuning, tiers.ultra).clod.activity.kind).toBe('working')
+    const full = makeClod({ motivation: 1 })
+    expect(hitClod(full, tuning, tiers.ultra).clod.activity).toEqual({
+      kind: 'rate-limited',
+      remainingSeconds: tiers.ultra.rateLimitSeconds,
+    })
+    expect(tiers.ultra.rateLimitSeconds).toBeLessThan(tiers.free.rateLimitSeconds)
   })
 })

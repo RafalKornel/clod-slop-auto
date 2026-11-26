@@ -1,5 +1,33 @@
+import type { SubscriptionTier } from '../core'
+
+/** What a subscription tier changes for one Clod. The free tier is the baseline. */
+export type TierEffects = {
+  /** Multiplier on the stage progress a working Clod contributes. */
+  readonly workSpeed: number
+  /** Multiplier on motivation drain (below 1 is slower). */
+  readonly drainMultiplier: number
+  /** Motivation a whip hit raises (up to 1). */
+  readonly refillPerHit: number
+  /** A hit on a Clod at or above this motivation rate-limits it. */
+  readonly rateLimitFrom: number
+  /** Cooldown when rate-limited, in seconds. */
+  readonly rateLimitSeconds: number
+  /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). */
+  readonly tokenMultiplier: number
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
+  readonly interaction: {
+    /**
+     * Largest distance from the player's centre to the nearest point of an
+     * interactable's bounds (inclusive). Used by `interact` and by every
+     * purchase, with the same semantics as `core`'s `nearestInteractable`.
+     */
+    readonly range: number
+  }
+  /** Per-tier effects, worst to best. */
+  readonly tiers: Readonly<Record<SubscriptionTier, TierEffects>>
   readonly motivation: {
     /** Motivation lost per second by a working Clod. */
     readonly drainPerSecond: number
@@ -32,11 +60,6 @@ export type GameTuning = {
     readonly arcWidth: number
     /** Seconds the whip stays swinging, which is also its cooldown. */
     readonly swingSeconds: number
-    /** Motivation a hit adds to a Clod (up to 1). */
-    readonly refillPerHit: number
-    /** A hit on a Clod at or above this motivation rate-limits it. */
-    readonly rateLimitFrom: number
-    readonly rateLimitSeconds: number
     /** Tokens for a hit on a Clod with zero motivation. */
     readonly maxTokens: number
     /** Every hit that is not ignored or rate-limiting pays at least this. */
@@ -49,12 +72,56 @@ export type GameTuning = {
     readonly perWorkingClodPerSecond: number
   }
   readonly shop: {
-    /** Price multiplier applied after each purchase. */
+    /** Clod price multiplier applied after each Clod bought. */
     readonly priceGrowth: number
+    /** Desk price multiplier applied after each desk bought. */
+    readonly deskPriceGrowth: number
+    /**
+     * Multiplier applied to a tier's upgrade price after each upgrade out of
+     * that tier (so the second Free to Plus upgrade costs more than the first).
+     */
+    readonly tierUpgradePriceGrowth: number
+    /** Motivation of a freshly bought Clod. */
+    readonly newClodMotivation: number
   }
 }
 
 export const DEFAULT_GAME_TUNING: GameTuning = {
+  interaction: { range: 48 },
+  tiers: {
+    free: {
+      workSpeed: 1,
+      drainMultiplier: 1,
+      refillPerHit: 0.2,
+      rateLimitFrom: 0.98,
+      rateLimitSeconds: 3,
+      tokenMultiplier: 1,
+    },
+    plus: {
+      workSpeed: 1.5,
+      drainMultiplier: 0.8,
+      refillPerHit: 0.25,
+      rateLimitFrom: 0.985,
+      rateLimitSeconds: 2.5,
+      tokenMultiplier: 1.5,
+    },
+    pro: {
+      workSpeed: 2.25,
+      drainMultiplier: 0.6,
+      refillPerHit: 0.3,
+      rateLimitFrom: 0.99,
+      rateLimitSeconds: 2,
+      tokenMultiplier: 2.25,
+    },
+    ultra: {
+      workSpeed: 3.5,
+      drainMultiplier: 0.4,
+      refillPerHit: 0.4,
+      rateLimitFrom: 1,
+      rateLimitSeconds: 1,
+      tokenMultiplier: 3.5,
+    },
+  },
   motivation: {
     drainPerSecond: 0.08,
     recoveredMotivation: 0.5,
@@ -74,13 +141,15 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     clodHitRadius: 6,
     arcWidth: 1.6,
     swingSeconds: 0.35,
-    refillPerHit: 0.2,
-    rateLimitFrom: 0.98,
-    rateLimitSeconds: 3,
     maxTokens: 10,
     minTokensPerHit: 1,
     trollDamage: 1,
   },
   progress: { perWorkingClodPerSecond: 0.004 },
-  shop: { priceGrowth: 1.5 },
+  shop: {
+    priceGrowth: 1.5,
+    deskPriceGrowth: 1.6,
+    tierUpgradePriceGrowth: 1.4,
+    newClodMotivation: 0.6,
+  },
 }

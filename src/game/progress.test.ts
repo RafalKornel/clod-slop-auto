@@ -58,4 +58,20 @@ describe('progress rule', () => {
       { kind: 'milestone-reached', milestoneId: 'black-screen' },
     ])
   })
+
+  it('advances faster for better tiers, adding up each working Clod', () => {
+    const progressFor = (tier: 'free' | 'plus' | 'pro' | 'ultra'): number =>
+      rule(makeState({ clods: [makeClod({ tier })] }), makeInput({ stepSeconds: 1 })).state.progress
+        .completion
+    expect(progressFor('free')).toBeCloseTo(perSecond)
+    expect(progressFor('plus')).toBeCloseTo(1.5 * perSecond)
+    expect(progressFor('pro')).toBeCloseTo(2.25 * perSecond)
+    expect(progressFor('ultra')).toBeCloseTo(3.5 * perSecond)
+    const mixed = makeState({
+      clods: [makeClod({ tier: 'plus' }), makeClod({ id: 'clod-2', deskId: 'desk-2', tier: 'pro' })],
+    })
+    expect(rule(mixed, makeInput({ stepSeconds: 1 })).state.progress.completion).toBeCloseTo(
+      3.75 * perSecond,
+    )
+  })
 })
