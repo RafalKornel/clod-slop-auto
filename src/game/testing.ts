@@ -1,4 +1,5 @@
 import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import type { GameEvent } from '../core'
 import type { ClodData, DeskId, GameStateData, PlayerData, ShopData, StepInput } from '../core'
 import type { OfficeLevels, SpotPlace } from './office-levels'
 
@@ -102,3 +103,8 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
     newSpots: [makeSpot(400, 200)],
   },
 ]
+
+/** The events without the per-step progress events, for tests that check the other events. */
+export function withoutProgressEvents(events: readonly GameEvent[]): GameEvent[] {
+  return events.filter((event) => event.kind !== 'clod-progressed')
+}

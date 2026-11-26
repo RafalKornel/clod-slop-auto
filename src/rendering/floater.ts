@@ -38,9 +38,6 @@ export type FloaterBaselines = {
 /** Motivation is a 0..1 fraction; it is shown as points out of 100. */
 const POINTS_PER_UNIT = 100
 
-/** Progress is a 0..1 fraction; the TV shows whole percent steps. */
-const PERCENT_PER_FRACTION = 100
-
 /**
  * Size multiplier for `value` against `baseline` (both in the same units). The value
  * equal to the baseline gives 1. Each doubling adds `floaterScaleStep`, so large values
@@ -149,32 +146,3 @@ export function floatersForEvents(
   return floaters
 }
 
-/**
- * Progress pop-up for one step: the progress gained since `previous`, as a whole
- * number of percent. Fractions below one percent are kept by the caller in
- * `pendingPercent` and added up over the following steps. A stage change (the
- * completion drops to 0) gains nothing.
- */
-export function progressFloater(
-  previous: GameState,
-  current: GameState,
-  pendingPercent: number,
-  baseline: number,
-): { readonly floater: NewFloater | null; readonly pendingPercent: number } {
-  const gained = current.progress.completion - previous.progress.completion
-  const total = pendingPercent + Math.max(0, gained) * PERCENT_PER_FRACTION
-  const whole = Math.floor(total)
-  const rest = total - whole
-  if (whole < 1) return { floater: null, pendingPercent: rest }
-  const { bounds } = current.office.tv
-  const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-  return {
-    floater: {
-      kind: 'progress',
-      text: `+${whole}%`,
-      anchor,
-      scale: sizeScale(whole / PERCENT_PER_FRACTION, baseline),
-    },
-    pendingPercent: rest,
-  }
-}

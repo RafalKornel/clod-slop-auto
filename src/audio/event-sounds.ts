@@ -103,7 +103,8 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
       return cue('stage-complete')
     case 'stage-started':
       return cue('stage-start')
-    // Silent for now: an enemy's hit on a Clod shows as a floating number only.
+    // Silent: progress is shown as floating numbers, and an enemy's hit on a Clod as one too.
+    case 'clod-progressed':
     case 'clod-drained':
       return null
   }

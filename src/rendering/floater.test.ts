@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../core'
-import { floatersForEvents, launchFloater, progressFloater, sizeScale } from './floater'
+import { floatersForEvents, launchFloater, sizeScale } from './floater'
 import type { FloaterBaselines } from './floater'
 import { LOOK } from './palette'
 import { makeState } from './test-fixtures'
@@ -111,32 +111,5 @@ describe('launchFloater', () => {
     expect(floater.velocity.y).toBeLessThan(0)
     const angle = Math.atan2(floater.velocity.y, floater.velocity.x)
     expect(Math.abs(angle + Math.PI / 2)).toBeLessThanOrEqual(LOOK.floaterSpread + 1e-9)
-  })
-})
-
-describe('progressFloater', () => {
-  const state = makeState()
-  const withCompletion = (completion: number) =>
-    state.withProgress(state.progress.withCompletion(completion))
-  const tvCentre = { x: 220, y: 18 }
-
-  it('shows whole percent gained at the TV', () => {
-    const result = progressFloater(withCompletion(0.1), withCompletion(0.13), 0, BASELINES.progress)
-    expect(result.floater).toEqual({ kind: 'progress', text: '+3%', anchor: tvCentre, scale: sizeScale(0.03, 0.01) })
-    expect(result.pendingPercent).toBeCloseTo(0)
-  })
-
-  it('keeps fractions of a percent until they add up', () => {
-    const first = progressFloater(withCompletion(0), withCompletion(0.004), 0, BASELINES.progress)
-    expect(first.floater).toBeNull()
-    const second = progressFloater(withCompletion(0.004), withCompletion(0.011), first.pendingPercent, BASELINES.progress)
-    expect(second.floater?.text).toBe('+1%')
-    expect(second.pendingPercent).toBeCloseTo(0.1)
-  })
-
-  it('gains nothing when the stage resets to 0', () => {
-    const result = progressFloater(withCompletion(0.999), withCompletion(0), 0.5, BASELINES.progress)
-    expect(result.floater).toBeNull()
-    expect(result.pendingPercent).toBeCloseTo(0.5)
   })
 })

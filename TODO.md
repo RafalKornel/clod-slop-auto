@@ -242,3 +242,10 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Call sites updated in `game`, `physics`, `rendering`, `scenes`, `ui` and tests. Never spread an instance; use or add a method.
   - Checks: `npm run check` passes with 544 tests.
   - Not checked by playing in a browser.
+- **F2 progress pop-ups, 2026-11-27.** Each working Clod now pops its own progress number every 0.5 s (`PROGRESS_TICK_SECONDS` in `rendering/floater-store.ts`), showing its share of the stage to one decimal, e.g. `+0.2%`. Four working Clods give four pop-ups per tick.
+  - `core`: new event `clod-progressed` (`clodId`, `share` as a fraction of the stage), emitted by the progress rule for each working Clod each step. The contract change is in `core/contracts/events.ts`.
+  - `game`: `progress.ts` reports each Clod's share and sums them for the stage completion as before.
+  - `rendering`: `progressFloater` is removed from `floater.ts`. The store tallies each Clod's share and pops when its tick has passed; a tally restarts after each pop.
+  - Tests: exact-event assertions in `progress`, `stages` and `office-scene` tests use the new `withoutProgressEvents` helper (`game/testing.ts`). `event-sounds.ts` treats the new event as silent.
+  - Choice to check by playing: all Clods start their tick together, so they pop at the same moment. The 0.5 s interval is untuned.
+  - Checks: `tsc -b`, oxlint, vitest (609 passing) and `vite build` pass. Not committed.

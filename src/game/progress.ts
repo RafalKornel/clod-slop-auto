@@ -36,17 +36,25 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     const { progress } = state
     const { stage, completion: before } = progress
     if (progress.isCurrentStageDone) return { state, events: [] }
-    // Each working Clod contributes its tier's work speed.
-    const speed = state.clods.reduce(
-      (sum, clod) => (clod.isWorking ? sum + tuning.tiers[clod.tier].workSpeed : sum),
-      0,
-    )
-    if (speed === 0) return { state, events: [] }
-    const gain =
-      (speed * tuning.progress.perWorkingClodPerSecond * input.stepSeconds) /
-      tuning.progress.stageWork[stage]
+    // Each working Clod contributes its tier's work speed, reported as its own share.
+    const shares = state.clods
+      .filter((clod) => clod.isWorking)
+      .map((clod) => ({
+        clodId: clod.id,
+        share:
+          (tuning.tiers[clod.tier].workSpeed *
+            tuning.progress.perWorkingClodPerSecond *
+            input.stepSeconds) /
+          tuning.progress.stageWork[stage],
+      }))
+    if (shares.length === 0) return { state, events: [] }
+    const gain = shares.reduce((sum, { share }) => sum + share, 0)
     const after = clamp(before + gain, 0, 1)
-    const events: GameEvent[] = []
+    const events: GameEvent[] = shares.map(({ clodId, share }) => ({
+      kind: 'clod-progressed',
+      clodId,
+      share,
+    }))
     for (const milestone of STAGE_MILESTONES[stage]) {
       if (before < milestone.reachedAt && after >= milestone.reachedAt) {
         events.push({ kind: 'milestone-reached', milestoneId: milestone.id })

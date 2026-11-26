@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GameState, PortProgress, Player, circleOverlapsRect, distance } from '../core'
 import type { GameEvent, System } from '../core'
 import { DEFAULT_GAME_TUNING } from '../game'
+import { withoutProgressEvents } from '../game/testing'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
 import { createOfficeScene } from './office-scene'
@@ -116,7 +117,7 @@ describe('chainSystems', () => {
     )
     expect(order).toEqual(['a', 'b'])
     expect(result.state.tokens).toBe(2)
-    expect(result.events).toEqual([event])
+    expect(withoutProgressEvents(result.events)).toEqual([event])
   })
 })
 
@@ -159,7 +160,7 @@ describe('createOfficeScene', () => {
     if (desk === undefined) throw new Error('no desk')
     const buy = { ...baseInput, actions: [{ kind: 'buy-clod', deskId: desk.id }] } as const
     const far = new GameState({ ...scene.initialState, tokens: 20 })
-    expect(scene.step(far, buy).events).toEqual([
+    expect(withoutProgressEvents(scene.step(far, buy).events)).toEqual([
       { kind: 'purchase-rejected', reason: 'out-of-range' },
     ])
     const near = far.withPlayer(
@@ -181,13 +182,13 @@ describe('createOfficeScene', () => {
       player: new Player({ ...scene.initialState.player, position: below }),
     })
     const bought = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
-    expect(bought.events.map((event) => event.kind)).toEqual(['desk-purchased'])
+    expect(withoutProgressEvents(bought.events).map((event) => event.kind)).toEqual(['desk-purchased'])
     expect(bought.state.office.desks).toHaveLength(3)
     expect(bought.state.office.deskSpots).toHaveLength(3)
     expect(bought.state.shop.deskPrice).toBeGreaterThan(30)
     // The spot is now an empty desk: interact buys a Clod there.
     const clod = scene.step(bought.state, { ...baseInput, actions: [{ kind: 'interact' }] })
-    expect(clod.events.map((event) => event.kind)).toEqual(['clod-purchased'])
+    expect(withoutProgressEvents(clod.events).map((event) => event.kind)).toEqual(['clod-purchased'])
   })
 
   it('upgrades the starting Clod with interact and the tier speeds up progress', () => {
@@ -203,7 +204,7 @@ describe('createOfficeScene', () => {
       }),
     })
     const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
-    expect(upgraded.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
+    expect(withoutProgressEvents(upgraded.events)).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
     const free = scene.step(start, baseInput).state.progress.completion
     const plus = scene.step(upgraded.state, baseInput).state.progress.completion
     expect(plus).toBeGreaterThan(free)
@@ -261,14 +262,14 @@ describe('createOfficeScene', () => {
       }),
     })
     const upgrade = { ...baseInput, actions: [{ kind: 'upgrade-office' }] } as const
-    expect(scene.step(atMaestro, upgrade).events).toEqual([
+    expect(withoutProgressEvents(scene.step(atMaestro, upgrade).events)).toEqual([
       { kind: 'purchase-rejected', reason: 'office-upgrade-locked' },
     ])
     const done = scene.step(atMaestro, { ...baseInput, stepSeconds: 2 })
-    expect(done.events.map((event) => event.kind)).toContain('stage-started')
+    expect(withoutProgressEvents(done.events).map((event) => event.kind)).toContain('stage-started')
     expect(done.state.shop.officeUpgrade.kind).toBe('available')
     const result = scene.step(done.state, upgrade)
-    expect(result.events).toEqual([{ kind: 'office-upgraded', level: 2 }])
+    expect(withoutProgressEvents(result.events)).toEqual([{ kind: 'office-upgraded', level: 2 }])
     expect(result.state.office.bounds.width).toBe(800)
     expect(result.state.office.deskSpots).toHaveLength(8)
   })

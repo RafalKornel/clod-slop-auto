@@ -1,10 +1,12 @@
-import type { GameEvent, GameState, RandomSource } from '../core'
-import { launchFloater, floatersForEvents, progressFloater } from './floater'
-import type { FloaterBaselines } from './floater'
-import type { Floater } from './floater'
+import type { ClodId, GameEvent, GameState, RandomSource } from '../core'
+import { floatersForEvents, launchFloater, sizeScale } from './floater'
+import type { Floater, FloaterBaselines, NewFloater } from './floater'
 
 /** How long a floating number stays on screen, in seconds, counted from when it appears. */
 export const FLOATER_LIFETIME_SECONDS = 1.2
+
+/** Each working Clod pops its own progress number this often, in seconds. */
+export const PROGRESS_TICK_SECONDS = 0.5
 
 export type FloaterStore = {
   /** Adds the floaters for one simulation step. `nowSeconds` is the clock the renderer reads. */
@@ -18,6 +20,13 @@ export type FloaterStore = {
   readonly live: (nowSeconds: number) => readonly Floater[]
 }
 
+/** Progress a Clod has made since its last pop-up. */
+type ClodTally = {
+  /** Share of the stage (0..1) gained since `lastPopAt`. */
+  pending: number
+  readonly lastPopAt: number
+}
+
 /**
  * Holds the floating numbers between steps and frames. Not part of the game state.
  * `random` gives each number its delay and launch direction (the engine passes
@@ -25,14 +34,13 @@ export type FloaterStore = {
  */
 export function createFloaterStore(random: RandomSource, baselines: FloaterBaselines): FloaterStore {
   let floaters: readonly Floater[] = []
-  let pendingProgress = 0
+  const tallies = new Map<ClodId, ClodTally>()
 
   return {
     record(events, previous, current, nowSeconds) {
       const created = floatersForEvents(events, previous, current, baselines)
-      const progress = progressFloater(previous, current, pendingProgress, baselines.progress)
-      pendingProgress = progress.pendingPercent
-      const all = progress.floater === null ? created : [...created, progress.floater]
+      const pops = progressPops(events, current, tallies, nowSeconds, baselines)
+      const all = [...created, ...pops]
       floaters = [...floaters, ...all.map((floater) => launchFloater(floater, nowSeconds, random))]
     },
     live(nowSeconds) {
@@ -42,4 +50,38 @@ export function createFloaterStore(random: RandomSource, baselines: FloaterBasel
       return floaters
     },
   }
+}
+
+/**
+ * Adds each working Clod's progress from this step to its tally. A Clod whose last
+ * pop-up is at least `PROGRESS_TICK_SECONDS` old pops now: a `+N.N%` number at the TV,
+ * with N its share since that pop-up. Its tally then starts again.
+ */
+function progressPops(
+  events: readonly GameEvent[],
+  current: GameState,
+  tallies: Map<ClodId, ClodTally>,
+  nowSeconds: number,
+  baselines: FloaterBaselines,
+): NewFloater[] {
+  const pops: NewFloater[] = []
+  const { bounds } = current.office.tv
+  const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+  for (const event of events) {
+    if (event.kind !== 'clod-progressed') continue
+    const tally = tallies.get(event.clodId) ?? { pending: 0, lastPopAt: nowSeconds }
+    const pending = tally.pending + event.share
+    if (nowSeconds - tally.lastPopAt < PROGRESS_TICK_SECONDS) {
+      tallies.set(event.clodId, { pending, lastPopAt: tally.lastPopAt })
+      continue
+    }
+    tallies.set(event.clodId, { pending: 0, lastPopAt: nowSeconds })
+    pops.push({
+      kind: 'progress',
+      text: `+${(pending * 100).toFixed(1)}%`,
+      anchor,
+      scale: sizeScale(pending, baselines.progress),
+    })
+  }
+  return pops
 }

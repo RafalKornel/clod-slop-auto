@@ -30,6 +30,8 @@ export type GameEvent =
       /** Motivation the hit added to the Clod (share of 1, after the cap at 1). */
       readonly motivationGained: number
     }
+  /** A working Clod advanced its stage by `share` (a fraction of the stage, 0..1) this step. */
+  | { readonly kind: 'clod-progressed'; readonly clodId: ClodId; readonly share: number }
   | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }
   | { readonly kind: 'clod-rate-limited'; readonly clodId: ClodId }
   | { readonly kind: 'clod-purchased'; readonly clodId: ClodId }
