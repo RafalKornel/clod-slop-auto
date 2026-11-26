@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+import { createInputState } from './input-state'
+
+const toWorld = (p: { x: number; y: number }) => ({ x: p.x / 2, y: p.y / 2 })
+
+describe('createInputState', () => {
+  it('returns no actions when idle', () => {
+    expect(createInputState(toWorld).takeActions()).toEqual([])
+  })
+
+  it('returns held movement on every call', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('KeyD')
+    const expected = [{ kind: 'move', direction: { x: 1, y: 0 } }]
+    expect(input.takeActions()).toEqual(expected)
+    expect(input.takeActions()).toEqual(expected)
+    input.keyUp('KeyD')
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('normalizes diagonals and cancels opposing keys', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('KeyW')
+    input.keyDown('ArrowRight')
+    const [action] = input.takeActions()
+    expect(action?.kind).toBe('move')
+    if (action?.kind === 'move') {
+      expect(Math.hypot(action.direction.x, action.direction.y)).toBeCloseTo(1)
+    }
+    input.keyUp('KeyW')
+    input.keyDown('KeyA')
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('returns a facing whip once per press', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('Space')
+    expect(input.takeActions()).toEqual([{ kind: 'whip', aim: { kind: 'facing' } }])
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('ignores key auto-repeat for one-off presses but allows a new press', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('KeyB')
+    input.takeActions()
+    input.keyDown('KeyB')
+    expect(input.takeActions()).toEqual([])
+    input.keyUp('KeyB')
+    input.keyDown('KeyB')
+    expect(input.takeActions()).toEqual([{ kind: 'buy-clod' }])
+  })
+
+  it('converts a primary click to a world point aim at press time', () => {
+    const input = createInputState(toWorld)
+    input.mouseDown(0, { x: 100, y: 40 })
+    expect(input.takeActions()).toEqual([
+      { kind: 'whip', aim: { kind: 'point', target: { x: 50, y: 20 } } },
+    ])
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('ignores other mouse buttons', () => {
+    const input = createInputState(toWorld)
+    input.mouseDown(2, { x: 1, y: 1 })
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('merges multiple presses into at most one whip per step, last aim wins', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('Space')
+    input.mouseDown(0, { x: 2, y: 2 })
+    expect(input.takeActions()).toEqual([
+      { kind: 'whip', aim: { kind: 'point', target: { x: 1, y: 1 } } },
+    ])
+  })
+
+  it('combines move, whip and buy in one step', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('KeyS')
+    input.keyDown('Space')
+    input.keyDown('KeyB')
+    expect(input.takeActions().map((a) => a.kind)).toEqual(['move', 'whip', 'buy-clod'])
+  })
+
+  it('releaseAll stops held movement', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('KeyW')
+    input.releaseAll()
+    expect(input.takeActions()).toEqual([])
+  })
+})
