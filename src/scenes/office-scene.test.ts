@@ -118,4 +118,33 @@ describe('createOfficeScene', () => {
     expect(result.state.clods).toHaveLength(2)
     expect(result.state.tokens).toBe(0)
   })
+
+  it('sends a troll in, distracts the Clod on arrival, and a whip removes it', () => {
+    const scene = createOfficeScene()
+    let state: GameState = {
+      ...scene.initialState,
+      trollSchedule: { secondsUntilNext: 0.01 },
+    }
+    const kinds: string[] = []
+    for (let i = 0; i < 60 * 12 && !kinds.includes('troll-arrived'); i += 1) {
+      const result = scene.step(state, baseInput)
+      state = result.state
+      kinds.push(...result.events.map((event) => event.kind))
+    }
+    expect(kinds).toContain('troll-arrived')
+    expect(state.clods[0]?.activity.kind).toBe('distracted')
+    const troll = state.trolls[0]
+    if (troll === undefined) throw new Error('no troll')
+    const whipper: GameState = {
+      ...state,
+      player: { ...state.player, position: { x: troll.position.x, y: troll.position.y + 30 } },
+    }
+    const result = scene.step(whipper, {
+      ...baseInput,
+      actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
+    })
+    expect(result.events.some((event) => event.kind === 'troll-removed')).toBe(true)
+    expect(result.state.trolls).toHaveLength(0)
+    expect(result.state.clods[0]?.activity.kind).toBe('working')
+  })
 })
