@@ -1,0 +1,30 @@
+export type SoundId =
+  | 'whip-crack'
+  | 'coin'
+  | 'slack'
+  | 'rate-limit'
+  | 'purchase'
+  | 'denied'
+  | 'troll-ping'
+  | 'troll-removed'
+  | 'milestone'
+  | 'stage-complete'
+
+export type Waveform = 'sine' | 'square' | 'triangle' | 'sawtooth' | 'noise'
+
+/** One synthesised note or noise burst. Frequencies glide exponentially from start to end. */
+export type Voice = {
+  readonly waveform: Waveform
+  readonly startHz: number
+  readonly endHz: number
+  readonly offsetSeconds: number
+  readonly durationSeconds: number
+  readonly gain: number
+}
+
+export type SoundRecipe = {
+  readonly id: SoundId
+  readonly voices: readonly Voice[]
+  /** Minimum time between two plays of this sound, so bursts of events stay readable. */
+  readonly cooldownSeconds: number
+}
