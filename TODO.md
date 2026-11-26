@@ -52,7 +52,7 @@ Each report, about one page:
 | A1 | Confirm architecture and engine library | none | done | user + Claude |
 | A2 | Initialise git, remove template demo code | none | done | Claude |
 | A3 | Strict TypeScript, lint rules, test runner | A2 | done | Claude |
-| A4 | Module skeleton and `core` contracts (state, actions, events) | A1, A3 | todo | |
+| A4 | Module skeleton and `core` contracts (state, actions, events) | A1, A3 | done | Claude |
 
 ## Phase B: modules (parallel after A4)
 
@@ -95,3 +95,11 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
 - **A1, 2026-11-26.** Engine is plain Canvas 2D. Adaptive drumming is postponed until after the first playable, so B6 covers simple sound effects only.
 - **A2, 2026-11-26.** The repo already existed (commit "vite setup" on `master`). Removed the template demo code, assets and CSS. `src/main.tsx` now renders only a placeholder line.
 - **A3, 2026-11-26.** Strict tsconfig with the flags from `ARCHITECTURE.md`. Oxlint now errors on `any`, non-null assertions, import cycles and `==`. Vitest 5 is configured in `vite.config.ts` for `src/**/*.test.ts` in a node environment. Run `npm run check` (typecheck, lint, tests, build) before marking any task done. Vitest was installed before the dependency rule; from now on only the user installs packages.
+- **A4, 2026-11-26.** Added a folder with `index.ts` for every module (empty outside `core`) and the `core` contracts. `npm run check` passes. For B tasks:
+  - Import only from `../core`. Contracts are in `src/core/contracts/`: `GameAction`, `GameEvent`, `System` (used by `physics` and `game`), `ActionSource`, `ActionSink`, `StateReader`, `ScreenToWorld`.
+  - `System` documents which `GameState` fields `physics` and `game` may write.
+  - Actions are per step. `input` returns held movement on every `takeActions()` call and one-off presses once.
+  - `input` receives `ScreenToWorld` from `engine` for mouse aim, so it does not depend on `rendering`.
+  - Tuning values (speeds, drain, whip range, prices) belong to the owning module. The shop price is exposed to `ui` as `state.shop.clodPrice`.
+  - `loop`'s own interface is up to B1. There is no initial state or office layout yet (C1, `scenes`); B tasks build their own test data.
+  - Open: module dependency rules are not enforced by lint (only import cycles are).
