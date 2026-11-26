@@ -149,6 +149,11 @@ D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel 
 - **Maestro's desk:** a desk with a computer whose screen shows the token count.
 - **Desks:** empty desk spots are drawn as outlines. Office level visuals.
 - **Highlight:** the nearest interactable is highlighted.
+- **Bigger view and a follow camera:** on a 1080p laptop the game is drawn at about 2× zoom, because the whole room has to fit. Make it about 50% bigger, so 3× at 1080p:
+  - Choose the zoom from the screen height, aiming for about 3× at 1080p and keeping whole numbers.
+  - The camera follows the player, clamped so it never shows beyond the office walls. The whole room no longer has to fit on screen.
+  - This is also needed for the bigger office levels in D4.
+  - `screenToWorld` must follow the moving camera, and the D6 `WorldToScreen` port must use the same camera.
 
 ### D6: In-world UI (`ui`)
 - **Remove:** the Buy-a-Clod HUD button and the HUD token counter. Tokens live on the Maestro's computer screen.
