@@ -21,7 +21,7 @@ Statuses: `todo`, `in progress`, `blocked`, `done`.
 |---|---|---|---|---|
 | C3 | Playtest and tune: is whipping and juggling fun? | D1–D9 (completed, removed from this list) | todo | |
 
-Open question: is whipping and juggling fun? Every number is still untuned. The values to tune live in `src/game/tuning.ts` (whip, troll, interaction, tiers, shop and progress), `src/scenes/office-levels.ts` (layouts and prices) and `src/physics` (speeds).
+Open question: is whipping and juggling fun? Every number is still untuned. Recent change to tune against: troll health is now 100 (was 3), and a whip hit's damage to a troll equals the free-tier motivation refill in points (20 at level 0, +5 per whip upgrade level), so a troll takes five hits at level 0. The values to tune live in `src/game/tuning.ts` (whip, troll, interaction, tiers, shop and progress), `src/scenes/office-levels.ts` (layouts and prices) and `src/physics` (speeds).
 
 ## Phase A: playtest feedback (2026-11-26)
 
@@ -110,6 +110,38 @@ Recorded only, not started. Do not spawn until the user asks.
 - Unlock by progress: stage 1 offers only Free. Each later stage unlocks the next tier (stage 2 Plus, stage 3 Pro, stage 4 Ultra). This mapping is a guess; confirm it and whether a tier unlocks at the start of its stage or when it completes.
 - Upgrade offers (`game/shop.ts`, `core/tiers.ts`) must stop at the highest unlocked tier. Show the locked tier as not yet available, not as maxed.
 - Tuning and prices stay in `game/tuning.ts` (C3).
+
+## Phase H: critical hits (2026-11-27)
+
+Recorded only, not started. Do not spawn until the user asks.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| H1 | Critical hits: some whip hits land harder, shown as a distinct floating number | `core`, `game`, `rendering`, `audio` | A3 | todo (needs design) | |
+
+### H1: Critical hits
+- Some whip hits are critical. Open: the chance per hit (flat, or rising with whip level), and what a critical multiplies (tokens, motivation refill, enemy damage, or all three).
+- A critical needs a flag on `clod-whipped` and `enemy-hit`. That is a `core` contract change, so it needs its own step before the game and rendering work.
+- Show a critical as its own floating number: a distinct colour and a larger size. Size already follows the value shown (`valueScale` in `rendering/floater.ts`), so the critical look should add on top of that.
+- Audio: a critical may want its own smack. Decide when the design is settled.
+
+## Phase I: feedback numbers and tier motivation (2026-11-27)
+
+Recorded only, not started. Do not spawn until the user asks.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| I1 | Floating number size follows progression, so bigger numbers do not blow up the screen | `rendering`, `scenes`, `game` | G1 | todo (needs design) | |
+| I2 | Clod tiers: higher tiers hold more motivation, but deplete faster | `game`, `core`, `ui` | G1 | todo (needs design) | |
+
+### I1: Floating number size with progression
+- Sizes are ratios to a baseline per kind (`FloaterBaselines`, set in `scenes/office-scene.ts` from tuning). A regular size is +20 motivation, -10 motivation, 5 tokens, 1 damage and 1% progress.
+- Today the baselines are fixed. Later stages and tiers pay out much more, so the baselines (or the size cap in `LOOK`) should rise with progression. The aim: numbers keep growing in value without growing on screen.
+- Decide: baseline per stage, per tier, or a rolling reference; and whether the cap itself changes.
+
+### I2: Tier motivation capacity and depletion
+- Higher Clod plans should start with a higher motivation level, but drain it faster. Today the tiers only lower drain (`drainMultiplier`), and every Clod starts at the same level (`shop.newClodMotivation`).
+- Decide: the starting or maximum motivation per tier, and the drain multiplier per tier so the trade-off feels right. Tuning lives in `game/tuning.ts`; the tooltip and tier names in `rendering` and `ui` show the new values.
 
 ## Refactor
 

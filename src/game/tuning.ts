@@ -41,6 +41,13 @@ export type EnemyTuning = {
   readonly attackIntervalSeconds: number
   /** Centre-to-centre distance the player is pushed to. Keep it beyond `attackReach`. */
   readonly repelDistance: number
+  /** Random spread (a fraction, 0.2 is ±20%) on this enemy's values in play. */
+  readonly randomness: {
+    /** On the motivation a hit takes off the Clod it spams. */
+    readonly motivationLoss: number
+    /** On the damage a whip hit takes off this enemy. */
+    readonly damageTaken: number
+  }
 }
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
@@ -86,8 +93,13 @@ export type GameTuning = {
     readonly maxTokens: number
     /** Every hit that is not ignored or rate-limiting pays at least this. */
     readonly minTokensPerHit: number
-    /** Health an enemy loses per hit, with the starting whip (level 0). */
-    readonly enemyDamage: number
+    /** Random spread (a fraction, 0.2 is ±20%) on the values of a whip hit on a Clod. */
+    readonly randomness: {
+      /** On the tokens a hit pays. */
+      readonly tokens: number
+      /** On the motivation a hit refills. */
+      readonly motivationGain: number
+    }
     /** Whip upgrades, bought at the Maestro's desk. Each level adds the steps below. */
     readonly upgrade: {
       /** Highest whip level. */
@@ -98,10 +110,11 @@ export type GameTuning = {
       readonly priceGrowth: number
       /** Extra reach per level, in world units. */
       readonly rangeStep: number
-      /** Extra motivation a hit on a Clod refills per level (added to the tier's refill). */
+      /**
+       * Extra motivation a hit on a Clod refills per level (added to the tier's refill).
+       * It also adds the same amount of damage to an enemy hit, since damage is the refill.
+       */
       readonly refillStep: number
-      /** Extra health a hit takes off an enemy per level. */
-      readonly damageStep: number
     }
   }
   readonly progress: {
@@ -133,6 +146,9 @@ export type GameTuning = {
     readonly newClodMotivation: number
   }
 }
+
+/** Motivation and enemy health are both out of this many points (a full bar is 100). */
+export const POINTS_PER_UNIT = 100
 
 export const DEFAULT_GAME_TUNING: GameTuning = {
   interaction: { range: 48 },
@@ -178,7 +194,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   enemies: {
     troll: {
       radius: 10,
-      maxHealth: 3,
+      maxHealth: 100,
       arrivalDistance: 3,
       spamDistance: 20,
       hitIntervalSeconds: 1,
@@ -187,6 +203,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       attackIntervalSeconds: 0.5,
       repelDistance: 64,
       hitBox: { width: 36, height: 36 },
+      randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
     },
   },
   troll: {
@@ -201,14 +218,13 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     swingSeconds: 0.35,
     maxTokens: 10,
     minTokensPerHit: 1,
-    enemyDamage: 1,
+    randomness: { tokens: 0.2, motivationGain: 0.15 },
     upgrade: {
       maxLevel: 4,
       firstPrice: 40,
       priceGrowth: 2,
       rangeStep: 8,
       refillStep: 0.05,
-      damageStep: 1,
     },
   },
   progress: {

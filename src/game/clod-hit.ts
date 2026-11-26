@@ -1,5 +1,6 @@
 import { clamp } from '../core'
-import type { Clod, GameEvent } from '../core'
+import type { Clod, GameEvent, RandomSource } from '../core'
+import { spreadBy } from './randomness'
 import type { GameTuning, TierEffects } from './tuning'
 
 export type ClodHit = {
@@ -29,13 +30,14 @@ export function tokensForHit(
  * - Rate-limited: ignored.
  * - Motivation at or above the tier's `rateLimitFrom` before the hit: rate-limited, no pay.
  * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), tokens are paid
- *   from the motivation before the hit. A fleeing Clod starts walking back to its
- *   seat (a returning Clod keeps walking).
+ *   from the motivation before the hit. Both get a random spread (`tuning.randomness`).
+ *   A fleeing Clod starts walking back to its seat (a returning Clod keeps walking).
  */
 export function hitClod(
   clod: Clod,
   tuning: GameTuning['whip'],
   effects: TierEffects,
+  random: RandomSource,
 ): ClodHit {
   if (clod.isRateLimited) {
     return { clod, events: [], tokens: 0 }
@@ -47,12 +49,23 @@ export function hitClod(
       tokens: 0,
     }
   }
-  const tokens = tokensForHit(clod.motivation, tuning, effects.tokenMultiplier)
+  const payout = tokensForHit(clod.motivation, tuning, effects.tokenMultiplier)
+  const tokens = Math.max(
+    tuning.minTokensPerHit,
+    Math.round(spreadBy(payout, tuning.randomness.tokens, random)),
+  )
+  const refill = spreadBy(effects.refillPerHit, tuning.randomness.motivationGain, random)
+  const motivation = clamp(clod.motivation + refill, 0, 1)
   return {
-    clod: clod
-      .withMotivation(clamp(clod.motivation + effects.refillPerHit, 0, 1))
-      .startWalkingBack(),
-    events: [{ kind: 'clod-whipped', clodId: clod.id, tokensEarned: tokens }],
+    clod: clod.withMotivation(motivation).startWalkingBack(),
+    events: [
+      {
+        kind: 'clod-whipped',
+        clodId: clod.id,
+        tokensEarned: tokens,
+        motivationGained: motivation - clod.motivation,
+      },
+    ],
     tokens,
   }
 }

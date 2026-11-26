@@ -1,3 +1,4 @@
+import { POINTS_PER_UNIT } from './tuning'
 import type { GameTuning } from './tuning'
 
 /** What the whip does at a given upgrade level. */
@@ -6,16 +7,23 @@ export type WhipStats = {
   readonly range: number
   /** Added to the tier's motivation refill on each Clod hit. */
   readonly refillBonus: number
-  /** Health a hit takes off an enemy. */
+  /** Health a hit takes off an enemy, in points: the whip's motivation refill, as points. */
   readonly enemyDamage: number
 }
 
-/** Stats at `level` (0 is the starting whip). Levels above the maximum count as the maximum. */
-export function whipStats(tuning: GameTuning['whip'], level: number): WhipStats {
-  const steps = Math.min(Math.max(level, 0), tuning.upgrade.maxLevel)
+/**
+ * Stats at `level` (0 is the starting whip). Levels above the maximum count as the maximum.
+ * The whip's damage to an enemy equals its refill on a Clod, so it is based on the free
+ * tier's refill: the whip is the player's, not the Clod's tier.
+ */
+export function whipStats(tuning: GameTuning, level: number): WhipStats {
+  const whip = tuning.whip
+  const steps = Math.min(Math.max(level, 0), whip.upgrade.maxLevel)
+  const refillBonus = steps * whip.upgrade.refillStep
+  const refill = tuning.tiers.free.refillPerHit + refillBonus
   return {
-    range: tuning.range + steps * tuning.upgrade.rangeStep,
-    refillBonus: steps * tuning.upgrade.refillStep,
-    enemyDamage: tuning.enemyDamage + steps * tuning.upgrade.damageStep,
+    range: whip.range + steps * whip.upgrade.rangeStep,
+    refillBonus,
+    enemyDamage: Math.round(refill * POINTS_PER_UNIT),
   }
 }

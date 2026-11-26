@@ -33,7 +33,7 @@ describe('createRenderer', () => {
   it('clears, then draws through the surface', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [] })
     expect(surface.calls[0]?.method).toBe('clear')
     expect(surface.calls.some((call) => call.method === 'fillRect')).toBe(true)
   })
@@ -42,7 +42,7 @@ describe('createRenderer', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
     const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } })
-    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [] })
     // 512 px tall: zoom 2 (round(512 / 320)).
     const { scale, offset } = renderer.camera()
     expect(scale).toBe(2)
@@ -59,10 +59,10 @@ describe('createRenderer', () => {
     const surface = makeRecordingSurface({ width: 200, height: 150, clientOrigin: { x: 0, y: 0 } })
     const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } })
     const state = makeState()
-    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0 })
+    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [] })
     const before = renderer.worldToScreen({ x: 0, y: 0 })
     const moved = state.withPlayer(new Player({ ...state.player, position: { x: 200, y: 120 } }))
-    renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0 })
+    renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0, floaters: [] })
     expect(renderer.worldToScreen({ x: 0, y: 0 }).x).toBeLessThan(before.x)
   })
 })
@@ -78,6 +78,7 @@ describe('hitbox debug view', () => {
         current: state,
         alpha: 1,
         timeSeconds: 0,
+        floaters: [],
       })
     } finally {
       vi.unstubAllGlobals()

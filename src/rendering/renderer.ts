@@ -2,6 +2,8 @@ import type { GameState, Rect, ScreenToWorld, WorldToScreen } from '../core'
 import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
+import { floaterCommands } from './floater-commands'
+import type { Floater } from './floater'
 import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
@@ -18,6 +20,8 @@ export type RenderFrame = {
   readonly alpha: number
   /** Real or accumulated seconds; drives cosmetic animation only. */
   readonly timeSeconds: number
+  /** Floating numbers still on screen (see `floater-store.ts`). */
+  readonly floaters: readonly Floater[]
 }
 
 export type Renderer = {
@@ -56,7 +60,10 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       )
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
-      runDrawList(surface, camera, buildDrawList(state, frame.timeSeconds, config, debug))
+      runDrawList(surface, camera, [
+        ...buildDrawList(state, frame.timeSeconds, config, debug),
+        ...floaterCommands(frame.floaters, frame.timeSeconds),
+      ])
     },
     camera: () => camera,
     worldToScreen: (point) => worldToScreen(camera, point),

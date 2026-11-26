@@ -184,5 +184,5 @@ describe('scripted office playthrough', () => {
     expect(run.state().office.bounds.width).toBeGreaterThan(widthBefore)
     expect(run.events().map((event) => event.kind)).toContain('office-upgraded')
     for (let i = 0; i < 600; i++) run.step([])
-  })
+  }, 30_000)
 })

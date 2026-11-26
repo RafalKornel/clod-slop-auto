@@ -79,6 +79,28 @@ export const LOOK = {
   tooltipPadding: 2,
   enemyBarWidth: 24,
   enemyBarHeight: 3,
+  /** Floating numbers (damage, motivation, tokens, progress). Base size; scaled by the value shown. */
+  floaterSize: 12,
+  /** Gap above the anchor where a floating number starts. */
+  floaterStart: 18,
+  floaterShadow: 1,
+  /**
+   * Size of a floating number relative to its baseline (see `sizeScale`): each doubling
+   * of the value adds `floaterScaleStep`, and the size stays within the min and max.
+   */
+  floaterScaleStep: 0.4,
+  floaterScaleMin: 0.5,
+  floaterScaleMax: 2.2,
+  /** Random delay before a floating number appears, in seconds. */
+  floaterDelayMin: 0.05,
+  floaterDelayMax: 0.35,
+  /** Launch angle is straight up, turned by up to this many radians either way. */
+  floaterSpread: 1.1,
+  /** Launch speed in world units per second. */
+  floaterSpeedMin: 25,
+  floaterSpeedMax: 45,
+  /** Pull towards the floor, world units per second squared. Makes the path an arc. */
+  floaterGravity: 40,
   dashLength: 4,
   dashGap: 3,
   outlineThickness: 1,

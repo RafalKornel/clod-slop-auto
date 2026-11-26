@@ -209,7 +209,7 @@ describe('createOfficeScene', () => {
     expect(plus).toBeGreaterThan(free)
   })
 
-  it('sends a troll in, hits the Clod on arrival, and three whips defeat it', () => {
+  it('sends a troll in, hits the Clod on arrival, and enough whips defeat it', () => {
     const scene = createOfficeScene()
     let state = scene.initialState.withTrollSchedule({ secondsUntilNext: 0.01 })
     const kinds: string[] = []
@@ -228,7 +228,8 @@ describe('createOfficeScene', () => {
     )
     let current = whipper.withClods(whipper.clods.map((clod) => clod.withMotivation(0.5)))
     const events: string[] = []
-    for (let swing = 0; swing < 3; swing += 1) {
+    // Enough swings to take the troll's health: 100 at 20 damage per hit.
+    for (let swing = 0; swing < 5; swing += 1) {
       // Crack, then let the swing run out (0.4 s covers it), collecting events from both steps.
       const cracked = scene.step(current, {
         ...baseInput,
@@ -239,7 +240,7 @@ describe('createOfficeScene', () => {
       events.push(...cracked.events.map((event) => event.kind))
       events.push(...ran.events.map((event) => event.kind))
     }
-    expect(events.filter((kind) => kind === 'enemy-hit')).toHaveLength(3)
+    expect(events.filter((kind) => kind === 'enemy-hit')).toHaveLength(5)
     expect(events.filter((kind) => kind === 'enemy-defeated')).toHaveLength(1)
     expect(events.indexOf('enemy-defeated')).toBe(events.lastIndexOf('enemy-hit') + 1)
     expect(current.enemies).toHaveLength(0)

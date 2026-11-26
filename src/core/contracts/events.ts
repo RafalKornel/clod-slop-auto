@@ -27,6 +27,8 @@ export type GameEvent =
       readonly kind: 'clod-whipped'
       readonly clodId: ClodId
       readonly tokensEarned: number
+      /** Motivation the hit added to the Clod (share of 1, after the cap at 1). */
+      readonly motivationGained: number
     }
   | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }
   | { readonly kind: 'clod-rate-limited'; readonly clodId: ClodId }
@@ -51,6 +53,14 @@ export type GameEvent =
       readonly enemyId: EnemyId
       readonly enemyKind: EnemyKind
       readonly damage: number
+    }
+  /** An enemy's hit took motivation off a Clod it spams. `motivationLost` is what was actually taken. */
+  | {
+      readonly kind: 'clod-drained'
+      readonly clodId: ClodId
+      readonly enemyId: EnemyId
+      readonly enemyKind: EnemyKind
+      readonly motivationLost: number
     }
   | { readonly kind: 'enemy-defeated'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   /** An enemy left without being defeated (for example, no Clod to spam). */

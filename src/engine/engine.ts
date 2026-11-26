@@ -2,7 +2,7 @@ import type { ActionSink, StateReader, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
-import { createCanvasSurface, createRenderer, installHitboxFlag } from '../rendering'
+import { createCanvasSurface, createFloaterStore, createRenderer, installHitboxFlag } from '../rendering'
 import { createOfficeScene } from '../scenes'
 import { createBrowserFrameScheduler } from './browser-frame-scheduler'
 import { createSimulation } from './simulation'
@@ -37,6 +37,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     actionSource: input,
     random: Math.random,
   })
+  const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const sfx = createSfxPlayer({
     output: createWebAudioOutput(() => new AudioContext()),
     now: () => performance.now() / 1000,
@@ -52,15 +53,20 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     tuning: DEFAULT_LOOP_TUNING,
     callbacks: {
       step: (stepSeconds) => {
-        sfx.handleEvents(simulation.step(stepSeconds))
+        const events = simulation.step(stepSeconds)
+        sfx.handleEvents(events)
+        const { previous, current } = simulation.frame()
+        floaters.record(events, previous, current, performance.now() / 1000)
       },
       render: (alpha) => {
         const { previous, current } = simulation.frame()
+        const timeSeconds = performance.now() / 1000
         renderer.render({
           previous,
           current,
           alpha,
-          timeSeconds: performance.now() / 1000,
+          timeSeconds,
+          floaters: floaters.live(timeSeconds),
         })
       },
     },

@@ -6,8 +6,10 @@ import type {
   EnemyId,
   GameEvent,
   GameState,
+  RandomSource,
   StepResult,
 } from '../core'
+import { spreadBy } from './randomness'
 import type { Rule } from './step-result'
 import type { EnemyTuning, GameTuning } from './tuning'
 
@@ -118,10 +120,16 @@ function runPursuit(state: GameState, tuning: GameTuning): StepResult {
 /**
  * Every spamming enemy hits its Clod when its hit timer runs out: the Clod loses
  * `hitMotivationLoss` (see `Enemy.hitClod`) and the timer starts again. A timer
- * still running only counts down.
+ * still running only counts down. Each landed hit emits `clod-drained`.
  */
-function landHits(state: GameState, stepSeconds: number, tuning: GameTuning): GameState {
+function landHits(
+  state: GameState,
+  stepSeconds: number,
+  tuning: GameTuning,
+  random: RandomSource,
+): StepResult {
   let next = state
+  const events: GameEvent[] = []
   for (const enemy of state.enemies) {
     if (enemy.activity.kind !== 'spamming') continue
     const body = tuning.enemies[enemy.kind]
@@ -132,11 +140,20 @@ function landHits(state: GameState, stepSeconds: number, tuning: GameTuning): Ga
     }
     const clod = next.clodById(enemy.activity.clodId)
     if (clod === null) continue
+    const loss = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, random)
+    const drained = enemy.hitClod(clod, loss)
+    events.push({
+      kind: 'clod-drained',
+      clodId: clod.id,
+      enemyId: enemy.id,
+      enemyKind: enemy.kind,
+      motivationLost: clod.motivation - drained.motivation,
+    })
     next = next
-      .withClod(enemy.hitClod(clod, body.hitMotivationLoss))
+      .withClod(drained)
       .withEnemy(enemy.withSecondsUntilHit(body.hitIntervalSeconds))
   }
-  return next
+  return { state: next, events }
 }
 
 /**
@@ -147,9 +164,10 @@ function landHits(state: GameState, stepSeconds: number, tuning: GameTuning): Ga
 export function createEnemyRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const pursued = runPursuit(state, tuning)
+    const hits = landHits(pursued.state, input.stepSeconds, tuning, input.random)
     return {
-      state: landHits(pursued.state, input.stepSeconds, tuning),
-      events: pursued.events,
+      state: hits.state,
+      events: [...pursued.events, ...hits.events],
     }
   }
 }

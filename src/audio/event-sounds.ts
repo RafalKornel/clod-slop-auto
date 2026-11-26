@@ -61,8 +61,11 @@ function cue(id: SoundId, pitch = 1): SoundCue {
   return { id, pitch }
 }
 
-/** Which sound a game event triggers. Exhaustive: a new event kind fails to compile here. */
-export function cueForEvent(event: GameEvent): SoundCue {
+/**
+ * Which sound a game event triggers, or null for a silent event. Exhaustive: a new
+ * event kind fails to compile here.
+ */
+export function cueForEvent(event: GameEvent): SoundCue | null {
   switch (event.kind) {
     case 'whip-cracked':
       return cue('whip-swish')
@@ -100,9 +103,12 @@ export function cueForEvent(event: GameEvent): SoundCue {
       return cue('stage-complete')
     case 'stage-started':
       return cue('stage-start')
+    // Silent for now: an enemy's hit on a Clod shows as a floating number only.
+    case 'clod-drained':
+      return null
   }
 }
 
-export function soundForEvent(event: GameEvent): SoundId {
-  return cueForEvent(event).id
+export function soundForEvent(event: GameEvent): SoundId | null {
+  return cueForEvent(event)?.id ?? null
 }

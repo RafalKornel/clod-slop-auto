@@ -1,6 +1,6 @@
 import { rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
-import type { GameEvent, GameState, StepResult, Vec2 } from '../core'
+import type { GameEvent, GameState, RandomSource, StepResult, Vec2 } from '../core'
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
@@ -10,6 +10,7 @@ import { planSwing } from './whip-aim'
 import { whipStats } from './whip-stats'
 import type { WhipStats } from './whip-stats'
 import { damageEnemy } from './enemies'
+import { spreadBy } from './randomness'
 import type { GameTuning } from './tuning'
 
 /**
@@ -33,6 +34,7 @@ function sweep(
   swept: SweptRange,
   stats: WhipStats,
   fullTuning: GameTuning,
+  random: RandomSource,
 ): StepResult {
   const tuning = fullTuning.whip
   const inSweep = (entry: number | null): boolean =>
@@ -48,7 +50,7 @@ function sweep(
     if (!reachedBox(at, tuning.clodHitBox)) return clod
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
-    const hit = hitClod(clod, tuning, effects)
+    const hit = hitClod(clod, tuning, effects, random)
     events.push(...hit.events)
     tokens += hit.tokens
     return hit.clod
@@ -56,7 +58,9 @@ function sweep(
   current = current.withClods(clods).earn(tokens)
   for (const enemy of state.enemies) {
     if (!reachedBox(enemy.position, fullTuning.enemies[enemy.kind].hitBox)) continue
-    const damaged = damageEnemy(current, enemy.id, stats.enemyDamage)
+    const spread = fullTuning.enemies[enemy.kind].randomness.damageTaken
+    const damage = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
+    const damaged = damageEnemy(current, enemy.id, damage)
     current = damaged.state
     events.push(...damaged.events)
   }
@@ -64,9 +68,9 @@ function sweep(
 }
 
 /** Starts a new swing, cancelling any swing in progress. Hits what the edge reaches at its start. */
-function crack(state: GameState, fullTuning: GameTuning): StepResult {
+function crack(state: GameState, fullTuning: GameTuning, random: RandomSource): StepResult {
   const tuning = fullTuning.whip
-  const stats = whipStats(tuning, state.player.whipLevel)
+  const stats = whipStats(fullTuning, state.player.whipLevel)
   const plan = planSwing(state, fullTuning, stats.range)
   const started = state.withPlayer(
     state.player.startSwing({
@@ -88,6 +92,7 @@ function crack(state: GameState, fullTuning: GameTuning): StepResult {
     { from: BEFORE_START, to: sweepFraction(0) },
     stats,
     fullTuning,
+    random,
   )
   return {
     state: hits.state,
@@ -101,6 +106,7 @@ function advance(
   swing: Extract<GameState['player']['whip'], { readonly kind: 'swinging' }>,
   stepSeconds: number,
   fullTuning: GameTuning,
+  random: RandomSource,
 ): StepResult {
   const tuning = fullTuning.whip
   const progress = swing.progress + stepSeconds / tuning.swingSeconds
@@ -114,8 +120,8 @@ function advance(
     arcWidth: swing.arcWidth,
     range: swing.range,
   }
-  const stats = whipStats(tuning, state.player.whipLevel)
-  const hits = sweep(state, sector, swept, stats, fullTuning)
+  const stats = whipStats(fullTuning, state.player.whipLevel)
+  const hits = sweep(state, sector, swept, stats, fullTuning, random)
   return {
     state: hits.state.withPlayer(hits.state.player.advanceSwing(progress)),
     events: hits.events,
@@ -130,10 +136,10 @@ function advance(
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const pressed = input.actions.some((candidate) => candidate.kind === 'whip')
-    if (pressed) return crack(state, tuning)
+    if (pressed) return crack(state, tuning, input.random)
     const whip = state.player.whip
     if (whip.kind === 'swinging') {
-      return advance(state, whip, input.stepSeconds, tuning)
+      return advance(state, whip, input.stepSeconds, tuning, input.random)
     }
     return unchanged(state)
   }

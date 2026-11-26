@@ -48,6 +48,8 @@ describe('soundForEvent', () => {
   it('maps events to sounds that have recipes', () => {
     for (const event of [whip, milestone, denied]) {
       const id = soundForEvent(event)
+      expect(id).not.toBeNull()
+      if (id === null) continue
       expect(SOUND_RECIPES[id].id).toBe(id)
     }
     expect(soundForEvent(whip)).toBe('whip-swish')
@@ -135,7 +137,7 @@ describe('createSfxPlayer', () => {
 
   it('allows smacking at least three times a second', () => {
     const { player, played, advance } = setup()
-    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4 }
+    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4, motivationGained: 0 }
     for (let i = 0; i < 4; i += 1) {
       player.handleEvents([hit])
       advance(1 / 3)
@@ -149,6 +151,7 @@ describe('createSfxPlayer', () => {
       kind: 'clod-whipped',
       clodId,
       tokensEarned,
+      motivationGained: 0,
     })
     player.handleEvents([whip, hit('clod-1', 2), hit('clod-2', 12), hit('clod-3', 6)])
     expect(played.map((p) => p.id)).toEqual(['whip-swish', 'clod-smack'])
@@ -158,15 +161,15 @@ describe('createSfxPlayer', () => {
 
   it('pitches the smack up when the hit paid more', () => {
     const { player, played, advance } = setup()
-    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 1 }])
+    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 1, motivationGained: 0 }])
     advance(1)
-    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 18 }])
+    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 18, motivationGained: 0 }])
     expect(played[1]?.hz).toBeGreaterThan(played[0]?.hz ?? Infinity)
   })
 
   it('applies the cooldown to merged smacks across calls', () => {
     const { player, played } = setup()
-    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4 }
+    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4, motivationGained: 0 }
     player.handleEvents([hit])
     player.handleEvents([hit])
     expect(played).toHaveLength(1)

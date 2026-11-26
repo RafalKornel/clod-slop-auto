@@ -119,7 +119,20 @@ describe('troll arrival', () => {
     const result = rule(state, makeInput())
     expect(result.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll.hitIntervalSeconds })
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.9)
-    expect(result.events).toEqual([{ kind: 'enemy-arrived', enemyId: 'enemy-7', enemyKind: 'troll' }])
+    expect(result.events).toHaveLength(2)
+    expect(result.events[0]).toEqual({ kind: 'enemy-arrived', enemyId: 'enemy-7', enemyKind: 'troll' })
+    expect(result.events[1]).toMatchObject({ kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-7', enemyKind: 'troll' })
+  })
+
+  it('reports the motivation a hit actually took, down to 0', () => {
+    const state = makeState({
+      clods: [makeClod({ motivation: 0.05 })],
+      enemies: [walkingTroll()],
+    })
+    const result = rule(state, makeInput())
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    expect(drained?.kind === 'clod-drained' ? drained.motivationLost : NaN).toBeCloseTo(0.05)
+    expect(result.state.clods[0]?.motivation).toBe(0)
   })
 
   it('keeps walking while still far from the target', () => {
@@ -337,5 +350,19 @@ describe('enemy behaviour override', () => {
     const result = rule(makeState({ enemies: [standoff] }), makeInput())
     const [next] = result.state.enemies
     expect(next?.activity).toEqual({ kind: 'walking', target: { x: 5, y: 5 }, clodId: 'clod-1' })
+  })
+})
+
+describe('enemy randomness', () => {
+  it('spreads the motivation a hit takes off a Clod by the troll randomness', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const lossAt = (roll: number): number => {
+      const result = rule(state, makeInput({ random: () => roll }))
+      const drained = result.events.find((event) => event.kind === 'clod-drained')
+      return drained?.kind === 'clod-drained' ? drained.motivationLost : NaN
+    }
+    const { hitMotivationLoss, randomness } = DEFAULT_GAME_TUNING.enemies.troll
+    expect(lossAt(0)).toBeCloseTo(hitMotivationLoss * (1 - randomness.motivationLoss))
+    expect(lossAt(0.999999)).toBeGreaterThan(lossAt(0))
   })
 })

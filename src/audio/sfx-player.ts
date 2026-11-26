@@ -48,6 +48,7 @@ export function createSfxPlayer(config: SfxPlayerConfig): SfxPlayer {
       const merged = new Map<SoundId, SoundCue>()
       for (const event of events) {
         const cue = cueForEvent(event)
+        if (cue === null) continue
         const existing = merged.get(cue.id)
         if (existing === undefined || cue.pitch > existing.pitch) merged.set(cue.id, cue)
       }

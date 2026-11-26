@@ -3,9 +3,12 @@ import { Office, Player, Troll, type GameState, type StepInput, type StepResult 
 import { makeClod, makeInput, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { createWhipRule } from './whip'
+import { whipStats } from './whip-stats'
 
 const rule = createWhipRule(DEFAULT_GAME_TUNING)
 const { whip: tuning } = DEFAULT_GAME_TUNING
+const TROLL_HEALTH = DEFAULT_GAME_TUNING.enemies.troll.maxHealth
+const damageAt = (level: number): number => whipStats(DEFAULT_GAME_TUNING, level).enemyDamage
 const whipInput = makeInput({
   actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
 })
@@ -31,14 +34,14 @@ function swingOut(
 }
 
 // Default state: player at (100, 140) facing up; desk-1 seat (100, 100), desk-2 seat (200, 100).
-function makeTroll(id: Troll['id'], x: number, y: number, health = 3): Troll {
+function makeTroll(id: Troll['id'], x: number, y: number, health = TROLL_HEALTH): Troll {
   return new Troll({
     id,
     variant: 'eta-guy',
     position: { x, y },
     radius: 10,
     health,
-    maxHealth: 3,
+    maxHealth: TROLL_HEALTH,
     secondsUntilAttack: 0,
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
@@ -82,10 +85,9 @@ describe('sweep', () => {
     const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.tokens).toBe(8)
-    expect(result.events).toEqual([
-      { kind: 'whip-cracked', aimAngle: -Math.PI / 2 },
-      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 8 },
-    ])
+    expect(result.events).toHaveLength(2)
+    expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: -Math.PI / 2 })
+    expect(result.events[1]).toMatchObject({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 8 })
   })
 
   it('reaches a Clod exactly at the range and misses one just beyond', () => {
@@ -168,7 +170,7 @@ describe('sweep', () => {
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.clods[1]?.motivation).toBeCloseTo(0.8)
     expect(result.state.tokens).toBe(8 + 4)
-    expect(result.state.enemies.map((troll) => troll.health)).toEqual([2, 3])
+    expect(result.state.enemies.map((troll) => troll.health)).toEqual([TROLL_HEALTH - damageAt(0), TROLL_HEALTH])
     expect(result.events.map((event) => event.kind)).toEqual([
       'whip-cracked',
       'clod-whipped',
@@ -207,21 +209,21 @@ describe('sweep', () => {
     // Starting refill 0.2 plus one level's refill step (0.05).
     expect(swingOut(upgraded).state.clods[0]?.motivation).toBeCloseTo(0.45)
 
-    const troll = makeTroll('enemy-1', 100, 140 - 30, 5)
+    const troll = makeTroll('enemy-1', 100, 140 - 30)
     const stronger = makeState({ enemies: [troll], player: makePlayer({ whipLevel: 2 }) })
-    expect(swingOut(stronger).state.enemies[0]?.health).toBe(5 - (tuning.enemyDamage + 2))
+    expect(swingOut(stronger).state.enemies[0]?.health).toBe(TROLL_HEALTH - damageAt(2))
   })
 
-  it('takes enemyDamage off a troll that survives', () => {
+  it('takes the whip damage off a troll that survives', () => {
     const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
     const result = swingOut(state)
-    expect(result.state.enemies[0]?.health).toBe(3 - tuning.enemyDamage)
+    expect(result.state.enemies[0]?.health).toBe(TROLL_HEALTH - damageAt(0))
   })
 
   it('ignores a troll out of the arc', () => {
     const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 300, 250)] })
     const result = swingOut(state)
-    expect(result.state.enemies[0]?.health).toBe(3)
+    expect(result.state.enemies[0]?.health).toBe(TROLL_HEALTH)
   })
 
   it('refills a working Clod while a troll is out of reach', () => {
@@ -296,5 +298,21 @@ describe('swing timing', () => {
   it('does nothing without a whip action', () => {
     const state = makeState()
     expect(rule(state, makeInput())).toEqual({ state, events: [] })
+  })
+})
+
+describe('whip randomness', () => {
+  it('spreads the damage a troll takes, by the troll randomness', () => {
+    const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
+    const healthAt = (roll: number): number => {
+      const random = () => roll
+      const cracked = rule(state, makeInput({ actions: whipInput.actions, random }))
+      const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
+      return done.state.enemies[0]?.health ?? NaN
+    }
+    const spread = DEFAULT_GAME_TUNING.enemies.troll.randomness.damageTaken
+    const base = damageAt(0)
+    expect(healthAt(0)).toBe(TROLL_HEALTH - Math.round(base * (1 - spread)))
+    expect(healthAt(0.999999)).toBe(TROLL_HEALTH - Math.round(base * (1 + spread)))
   })
 })

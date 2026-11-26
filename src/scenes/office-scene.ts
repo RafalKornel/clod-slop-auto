@@ -1,7 +1,7 @@
 import type { GameState, System } from '../core'
-import { DEFAULT_GAME_TUNING, createGameSystem } from '../game'
+import { DEFAULT_GAME_TUNING, createGameSystem, whipStats } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
-import type { HitBoxes } from '../rendering'
+import type { FloaterBaselines, HitBoxes } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -14,6 +14,8 @@ export type SceneConfig = {
   readonly interactionRange: number
   /** Whip hit rectangles; for the hitbox debug view. */
   readonly hitBoxes: HitBoxes
+  /** Values that give a floating number its regular size. */
+  readonly floaterBaselines: FloaterBaselines
 }
 
 export type Scene = {
@@ -31,6 +33,15 @@ export function createOfficeScene(): Scene {
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
       enemy: { troll: DEFAULT_GAME_TUNING.enemies.troll.hitBox },
+    },
+    floaterBaselines: {
+      // A free Clod's refill per hit, the troll's drain per hit, tokens at half motivation,
+      // the whip's damage at level 0, and 1% of a stage.
+      motivationGain: DEFAULT_GAME_TUNING.tiers.free.refillPerHit,
+      motivationLoss: DEFAULT_GAME_TUNING.enemies.troll.hitMotivationLoss,
+      tokens: DEFAULT_GAME_TUNING.whip.maxTokens / 2,
+      damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
+      progress: 0.01,
     },
   }
   return {
