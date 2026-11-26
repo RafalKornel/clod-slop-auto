@@ -60,7 +60,7 @@ Each report, about one page:
 |---|---|---|---|---|---|
 | B1 | Fixed-timestep loop | `loop` | A4 | done | Sonnet agent |
 | B2 | Movement and collisions | `physics` | A4 | done | Sonnet agent |
-| B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | in progress | Sonnet agent |
+| B3 | Motivation, whip, tokens, Stage 1 progress | `game` | A4 | done | Sonnet agent |
 | B4 | Keyboard and mouse actions | `input` | A4 | done | Sonnet agent |
 | B5 | Placeholder shapes and sprites | `rendering`, `assets` | A4 | in progress | Sonnet agent |
 | B6 | Placeholder sound effects (no drum layers) | `audio` | A4 | done | Sonnet agent |
@@ -130,3 +130,12 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
   - Behaviour: sums the step's `move` actions and normalises above length 1. Moves the player circle inside `office.bounds`, blocked by `desks[].bounds`, sliding along walls and desks; sub-steps so there is no tunnelling; pushes out a player that starts inside a desk. Sets `facing` (dominant axis, diagonals pick left/right, kept when idle) and `motion` (`walking` while there is input, even when blocked). `walking` trolls move straight toward `target` at `trollSpeed`, ignore desks, stay in bounds, stop within `arrivalDistance`. Writes only `player.position/facing/motion` and `trolls[].position`; never changes `troll.activity`; emits no events.
   - C1: run `physics` before `game` so `game` sees fresh positions. `game` must detect troll arrival (distance to `target` ≤ `arrivalDistance`) and switch the troll to `spamming` (C2). The initial state needs `player.radius`, and the spawn must not overlap a desk. Troll targets must be at least one troll radius from walls, or the troll never arrives.
   - Open: no player-vs-troll collision, no whip-swing slowdown or knockback, trolls pass through desks.
+- **B3, 2026-11-26.** Rules for `game` in `src/game/`. Reviewed (tuning parameter made required, `null` instead of `undefined`, price growth without float noise). `npm run check` passes.
+  - Public API (`src/game/index.ts`): `createGameSystem(tuning)` returns a `System`; pass `DEFAULT_GAME_TUNING` (type `GameTuning`, all values in `src/game/tuning.ts`). Helpers `whipTarget(state, aim, range)` and `tokensForWhip(motivation, maxTokens)` are exported for `ui` and `rendering`.
+  - Rule order per step: shop, whip, motivation, progress.
+  - Whip: accepted only while `player.whip` is `ready`; swings for 0.35 s (also the cooldown) and emits `whip-cracked`. Target is `position + facing * 56`, or the aimed point clamped to range 56. Hits the one Clod whose desk seat is nearest the target, within 28 units. Below 0.7 motivation: restored to 1, slacking becomes working, pays `round(10 * (1 - m))` tokens, emits `clod-whipped`. 0.7–0.9: nothing. 0.9 or above: rate-limited for 3 s (`clod-rate-limited`), then back to working at 0.5. A rate-limited Clod ignores the whip.
+  - Motivation: working and distracted Clods drain 0.08/s. A working Clod at 0 becomes `slacking` and emits `clod-started-slacking` once.
+  - Progress: `completion += workingClods * 0.004 * dt` (one Clod ≈ 250 s), clamped to 1. `milestone-reached` fires for every threshold crossed, `stage-completed` once.
+  - Shop: `buy-clod` takes the first free desk and charges `shop.clodPrice`; the price then grows ×1.5 (rounded, at least +1). Rejections emit `purchase-rejected` with `no-free-desk` or `not-enough-tokens`. New Clods get `clod-${nextEntityNumber}`.
+  - C1: initial state needs `office.desks`, one Clod at a desk, tokens 0, a starting `shop.clodPrice` (20 works) and `nextEntityNumber` above existing ids. Desks must be within about 84 units of where the player can stand. Pass `stepSeconds` and `random` in `StepInput` (`random` is unused until C2). `testing.ts` has test-only state builders.
+  - Open: distracted Clods and the troll schedule are untouched (C2); a distracted Clod at 0 never slacks, and whipping it does not clear the distraction. Nothing happens after Stage 1 completes. Over-whip rate limiting is implemented although the design marks it as a suggestion. No combo or beat bonus. All numbers untuned (C3).
