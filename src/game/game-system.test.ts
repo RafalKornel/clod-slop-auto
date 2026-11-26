@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import type { GameState } from '../core'
+import { createGameSystem } from './game-system'
+import { makeClod, makeInput, makeState } from './testing'
+
+const system = createGameSystem()
+
+describe('game system', () => {
+  it('lets an idle Clod drain, slack and stall progress until whipped', () => {
+    let state: GameState = makeState({ clods: [makeClod({ motivation: 0.05 })] })
+    for (let i = 0; i < 60; i += 1) {
+      state = system(state, makeInput({ stepSeconds: 0.1 })).state
+    }
+    expect(state.clods[0]?.activity.kind).toBe('slacking')
+    const stalled = state.progress.completion
+    state = system(state, makeInput({ stepSeconds: 1 })).state
+    expect(state.progress.completion).toBe(stalled)
+
+    const whipped = system(
+      state,
+      makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] }),
+    )
+    expect(whipped.state.clods[0]?.activity.kind).toBe('working')
+    expect(whipped.state.tokens).toBe(10)
+  })
+
+  it('whips and buys in one step in a sensible order', () => {
+    const state = makeState({ tokens: 12, clods: [makeClod({ motivation: 0.1 })] })
+    const result = system(
+      state,
+      makeInput({
+        actions: [{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'buy-clod' }],
+      }),
+    )
+    // Purchase runs first with 12 tokens (price 20), so it is rejected.
+    expect(result.events).toContainEqual({
+      kind: 'purchase-rejected',
+      reason: 'not-enough-tokens',
+    })
+    expect(result.state.tokens).toBe(12 + 9)
+  })
+
+  it('does not mutate its input', () => {
+    const state = makeState()
+    const copy = structuredClone(state)
+    system(state, makeInput())
+    expect(state).toEqual(copy)
+  })
+})
