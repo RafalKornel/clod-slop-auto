@@ -88,7 +88,8 @@ The user played C1–C2 and liked it overall (effects, textures). Changes reques
 | D6 | In-world UI: prompts over interactables, expanded TV panel; remove Buy button | `ui` | D1 | in progress | Sonnet agent |
 | D7 | Interact key and sweep aim | `input` | D1 | in progress | Sonnet agent |
 | D8 | Sounds for new events | `audio` | D1 | in progress | Sonnet agent |
-| D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | in progress | Sonnet agent |
+| D9 | Wire phase D (scene config, world-to-screen for `ui`) | `engine`, `scenes` | D2–D8 | done | Sonnet agent |
+| D10 | Whip buffer: queue one whip pressed during a swing (`core` `Whip` field + `game`) | `core`, `game` | D9 | todo | |
 
 Run sequentially D1 → D9 (user decision).
 
@@ -388,3 +389,8 @@ Format: `ID, date, what was done, what the next agent needs to know, open issues
     - `purchase-rejected` → buzzer for not enough tokens, a double tick for other reasons.
   - **Burst rule:** in one `handleEvents` call each sound plays at most once, at the highest pitch. One sweep hitting several Clods plays one smack.
   - **Open:** levels and timbres are tuned in code only.
+- **D9, 2026-11-26.** Wiring and smoke test. Reviewed: the game system now uses `config` as its single source. `npm run check` passes (395 tests). Not checked in a browser.
+  - **Scene config:** `createOfficeScene().config = { tuning, levels, interactionRange }`. `engine` takes the interaction range from it, not from `DEFAULT_GAME_TUNING`. `Engine.worldToScreen` comes from the renderer's live camera.
+  - **Smoke test:** `src/scenes/office-playthrough.test.ts` is a seeded, scripted ~5-minute run that takes about 1.5 s. It covers: buying a Clod and a desk, a tier upgrade, a troll defeat, stage 1 completing and stage 2 starting, and the office upgrade to level 2. Invariants are checked every step. Stage completion and the tokens for the office upgrade are patched in, not earned.
+  - **No markers left:** no `// D…:` markers remain.
+  - **Whip buffer:** not done; it needs a `Whip` field in `core`. Moved to D10: queue the latest aim while swinging, fire it on the first ready step, and drop presses made more than ~0.2 s before the swing ends.
