@@ -118,6 +118,10 @@ D2–D4 all touch `game` and run one after another. D5–D8 can run in parallel 
 ### D2: Sweep whip and troll health (`game`)
 - **Sweep:** the whip sweeps an arc in front of the player, aimed at the facing direction or the mouse. It covers everything from the player's body out to max range.
 - **Hits:** it hits every Clod and troll in the arc. Clods follow the existing motivation rules, including rate limiting for over-whipped Clods. Trolls take damage.
+- **Partial refill:** a whip hit restores only part of a Clod's motivation, about +0.2 to start, never to full in one hit. The player has to smash a Clod several times, and it should feel clicky and satisfying.
+  - Tokens are paid per hit and scale with the motivation before the hit, so the first hits on a low Clod pay most.
+  - Rework the B3 bands (below 0.7 refills to 1, 0.7–0.9 does nothing, 0.9 and above rate-limits) so smashing is not punished. For example, rate-limit only on hits at or near full motivation.
+  - Tier effects from D3 can later scale the refill amount.
 - **Troll health:** trolls have health, about 3 hits to start. At 0 they are removed (`troll-defeated`) and their Clod is freed.
 - **Tuning:** all values go in `tuning.ts`. Replace the C2 "troll priority" rule.
 

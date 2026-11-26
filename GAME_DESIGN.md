@@ -183,6 +183,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 ## 13a. Decisions from the first playtest (2026-11-26)
 
 - **Whip is a sweep:** a melee range attack that sweeps an arc from the Maestro out to max range, with a swing effect. It hits everything in the arc: Clods, so a sloppy sweep can rate-limit motivated ones, and trolls.
+- **A whip refills only part of the bar:** a Clod needs several hits to get back to full, so whipping feels clicky and satisfying. Each hit pays tokens, more when motivation was lower. Over-whipping a Clod that is already full still rate-limits it.
 - **Enemies have health:** a health bar shows above each troll, and a troll takes several hits.
 - **Tooltips:** above Clods and enemies, but not the player, so it is clear what everything is.
 - **All interaction is in the room:** there are no shop buttons in the HUD. Walk near something and a prompt appears above it. Press E or click the prompt.
