@@ -26,7 +26,14 @@ export function GameView() {
   return (
     <div style={containerStyle}>
       <canvas ref={canvasRef} style={canvasStyle} />
-      {engine === null ? null : <Hud reader={engine.reader} dispatch={engine.dispatch} />}
+      {engine === null ? null : (
+        <Hud
+          reader={engine.reader}
+          dispatch={engine.dispatch}
+          worldToScreen={engine.worldToScreen}
+          interactionRange={engine.interactionRange}
+        />
+      )}
     </div>
   )
 }
