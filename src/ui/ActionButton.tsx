@@ -16,6 +16,7 @@ export function ActionButton({
   return (
     <button
       type="button"
+      tabIndex={-1}
       aria-disabled={!row.affordable}
       style={{
         ...hudStyles.actionButton,

@@ -11,6 +11,15 @@ function stopPointer(event: { stopPropagation: () => void }): void {
   event.stopPropagation()
 }
 
+/** Also keeps focus off the buttons, so Space (whip) and Enter never re-click one. */
+function stopMouseDown(event: {
+  stopPropagation: () => void
+  preventDefault: () => void
+}): void {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
 /**
  * A panel centred above a screen point (CSS px in its parent), measured and
  * kept inside the parent (position is written straight to the element after
@@ -51,7 +60,7 @@ export function PlacedPanel({
         ...style,
       }}
       onPointerDown={stopPointer}
-      onMouseDown={stopPointer}
+      onMouseDown={stopMouseDown}
       onClick={stopPointer}
     >
       {children}
