@@ -45,4 +45,15 @@ describe('shop rule', () => {
     const state = makeState({ tokens: 100 })
     expect(rule(state, makeInput())).toEqual({ state, events: [] })
   })
+
+  it('raises the price without float noise and by at least one token', () => {
+    const noisy = createShopRule({
+      ...DEFAULT_GAME_TUNING,
+      shop: { priceGrowth: 1.1 },
+    })
+    const result = noisy(makeState({ tokens: 20, shop: { clodPrice: 20 } }), buy)
+    expect(result.state.shop.clodPrice).toBe(22)
+    const flat = createShopRule({ ...DEFAULT_GAME_TUNING, shop: { priceGrowth: 1 } })
+    expect(flat(makeState({ tokens: 20, shop: { clodPrice: 20 } }), buy).state.shop.clodPrice).toBe(21)
+  })
 })
