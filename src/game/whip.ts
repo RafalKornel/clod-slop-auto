@@ -11,6 +11,7 @@ import type {
 } from '../core'
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
+import { nearestTrollInReach, removeTroll } from './trolls'
 import type { GameTuning } from './tuning'
 
 const FACING_VECTORS: Readonly<Record<Direction, Vec2>> = {
@@ -112,6 +113,12 @@ function crack(
       target,
       remainingSeconds: tuning.swingSeconds,
     },
+  }
+  const troll = nearestTrollInReach(state, target, tuning.hitRadius)
+  if (troll !== null) {
+    // A troll in reach takes the whip instead of any Clod.
+    const removed = removeTroll({ ...state, player }, troll.id)
+    return { state: removed.state, events: [...events, ...removed.events] }
   }
   const hit = nearestClodInReach(state, target, tuning.hitRadius)
   if (hit === null) return { state: { ...state, player }, events }

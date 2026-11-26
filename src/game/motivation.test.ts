@@ -21,6 +21,17 @@ describe('motivation rule', () => {
     expect(again.events).toEqual([])
   })
 
+  it('drains a distracted Clod faster and sends it slacking at zero', () => {
+    const distracted = { kind: 'distracted', trollId: 'troll-1' } as const
+    const state = makeState({ clods: [makeClod({ activity: distracted })] })
+    const drained = rule(state, makeInput({ stepSeconds: 1 }))
+    expect(drained.state.clods[0]?.motivation).toBeCloseTo(0.84)
+    const empty = makeState({ clods: [makeClod({ motivation: 0.01, activity: distracted })] })
+    const result = rule(empty, makeInput({ stepSeconds: 1 }))
+    expect(result.state.clods[0]?.activity).toEqual({ kind: 'slacking' })
+    expect(result.events).toEqual([{ kind: 'clod-started-slacking', clodId: 'clod-1' }])
+  })
+
   it('leaves slacking Clods alone', () => {
     const state = makeState({
       clods: [makeClod({ motivation: 0, activity: { kind: 'slacking' } })],

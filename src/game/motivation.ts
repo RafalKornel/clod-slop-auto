@@ -14,12 +14,12 @@ function advanceClod(
   switch (activity.kind) {
     case 'working':
     case 'distracted': {
-      const motivation = clamp(
-        clod.motivation - tuning.drainPerSecond * seconds,
-        0,
-        1,
-      )
-      if (activity.kind === 'working' && motivation <= 0) {
+      const rate =
+        activity.kind === 'distracted'
+          ? tuning.drainPerSecond * tuning.distractedDrainMultiplier
+          : tuning.drainPerSecond
+      const motivation = clamp(clod.motivation - rate * seconds, 0, 1)
+      if (motivation <= 0) {
         return {
           clod: { ...clod, motivation, activity: { kind: 'slacking' } },
           events: [{ kind: 'clod-started-slacking', clodId: clod.id }],
@@ -49,7 +49,7 @@ function advanceClod(
   }
 }
 
-/** Drains motivation, sends empty Clods slacking and ends rate-limit cooldowns. */
+/** Drains motivation (faster while distracted), sends empty Clods slacking and ends rate-limit cooldowns. */
 export function createMotivationRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const events: GameEvent[] = []

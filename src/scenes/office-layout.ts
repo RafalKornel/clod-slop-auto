@@ -9,7 +9,7 @@ const DESK_CENTERS_X = [120, 240, 360, 480] as const
 const PLAYER_RADIUS = 10
 const STARTING_CLOD_PRICE = 20
 const STARTING_MOTIVATION = 0.6
-const SECONDS_UNTIL_FIRST_TROLL = 30
+const SECONDS_UNTIL_FIRST_TROLL = 20
 
 function makeDesk(number: number, centerX: number): Desk {
   const id: DeskId = `desk-${number}`
