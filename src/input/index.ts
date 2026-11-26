@@ -1,2 +1,5 @@
-/** Maps keyboard and mouse to game actions. */
-export {}
+/** Keyboard and mouse mapped to game actions. Imports only `core`. */
+export { BUY_CLOD_KEYS, MOVE_BINDINGS, WHIP_FACING_KEYS, WHIP_MOUSE_BUTTON } from './bindings'
+export { bindInput } from './dom-binding'
+export { createInputState } from './input-state'
+export type { InputState } from './input-state'
