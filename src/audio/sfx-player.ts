@@ -1,6 +1,8 @@
 import { clamp } from '../core'
 import type { GameEvent } from '../core'
-import { soundForEvent } from './event-sounds'
+import { cueForEvent } from './event-sounds'
+import { pitchShift } from './pitch-shift'
+import type { SoundCue } from './sound-cue'
 import type { SoundId } from './sound-recipe'
 import { SOUND_RECIPES } from './sound-recipes'
 import type { SoundOutput } from './sound-output'
@@ -29,19 +31,27 @@ export function createSfxPlayer(config: SfxPlayerConfig): SfxPlayer {
   let muted = config.muted
   let volume = clamp(config.volume, 0, 1)
 
-  function play(id: SoundId): void {
-    const recipe = SOUND_RECIPES[id]
+  function play(cue: SoundCue): void {
+    const recipe = SOUND_RECIPES[cue.id]
     const time = config.now()
-    const last = lastPlayed.get(id)
+    const last = lastPlayed.get(cue.id)
     if (last !== undefined && time - last < recipe.cooldownSeconds) return
-    lastPlayed.set(id, time)
-    config.output.play(recipe, volume)
+    lastPlayed.set(cue.id, time)
+    config.output.play(pitchShift(recipe, cue.pitch), volume)
   }
 
   return {
     handleEvents(events) {
       if (muted || volume === 0) return
-      for (const event of events) play(soundForEvent(event))
+      // Burst rule: one play per sound per call (for example one whip hitting
+      // several Clods), at the highest pitch asked for. Map keeps first-seen order.
+      const merged = new Map<SoundId, SoundCue>()
+      for (const event of events) {
+        const cue = cueForEvent(event)
+        const existing = merged.get(cue.id)
+        if (existing === undefined || cue.pitch > existing.pitch) merged.set(cue.id, cue)
+      }
+      for (const cue of merged.values()) play(cue)
     },
     setMuted(value) {
       muted = value

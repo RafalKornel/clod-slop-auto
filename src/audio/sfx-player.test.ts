@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../core'
-import { soundForEvent } from './event-sounds'
+import { smackPitch, soundForEvent } from './event-sounds'
 import { createSfxPlayer } from './sfx-player'
 import type { SoundId, SoundRecipe } from './sound-recipe'
 import { SOUND_RECIPES } from './sound-recipes'
 import type { SoundOutput } from './sound-output'
 
 function setup(overrides: { volume?: number; muted?: boolean } = {}) {
-  const played: { id: SoundId; volume: number }[] = []
+  const played: { id: SoundId; volume: number; hz: number }[] = []
   let unlocks = 0
   let time = 0
   const output: SoundOutput = {
     play: (recipe: SoundRecipe, volume: number) => {
-      played.push({ id: recipe.id, volume })
+      played.push({ id: recipe.id, volume, hz: recipe.voices[0]?.startHz ?? 0 })
     },
     unlock: () => {
       unlocks += 1
@@ -50,7 +50,7 @@ describe('soundForEvent', () => {
       const id = soundForEvent(event)
       expect(SOUND_RECIPES[id].id).toBe(id)
     }
-    expect(soundForEvent(whip)).toBe('whip-crack')
+    expect(soundForEvent(whip)).toBe('whip-swish')
     expect(soundForEvent(milestone)).toBe('milestone')
   })
 })
@@ -75,14 +75,14 @@ describe('createSfxPlayer', () => {
   it('plays a sound per event, in order', () => {
     const { player, played } = setup()
     player.handleEvents([whip, denied])
-    expect(played.map((p) => p.id)).toEqual(['whip-crack', 'denied'])
+    expect(played.map((p) => p.id)).toEqual(['whip-swish', 'denied'])
   })
 
   it('throttles a sound inside its cooldown, then allows it again', () => {
     const { player, played, advance } = setup()
     player.handleEvents([whip, whip])
     expect(played).toHaveLength(1)
-    advance(SOUND_RECIPES['whip-crack'].cooldownSeconds)
+    advance(SOUND_RECIPES['whip-swish'].cooldownSeconds)
     player.handleEvents([whip])
     expect(played).toHaveLength(2)
   })
@@ -131,5 +131,44 @@ describe('createSfxPlayer', () => {
     const { player, unlocks } = setup()
     player.unlock()
     expect(unlocks()).toBe(1)
+  })
+
+  it('allows smacking at least three times a second', () => {
+    const { player, played, advance } = setup()
+    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4 }
+    for (let i = 0; i < 4; i += 1) {
+      player.handleEvents([hit])
+      advance(1 / 3)
+    }
+    expect(played).toHaveLength(4)
+  })
+
+  it('merges Clods hit by one sweep into one smack at the highest pitch', () => {
+    const { player, played } = setup()
+    const hit = (clodId: 'clod-1' | 'clod-2' | 'clod-3', tokensEarned: number): GameEvent => ({
+      kind: 'clod-whipped',
+      clodId,
+      tokensEarned,
+    })
+    player.handleEvents([whip, hit('clod-1', 2), hit('clod-2', 12), hit('clod-3', 6)])
+    expect(played.map((p) => p.id)).toEqual(['whip-swish', 'clod-smack'])
+    const base = SOUND_RECIPES['clod-smack'].voices[0]?.startHz ?? 0
+    expect(played[1]?.hz).toBeCloseTo(base * smackPitch(12))
+  })
+
+  it('pitches the smack up when the hit paid more', () => {
+    const { player, played, advance } = setup()
+    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 1 }])
+    advance(1)
+    player.handleEvents([{ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 18 }])
+    expect(played[1]?.hz).toBeGreaterThan(played[0]?.hz ?? Infinity)
+  })
+
+  it('applies the cooldown to merged smacks across calls', () => {
+    const { player, played } = setup()
+    const hit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 4 }
+    player.handleEvents([hit])
+    player.handleEvents([hit])
+    expect(played).toHaveLength(1)
   })
 })

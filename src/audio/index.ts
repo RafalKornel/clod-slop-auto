@@ -1,5 +1,6 @@
 /** Placeholder sound effects driven by game events. Web Audio sits behind `SoundOutput`. */
-export { soundForEvent } from './event-sounds'
+export { cueForEvent, smackPitch, soundForEvent } from './event-sounds'
+export type { SoundCue } from './sound-cue'
 export { createSfxPlayer } from './sfx-player'
 export type { SfxPlayer, SfxPlayerConfig } from './sfx-player'
 export type { SoundId, SoundRecipe, Voice, Waveform } from './sound-recipe'

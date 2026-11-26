@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import type { GameEvent } from '../core'
+import { cueForEvent, smackPitch, soundForEvent } from './event-sounds'
+import type { SoundId } from './sound-recipe'
+import { SOUND_RECIPES } from './sound-recipes'
+
+const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] = [
+  { event: { kind: 'whip-cracked', aimAngle: 0 }, sound: 'whip-swish' },
+  { event: { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5 }, sound: 'clod-smack' },
+  { event: { kind: 'clod-started-slacking', clodId: 'clod-1' }, sound: 'slack' },
+  { event: { kind: 'clod-rate-limited', clodId: 'clod-1' }, sound: 'rate-limit' },
+  { event: { kind: 'clod-purchased', clodId: 'clod-1' }, sound: 'clod-purchase' },
+  { event: { kind: 'desk-purchased', deskId: 'desk-1', spotId: 'spot-1' }, sound: 'desk-purchase' },
+  { event: { kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }, sound: 'clod-upgrade' },
+  { event: { kind: 'office-upgraded', level: 2 }, sound: 'office-upgrade' },
+  { event: { kind: 'purchase-rejected', reason: 'not-enough-tokens' }, sound: 'denied' },
+  { event: { kind: 'purchase-rejected', reason: 'out-of-range' }, sound: 'denied-blocked' },
+  { event: { kind: 'troll-arrived', trollId: 'troll-1' }, sound: 'troll-ping' },
+  { event: { kind: 'troll-hit', trollId: 'troll-1', damage: 1 }, sound: 'troll-hit' },
+  { event: { kind: 'troll-defeated', trollId: 'troll-1' }, sound: 'troll-defeat' },
+  { event: { kind: 'troll-removed', trollId: 'troll-1' }, sound: 'troll-removed' },
+  { event: { kind: 'milestone-reached', milestoneId: 'black-screen' }, sound: 'milestone' },
+  { event: { kind: 'stage-completed', stage: 'it-runs' }, sound: 'stage-complete' },
+  { event: { kind: 'stage-started', stage: 'it-runs' }, sound: 'stage-start' },
+]
+
+describe('soundForEvent', () => {
+  it.each(EVENTS)('maps $event.kind to $sound', ({ event, sound }) => {
+    expect(soundForEvent(event)).toBe(sound)
+    expect(SOUND_RECIPES[sound].id).toBe(sound)
+  })
+
+  it('has a distinct sound for each purchase, troll and stage event', () => {
+    const kinds = [
+      'clod-purchased',
+      'desk-purchased',
+      'clod-upgraded',
+      'office-upgraded',
+      'troll-hit',
+      'troll-defeated',
+      'stage-started',
+      'stage-completed',
+    ]
+    const ids = EVENTS.filter((e) => kinds.includes(e.event.kind)).map((e) => e.sound)
+    expect(ids).toHaveLength(kinds.length)
+    expect(new Set(ids).size).toBe(kinds.length)
+  })
+})
+
+describe('smackPitch', () => {
+  it('rises with tokens earned and is clamped', () => {
+    expect(smackPitch(0)).toBe(1)
+    expect(smackPitch(5)).toBeGreaterThan(smackPitch(1))
+    expect(smackPitch(10)).toBeGreaterThan(smackPitch(5))
+    expect(smackPitch(1000)).toBe(smackPitch(20))
+    expect(smackPitch(-4)).toBe(1)
+  })
+
+  it('is carried by the clod-whipped cue and not by other events', () => {
+    const low = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2 })
+    const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 15 })
+    expect(high.pitch).toBeGreaterThan(low.pitch)
+    expect(cueForEvent({ kind: 'whip-cracked', aimAngle: 0 }).pitch).toBe(1)
+  })
+})
+
+describe('recipe levels', () => {
+  it('keeps frequent sounds quicker to repeat and quieter than the fanfares', () => {
+    const peak = (id: SoundId) => Math.max(...SOUND_RECIPES[id].voices.map((v) => v.gain))
+    expect(peak('whip-swish')).toBeLessThan(peak('office-upgrade'))
+    expect(SOUND_RECIPES['clod-smack'].cooldownSeconds).toBeLessThanOrEqual(1 / 6)
+    expect(SOUND_RECIPES['whip-swish'].cooldownSeconds).toBeLessThanOrEqual(0.2)
+  })
+})
