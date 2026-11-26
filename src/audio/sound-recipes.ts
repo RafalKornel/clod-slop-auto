@@ -11,22 +11,28 @@ function voice(
   return { waveform, startHz, endHz, offsetSeconds, durationSeconds, gain }
 }
 
-/** Placeholder sounds, all original and synthesised from basic waveforms. */
+/**
+ * Placeholder sounds, all original and synthesised from basic waveforms.
+ * Frequent sounds (swish, smack, troll hit) are short and quiet; rare ones are fuller.
+ */
 export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
-  'whip-crack': {
-    id: 'whip-crack',
-    cooldownSeconds: 0.05,
+  'whip-swish': {
+    id: 'whip-swish',
+    cooldownSeconds: 0.12,
     voices: [
-      voice('noise', 6000, 3000, 0, 0.09, 0.5),
-      voice('sawtooth', 1200, 200, 0, 0.12, 0.25),
+      // Whoosh across the 0.35 s swing, then a faint crack.
+      voice('noise', 1200, 3500, 0, 0.16, 0.16),
+      voice('noise', 6000, 3000, 0.14, 0.05, 0.14),
     ],
   },
-  coin: {
-    id: 'coin',
-    cooldownSeconds: 0.04,
+  'clod-smack': {
+    id: 'clod-smack',
+    // About 12 per second at most, well above the swing rate.
+    cooldownSeconds: 0.08,
     voices: [
-      voice('square', 988, 988, 0, 0.06, 0.15),
-      voice('square', 1319, 1319, 0.06, 0.12, 0.15),
+      voice('noise', 3500, 1800, 0, 0.04, 0.2),
+      voice('square', 900, 350, 0, 0.05, 0.08),
+      voice('sine', 1800, 1800, 0.01, 0.03, 0.05),
     ],
   },
   slack: {
@@ -42,8 +48,8 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
       voice('square', 220, 220, 0.12, 0.08, 0.15),
     ],
   },
-  purchase: {
-    id: 'purchase',
+  'clod-purchase': {
+    id: 'clod-purchase',
     cooldownSeconds: 0.1,
     voices: [
       voice('triangle', 523, 523, 0, 0.08, 0.25),
@@ -51,10 +57,54 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
       voice('triangle', 784, 784, 0.16, 0.16, 0.25),
     ],
   },
+  'desk-purchase': {
+    id: 'desk-purchase',
+    cooldownSeconds: 0.1,
+    voices: [
+      // Clunk of furniture, then a cash-register ching.
+      voice('triangle', 160, 70, 0, 0.12, 0.35),
+      voice('noise', 900, 400, 0, 0.06, 0.25),
+      voice('square', 1568, 1568, 0.12, 0.07, 0.12),
+      voice('square', 2093, 2093, 0.18, 0.22, 0.12),
+    ],
+  },
+  'clod-upgrade': {
+    id: 'clod-upgrade',
+    cooldownSeconds: 0.2,
+    voices: [
+      voice('triangle', 392, 392, 0, 0.08, 0.25),
+      voice('triangle', 494, 494, 0.07, 0.08, 0.25),
+      voice('triangle', 587, 587, 0.14, 0.08, 0.25),
+      voice('triangle', 784, 784, 0.21, 0.08, 0.25),
+      voice('triangle', 988, 988, 0.28, 0.25, 0.28),
+    ],
+  },
+  'office-upgrade': {
+    id: 'office-upgrade',
+    cooldownSeconds: 0.5,
+    voices: [
+      voice('square', 262, 262, 0, 0.14, 0.16),
+      voice('square', 330, 330, 0.14, 0.14, 0.16),
+      voice('square', 392, 392, 0.28, 0.14, 0.16),
+      voice('square', 523, 523, 0.42, 0.14, 0.16),
+      // Final chord.
+      voice('triangle', 523, 523, 0.56, 0.6, 0.28),
+      voice('triangle', 659, 659, 0.56, 0.6, 0.22),
+      voice('triangle', 784, 784, 0.56, 0.6, 0.22),
+    ],
+  },
   denied: {
     id: 'denied',
     cooldownSeconds: 0.15,
     voices: [voice('sawtooth', 160, 110, 0, 0.18, 0.2)],
+  },
+  'denied-blocked': {
+    id: 'denied-blocked',
+    cooldownSeconds: 0.15,
+    voices: [
+      voice('square', 300, 300, 0, 0.04, 0.12),
+      voice('square', 300, 300, 0.08, 0.04, 0.12),
+    ],
   },
   'troll-ping': {
     id: 'troll-ping',
@@ -62,6 +112,24 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     voices: [
       voice('sine', 1400, 1400, 0, 0.1, 0.2),
       voice('sine', 1050, 1050, 0.1, 0.15, 0.2),
+    ],
+  },
+  'troll-hit': {
+    id: 'troll-hit',
+    cooldownSeconds: 0.1,
+    voices: [
+      // Dull thud plus a squeak.
+      voice('triangle', 220, 90, 0, 0.1, 0.25),
+      voice('sine', 700, 1500, 0.03, 0.08, 0.12),
+    ],
+  },
+  'troll-defeat': {
+    id: 'troll-defeat',
+    cooldownSeconds: 0.2,
+    voices: [
+      // Comic pop, then a poof.
+      voice('sine', 300, 1200, 0, 0.07, 0.3),
+      voice('noise', 2500, 600, 0.06, 0.2, 0.25),
     ],
   },
   'troll-removed': {
@@ -77,6 +145,15 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
       voice('square', 659, 659, 0.12, 0.12, 0.18),
       voice('square', 784, 784, 0.24, 0.12, 0.18),
       voice('square', 1047, 1047, 0.36, 0.3, 0.18),
+    ],
+  },
+  'stage-start': {
+    id: 'stage-start',
+    cooldownSeconds: 1,
+    voices: [
+      voice('square', 523, 523, 0, 0.1, 0.14),
+      voice('square', 659, 659, 0.1, 0.1, 0.14),
+      voice('triangle', 784, 784, 0.2, 0.3, 0.22),
     ],
   },
   'stage-complete': {
