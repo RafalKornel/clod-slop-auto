@@ -20,6 +20,8 @@ export const hudStyles = {
     fontSize: 13,
     whiteSpace: 'nowrap',
   },
+  /** Fixed screen corner for the interaction panel. */
+  corner: { right: 12, top: 12 },
   tvPanel: { minWidth: 220 },
   heading: { fontSize: 12, marginBottom: 4, opacity: 0.8 },
   tokens: { fontSize: 16, marginBottom: 6 },

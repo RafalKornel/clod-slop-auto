@@ -17,7 +17,6 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(makeState('clod', {}), RANGE)
     expect(prompt).toEqual({
       kind: 'action',
-      anchor: { x: 10, y: 0 },
       row: {
         label: 'Upgrade to Plus (20)',
         action: { kind: 'upgrade-clod', clodId: 'clod-0' },
@@ -39,7 +38,6 @@ describe('derivePrompt', () => {
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',
-      anchor: { x: 10, y: 0 },
       text: 'Max tier',
     })
   })
@@ -66,7 +64,6 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(makeState('maestro-desk', {}), RANGE)
     expect(prompt).toEqual({
       kind: 'maestro',
-      anchor: { x: 310, y: 0 },
       tokensLabel: 'Tokens: 50',
       office: { kind: 'info', text: 'Finish It boots to unlock' },
     })
@@ -107,7 +104,6 @@ describe('derivePrompt', () => {
   it('shows the TV panel with no action', () => {
     expect(derivePrompt(makeState('tv', {}), RANGE)).toEqual({
       kind: 'tv',
-      anchor: { x: 410, y: 0 },
     })
   })
 })

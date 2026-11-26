@@ -3,14 +3,12 @@ import {
   nearestInteractable,
   nextTier,
   offerFor,
-  promptAnchor,
 } from '../core'
 import type {
   GameAction,
   GameState,
   Interactable,
   SubscriptionTier,
-  Vec2,
 } from '../core'
 
 export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
@@ -32,16 +30,16 @@ export type OfficeRow =
   | { readonly kind: 'action'; readonly row: ActionRow }
   | { readonly kind: 'info'; readonly text: string }
 
+/** What the interaction panel shows. It is drawn in a fixed screen corner, so no anchor. */
 export type PromptView =
-  | { readonly kind: 'action'; readonly anchor: Vec2; readonly row: ActionRow }
-  | { readonly kind: 'info'; readonly anchor: Vec2; readonly text: string }
+  | { readonly kind: 'action'; readonly row: ActionRow }
+  | { readonly kind: 'info'; readonly text: string }
   | {
       readonly kind: 'maestro'
-      readonly anchor: Vec2
       readonly tokensLabel: string
       readonly office: OfficeRow
     }
-  | { readonly kind: 'tv'; readonly anchor: Vec2 }
+  | { readonly kind: 'tv' }
 
 function priceRow(
   state: GameState,
@@ -61,18 +59,16 @@ type ClodInteractable = Extract<Interactable, { readonly kind: 'clod' }>
 function clodPrompt(
   state: GameState,
   interactable: ClodInteractable,
-  anchor: Vec2,
 ): PromptView | null {
   const clod = state.clods.find((c) => c.id === interactable.clodId)
   if (clod === undefined) return null
-  if (clod.tier === 'ultra') return { kind: 'info', anchor, text: 'Max tier' }
+  if (clod.tier === 'ultra') return { kind: 'info', text: 'Max tier' }
   const next = nextTier(clod.tier)
-  if (next.kind === 'maxed') return { kind: 'info', anchor, text: 'Max tier' }
+  if (next.kind === 'maxed') return { kind: 'info', text: 'Max tier' }
   const offer = offerFor(interactable)
   if (offer.kind !== 'action') return null
   return {
     kind: 'action',
-    anchor,
     row: priceRow(
       state,
       `Upgrade to ${TIER_LABELS[next.tier]}`,
@@ -108,13 +104,12 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
 function actionPrompt(
   state: GameState,
   interactable: Interactable,
-  anchor: Vec2,
   text: string,
   price: number,
 ): PromptView | null {
   const offer = offerFor(interactable)
   if (offer.kind !== 'action') return null
-  return { kind: 'action', anchor, row: priceRow(state, text, price, offer.action) }
+  return { kind: 'action', row: priceRow(state, text, price, offer.action) }
 }
 
 /** What to show in the world for the nearest interactable, or null when nothing is in range. */
@@ -124,25 +119,23 @@ export function derivePrompt(
 ): PromptView | null {
   const interactable = nearestInteractable(state, interactionRange)
   if (interactable === null) return null
-  const anchor = promptAnchor(interactable)
   switch (interactable.kind) {
     case 'clod':
-      return clodPrompt(state, interactable, anchor)
+      return clodPrompt(state, interactable)
     case 'empty-desk':
-      return actionPrompt(state, interactable, anchor, 'Buy Clod', state.shop.clodPrice)
+      return actionPrompt(state, interactable, 'Buy Clod', state.shop.clodPrice)
     case 'desk-spot':
-      return actionPrompt(state, interactable, anchor, 'Buy desk', state.shop.deskPrice)
+      return actionPrompt(state, interactable, 'Buy desk', state.shop.deskPrice)
     case 'maestro-desk': {
       const offer = offerFor(interactable)
       if (offer.kind !== 'action') return null
       return {
         kind: 'maestro',
-        anchor,
         tokensLabel: `Tokens: ${state.tokens}`,
         office: officeRow(state, offer.action),
       }
     }
     case 'tv':
-      return { kind: 'tv', anchor }
+      return { kind: 'tv' }
   }
 }

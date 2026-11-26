@@ -1,4 +1,4 @@
-/** React HUD: in-world prompts and panels. */
+/** React HUD: interaction panel in a fixed screen corner, and the TV panel. */
 export { Hud } from './Hud'
 export type { HudProps } from './Hud'
 export { derivePrompt } from './prompt-model'

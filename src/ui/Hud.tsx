@@ -1,6 +1,6 @@
-import type { ActionSink, StateReader, Vec2, WorldToScreen } from '../core'
+import type { ActionSink, StateReader } from '../core'
 import { ActionButton } from './ActionButton'
-import { PlacedPanel } from './PlacedPanel'
+import { CornerPanel } from './CornerPanel'
 import { TvPanel } from './TvPanel'
 import { hudStyles } from './hud-styles'
 import { derivePrompt } from './prompt-model'
@@ -12,8 +12,6 @@ import type { GameState } from '../core'
 export type HudProps = {
   readonly reader: StateReader
   readonly dispatch: ActionSink
-  /** World to CSS px over the canvas, through the live camera. */
-  readonly worldToScreen: WorldToScreen
   /** How close the player must be to use something. Same value `game` uses. */
   readonly interactionRange: number
 }
@@ -50,35 +48,20 @@ function PromptContent({
   }
 }
 
-function anchorScreen(
-  prompt: PromptView,
-  worldToScreen: WorldToScreen,
-): Vec2 {
-  return worldToScreen(prompt.anchor)
-}
-
 /**
- * Overlay HUD with no fixed controls: prompts and panels appear over the
- * nearest interactable. Mount inside a `position: relative` container over
- * the canvas.
+ * Overlay HUD. The panel for the nearest interactable sits in a fixed screen
+ * corner, not over the object. Mount inside a `position: relative` container
+ * over the canvas.
  */
-export function Hud({
-  reader,
-  dispatch,
-  worldToScreen,
-  interactionRange,
-}: HudProps) {
+export function Hud({ reader, dispatch, interactionRange }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   return (
     <div style={hudStyles.root}>
       {prompt === null ? null : (
-        <PlacedPanel
-          anchor={anchorScreen(prompt, worldToScreen)}
-          style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}
-        >
+        <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
           <PromptContent prompt={prompt} state={state} dispatch={dispatch} />
-        </PlacedPanel>
+        </CornerPanel>
       )}
     </div>
   )

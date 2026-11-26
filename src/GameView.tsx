@@ -30,7 +30,6 @@ export function GameView() {
         <Hud
           reader={engine.reader}
           dispatch={engine.dispatch}
-          worldToScreen={engine.worldToScreen}
           interactionRange={engine.interactionRange}
         />
       )}
