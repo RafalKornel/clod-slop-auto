@@ -1,109 +1,61 @@
 # TODO
 
-Current status of all tasks. Shared by all agents. Ticket details are in `tasks/`, one file per phase. Design: `GAME_DESIGN.md`, `ART_AUDIO.md`. Code rules: `ARCHITECTURE.md`.
+Every open ticket, in one table. Shared by all agents. Each ticket has its own file in `tasks/`. Design: `GAME_DESIGN.md`, `ART_AUDIO.md`. Code rules: `ARCHITECTURE.md`.
 
-Lower phases are better defined and come first. Do not spawn agents for a task until the user asks.
+Status and dependencies live only in this table. Do not spawn agents for a ticket until the user asks.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| `ready` | Fully specified. Can start once it has no dependencies left. |
+| `needs info` | The idea is clear, but specific answers or values are missing. |
+| `needs brainstorm` | The direction or design is still open. |
+| `in progress` | Someone is working on it. |
+| `blocked` | Cannot continue for an outside reason, given in the ticket. |
+
+## Tickets
+
+| ID | Ticket | Status | Depends on | Missing | Module | Owner |
+|---|---|---|---|---|---|---|
+| [10](tasks/10-flat-prices-per-level-for-desks-clods-and-tier-upgrades.md) | Flat prices per level for desks, Clods and tier upgrades | needs info | — | Meaning of "level", upgrade prices, start prices | `game`, `ui` |  |
+| [11](tasks/11-critical-hits-for-every-action.md) | Critical hits for every action | needs info | — | Base numbers, `mod` inputs, roll rules | `core`, `game`, `rendering`, `audio` |  |
+| [12](tasks/12-floating-number-size-follows-progression.md) | Floating number size follows progression | needs info | — | Baseline rule, size cap | `rendering`, `scenes`, `game` |  |
+| [13](tasks/13-tutorial.md) | Tutorial | needs info | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
+| [14](tasks/14-whip-charge-attack.md) | Whip charge attack | needs info | 17 | Trigger, numbers, cost, look and sound | `core`, `game`, `rendering`, `audio` |  |
+| [15](tasks/15-troll-levels.md) | Troll levels | needs info | — | Level count, stats, spawn rules | `core`, `game`, `physics`, `rendering` |  |
+| [16](tasks/16-movement-speed.md) | Movement speed | needs info | 18 | Choose: speed, progression, upgrade or power-ups | `game`, `core` |  |
+| [17](tasks/17-whip-look-feel-and-progression.md) | Whip look, feel and progression | needs brainstorm | — | The look; how stats combine with upgrades | `rendering`, `audio`; stats TBD |  |
+| [18](tasks/18-brainstorm-direction-and-escape-replacement.md) | Brainstorm: direction and escape replacement | needs brainstorm | 13, 17 | How the game plays; what replaces the escape | design |  |
+| [19](tasks/19-stop-the-escape-cascade.md) | Stop the escape cascade | needs brainstorm | 18 | Replacement for the escape | `game`, `core` |  |
+| [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
+| [21](tasks/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | needs brainstorm | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
+| [22](tasks/22-stars-heat.md) | Stars (heat) | needs brainstorm | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |
+| [23](tasks/23-channel-and-dmca-claims.md) | Channel and DMCA claims | needs brainstorm | 22 | Design, together with #21 | `game`, `ui` |  |
+| [24](tasks/24-adaptive-drumming-audio.md) | Adaptive drumming audio | needs brainstorm | — | Layer design, beat combo | `audio` |  |
+| [25](tasks/25-police-raids.md) | Police raids | needs brainstorm | — | Whole design | TBD |  |
+| [26](tasks/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | needs brainstorm | 21, 23 | Scope left after #21 and #23 | TBD |  |
+| [27](tasks/27-vow-guy-easter-egg-and-fps-pop-ups.md) | Vow Guy Easter egg and `+1 FPS` pop-ups | needs brainstorm | — | Beats and ending | TBD |  |
+| [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
+| [29](tasks/29-playtest-and-tune.md) | Playtest and tune: is whipping and juggling fun? | blocked | — | A human playtest | tuning files |  |
 
 ## Handoff protocol
 
-1. Take only a task whose status is `todo` and whose dependencies are all `done`.
-2. Before starting, set status to `in progress` here and fill in the owner.
-3. Edit only the files or module listed for the task. Changes to shared contracts (`core`) need their own task.
+1. Take only a ticket that is `ready` and has no dependencies left.
+2. Before starting, set it to `in progress` and fill in the owner.
+3. Edit only the files or module listed for the ticket. Changes to shared contracts (`core`) need their own ticket.
 4. Definition of done for code: type check, lint, tests and build all pass.
-5. When finished, set `done` here, move the row and the ticket to Done (`tasks/done.md`), and add a handoff note at the bottom of that file.
+5. When finished, delete the ticket file and its row, remove its ID from other tickets' dependencies, and report the handoff note to the user.
 6. If stuck, set `blocked`, say why in the ticket, and stop.
-7. **Never install dependencies.** Only the user installs packages. Propose them under "Dependency requests" below and continue without them, or mark the task `blocked`.
+7. **Never install dependencies.** Only the user installs packages. Propose them under "Dependency requests" below and continue without them, or mark the ticket `blocked`.
 8. Parallel agents must not edit the same file. **One coordinator updates this file and `tasks/`**; workers report their status and handoff note to it.
 
-Statuses: `todo` (ready), `needs design`, `needs brainstorm`, `in progress`, `blocked`, `done`.
+## Adding a ticket
 
-## Phase 1: HUD and playtest fixes (playtest left)
-
-Details: [`tasks/phase-1.md`](tasks/phase-1.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| C3 | Playtest and tune: is whipping and juggling fun? | tuning files | none | blocked: needs a human playtest | |
-
-## Phase 2: tokens and tiers (small decisions needed)
-
-Details: [`tasks/phase-2.md`](tasks/phase-2.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| J6 | Flat prices per level for desks, Clods and tier upgrades | `game` (tuning, buy and upgrade rules), `ui` | none | needs design | |
-
-## Phase 3: game feel and onboarding (needs design)
-
-Details: [`tasks/phase-3.md`](tasks/phase-3.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| H1 | Critical hits for every action | `core`, `game`, `rendering`, `audio` | A3 | needs design | |
-| I1 | Floating number size follows progression | `rendering`, `scenes`, `game` | G1 | needs design | |
-| A8 | Whip look and feel | `rendering`, `audio` | A2 | needs design | |
-| A5 | Tutorial | `ui`, `game`? | A1 | needs design | |
-
-## Phase 4: chaos, enemies and movement (brainstorm and design)
-
-Details: [`tasks/phase-4.md`](tasks/phase-4.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| F1 | Brainstorm: direction and escape replacement | design | A5, A8 | needs brainstorm | |
-| K1 | Troll levels | `core`, `game`, `physics`, `rendering` | none | needs design | |
-| F3 | Stop the escape cascade | `game`, `core` | F1 | needs brainstorm | |
-| F4 | Movement speed | `game`, `core` | F1 | needs design | |
-| F5 | Power-ups | `core`, `game`, `rendering` | F1 | needs design | |
-
-## Phase 5: errands and heat (needs brainstorm)
-
-Details: [`tasks/phase-5.md`](tasks/phase-5.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| K2 | Errands (fix git servers, fight DMCAs, more) | design, then `core`, `game`, `rendering`, `ui` | F1 | needs brainstorm | |
-| F7 | Stars (heat) | `core`, `game`, `ui` | F1, A3 | needs brainstorm | |
-| F8 | Channel and DMCA claims | `game`, `ui` | F7 | needs brainstorm | |
-
-## Phase 6: whip charge attack (needs design, after A8)
-
-Details: [`tasks/phase-6.md`](tasks/phase-6.md)
-
-| ID | Task | Module | Depends on | Status | Owner |
-|---|---|---|---|---|---|
-| A10 | Whip charge attack: multi-spin, larger radius, more damage | `core`, `game`, `rendering`, `audio` | A8 | needs design | |
-
-## Done
-
-Details and handoff notes: [`tasks/done.md`](tasks/done.md). Earlier phases are in git history.
-
-| ID | Task | Owner |
-|---|---|---|
-| J4 | Killing a troll yields tokens | haiku agent (J4) |
-| J5 | Steady token income per Clod tier | haiku agent (J5) |
-| G1 | Tier visuals, unlocked by stage progress | haiku agent (G1) |
-| I2 | Higher tiers hold more motivation, drain slower | haiku agent (I2) |
-| J1 | Yellow tokens in a UI element | haiku agent (J1) |
-| F6 | Progress in the HUD, top left | haiku agent (F6) |
-| J2 | More compact desk layout | haiku agent (J2) |
-| J3 | Rate limit duration by Clod tier | haiku agent (J3) |
-| A9 | Troll attack animation | haiku agent (A9) |
-| A1 | Interaction panel in a fixed corner | agent (A1) |
-| A2 | Spammable whip | agent (A2) |
-| A3 | Wider whip arc and whip upgrades | agent (A3) |
-| A6 | Fleeing Clods | agent (A6) |
-| A7 | Trolls repel the player | agent (A7) |
-| F2 | Floating pop-ups and TV progress bar | |
-| R1 | Core state as classes | agent (R1) |
-| R2 | Generic enemies | coordinator |
-
-## Backlog
-
-Ideas without tickets: [`tasks/backlog.md`](tasks/backlog.md).
+Add a row to the table and a file `tasks/<ID>-<short-name>.md`. IDs are numbers: take the next one, starting from 30, and never reuse one, even after its ticket is removed. In prose, write a ticket as `#10`.
 
 ## Dependency requests
 
-Agents propose; the user decides and installs. Format: `package@version, task ID, why, alternatives considered (including no package).`
+Agents propose; the user decides and installs. Format: `package@version, ticket ID, why, alternatives considered (including no package).`
 
 _None yet._

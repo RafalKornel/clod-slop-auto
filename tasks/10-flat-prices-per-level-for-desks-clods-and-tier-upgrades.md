@@ -1,8 +1,9 @@
-# Phase 2: tokens and tiers
+# 10: Flat prices per level for desks, Clods and tier upgrades
 
-The idea is clear; a few values or rules need a decision first. Ticket details only. Status, owner and dependencies are in [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../TODO.md).
 
-### J6: Flat prices per level for desks, Clods and tier upgrades
+## Ticket
+
 - Today every purchase grows exponentially: `shop.priceGrowth` (1.5) per Clod bought, `shop.deskPriceGrowth` (1.6) per desk bought, `shop.tierUpgradePriceGrowth` (1.4) per tier upgrade out of a tier. Replace this with flat prices per level.
 - Desks: every desk costs the same within one level, no matter how many are already bought. The price rises only when the level rises.
 - Clods: every new Clod costs the same within one desk level. The price rises with the desk level.

@@ -74,12 +74,12 @@ Built:
 
 Planned or open:
 
-- **Critical hits** (TODO H1, needs design): see section 13d.
-- **Whip look and feel** (TODO A8, needs design): it is "not really whipping" yet.
-- 💡 **Whip progression** (TODO A8): the start whip has small reach, a small cone, a slow swing and a 0.5 s cooldown. Each upgrade level improves reach, cone and swing speed and cuts the cooldown. At the last level the cooldown is minimal and the player can spam. Inspired by God of War (PSP version).
-- 💡 **Whip charge attack** (TODO A10, later phase): unlocked by later whip levels; spins the whip several times with a larger radius for more damage.
+- **Critical hits** (TODO #11, needs info): see section 13d.
+- **Whip look and feel** (TODO #17, needs brainstorm): it is "not really whipping" yet.
+- 💡 **Whip progression** (TODO #17): the start whip has small reach, a small cone, a slow swing and a 0.5 s cooldown. Each upgrade level improves reach, cone and swing speed and cuts the cooldown. At the last level the cooldown is minimal and the player can spam. Inspired by God of War (PSP version).
+- 💡 **Whip charge attack** (TODO #14, later): unlocked by later whip levels; spins the whip several times with a larger radius for more damage.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
-- Open: the token curve and all other numbers (tune by playtest, TODO C3). The main question is still whether whipping and juggling is fun.
+- Open: the token curve and all other numbers (tune by playtest, TODO #29). The main question is still whether whipping and juggling is fun.
 
 ## 4. Characters
 
@@ -132,14 +132,14 @@ Built:
 - Whipping a troll to zero health pays 25 tokens, shown as a `+25 T` pop-up at the troll. The amount is flat: it does not scale with stage or whip level. It is set per enemy kind in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
-- Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO K1).
+- Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO #15).
 - Each troll hit is visible: the troll lunges, and the Clod shakes and flashes.
-- The escape cascade is to be removed: troll hits should no longer pull Clods away (section 13c, TODO F3).
+- The escape cascade is to be removed: troll hits should no longer pull Clods away (section 13c, TODO #19).
 - 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
 ### 6.3 Takedown notice
-Planned (section 13c, TODO F7 and F8).
+Planned (section 13c, TODO #22 and #23).
 
 The publisher takes down the code servers and repositories. Work stops until they are restored.
 - The player walks to the server machine and presses a button (or whips it) to clone and respawn the repo.
@@ -147,7 +147,7 @@ The publisher takes down the code servers and repositories. Work stops until the
 - 💡 Buyable mirrors make takedowns less painful.
 
 ### 6.4 Announcement channel
-Planned (section 13c, TODO F8).
+Planned (section 13c, TODO #23).
 
 The player keeps a channel open and clean so progress can be communicated.
 - The community spams it; the publisher tries to shut it down.
@@ -194,7 +194,7 @@ Built:
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV, and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers.
 
 Planned:
-- Tutorial (TODO A5)
+- Tutorial (TODO #13)
 - Announcement channel panel
 - Alerts for raid, takedown and spam
 - 💡 Minimap or off-screen arrows once the office grows
@@ -211,7 +211,7 @@ Built, and since extended to all five stages:
 - One shop upgrade: buy another Clod
 - One event: troll
 
-Not yet answered: is it fun (TODO C3). Not built: takedown, announcement channel, raids.
+Not yet answered: is it fun (TODO #29). Not built: takedown, announcement channel, raids.
 
 ## 11. Tech 💡
 
@@ -252,7 +252,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 - **Whip feel:**
   - The whip can be spammed, and the sweep hits progressively (section 3).
   - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
-  - *Not built (A8):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
+  - *Not built (#17):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
@@ -261,23 +261,23 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
-- *Not built (A5):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades. Open: a step-by-step first run, contextual hints, or both.
+- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades. Open: a step-by-step first run, contextual hints, or both.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 
-Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO F1) before the unbuilt items are built.
+Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO #18) before the unbuilt items are built.
 
 - **Escape cascade (problem):**
   - A troll's hits drain a Clod until it flees, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
-  - Troll hits should no longer pull Clods away (F3).
+  - Troll hits should no longer pull Clods away (#19).
   - Open: a replacement for the escape at zero motivation (not yet chosen).
 - **Visible feedback for tokens and progress (partly built):**
   - Built: floating pop-ups for tokens, per-Clod progress and per-Clod steady income, such as `+3 T`, `+0.2%` and `+1 T` (section 9).
   - Not built: `+1 FPS` for the FPS vow.
   - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
   - Built: the progress bar on the TV moves continuously as the coding progresses.
-- **Movement speed (F4):** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
-- **Power-ups (F5):**
+- **Movement speed (#16):** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
+- **Power-ups (#20):**
   - A fully fed Clod (motivation at maximum) drops a power-up, or killing an enemy drops one.
   - Open: which power-ups exist and how long they last.
 - **GTA-style HUD (F6, built):**
@@ -285,12 +285,12 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
   - Progress sits in the top-left corner, like health.
   - Both are shown on screen, and the TV panel stays for the detail.
   - The token counter is built (section 13e). The interaction panel sits under it in the top-right corner.
-- **Stars: heat from the forces and the community (F7, idea):**
+- **Stars: heat from the forces and the community (#22, idea):**
   - Stars (in the sense of heat, the "HEAD" the user wrote about) rise as the player reaches later levels.
   - Higher stars raise the troll rate and the DMCA (takedown) rate, and may bring more channel attention.
   - Open: the star thresholds, what each star adds, and whether stars can drop again.
   - Connects to sections 6.2 (trolls), 6.3 (takedown notice) and 6.4 (announcement channel).
-- **Channel and DMCA (takedown) claims (F8):** briefed to the player at the start. Not built.
+- **Channel and DMCA (takedown) claims (#23):** briefed to the player at the start. Not built.
 
 ## 13d. Tiers, critical hits and numbers (2026-11-27)
 
@@ -299,11 +299,11 @@ Tasks are listed in `TODO.md`. G1 and I2 are built; the rest is recorded only an
 - **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra.
 - **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra. Stage 5 and a finished game keep all four. Upgrades stop at the highest unlocked tier. A locked next tier shows as "Max unlocks at It renders", not as maxed, and the top tier is labelled "Top tier".
 - **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150 and Ultra 200. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max and 0.4 on Ultra, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30 and 40 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
-- **Critical hits (H1):** basically every action can be critical: Clod whip, tokens, motivation, enemy hit and progress tick. A critical shows a distinct floating number and may want its own sound.
+- **Critical hits (#11):** basically every action can be critical: Clod whip, tokens, motivation, enemy hit and progress tick. A critical shows a distinct floating number and may want its own sound.
   - Chance and value are configurable per event type.
   - Each is `base * mod`: `base` comes from config, `mod` from game state. For example, a better whip yields more criticals and higher values.
   - Open: the base numbers, what feeds `mod` for each event type, how often one action rolls, and what counts as one progress tick.
-- **Number size follows progression (I1):** values keep growing without the numbers growing on screen. Open: a baseline per stage, per tier or rolling, and whether the size cap changes.
+- **Number size follows progression (#12):** values keep growing without the numbers growing on screen. Open: a baseline per stage, per tier or rolling, and whether the size cap changes.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
@@ -312,16 +312,16 @@ Tasks are listed in `TODO.md`. Built.
 - **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count.
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
 - **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Pro is 0.7 s and Max 0.4 s.
-- **Troll kills pay (J4):** whipping a troll to zero health pays 25 tokens, a flat amount that does not scale with stage or whip level. It is configurable per enemy kind. Shown as a `+25 T` pop-up at the troll. Critical hits (H1) do not apply yet.
+- **Troll kills pay (J4):** whipping a troll to zero health pays 25 tokens, a flat amount that does not scale with stage or whip level. It is configurable per enemy kind. Shown as a `+25 T` pop-up at the troll. Critical hits (#11) do not apply yet.
 
 ## 13f. Token flow, enemy levels and errands (2026-11-27)
 
 Recorded only, except the steady token flow (J5), which is built. Tasks are listed in `TODO.md`.
 
-- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier (Free 1, Pro 2, Max 4, Ultra 8 per second, whole numbers), configurable in `tuning.tiers`. Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits (H1) do not apply yet.
-- **Enemies scale with the game level (K1):** the higher the level, the more enemies spawn and the stronger they are. For now these are trolls of different levels, told apart by stats and visually by size.
+- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier (Free 1, Pro 2, Max 4, Ultra 8 per second, whole numbers), configurable in `tuning.tiers`. Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits (#11) do not apply yet.
+- **Enemies scale with the game level (#15):** the higher the level, the more enemies spawn and the stronger they are. For now these are trolls of different levels, told apart by stats and visually by size.
 - **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
-- **Direction: two halves (K2):**
+- **Direction: two halves (#21):**
   - *Vampire Survivors:* enemies, hitting, floating numbers.
   - *Overcooked:* the player also runs errands, such as fixing git servers and fighting DMCAs. Others are to be defined.
 
