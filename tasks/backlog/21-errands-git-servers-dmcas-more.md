@@ -1,6 +1,6 @@
 # 21: Errands (git servers, DMCAs, more)
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Ticket
 

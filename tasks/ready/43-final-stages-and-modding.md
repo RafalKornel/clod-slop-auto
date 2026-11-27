@@ -1,6 +1,6 @@
 # 43: Final stages: rename Master Race, add a modding stage
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Idea (user's words, condensed)
 

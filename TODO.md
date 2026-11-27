@@ -1,6 +1,6 @@
 # TODO
 
-Every open ticket, in one table. Shared by all agents. Each ticket has its own file in `tasks/`. Design: `GAME_DESIGN.md`, `ART_AUDIO.md`. Code rules: `ARCHITECTURE.md`.
+Every open ticket, in one table. Shared by all agents. Each ticket has its own file in `tasks/ready/` or `tasks/backlog/`. Design: `GAME_DESIGN.md`, `ART_AUDIO.md`. Code rules: `ARCHITECTURE.md`.
 
 Status and dependencies live only in this table. Do not spawn agents for a ticket until the user asks.
 
@@ -8,32 +8,36 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | Status | Meaning |
 |---|---|
-| `ready` | Fully specified. Can start once it has no dependencies left. |
-| `needs info` | The idea is clear, but specific answers or values are missing. |
-| `needs brainstorm` | The direction or design is still open. |
+| `ready` | Ready to develop. Can start once it has no dependencies left. |
+| `backlog` | Not ready. The `Missing` column says what is still needed. |
 | `in progress` | Someone is working on it. |
 | `blocked` | Cannot continue for an outside reason, given in the ticket. |
 
-## Tickets
+## Ready to develop
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [13](tasks/13-tutorial.md) | Tutorial | needs info | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
-| [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13 | How the game plays | design |  |
-| [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
-| [21](tasks/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | needs brainstorm | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
-| [22](tasks/22-stars-heat.md) | Stars (heat) | needs brainstorm | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |
-| [23](tasks/23-channel-and-dmca-claims.md) | Channel and DMCA claims | needs brainstorm | 22 | Design, together with #21 | `game`, `ui` |  |
-| [24](tasks/24-adaptive-drumming-audio.md) | Adaptive drumming audio | needs brainstorm | — | Layer design, beat combo | `audio` |  |
-| [25](tasks/25-police-raids.md) | Police raids | needs brainstorm | — | Whole design | TBD |  |
-| [26](tasks/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | needs brainstorm | 21, 23 | Scope left after #21 and #23 | TBD |  |
-| [27](tasks/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | needs info | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
-| [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
-| [39](tasks/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | in progress | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` | Claude |
-| [41](tasks/41-enemy-pushback.md) | Enemy pushback on hit | needs info | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
-| [43](tasks/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | needs brainstorm | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
-| [44](tasks/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | needs info | 43, 13 | Level count and boundaries, level 1 costs, tutorial length, number display | `core`, `game`, `ui`, design |  |
-| [45](tasks/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
+| [39](tasks/ready/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | ready | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` |  |
+| [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | ready | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
+| [43](tasks/ready/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | ready | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
+| [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | ready | 43, 13 | Level count and boundaries, level 1 costs, tutorial length, number display | `core`, `game`, `ui`, design |  |
+| [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
+
+## Backlog
+
+| ID | Ticket | Status | Depends on | Missing | Module | Owner |
+|---|---|---|---|---|---|---|
+| [13](tasks/backlog/13-tutorial.md) | Tutorial | backlog | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
+| [18](tasks/backlog/18-brainstorm-direction.md) | Brainstorm: direction | backlog | 13 | How the game plays | design |  |
+| [20](tasks/backlog/20-power-ups.md) | Power-ups | backlog | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
+| [21](tasks/backlog/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | backlog | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
+| [22](tasks/backlog/22-stars-heat.md) | Stars (heat) | backlog | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |
+| [23](tasks/backlog/23-channel-and-dmca-claims.md) | Channel and DMCA claims | backlog | 22 | Design, together with #21 | `game`, `ui` |  |
+| [24](tasks/backlog/24-adaptive-drumming-audio.md) | Adaptive drumming audio | backlog | — | Layer design, beat combo | `audio` |  |
+| [25](tasks/backlog/25-police-raids.md) | Police raids | backlog | — | Whole design | TBD |  |
+| [26](tasks/backlog/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | backlog | 21, 23 | Scope left after #21 and #23 | TBD |  |
+| [27](tasks/backlog/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | backlog | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
+| [28](tasks/backlog/28-final-art-style.md) | Final art style | backlog | — | Style, artist, budget | art |  |
 
 ## Handoff protocol
 
@@ -44,11 +48,11 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 5. When finished, delete the ticket file and its row, remove its ID from other tickets' dependencies, and report the handoff note to the user.
 6. If stuck, set `blocked`, say why in the ticket, and stop.
 7. **Never install dependencies.** Only the user installs packages. Propose them under "Dependency requests" below and continue without them, or mark the ticket `blocked`.
-8. Parallel agents must not edit the same file. **One coordinator updates this file and `tasks/`**; workers report their status and handoff note to it.
+8. Parallel agents must not edit the same file. **One coordinator updates this file and `tasks/`** (ready/backlog folders); workers report their status and handoff note to it.
 
 ## Adding a ticket
 
-Add a row to the table and a file `tasks/<ID>-<short-name>.md`. IDs are numbers: take the next one, starting from 30, and never reuse one, even after its ticket is removed. In prose, write a ticket as `#10`.
+Add a row to the table and a file `tasks/ready/<ID>-<short-name>.md` (or `tasks/backlog/` if not ready). IDs are numbers: take the next one, starting from 30, and never reuse one, even after its ticket is removed. In prose, write a ticket as `#10`.
 
 ## Dependency requests
 

@@ -1,6 +1,6 @@
 # 44: Rebalance into levels with sub-levels, tokens from tens to trillions
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Idea (user's words, condensed)
 

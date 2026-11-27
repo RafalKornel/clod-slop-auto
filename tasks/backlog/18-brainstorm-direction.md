@@ -1,6 +1,6 @@
 # 18: Brainstorm: direction
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Ticket
 

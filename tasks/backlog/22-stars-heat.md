@@ -1,6 +1,6 @@
 # 22: Stars (heat)
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Ticket
 

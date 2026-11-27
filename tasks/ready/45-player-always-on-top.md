@@ -1,6 +1,6 @@
 # 45: Player and whip always drawn on top
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Ticket
 

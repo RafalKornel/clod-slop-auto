@@ -1,6 +1,6 @@
 # 26: Takedown notice and announcement channel, remainder
 
-Status and dependencies: [`TODO.md`](../TODO.md).
+Status and dependencies: [`TODO.md`](../../TODO.md).
 
 ## Ticket
 
