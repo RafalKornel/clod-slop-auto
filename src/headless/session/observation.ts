@@ -14,7 +14,7 @@ import type { Session } from './session'
 const percent = (share: number): number => Math.round(share * 1000) / 10
 
 function nextUpgrade(state: GameState, clod: Clod): string {
-  if (clod.tier === 'ultra') return 'top tier'
+  if (clod.tier === 'agi') return 'top tier'
   const next = nextTier(clod.tier)
   if (next.kind === 'maxed') return 'top tier'
   if (!isTierUnlocked(next.tier, state.progress.stage)) return `${next.tier} locked until a later stage`

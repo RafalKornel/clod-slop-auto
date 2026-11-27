@@ -254,20 +254,20 @@ describe('upgrade-clod', () => {
     const result = act(state, upgrade)
     expect(result.state.tokens).toBe(10)
     expect(result.state.clods[0]?.tier).toBe('pro')
-    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 80, max: 160 })
+    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 80, max: 160, ultra: 320, mythical: 640 })
     expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
   })
 
   it('walks every tier with its own price, then reports tier-maxed', () => {
-    let state = stateWith({ tokens: 1000, progress: stageAt('modding') })
+    let state = stateWith({ tokens: 2000, progress: stageAt('modding') })
     const tiers: string[] = []
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       const result = act(state, upgrade)
       state = result.state
       tiers.push(state.clods[0]?.tier ?? '')
     }
-    expect(tiers).toEqual(['pro', 'max', 'ultra'])
-    expect(state.tokens).toBe(1000 - 40 - 80 - 160)
+    expect(tiers).toEqual(['pro', 'max', 'ultra', 'mythical', 'agi'])
+    expect(state.tokens).toBe(2000 - 40 - 80 - 160 - 320 - 640)
     const maxed = act(state, upgrade)
     expect(maxed).toEqual({ state, events: rejection('tier-maxed') })
   })
@@ -422,7 +422,7 @@ describe('upgrade-office', () => {
       tokens: 1_000_000,
     })
     const second = act(state, upgrade).state
-    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 600_000 })
+    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 300_000 })
     const third = act(second, upgrade)
     expect(third.state.office.level).toBe(3)
     expect(third.state.shop.officeUpgrade).toEqual({ kind: 'max-level' })

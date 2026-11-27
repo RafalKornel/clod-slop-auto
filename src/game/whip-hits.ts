@@ -12,7 +12,7 @@ import { rollCritical, whipLevelSteps } from './critical'
 import { damageEnemy } from './enemies'
 import { enemyTuning } from './enemy-tuning'
 import { spreadBy } from './randomness'
-import { globalMultiplier } from './income-multiplier'
+import { defeatMultiplier, globalMultiplier } from './income-multiplier'
 import { hitSubagent } from './subagent-hit'
 import { spawnSubagent } from './subagent-spawn'
 import type { GameTuning } from './tuning'
@@ -105,7 +105,7 @@ export function hitWhipTargets(
     const scattered = Math.max(1, Math.round(spreadBy(base, spread, random)))
     const roll = rollCritical(fullTuning.critical.enemyDamage, fullTuning.critical.whipLevelMod, whipSteps, random)
     const damage = Math.round(scattered * roll.multiplier)
-    const reward = body.defeatTokens * multiplier
+    const reward = body.defeatTokens * defeatMultiplier(state, fullTuning.income, fullTuning.tiers)
     const damaged = damageEnemy(current, enemy.id, damage, roll.critical, reward)
     current = damaged.state
     events.push(...damaged.events)

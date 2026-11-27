@@ -4,16 +4,21 @@ import type { SoundCue } from './sound-cue'
 import type { SoundId } from './sound-recipe'
 
 /**
- * Tokens earned by one hit at which the smack reaches its highest pitch. Bigger
- * pays (from better whips, tiers, frenzy and criticals) just stay at the top.
+ * Tokens earned by one hit at which the smack reaches its highest pitch. Tier multipliers make
+ * pays span many orders of magnitude, so the pitch follows their log: each tenfold pay raises it
+ * by the same step. Bigger pays past this just stay at the top.
  */
-const SMACK_TOKENS_AT_MAX_PITCH = 50
+const SMACK_TOKENS_AT_MAX_PITCH = 1_000_000
 const SMACK_MAX_PITCH_BOOST = 0.5
 
-/** Smack pitch for a hit: 1 for a hit that paid nothing, up to 1.5 for a big one. */
+/** Smack pitch for a hit: 1 for a hit that paid less than a token, up to 1.5 for a big one. */
 export function smackPitch(tokensEarned: number): number {
   if (!Number.isFinite(tokensEarned)) return 1
-  const paid = clamp(tokensEarned / SMACK_TOKENS_AT_MAX_PITCH, 0, 1)
+  const paid = clamp(
+    Math.log10(Math.max(1, tokensEarned)) / Math.log10(SMACK_TOKENS_AT_MAX_PITCH),
+    0,
+    1,
+  )
   return 1 + paid * SMACK_MAX_PITCH_BOOST
 }
 

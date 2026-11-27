@@ -27,7 +27,7 @@ describe('createOfficeState', () => {
 
   it('starts with the documented prices and locked upgrades', () => {
     expect(state.shop.clodPrice).toBe(200)
-    expect(state.shop.tierUpgradePrices).toEqual({ free: 50_000, pro: 1_200_000, max: 35_000_000 })
+    expect(state.shop.tierUpgradePrices).toEqual({ free: 1_500, pro: 600_000, max: 18_000_000, ultra: 600_000_000, mythical: 18_000_000_000 })
     expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
     expect(state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-boots' })
   })
@@ -264,7 +264,7 @@ describe('createOfficeScene', () => {
     ])
     const done = scene.step(atMaestro, { ...baseInput, stepSeconds: 2 })
     expect(withoutTickEvents(done.events).map((event) => event.kind)).toContain('stage-started')
-    expect(done.state.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
+    expect(done.state.shop.officeUpgrade).toEqual({ kind: 'available', price: 750 })
     expect(done.state.shop.whipUpgrade.kind).toBe('available')
     const result = scene.step(done.state, upgrade)
     expect(withoutTickEvents(result.events)).toEqual([{ kind: 'office-upgraded', level: 2 }])

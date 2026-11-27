@@ -74,7 +74,7 @@ export function createOfficeState(): GameState {
     shop: new Shop({
       clodPrice: 0,
       deskPrice: 0,
-      tierUpgradePrices: { free: 0, pro: 0, max: 0 },
+      tierUpgradePrices: { free: 0, pro: 0, max: 0, ultra: 0, mythical: 0 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'locked', stage: 'it-boots' },
       unlockedOfficeLevel: 1,

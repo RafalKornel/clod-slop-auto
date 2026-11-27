@@ -16,8 +16,8 @@ describe('tokensForHit', () => {
   })
 
   it('stays a whole number at the largest multipliers', () => {
-    // Ultra, frenzy, whip level 4 and office level 6.
-    expect(tokensForHit(tuning, 64 * 3 * 81 * 4500)).toBe(699_840_000)
+    // AGI, frenzy and whip level 4.
+    expect(tokensForHit(tuning, tiers.agi.tokenMultiplier * 3 * 81)).toBe(5_598_720_000)
   })
 
   it('pays at least the minimum', () => {
@@ -56,7 +56,7 @@ describe('hitClod', () => {
 
   it('multiplies the pay by the income multiplier', () => {
     const result = hitClod(makeClod({ motivation: 0.2 }), tuning, tiers.pro, critical, frenzy, subagents, 0, 72, middle)
-    expect(result.tokens).toBe(10 * 4 * 72)
+    expect(result.tokens).toBe(10 * 160 * 72)
   })
 
   it('needs several hits to fill an empty Clod, and the filling hit starts frenzy', () => {
@@ -112,28 +112,28 @@ describe('hitClod', () => {
   })
 })
 
-const ALL_TIERS = ['free', 'pro', 'max', 'ultra'] as const
+const ALL_TIERS = ['free', 'pro', 'max', 'ultra', 'mythical', 'agi'] as const
 
 describe('tier effects on a hit', () => {
   it('pays more on better tiers', () => {
     const paid = ALL_TIERS.map(
       (tier) => hitClod(makeClod({ tier, motivation: 0 }), tuning, tiers[tier], critical, frenzy, subagents, 0, 1, middle).tokens,
     )
-    expect(paid).toEqual([10, 40, 160, 640])
+    expect(paid).toEqual([10, 1600, 12800, 128000, 768000, 23040000])
   })
 
-  it('refills the same share of the bar on every tier: 20 of 100, 125, 150 or 200 points', () => {
+  it('refills the same share of the bar on every tier: 20 of 100, 125, 150, 200, 225 or 250 points', () => {
     const refilled = ALL_TIERS.map(
       (tier) => hitClod(makeClod({ tier, motivation: 0 }), tuning, tiers[tier], critical, frenzy, subagents, 0, 1, middle).clod.motivation,
     )
     refilled.forEach((value) => expect(value).toBeCloseTo(0.2))
   })
 
-  it('keeps the unused rate limit strictly shorter on each better tier', () => {
+  it('keeps the unused rate limit no longer on each better tier, and the same from Ultra up', () => {
     const seconds = ALL_TIERS.map((tier) => tiers[tier].rateLimitSeconds)
-    expect(seconds).toEqual([1, 0.7, 0.4, 0.1])
+    expect(seconds).toEqual([1, 0.7, 0.4, 0.1, 0.1, 0.1])
     for (let i = 1; i < seconds.length; i += 1) {
-      expect(seconds[i]).toBeLessThan(seconds[i - 1] ?? Infinity)
+      expect(seconds[i]).toBeLessThanOrEqual(seconds[i - 1] ?? Infinity)
     }
   })
 })
@@ -156,8 +156,8 @@ describe('frenzy on a hit', () => {
 
   it('multiplies the pay of a frenzied Clod, before a critical', () => {
     expect(hitClod(running(), tuning, free, critical, frenzy, subagents, 0, 1, middle).tokens).toBe(30)
-    // Pro in frenzy: 10 * 4 * 3.
-    expect(hitClod(running(), tuning, tiers.pro, critical, frenzy, subagents, 1, 1, middle).tokens).toBe(120)
+    // Pro in frenzy: 10 * 160 * 3.
+    expect(hitClod(running(), tuning, tiers.pro, critical, frenzy, subagents, 1, 1, middle).tokens).toBe(4800)
     const crit = hitClod(running(), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.05, 0.5))
     expect(crit.tokens).toBe(60)
   })

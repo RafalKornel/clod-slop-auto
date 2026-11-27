@@ -17,7 +17,7 @@ describe('withShopPrices', () => {
     const shop = withShopPrices(atLevel(1), tuning).shop
     expect(shop.clodPrice).toBe(200)
     expect(shop.deskPrice).toBe(30)
-    expect(shop.tierUpgradePrices).toEqual({ free: 50e3, pro: 1.2e6, max: 35e6 })
+    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
   })
 
   it.each([

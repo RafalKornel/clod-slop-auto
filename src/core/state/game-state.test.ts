@@ -76,7 +76,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
-      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 1600, mythical: 16000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,

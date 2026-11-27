@@ -9,22 +9,22 @@ describe('DEFAULT_GAME_TUNING', () => {
     }
   })
 
-  it('multiplies income by tier, whip level and office level', () => {
+  it('sets income by tier and whip level only, the office does not multiply it', () => {
     const { tiers, whip, income } = DEFAULT_GAME_TUNING
-    expect(Object.values(tiers).map((tier) => tier.tokensPerSecond)).toEqual([5, 20, 80, 320])
-    expect(Object.values(tiers).map((tier) => tier.tokenMultiplier)).toEqual([1, 4, 16, 64])
+    expect(Object.values(tiers).map((tier) => tier.tokensPerSecond)).toEqual([5, 800, 6400, 64000, 384000, 11520000])
+    expect(Object.values(tiers).map((tier) => tier.tokenMultiplier)).toEqual([1, 160, 1280, 12800, 76800, 2304000])
+    expect(Object.values(tiers).map((tier) => tier.bonusMultiplier)).toEqual([1, 40, 80, 200, 1200, 36000])
     expect(whip.tokensPerHit).toBe(10)
     expect(income.whipLevelMultipliers).toEqual([1, 3, 9, 27, 81])
-    expect(income.officeLevelMultipliers).toEqual([1, 40, 80, 200, 1200, 36000])
   })
 
   it('gives a price for every Clod, tier, whip and office purchase', () => {
     const { shop, whip, office } = DEFAULT_GAME_TUNING
     expect(shop.clodPrices).toEqual([200, 15e3, 500e3, 15e6, 1.5e9, 80e9])
-    expect(shop.tierUpgradePrices).toEqual({ free: 50e3, pro: 1.2e6, max: 35e6 })
+    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
     expect(whip.upgrade.prices).toEqual([30e3, 1e6, 30e6, 3e9])
     expect(whip.upgrade.prices).toHaveLength(whip.upgrade.maxLevel)
-    expect(office.upgradePrices).toEqual([1.5e3, 600e3, 18e6, 600e6, 18e9])
+    expect(office.upgradePrices).toEqual([750, 300e3, 9e6, 300e6, 9e9])
   })
 
   it('has the frenzy values, with a whole-number passive multiplier', () => {

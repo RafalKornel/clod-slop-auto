@@ -13,6 +13,8 @@ const TIER_NAMES: Readonly<Record<SubscriptionTier, string>> = {
   pro: 'Pro',
   max: 'Max',
   ultra: 'Ultra',
+  mythical: 'Mythical',
+  agi: 'AGI',
 }
 
 export function tierName(tier: SubscriptionTier): string {

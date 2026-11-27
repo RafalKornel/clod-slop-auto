@@ -295,16 +295,16 @@ describe('sweep', () => {
     expect(swingOut(frenzied).state.tokens).toBe(270 * DEFAULT_GAME_TUNING.frenzy.whipMultiplier)
   })
 
-  it('multiplies Clod hits and troll defeats by the whip and office levels', () => {
+  it('multiplies Clod hits and troll defeats by the whip level and the highest Clod tier', () => {
     const base = makeState({
       player: makePlayer({ whipLevel: 1 }),
       clods: [makeClod({ motivation: 0.2 })],
       enemies: [makeTroll('enemy-7', 100, 90, 1)],
     })
-    const result = swingOut(base.withOffice(new Office({ ...base.office, level: 2 })))
+    const result = swingOut(base)
     const { defeatTokens } = DEFAULT_GAME_TUNING.enemies.troll[1]
-    expect(result.state.tokens).toBe((10 + defeatTokens) * 3 * 40)
-    expect(result.events.at(-1)).toMatchObject({ kind: 'enemy-defeated', tokensEarned: defeatTokens * 3 * 40 })
+    expect(result.state.tokens).toBe((10 + defeatTokens) * 3)
+    expect(result.events.at(-1)).toMatchObject({ kind: 'enemy-defeated', tokensEarned: defeatTokens * 3 })
   })
 })
 

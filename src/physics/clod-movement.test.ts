@@ -73,7 +73,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 50,
-      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 1600, mythical: 16000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'max-level' },
       unlockedOfficeLevel: 1,

@@ -31,7 +31,7 @@ function earnedWith(earned: Earned, event: GameEvent): Earned {
 }
 
 function sample(state: GameState) {
-  const tiers = { free: 0, pro: 0, max: 0, ultra: 0 }
+  const tiers = { free: 0, pro: 0, max: 0, ultra: 0, mythical: 0, agi: 0 }
   for (const clod of state.clods) tiers[clod.tier] += 1
   return {
     tokens: state.tokens,

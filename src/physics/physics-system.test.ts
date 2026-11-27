@@ -50,7 +50,7 @@ function makeState(
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 800, mythical: 8000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,

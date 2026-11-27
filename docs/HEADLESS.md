@@ -44,7 +44,7 @@ One JSON command per stdin line, each with an `id`. Every command gets one `{"ki
 | Command | Fields | Effect |
 |---|---|---|
 | `snapshot` | | The whole game state |
-| `observe` | | What a player sees, compact, with the income multiplier (whip level times office level) |
+| `observe` | | What a player sees, compact, with the income multiplier (the whip level's) |
 | `step` | `count` | Advance that many steps |
 | `run` | `seconds` | Advance that long |
 | `action` | `action`: any `GameAction` | Applied on the next step |

@@ -54,10 +54,10 @@ describe('derivePrompt', () => {
     expect(prompt?.kind === 'action' && prompt.row.affordable).toBe(false)
   })
 
-  it('says top tier for an Ultra Clod', () => {
+  it('says top tier for an AGI Clod', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
-      clods: base.clods.map((c) => c.upgradedTo('ultra')),
+      clods: base.clods.map((c) => c.upgradedTo('agi')),
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',

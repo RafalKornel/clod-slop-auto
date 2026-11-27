@@ -26,6 +26,11 @@ export type TierEffects = {
   /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). A whole number. */
   readonly tokenMultiplier: number
   /**
+   * Multiplier on the steady income and whip hits of the subagents this tier's Clod owns, and on
+   * troll defeats while this is the highest tier among the player's Clods. A whole number.
+   */
+  readonly bonusMultiplier: number
+  /**
    * Steady token income of a working Clod, in whole tokens per second (must be a whole number, so
    * the income pop-ups and the HUD rate show whole numbers). Fleeing, returning or rate-limited Clods pay nothing.
    * Frenzy multiplies it by `frenzy.passiveMultiplier`.
@@ -41,7 +46,10 @@ export type EnemyTuning = {
   readonly hitBox: HitBoxSize
   /** Health of a new enemy, which is also its max health. */
   readonly maxHealth: number
-  /** Tokens for whipping this enemy to zero health, before the income multiplier (see `globalMultiplier`). */
+  /**
+   * Tokens for whipping this enemy to zero health, before the whip multiplier and the highest
+   * Clod tier's token multiplier (see `defeatMultiplier`).
+   */
   readonly defeatTokens: number
   /** A walking enemy this close to the spot beside its Clod starts spamming. */
   readonly arrivalDistance: number
@@ -379,14 +387,15 @@ export type GameTuning = {
     readonly stages: Readonly<Record<StageId, StageProgress>>
   }
   /**
-   * Multipliers on all income: passive (Clod and subagent), whip hits on Clods and subagents, and
-   * enemy defeats. Whole numbers. See `globalMultiplier`.
+   * Multipliers on income, whole numbers. The whip multiplier (see `globalMultiplier`) applies to
+   * all of it: passive income (Clods and subagents), whip hits on Clods and subagents, and enemy
+   * defeats. A Clod's tier sets its own steady income and whip payout; a subagent's income and
+   * hits, and a troll defeat, use the owning or highest tier's `bonusMultiplier` (see
+   * `defeatMultiplier`).
    */
   readonly income: {
     /** Per whip level. Index 0 is the starting whip; a level above the list uses the last entry. */
     readonly whipLevelMultipliers: readonly [number, ...number[]]
-    /** Per office level. Index 0 is level 1; a level above the list uses the last entry. */
-    readonly officeLevelMultipliers: readonly [number, ...number[]]
   }
   readonly office: {
     /** Price in tokens of the upgrade to each level. Index 0 is level 2. */
@@ -442,6 +451,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       rateLimitFrom: 0.98,
       rateLimitSeconds: 1,
       tokenMultiplier: 1,
+      bonusMultiplier: 1,
       tokensPerSecond: 5,
     },
     pro: {
@@ -450,8 +460,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       refillPerHit: 0.25,
       rateLimitFrom: 0.985,
       rateLimitSeconds: 0.7,
-      tokenMultiplier: 4,
-      tokensPerSecond: 20,
+      tokenMultiplier: 160,
+      bonusMultiplier: 40,
+      tokensPerSecond: 800,
     },
     max: {
       motivationCapacity: 150,
@@ -459,8 +470,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       refillPerHit: 0.3,
       rateLimitFrom: 0.99,
       rateLimitSeconds: 0.4,
-      tokenMultiplier: 16,
-      tokensPerSecond: 80,
+      tokenMultiplier: 1280,
+      bonusMultiplier: 80,
+      tokensPerSecond: 6400,
     },
     ultra: {
       motivationCapacity: 200,
@@ -468,8 +480,29 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       refillPerHit: 0.4,
       rateLimitFrom: 1,
       rateLimitSeconds: 0.1,
-      tokenMultiplier: 64,
-      tokensPerSecond: 320,
+      tokenMultiplier: 12800,
+      bonusMultiplier: 200,
+      tokensPerSecond: 64000,
+    },
+    mythical: {
+      motivationCapacity: 225,
+      drainMultiplier: 0.3,
+      refillPerHit: 0.45,
+      rateLimitFrom: 1,
+      rateLimitSeconds: 0.1,
+      tokenMultiplier: 76800,
+      bonusMultiplier: 1200,
+      tokensPerSecond: 384000,
+    },
+    agi: {
+      motivationCapacity: 250,
+      drainMultiplier: 0.25,
+      refillPerHit: 0.5,
+      rateLimitFrom: 1,
+      rateLimitSeconds: 0.1,
+      tokenMultiplier: 2304000,
+      bonusMultiplier: 36000,
+      tokensPerSecond: 11520000,
     },
   },
   motivation: {
@@ -687,9 +720,11 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
       max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
       ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+      mythical: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+      agi: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
     },
     spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25],
-    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2 },
+    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2, mythical: 2, agi: 2 },
     recursiveSpawnChance: 0.2,
     limitAlive: false,
     recursiveByDefault: true,
@@ -723,13 +758,18 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   income: {
     whipLevelMultipliers: [1, 3, 9, 27, 81],
-    officeLevelMultipliers: [1, 40, 80, 200, 1200, 36000],
   },
-  office: { upgradePrices: [1_500, 600_000, 18_000_000, 600_000_000, 18_000_000_000] },
+  office: { upgradePrices: [750, 300_000, 9_000_000, 300_000_000, 9_000_000_000] },
   shop: {
     clodPrices: [200, 15_000, 500_000, 15_000_000, 1_500_000_000, 80_000_000_000],
     deskPrices: [30, 60, 120, 240, 480],
-    tierUpgradePrices: { free: 50_000, pro: 1_200_000, max: 35_000_000 },
+    tierUpgradePrices: {
+      free: 1_500,
+      pro: 600_000,
+      max: 18_000_000,
+      ultra: 600_000_000,
+      mythical: 18_000_000_000,
+    },
     newClodMotivation: 0.6,
   },
 }

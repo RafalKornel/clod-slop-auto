@@ -55,18 +55,28 @@ describe('createTokenIncomeRule', () => {
       makeClod({ id: 'clod-3', tier: 'max' }),
       makeClod({ id: 'clod-4', tier: 'ultra' }),
     ]
-    // 5 + 20 + 80 + 320 tokens per second, for 1 second.
-    expect(run(makeState({ clods }), 60).tokens).toBe(425)
+    // 5 + 800 + 6400 + 64000 tokens per second, for 1 second.
+    expect(run(makeState({ clods }), 60).tokens).toBe(71205)
   })
 
-  it('multiplies by the whip and office levels, and pays whole tokens up to 1e13', () => {
+  it('multiplies by the whip level only, and pays whole tokens up to 1e13', () => {
     const base = makeState({ clods: [makeClod({ tier: 'ultra' })], player: makePlayer({ whipLevel: 4 }) })
     const state = base
       .withOffice(new Office({ ...base.office, level: 6 }))
       .earn(1e13)
-    // 320 * 81 * 36000 a second.
+    // 64000 * 81 a second.
     const earned = run(state, 60).tokens - 1e13
-    expect(earned).toBe(933_120_000)
+    expect(earned).toBe(5_184_000)
+  })
+
+  it('multiplies a Clod subagents income by the Clod tier bonus multiplier', () => {
+    const owner = makeClod({ id: 'clod-1', tier: 'pro', deskId: 'desk-1' })
+    const subagent = makeSubagent({ ownerId: 'clod-1', model: 'opus' })
+    // Pro: 800 for the Clod, plus opus at 3 a second times the Pro bonus of 40.
+    const state = makeState({ clods: [owner], subagents: [subagent] })
+    expect(rule(state, makeInput({ stepSeconds: 1 })).events).toEqual([
+      { kind: 'clod-income', clodId: 'clod-1', tokens: 800 + 3 * 40, seconds: 1 },
+    ])
   })
 
   it('pays only working Clods', () => {
@@ -99,7 +109,7 @@ describe('createTokenIncomeRule', () => {
     const result = rule(makeState({ clods }), makeInput({ stepSeconds: 0.5 }))
     expect(result.events).toEqual([
       { kind: 'clod-income', clodId: 'clod-1', tokens: 2.5, seconds: 0.5 },
-      { kind: 'clod-income', clodId: 'clod-2', tokens: 160, seconds: 0.5 },
+      { kind: 'clod-income', clodId: 'clod-2', tokens: 32000, seconds: 0.5 },
     ])
   })
 

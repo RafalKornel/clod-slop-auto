@@ -3,7 +3,7 @@ import { Clod } from '../core'
 import type { ClodActivity, SubscriptionTier, TierRates } from '../core'
 import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-counter-model'
 
-const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8 }
+const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8, mythical: 16, agi: 32 }
 
 function clod(tier: SubscriptionTier, activity: ClodActivity = { kind: 'working' }): Clod {
   return new Clod({ id: 'clod-1', deskId: 'desk-1', tier, motivation: 1, activity, frenzy: { kind: 'calm' } })
