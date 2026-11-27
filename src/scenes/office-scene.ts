@@ -1,5 +1,5 @@
 import type { GameState, System, TierRates } from '../core'
-import { DEFAULT_GAME_TUNING, POINTS_PER_UNIT, createGameSystem, whipStats } from '../game'
+import { DEFAULT_GAME_TUNING, createGameSystem, whipStats } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
 import type { FloaterBaselines, HitBoxes, MotivationCapacity } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
@@ -45,10 +45,7 @@ export function createOfficeScene(): Scene {
       },
     },
     floaterBaselines: {
-      // A free Clod's refill per hit, the troll's drain per hit (both in points), tokens at
-      // half motivation, the whip's damage at level 0, and 1% of a stage.
-      motivationGain: DEFAULT_GAME_TUNING.tiers.free.refillPerHit * POINTS_PER_UNIT,
-      motivationLoss: DEFAULT_GAME_TUNING.enemies.troll[1].hitMotivationLoss * POINTS_PER_UNIT,
+      // Tokens at half a full whip, the whip's damage at level 0, and 1% of a stage.
       tokens: DEFAULT_GAME_TUNING.whip.maxTokens / 2,
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,

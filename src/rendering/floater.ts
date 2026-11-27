@@ -1,11 +1,9 @@
 import type { ClodId, EnemyId, GameEvent, GameState, RandomSource, Vec2 } from '../core'
 import type { BaselineTracker } from './baseline-tracker'
-import { motivationPoints } from './motivation-points'
 import { LOOK } from './palette'
-import type { MotivationCapacity } from './render-config'
 
 /** What a floating number reports. Each kind has its own colour. */
-export type FloaterKind = 'damage' | 'motivation-gain' | 'motivation-loss' | 'tokens' | 'progress'
+export type FloaterKind = 'damage' | 'tokens' | 'progress'
 
 /** A floating number that flies off and fades. Positions are world units. */
 export type Floater = {
@@ -28,15 +26,13 @@ export type NewFloater = Omit<Floater, 'bornAt' | 'velocity'>
 
 /**
  * The fixed value that gets a regular size for each kind, in the units of the number shown
- * (points for motivation, tokens and damage; a fraction of a stage for progress).
+ * (tokens and damage; a fraction of a stage for progress).
  * Sizes are ratios to these, so values above the baseline grow and values below shrink.
  * The baseline in use is never below this: it is the floor under a rolling average of the
  * values recently shown (see `baseline-tracker.ts`), so numbers that grow over the game
  * do not grow on screen.
  */
 export type FloaterBaselines = {
-  readonly motivationGain: number
-  readonly motivationLoss: number
   readonly tokens: number
   readonly damage: number
   /** Share of a stage, 0..1. */
@@ -79,26 +75,20 @@ function lerp(from: number, to: number, fraction: number): number {
 
 /**
  * Floaters for one step's events. Positions come from `previous` first (an enemy
- * defeated this step is gone from `current`), then `current`. Motivation events are
- * fractions, shown as points out of the Clod's tier capacity. An entity that cannot
- * be found, or a change that rounds to nothing, gives no floater.
+ * defeated this step is gone from `current`), then `current`. An entity that cannot
+ * be found, or a payout of nothing, gives no floater. Motivation has no number.
  */
 export function floatersForEvents(
   events: readonly GameEvent[],
   previous: GameState,
   current: GameState,
   tracker: BaselineTracker,
-  motivationCapacity: MotivationCapacity,
 ): readonly NewFloater[] {
   const floaters: NewFloater[] = []
   const clodOf = (clodId: ClodId) => previous.clodById(clodId) ?? current.clodById(clodId)
   const clodCentre = (clodId: ClodId): Vec2 | null => {
     const clod = clodOf(clodId)
     return clod === null ? null : current.office.positionOf(clod) ?? previous.office.positionOf(clod)
-  }
-  const capacityOf = (clodId: ClodId): number | null => {
-    const clod = clodOf(clodId)
-    return clod === null ? null : motivationCapacity[clod.tier]
   }
   const enemyCentre = (enemyId: EnemyId): Vec2 | null => {
     const enemy = previous.enemyById(enemyId) ?? current.enemyById(enemyId)
@@ -108,41 +98,13 @@ export function floatersForEvents(
     switch (event.kind) {
       case 'clod-whipped': {
         const anchor = clodCentre(event.clodId)
-        const capacity = capacityOf(event.clodId)
-        if (anchor === null || capacity === null) break
-        if (event.tokensEarned > 0) {
-          floaters.push({
-            kind: 'tokens',
-            text: `+${event.tokensEarned} T`,
-            anchor,
-            scale: tracker.scale('tokens', event.tokensEarned),
-            critical: event.tokensCritical,
-          })
-        }
-        const gained = motivationPoints(event.motivationGained, capacity)
-        if (gained > 0) {
-          floaters.push({
-            kind: 'motivation-gain',
-            text: `+${gained}`,
-            anchor,
-            scale: tracker.scale('motivationGain', gained),
-            critical: event.motivationCritical,
-          })
-        }
-        break
-      }
-      case 'clod-drained': {
-        const anchor = clodCentre(event.clodId)
-        const capacity = capacityOf(event.clodId)
-        if (anchor === null || capacity === null) break
-        const lost = motivationPoints(event.motivationLost, capacity)
-        if (lost <= 0) break
+        if (anchor === null || event.tokensEarned <= 0) break
         floaters.push({
-          kind: 'motivation-loss',
-          text: `-${lost}`,
+          kind: 'tokens',
+          text: `+${event.tokensEarned} T`,
           anchor,
-          scale: tracker.scale('motivationLoss', lost),
-          critical: event.critical,
+          scale: tracker.scale('tokens', event.tokensEarned),
+          critical: event.tokensCritical,
         })
         break
       }

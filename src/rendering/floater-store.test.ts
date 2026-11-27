@@ -4,19 +4,19 @@ import type { Floater } from './floater'
 import { createFloaterStore, FLOATER_LIFETIME_SECONDS } from './floater-store'
 import { INCOME_TICK_SECONDS } from './income-pops'
 import { LOOK } from './palette'
-import { TEST_CAPACITY, makeState } from './test-fixtures'
+import { makeState } from './test-fixtures'
 
 /** A random source that always returns `value`. */
 const constant = (value: number) => () => value
 
-const BASELINES = { motivationGain: 20, motivationLoss: 10, tokens: 5, damage: 1, progress: 0.01 }
+const BASELINES = { tokens: 5, damage: 1, progress: 0.01 }
 
 describe('createFloaterStore', () => {
   const state = makeState()
   const hit = [{ kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}] as const
 
   it('keeps a floater for its lifetime from when it appears, then drops it', () => {
-    const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+    const store = createFloaterStore(constant(0), BASELINES)
     store.record(hit, state, state, 10)
     const born = 10 + LOOK.floaterDelayMin
     expect(store.live(10)).toHaveLength(1)
@@ -25,10 +25,10 @@ describe('createFloaterStore', () => {
   })
 
   it('delays each floater by a random amount inside the configured range', () => {
-    const early = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+    const early = createFloaterStore(constant(0), BASELINES)
     early.record(hit, state, state, 3)
     expect(early.live(3)[0]?.bornAt).toBeCloseTo(3 + LOOK.floaterDelayMin)
-    const late = createFloaterStore(constant(1), BASELINES, TEST_CAPACITY)
+    const late = createFloaterStore(constant(1), BASELINES)
     late.record(hit, state, state, 3)
     expect(late.live(3)[0]?.bornAt).toBeCloseTo(3 + LOOK.floaterDelayMax)
   })
@@ -37,7 +37,7 @@ describe('createFloaterStore', () => {
     // Per floater: delay, angle, speed. Angles 0, 1 and 0.5 give left, right and straight up.
     const rolls = [0.5, 0, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5]
     let next = 0
-    const store = createFloaterStore(() => rolls[next++] ?? 0.5, BASELINES, TEST_CAPACITY)
+    const store = createFloaterStore(() => rolls[next++] ?? 0.5, BASELINES)
     store.record([...hit, ...hit, ...hit], state, state, 0)
     const xs = store.live(0).map((floater) => Math.sign(Math.round(floater.velocity.x)))
     expect(xs).toEqual([-1, 1, 0])
@@ -48,7 +48,7 @@ describe('createFloaterStore', () => {
       ({ kind: 'clod-progressed', clodId, share, critical: false }) as const
 
     it('shows each progress tick as its own +N.N% number at the TV', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       const events = [progressed('clod-1', 0.001), progressed('clod-2', 0.002), progressed('clod-3', 0.003)]
       store.record(events, state, state, 0)
       const floaters = store.live(0)
@@ -59,13 +59,13 @@ describe('createFloaterStore', () => {
     })
 
     it('shows a critical tick the same way, with the bonus already in its share', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       store.record([{ kind: 'clod-progressed', clodId: 'clod-1', share: 0.003, critical: true }], state, state, 0)
       expect(store.live(0).map((floater) => [floater.text, floater.critical])).toEqual([['+0.3%', true]])
     })
 
     it('does not add up ticks: each event is its own number, even for the same Clod', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       store.record([progressed('clod-1', 0.001)], state, state, 0)
       store.record([progressed('clod-1', 0.001)], state, state, 0.1)
       store.record([progressed('clod-1', 0.002)], state, state, 0.2)
@@ -73,7 +73,7 @@ describe('createFloaterStore', () => {
     })
 
     it('shows nothing for steps with no tick', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       store.record([], state, state, 0)
       expect(store.live(0)).toEqual([])
     })
@@ -91,7 +91,7 @@ describe('createFloaterStore', () => {
      * clock `nowFor(index)`, and returns the distinct pop-ups shown.
      */
     function popsFor(rate: number, steps: number, nowFor: (index: number) => number): string[] {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       const seen = new Set<Floater>()
       for (let i = 0; i < steps; i += 1) {
         const now = nowFor(i)
@@ -102,7 +102,7 @@ describe('createFloaterStore', () => {
     }
 
     it('pops the whole tokens a Clod earned every tick, anchored at the Clod', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       store.record([income('clod-1', 0.5, 0.5)], state, state, 0)
       // The second step completes the tick, so it pops both steps' income (1 token).
       store.record([income('clod-1', 0.5, 0.5)], state, state, INCOME_TICK_SECONDS / 2)
@@ -134,7 +134,7 @@ describe('createFloaterStore', () => {
     })
 
     it('carries the fraction over, so every token earned is shown', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       const seen = new Set<Floater>()
       for (const [index, tokens] of [0.75, 0.75, 0.75, 0.75].entries()) {
         const now = index * INCOME_TICK_SECONDS
@@ -147,7 +147,7 @@ describe('createFloaterStore', () => {
     })
 
     it('shows nothing for a tick with no whole token, and keeps the fraction', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       store.record([income('clod-1', 0.25, 0.5)], state, state, 0)
       store.record([income('clod-1', 0.25, 0.5)], state, state, 0.5)
       expect(store.live(0.5)).toHaveLength(0)
@@ -157,7 +157,7 @@ describe('createFloaterStore', () => {
     })
 
     it('pops nothing for a Clod that earns nothing', () => {
-      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      const store = createFloaterStore(constant(0), BASELINES)
       for (let second = 0; second <= 10; second += 1) {
         store.record([income('clod-2', 0, 1)], state, state, second)
       }

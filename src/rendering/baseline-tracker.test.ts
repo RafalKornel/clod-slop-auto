@@ -5,8 +5,6 @@ import type { FloaterBaselines } from './floater'
 import { LOOK } from './palette'
 
 const BASELINES: FloaterBaselines = {
-  motivationGain: 20,
-  motivationLoss: 10,
   tokens: 5,
   damage: 1,
   progress: 0.01,
