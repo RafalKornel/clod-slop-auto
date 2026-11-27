@@ -13,7 +13,7 @@ import { createSpeedBoostRule } from './speed-boost'
 import { createWhipRule } from './whip'
 
 /**
- * The `game` system. Order: purchases, whip, speed boost, trolls (spawn, enemies, then their attacks on the player), motivation,
+ * The `game` system. Order: purchases, speed boost (it reads the whip before this step's swing), whip, trolls (spawn, enemies, then their attacks on the player), motivation,
  * token income, progress, so a whip lands before this step's drain and a revived Clod works this step, and a Clod
  * that runs out this step does not pay for it.
  * `levels` is the office level layouts, plain data supplied by `scenes`.
@@ -21,8 +21,8 @@ import { createWhipRule } from './whip'
 export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): System {
   return chainRules([
     createShopRule(tuning, levels),
-    createWhipRule(tuning),
     createSpeedBoostRule(tuning),
+    createWhipRule(tuning),
     createTrollSpawnRule(tuning),
     createEnemyRule(tuning),
     createEnemyAttackRule(tuning),

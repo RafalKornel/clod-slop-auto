@@ -140,8 +140,8 @@ export type GameTuning = {
     /** Full width of the starting whip's sweep arc, in radians (about 92 degrees). */
     readonly arcWidth: number
     /**
-     * Seconds a swing of the starting whip lasts: its nominal cooldown. Nothing enforces a wait:
-     * a new press cancels the swing in progress and starts another.
+     * Seconds a swing of the starting whip lasts, which is also its cooldown: presses during a
+     * swing are ignored.
      */
     readonly swingSeconds: number
     /** Tokens for a hit on a Clod with zero motivation. */

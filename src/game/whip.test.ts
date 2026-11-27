@@ -284,19 +284,29 @@ describe('swing timing', () => {
     expect(done.player.whip).toEqual({ kind: 'ready' })
   })
 
-  it('a new whip press mid-swing cancels the old swing and starts a new one', () => {
+  it('ignores a whip press mid-swing: no restart and no events, and the swing moves on', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
-    const mid = rule(swung, makeInput({ stepSeconds: tuning.swingSeconds / 2 })).state
-    const again = rule(mid, whipInput)
+    const stepSeconds = tuning.swingSeconds / 2
+    const pressed = rule(swung, makeInput({ actions: whipInput.actions, stepSeconds }))
+    expect(pressed.events).toEqual([])
+    expect(pressed.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0.5 })
+    expect(pressed.state).toEqual(rule(swung, makeInput({ stepSeconds })).state)
+  })
+
+  it('does not queue a press made on the step that ends the swing', () => {
+    const swung = rule(makeState({ clods: [] }), whipInput).state
+    const last = makeInput({ actions: whipInput.actions, stepSeconds: tuning.swingSeconds })
+    const done = rule(swung, last)
+    expect(done.events).toEqual([])
+    expect(done.state.player.whip).toEqual({ kind: 'ready' })
+    expect(rule(done.state, makeInput()).state.player.whip).toEqual({ kind: 'ready' })
+  })
+
+  it('accepts a new press once the swing has ended', () => {
+    const swung = swingOut(makeState({ clods: [] })).state
+    const again = rule(swung, whipInput)
     expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
-    expect(again.state.player.whip).toEqual({
-      kind: 'swinging',
-      aimAngle: -Math.PI / 2,
-      startAngle: -Math.PI / 2 - tuning.arcWidth / 2,
-      arcWidth: tuning.arcWidth,
-      range: tuning.range,
-      progress: 0,
-    })
+    expect(again.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0 })
   })
 
   it('hits a target once, when the leading edge passes it', () => {

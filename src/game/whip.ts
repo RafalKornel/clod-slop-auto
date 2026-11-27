@@ -1,6 +1,6 @@
 import { rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
-import type { GameEvent, GameState, RandomSource, StepResult, Vec2 } from '../core'
+import type { GameEvent, GameState, RandomSource, StepInput, StepResult, Vec2 } from '../core'
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
@@ -74,7 +74,7 @@ function sweep(
   return { state: current, events }
 }
 
-/** Starts a new swing, cancelling any swing in progress. Hits what the edge reaches at its start. */
+/** Starts a new swing. Hits what the edge reaches at its start. */
 function crack(state: GameState, fullTuning: GameTuning, random: RandomSource): StepResult {
   const stats = whipStats(fullTuning, state.player.whipLevel)
   const plan = planSwing(state, fullTuning, stats.range, stats.arcWidth)
@@ -134,14 +134,21 @@ function advance(
 }
 
 /**
- * Whip input starts a new swing at once, even mid-swing: the old swing stops,
- * and targets it had not yet reached are not hit. Without input, a swing in
- * progress advances; otherwise nothing happens.
+ * Whether this step's input starts a new swing: a whip press while the whip is ready. `state` is
+ * the state before the whip rule runs. The swing's duration is its cooldown.
+ */
+export function startsSwing(state: GameState, input: StepInput): boolean {
+  const pressed = input.actions.some((candidate) => candidate.kind === 'whip')
+  return pressed && state.player.whip.kind === 'ready'
+}
+
+/**
+ * A swing in progress advances, and whip presses during it are ignored (not queued).
+ * With the whip ready, a press starts a new swing; otherwise nothing happens.
  */
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
-    const pressed = input.actions.some((candidate) => candidate.kind === 'whip')
-    if (pressed) return crack(state, tuning, input.random)
+    if (startsSwing(state, input)) return crack(state, tuning, input.random)
     const whip = state.player.whip
     if (whip.kind === 'swinging') {
       return advance(state, whip, input.stepSeconds, tuning, input.random)

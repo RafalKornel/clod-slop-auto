@@ -233,12 +233,15 @@ describe('createOfficeScene', () => {
     const events: string[] = []
     // Enough swings to take the troll's health: 100 at 20 damage per hit.
     for (let swing = 0; swing < 5; swing += 1) {
-      // Crack, then let the swing run out (0.4 s covers it), collecting events from both steps.
+      // Crack, then let the swing run out, collecting events from both steps.
       const cracked = scene.step(current, {
         ...baseInput,
         actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
       })
-      const ran = scene.step(cracked.state, { ...baseInput, stepSeconds: 0.4 })
+      const ran = scene.step(cracked.state, {
+        ...baseInput,
+        stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds,
+      })
       current = ran.state
       events.push(...cracked.events.map((event) => event.kind))
       events.push(...ran.events.map((event) => event.kind))
