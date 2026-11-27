@@ -20,6 +20,7 @@ function rect(x: number, y: number) {
 
 function makeClod(overrides: Partial<ClodData> = {}): Clod {
   return new Clod({
+    progressTick: { seconds: 0, share: 0 },
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',
@@ -52,6 +53,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods,
     enemies: [],

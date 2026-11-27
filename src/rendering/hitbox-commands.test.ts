@@ -7,7 +7,7 @@ import { makeState } from './test-fixtures'
 
 const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
-  enemy: { troll: { width: 36, height: 36 } },
+  enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } },
 }
 
 function withSwing(state: GameState): GameState {
@@ -35,7 +35,7 @@ describe('hitboxCommands', () => {
     const base = makeState()
     const troll = new Troll({
       id: 'enemy-1',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: { x: 50, y: 60 },
       radius: 10,
       health: 3,
@@ -47,6 +47,29 @@ describe('hitboxCommands', () => {
     expect(hitboxCommands(state, BOXES)).toContainEqual({
       kind: 'rect',
       bounds: { x: 32, y: 42, width: 36, height: 36 },
+      color: HITBOX.enemy,
+    })
+  })
+
+  it('draws each troll hit rectangle at the size of its level', () => {
+    const boxes: HitBoxes = {
+      clod: { width: 40, height: 40 },
+      enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } } },
+    }
+    const troll = new Troll({
+      id: 'enemy-1',
+      variant: 'eta-guy',
+      level: 3,
+      position: { x: 50, y: 60 },
+      radius: 16,
+      health: 3,
+      maxHealth: 3,
+      secondsUntilAttack: 0,
+      activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
+    })
+    expect(hitboxCommands(makeState().withEnemies([troll]), boxes)).toContainEqual({
+      kind: 'rect',
+      bounds: { x: 26, y: 36, width: 48, height: 48 },
       color: HITBOX.enemy,
     })
   })

@@ -31,9 +31,11 @@ export function makeState(): GameState {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -44,7 +46,7 @@ export function makeState(): GameState {
     enemies: [
       new Troll({
         id: 'enemy-1',
-        variant: 'eta-guy',
+        variant: 'eta-guy', level: 1,
         position: { x: 200, y: 100 },
         radius: 12,
         health: 3,

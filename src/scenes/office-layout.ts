@@ -1,6 +1,12 @@
 import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
 import type { Desk, DeskId } from '../core'
-import { DEFAULT_GAME_TUNING, applyOfficeLevel, withOfficeOffer, withWhipOffer } from '../game'
+import {
+  DEFAULT_GAME_TUNING,
+  applyOfficeLevel,
+  withOfficeOffer,
+  withShopPrices,
+  withWhipOffer,
+} from '../game'
 import { placeBounds, placeSeat } from './desk-place'
 import type { DeskPlace } from './desk-place'
 import { OFFICE_LEVELS } from './office-levels'
@@ -11,13 +17,8 @@ const LEVEL_1_DESKS: readonly DeskPlace[] = [
   { centerX: 320, top: 100 },
 ]
 const PLAYER_RADIUS = 10
-const STARTING_CLOD_PRICE = 20
 const STARTING_MOTIVATION = 0.6
 const SECONDS_UNTIL_FIRST_TROLL = 20
-/** Starting prices in tokens. Growth per purchase is in the game tuning. */
-const STARTING_DESK_PRICE = 30
-/** Price to upgrade out of each tier: Free to Pro 40, Pro to Max 120, Max to Ultra 360. */
-const STARTING_TIER_UPGRADE_PRICES = { free: 40, pro: 120, max: 360 } as const
 
 function makeDesk(number: number, place: DeskPlace): Desk {
   const id: DeskId = `desk-${number}`
@@ -50,9 +51,11 @@ export function createOfficeState(): GameState {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -64,10 +67,11 @@ export function createOfficeState(): GameState {
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     tokens: 0,
     tokenRemainder: 0,
+    // The prices are placeholders: `withShopPrices` derives them below.
     shop: new Shop({
-      clodPrice: STARTING_CLOD_PRICE,
-      deskPrice: STARTING_DESK_PRICE,
-      tierUpgradePrices: STARTING_TIER_UPGRADE_PRICES,
+      clodPrice: 0,
+      deskPrice: 0,
+      tierUpgradePrices: { free: 0, pro: 0, max: 0 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
@@ -75,10 +79,11 @@ export function createOfficeState(): GameState {
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: LEVEL_1_DESKS.length + 1,
   })
-  // The offers are derived, never hand-written: `withOfficeOffer` and `withWhipOffer` are their only writers.
+  // The prices and offers are derived, never hand-written: `withShopPrices`, `withOfficeOffer`
+  // and `withWhipOffer` are their only writers.
   return withWhipOffer(
     withOfficeOffer(
-      applyOfficeLevel(base, 1, first),
+      withShopPrices(applyOfficeLevel(base, 1, first), DEFAULT_GAME_TUNING.shop),
       DEFAULT_GAME_TUNING.office,
       OFFICE_LEVELS.length,
     ),

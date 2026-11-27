@@ -62,7 +62,7 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
   return (state, input) => {
     const intent = moveIntent(input.actions)
     const { player } = state
-    const delta = scale(intent, tuning.playerSpeed * input.stepSeconds)
+    const delta = scale(intent, tuning.playerSpeed * player.speedMultiplier * input.stepSeconds)
     const slide = repelStep(player, state, input.stepSeconds, tuning)
     const position = moveCircle(
       slide.position,

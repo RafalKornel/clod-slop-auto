@@ -24,8 +24,9 @@ export type StepResult = {
  * - `physics` writes `player.position`, `player.facing`, `player.motion` and clears `player.repel` when a push ends,
  *   `enemies[].position` and the position and heading of fleeing Clods and the
  *   position of returning Clods (`clods[].activity`). It reads `office.bounds`, `office.desks[].bounds`
- *   and `office.maestroDesk.bounds` (solid for the player only) and never changes `office`.
- * - `game` writes every other field: `player.whip`, `player.repel` (only to start a push), `clods` (except fleeing
+ *   and `office.maestroDesk.bounds` (solid for the player only) and never changes `office`. It reads
+ *   `player.speedBoost` for the walking speed.
+ * - `game` writes every other field: `player.whip`, `player.repel` (only to start a push), `player.speedBoost`, `clods` (except fleeing
  *   positions), `enemies` (except positions), `trollSchedule`, `tokens`, `shop` (all prices and the office
  *   upgrade offer), `progress` (including `completedStages`), `office` (level,
  *   bounds, desks, desk spots, TV, Maestro's desk, entrance: changed by desk

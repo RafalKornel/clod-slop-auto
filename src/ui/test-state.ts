@@ -41,9 +41,11 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: clodId,
         deskId: deskId(0),
         tier: 'free',

@@ -10,6 +10,8 @@ import type {
   StepResult,
 } from '../core'
 import { capacityUnits } from './capacity'
+import { NO_MOD, rollCritical } from './critical'
+import { enemyTuning } from './enemy-tuning'
 import { spreadBy } from './randomness'
 import type { Rule } from './step-result'
 import type { EnemyTuning, GameTuning } from './tuning'
@@ -25,18 +27,20 @@ export function removeEnemy(state: GameState, enemyId: EnemyId): StepResult {
 }
 
 /**
- * Deals `damage` to an enemy and emits `enemy-hit`. At 0 health or below the
- * enemy is removed, the player earns `defeatTokens`, and `enemy-defeated` follows.
+ * Deals `damage` to an enemy and emits `enemy-hit` (with `critical`, whether the whip
+ * rolled a critical hit). At 0 health or below the enemy is removed, the player earns
+ * `defeatTokens`, and `enemy-defeated` follows.
  */
 export function damageEnemy(
   state: GameState,
   enemyId: EnemyId,
   damage: number,
+  critical: boolean,
   defeatTokens: number,
 ): StepResult {
   const enemy = state.enemyById(enemyId)
   if (enemy === null) return { state, events: [] }
-  const hit: GameEvent = { kind: 'enemy-hit', enemyId, enemyKind: enemy.kind, damage }
+  const hit: GameEvent = { kind: 'enemy-hit', enemyId, enemyKind: enemy.kind, damage, critical }
   const hurt = enemy.damaged(damage)
   if (hurt.isDefeated) {
     return {
@@ -120,7 +124,7 @@ function runPursuit(state: GameState, tuning: GameTuning): StepResult {
   const enemies: Enemy[] = []
   state.enemies.forEach((enemy, index) => {
     const others = [...enemies, ...state.enemies.slice(index + 1)]
-    const next = pursue(enemy, others, state, tuning.enemies[enemy.kind], events)
+    const next = pursue(enemy, others, state, enemyTuning(tuning, enemy), events)
     if (next !== null) enemies.push(next)
   })
   return { state: state.withEnemies(enemies), events }
@@ -141,7 +145,7 @@ function landHits(
   const events: GameEvent[] = []
   for (const enemy of state.enemies) {
     if (enemy.activity.kind !== 'spamming') continue
-    const body = tuning.enemies[enemy.kind]
+    const body = enemyTuning(tuning, enemy)
     const remaining = enemy.activity.secondsUntilHit - stepSeconds
     if (remaining > 0) {
       next = next.withEnemy(enemy.withSecondsUntilHit(remaining))
@@ -151,13 +155,15 @@ function landHits(
     if (clod === null) continue
     const capacity = capacityUnits(tuning.tiers[clod.tier].motivationCapacity)
     const loss = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, random) / capacity
-    const drained = enemy.hitClod(clod, loss)
+    const roll = rollCritical(tuning.critical.trollDrain, NO_MOD, 0, random)
+    const drained = enemy.hitClod(clod, loss * roll.multiplier)
     events.push({
       kind: 'clod-drained',
       clodId: clod.id,
       enemyId: enemy.id,
       enemyKind: enemy.kind,
       motivationLost: clod.motivation - drained.motivation,
+      critical: roll.critical,
     })
     next = next
       .withClod(drained)

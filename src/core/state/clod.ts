@@ -33,6 +33,15 @@ export type ClodActivity =
       readonly position: Vec2 | null
     }
 
+/**
+ * A working Clod's progress since its last progress tick (see `game/progress.ts`): the seconds
+ * it has worked and its share of the stage (0..1) over them, bonuses included once rolled.
+ */
+export type ProgressTick = {
+  readonly seconds: number
+  readonly share: number
+}
+
 /** The data of a Clod. Build a `Clod` from it with `new Clod(data)`. */
 export type ClodData = {
   readonly id: ClodId
@@ -41,6 +50,7 @@ export type ClodData = {
   /** From 0 (none) to 1 (full). */
   readonly motivation: number
   readonly activity: ClodActivity
+  readonly progressTick: ProgressTick
 }
 
 /**
@@ -54,6 +64,7 @@ export class Clod {
   /** From 0 (none) to 1 (full). */
   readonly motivation: number
   readonly activity: ClodActivity
+  readonly progressTick: ProgressTick
 
   constructor(data: ClodData) {
     this.id = data.id
@@ -61,6 +72,7 @@ export class Clod {
     this.tier = data.tier
     this.motivation = data.motivation
     this.activity = data.activity
+    this.progressTick = data.progressTick
   }
 
   /** True while the Clod is at work. */
@@ -93,6 +105,11 @@ export class Clod {
   /** This Clod with its motivation set. The caller keeps the value in range. */
   withMotivation(motivation: number): Clod {
     return this.with({ motivation })
+  }
+
+  /** This Clod with its progress tick set. Other fields are unchanged. */
+  withProgressTick(progressTick: ProgressTick): Clod {
+    return this.with({ progressTick })
   }
 
   /** This Clod on the given subscription tier. */
@@ -174,6 +191,7 @@ export class Clod {
       tier: this.tier,
       motivation: this.motivation,
       activity: this.activity,
+      progressTick: this.progressTick,
       ...changes,
     })
   }

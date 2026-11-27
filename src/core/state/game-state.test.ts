@@ -8,6 +8,7 @@ import { Shop } from './shop'
 import { Troll } from './troll'
 
 const clod1 = new Clod({
+  progressTick: { seconds: 0, share: 0 },
   id: 'clod-1',
   deskId: 'desk-1',
   tier: 'free',
@@ -15,6 +16,7 @@ const clod1 = new Clod({
   activity: { kind: 'working' },
 })
 const clod2 = new Clod({
+  progressTick: { seconds: 0, share: 0 },
   id: 'clod-2',
   deskId: 'desk-2',
   tier: 'pro',
@@ -25,7 +27,7 @@ const clod2 = new Clod({
 function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position: { x: 0, y: 0 },
     radius: 10,
     health: 3,
@@ -57,6 +59,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [clod1, clod2],
     enemies: [],
@@ -109,6 +112,7 @@ describe('GameState Clod changes', () => {
 
   it('leaves the Clods alone when no Clod has that id', () => {
     const stranger = new Clod({
+      progressTick: { seconds: 0, share: 0 },
       id: 'clod-9',
       deskId: 'desk-1',
       tier: 'free',
@@ -125,6 +129,7 @@ describe('GameState Clod changes', () => {
 
   it('adds a Clod after the others and consumes one entity number', () => {
     const added = new Clod({
+      progressTick: { seconds: 0, share: 0 },
       id: 'clod-3',
       deskId: 'desk-1',
       tier: 'free',
@@ -212,7 +217,11 @@ describe('GameState setters', () => {
 
   it('sets the shop and keeps the rest', () => {
     const state = makeState()
-    const shop = state.shop.withClodPrice(30)
+    const shop = state.shop.withPrices({
+      clodPrice: 30,
+      deskPrice: state.shop.deskPrice,
+      tierUpgradePrices: state.shop.tierUpgradePrices,
+    })
     const next = state.withShop(shop)
     expect(next.shop).toBe(shop)
     expect(next.tokens).toBe(state.tokens)

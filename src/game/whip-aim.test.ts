@@ -18,7 +18,7 @@ function withPlayer(overrides: Partial<PlayerData>): GameState {
 function troll(id: Troll['id'], x: number, y: number): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position: { x, y },
     radius: 10,
     health: 3,

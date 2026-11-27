@@ -34,6 +34,7 @@ function makeState(
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [],
     enemies,
@@ -98,6 +99,15 @@ describe('player movement', () => {
       next.player.position.y - 50,
     )
     expect(travelled).toBeCloseTo(DEFAULT_PHYSICS_TUNING.playerSpeed / 2)
+  })
+
+  it('moves faster while the speed boost multiplies walking speed', () => {
+    const base = makeState(50, 50)
+    const boosted = base.withPlayer(
+      base.player.withSpeedBoost({ kind: 'boosted', stacks: 2, multiplier: 1.5, secondsLeft: 1 }),
+    )
+    const next = run(boosted, [move(1, 0)], 60)
+    expect(next.player.position.x).toBeCloseTo(50 + DEFAULT_PHYSICS_TUNING.playerSpeed * 1.5)
   })
 
   it('keeps facing when stopping', () => {
@@ -172,7 +182,7 @@ describe('troll movement', () => {
   const makeTroll = (activity: Troll['activity']): Troll =>
     new Troll({
       id: 'enemy-1',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: { x: 300, y: 250 },
       radius: 10,
       health: 3,
@@ -220,7 +230,7 @@ describe('troll movement', () => {
     const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 })
     const roaming = new Troll({
       id: 'enemy-2',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: { x: 100, y: 200 },
       radius: 10,
       health: 3,

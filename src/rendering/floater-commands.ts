@@ -33,8 +33,8 @@ export function floaterAlpha(progress: number): number {
   return Math.max(0, 1 - (progress - HOLD_FRACTION) / (1 - HOLD_FRACTION))
 }
 
-function rgba(kind: FloaterKind, alpha: number): string {
-  const [r, g, b] = FLOATER_RGB[kind]
+function rgba(rgb: readonly [number, number, number], alpha: number): string {
+  const [r, g, b] = rgb
   return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`
 }
 
@@ -54,16 +54,18 @@ export function floaterCommands(
     const offset = floaterOffset(floater.velocity, age)
     const position = { x: floater.anchor.x + offset.x, y: floater.anchor.y + offset.y }
     const alpha = floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
-    const size = LOOK.floaterSize * floater.scale
+    const text = floater.critical ? `${floater.text}!` : floater.text
+    const size = LOOK.floaterSize * floater.scale * (floater.critical ? LOOK.floaterCriticalScale : 1)
+    const rgb = FLOATER_RGB[floater.kind]
     commands.push(
       {
         kind: 'text',
-        text: floater.text,
+        text,
         position: { x: position.x + LOOK.floaterShadow, y: position.y + LOOK.floaterShadow },
         size,
         color: `rgba(0, 0, 0, ${(0.7 * alpha).toFixed(3)})`,
       },
-      { kind: 'text', text: floater.text, position, size, color: rgba(floater.kind, alpha) },
+      { kind: 'text', text, position, size, color: rgba(rgb, alpha) },
     )
   }
   return commands

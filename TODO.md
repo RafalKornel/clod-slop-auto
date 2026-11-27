@@ -18,13 +18,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [10](tasks/10-flat-prices-per-level-for-desks-clods-and-tier-upgrades.md) | Flat prices per level for desks, Clods and tier upgrades | needs info | — | Meaning of "level", upgrade prices, start prices | `game`, `ui` |  |
-| [11](tasks/11-critical-hits-for-every-action.md) | Critical hits for every action | needs info | — | Base numbers, `mod` inputs, roll rules | `core`, `game`, `rendering`, `audio` |  |
-| [12](tasks/12-floating-number-size-follows-progression.md) | Floating number size follows progression | needs info | — | Baseline rule, size cap | `rendering`, `scenes`, `game` |  |
 | [13](tasks/13-tutorial.md) | Tutorial | needs info | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
 | [14](tasks/14-whip-charge-attack.md) | Whip charge attack | needs info | 17 | Trigger, numbers, cost, look and sound | `core`, `game`, `rendering`, `audio` |  |
-| [15](tasks/15-troll-levels.md) | Troll levels | needs info | — | Level count, stats, spawn rules | `core`, `game`, `physics`, `rendering` |  |
-| [16](tasks/16-movement-speed.md) | Movement speed | needs info | 18 | Choose: speed, progression, upgrade or power-ups | `game`, `core` |  |
 | [17](tasks/17-whip-look-feel-and-progression.md) | Whip look, feel and progression | needs brainstorm | — | The look; how stats combine with upgrades | `rendering`, `audio`; stats TBD |  |
 | [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13, 17 | How the game plays | design |  |
 | [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
@@ -37,11 +32,10 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [27](tasks/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | needs info | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
 | [30](tasks/30-headless-mode.md) | Headless mode: game over stdin and stdout for agents | needs info | — | Wire format, important-event list, how to run the bundle, MCP bridge scope | `engine`, new `headless`, `core` (protocol types, own ticket) |  |
-| [31](tasks/31-motivation-rework-and-frenzy-mode.md) | Motivation rework: whip-level token yield, unplugged rate limit, frenzy mode at full motivation | needs info | 11 | Per-level token values, frenzy multipliers and duration, refresh rule, HUD and sound | `core`, `game`, `rendering`, `ui`? |  |
+| [31](tasks/31-motivation-rework-and-frenzy-mode.md) | Motivation rework: whip-level token yield, unplugged rate limit, frenzy mode at full motivation | needs info | — | Per-level token values, frenzy multipliers and duration, refresh rule, HUD and sound | `core`, `game`, `rendering`, `ui`? |  |
 | [32](tasks/32-model-tier-swarm.md) | Model tiers: a swarm of smaller Claudes per Clod (own branch and build) | needs brainstorm | 31 (frenzy spawn option only) | Spawn rule (flat or frenzy-timed), model counts and yields, walk-around and flee values, sprite cap | `core`, `game`, `physics`, `rendering`, `ui`? |  |
 | [33](tasks/33-remove-desk-collisions.md) | Remove collisions with desks | ready | — | Confirm: all movers or only Clods pass through desks; any collision kept for the player or whip | `physics` (`core` only if desk data changes) |  |
 | [34](tasks/34-floating-number-layering-and-motivation-removal.md) | Floating number layering, and remove motivation floaters | ready | — | Confirm: where progress numbers sit in the stack | `rendering`, `scenes` |  |
-
 ## Handoff protocol
 
 1. Take only a ticket that is `ready` and has no dependencies left.

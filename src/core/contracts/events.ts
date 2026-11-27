@@ -31,9 +31,21 @@ export type GameEvent =
       readonly tokensEarned: number
       /** Motivation the hit added to the Clod (share of 1, after the cap at 1). */
       readonly motivationGained: number
+      /** The tokens were a critical hit (`tokensEarned` already includes the multiplier). */
+      readonly tokensCritical: boolean
+      /** The motivation was a critical refill (`motivationGained` already includes the multiplier). */
+      readonly motivationCritical: boolean
     }
-  /** A working Clod advanced its stage by `share` (a fraction of the stage, 0..1) this step. */
-  | { readonly kind: 'clod-progressed'; readonly clodId: ClodId; readonly share: number }
+  /**
+   * A working Clod's progress tick completed: it advanced its stage by `share` (a fraction of the
+   * stage, 0..1) over the tick, including any critical bonus. Emitted once per tick, not per step.
+   */
+  | {
+      readonly kind: 'clod-progressed'
+      readonly clodId: ClodId
+      readonly share: number
+      readonly critical: boolean
+    }
   /**
    * A working Clod earned its steady income of `tokens` (a fraction of a token) over `seconds` of
    * simulated time this step. Paid in whole tokens elsewhere.
@@ -61,7 +73,9 @@ export type GameEvent =
       readonly kind: 'enemy-hit'
       readonly enemyId: EnemyId
       readonly enemyKind: EnemyKind
+      /** The health taken, including any critical multiplier. */
       readonly damage: number
+      readonly critical: boolean
     }
   /** An enemy's hit took motivation off a Clod it spams. `motivationLost` is what was actually taken. */
   | {
@@ -70,6 +84,7 @@ export type GameEvent =
       readonly enemyId: EnemyId
       readonly enemyKind: EnemyKind
       readonly motivationLost: number
+      readonly critical: boolean
     }
   /** The player's whip took an enemy to zero health. `tokensEarned` is the payout (paid by the whip, not by removal). */
   | {

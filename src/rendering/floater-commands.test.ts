@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { floaterAlpha, floaterCommands, floaterOffset } from './floater-commands'
-import type { Floater } from './floater'
+import type { Floater, FloaterKind } from './floater'
 import { FLOATER_LIFETIME_SECONDS } from './floater-store'
 import { LOOK } from './palette'
 
@@ -9,6 +9,7 @@ const floater: Floater = {
   text: '+3 T',
   anchor: { x: 100, y: 100 },
   scale: 1,
+  critical: false,
   bornAt: 5,
   velocity: { x: 20, y: -40 },
 }
@@ -54,6 +55,46 @@ describe('floaterCommands', () => {
     if (left?.kind !== 'text' || right?.kind !== 'text') throw new Error('expected text')
     expect(left.position.x).toBeLessThan(100)
     expect(right.position.x).toBeGreaterThan(100)
+  })
+
+  it('draws a critical number larger, with a trailing "!"', () => {
+    const [shadow, text] = floaterCommands([{ ...floater, critical: true }], 5)
+    if (text?.kind !== 'text' || shadow?.kind !== 'text') throw new Error('expected text')
+    expect(text.text).toBe('+3 T!')
+    expect(shadow.text).toBe('+3 T!')
+    expect(text.size).toBeCloseTo(LOOK.floaterSize * LOOK.floaterCriticalScale)
+  })
+
+  it('keeps the colour of its kind for a critical number', () => {
+    const colours: Record<FloaterKind, string> = {
+      damage: 'rgba(255, 77, 77, 1.000)',
+      'motivation-gain': 'rgba(76, 217, 100, 1.000)',
+      'motivation-loss': 'rgba(255, 77, 77, 1.000)',
+      tokens: 'rgba(255, 225, 77, 1.000)',
+      progress: 'rgba(94, 200, 255, 1.000)',
+    }
+    const kinds: readonly FloaterKind[] = ['damage', 'motivation-gain', 'motivation-loss', 'tokens', 'progress']
+    for (const kind of kinds) {
+      const [, text] = floaterCommands([{ ...floater, kind, critical: true }], 5)
+      if (text?.kind !== 'text') throw new Error('expected text')
+      expect(text.color).toBe(colours[kind])
+      const [, regular] = floaterCommands([{ ...floater, kind }], 5)
+      if (regular?.kind !== 'text') throw new Error('expected text')
+      expect(regular.color).toBe(text.color)
+    }
+  })
+
+  it('multiplies the size of a critical number by its scale and the critical factor', () => {
+    const [, text] = floaterCommands([{ ...floater, scale: 2, critical: true }], 5)
+    if (text?.kind !== 'text') throw new Error('expected text')
+    expect(text.size).toBeCloseTo(LOOK.floaterSize * 2 * LOOK.floaterCriticalScale)
+  })
+
+  it('leaves a regular number as it was: its own colour, its size and no "!"', () => {
+    const [, text] = floaterCommands([floater], 5)
+    if (text?.kind !== 'text') throw new Error('expected text')
+    expect(text.text).toBe('+3 T')
+    expect(text.size).toBe(LOOK.floaterSize)
   })
 
   it('draws nothing while waiting out its delay or after the lifetime', () => {

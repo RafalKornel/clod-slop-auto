@@ -21,8 +21,9 @@ export function clodTooltip(clod: Clod, capacity: number): TooltipLines {
   }
 }
 
+/** The troll's name, and its level on the second line (for example "Lv 2"). */
 export function trollTooltip(troll: Troll): TooltipLines {
-  return { title: trollName(troll.variant), subtitle: '' }
+  return { title: trollName(troll.variant), subtitle: `Lv ${troll.level}` }
 }
 
 /** The tooltip of any enemy: troll-specific content for trolls, a plain name otherwise. */

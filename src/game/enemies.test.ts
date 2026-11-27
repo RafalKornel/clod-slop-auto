@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { Troll, type ClodId, type GameState, type Vec2 } from '../core'
-import { makeClod, makeInput, makeState } from './testing'
+import { Troll, distance, type ClodId, type GameState, type GameStateData, type Vec2 } from '../core'
+import { makeClod, makeInput, makeState, withoutCriticals } from './testing'
 import { createEnemyRule, damageEnemy, removeEnemy } from './enemies'
+import { spreadBy } from './randomness'
 import { chainRules } from './step-result'
 import { createTrollSpawnRule } from './troll-spawner'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -11,7 +12,8 @@ const rule = chainRules([
   createTrollSpawnRule(DEFAULT_GAME_TUNING),
   createEnemyRule(DEFAULT_GAME_TUNING),
 ])
-const tuning = DEFAULT_GAME_TUNING.troll
+// The office-level-1 spawn entry: the spawn tests below use the first entry.
+const spawn = DEFAULT_GAME_TUNING.troll.byOfficeLevel[0]
 
 // Clod 1's seat is (100, 100). A troll 20 below it is already at its spam spot.
 const SPOT = { x: 100, y: 120 }
@@ -20,7 +22,7 @@ const SEAT = { x: 100, y: 100 }
 function walkingTroll(position = SPOT, id: Troll['id'] = 'enemy-7'): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position,
     radius: 10,
     health: 3,
@@ -33,7 +35,7 @@ function walkingTroll(position = SPOT, id: Troll['id'] = 'enemy-7'): Troll {
 function spammingTroll(clodId: ClodId): Troll {
   return new Troll({
     id: 'enemy-7',
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position: SPOT,
     radius: 10,
     health: 3,
@@ -64,16 +66,16 @@ describe('troll schedule', () => {
     expect(troll.activity.target.x).toBeCloseTo(109.31, 2)
     expect(troll.activity.target.y).toBeCloseTo(117.7, 2)
     expect(result.state.nextEntityNumber).toBe(3)
-    expect(result.state.trollSchedule.secondsUntilNext).toBe(tuning.minIntervalSeconds)
+    expect(result.state.trollSchedule.secondsUntilNext).toBe(spawn.minIntervalSeconds)
   })
 
-  it('picks the variant from the third random draw', () => {
+  it('picks the variant from the fourth random draw and the level from the fifth', () => {
     const state = makeState({ trollSchedule: { secondsUntilNext: 0 } })
-    const draws = [0.5, 0, 0.99]
+    const draws = [0.5, 0, 0, 0.99, 0]
     let next = 0
     const random = () => draws[next++] ?? 0
     const result = rule(state, makeInput({ random }))
-    expect(next).toBe(3)
+    expect(next).toBe(5)
     const spawned = result.state.enemies[0]
     expect(spawned instanceof Troll && spawned.variant).toBe('fake-download-guy')
   })
@@ -81,7 +83,7 @@ describe('troll schedule', () => {
   it('draws the next interval from the range using the random source', () => {
     const state = makeState({ trollSchedule: { secondsUntilNext: 0 } })
     const result = rule(state, makeInput({ random: () => 0.5 }))
-    const middle = (tuning.minIntervalSeconds + tuning.maxIntervalSeconds) / 2
+    const middle = (spawn.minIntervalSeconds + spawn.maxIntervalSeconds) / 2
     expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(middle)
   })
 
@@ -98,7 +100,10 @@ describe('troll schedule', () => {
       enemies: [walkingTroll({ x: 0, y: 0 }, 'enemy-8'), walkingTroll({ x: 0, y: 0 }, 'enemy-9')],
       trollSchedule: { secondsUntilNext: 0 },
     })
-    const capped = { ...DEFAULT_GAME_TUNING, troll: { ...tuning, maxSimultaneous: 2 } }
+    const capped = {
+      ...DEFAULT_GAME_TUNING,
+      troll: { ...DEFAULT_GAME_TUNING.troll, byOfficeLevel: [{ ...spawn, maxSimultaneous: 2 }] as const },
+    }
     const result = createTrollSpawnRule(capped)(state, makeInput())
     expect(result.state.enemies).toHaveLength(2)
   })
@@ -117,7 +122,7 @@ describe('troll arrival', () => {
   it('switches to spamming, hits the Clod at once and emits enemy-arrived', () => {
     const state = makeState({ enemies: [walkingTroll()] })
     const result = rule(state, makeInput())
-    expect(result.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll.hitIntervalSeconds })
+    expect(result.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll[1].hitIntervalSeconds })
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.9)
     expect(result.events).toHaveLength(2)
     expect(result.events[0]).toEqual({ kind: 'enemy-arrived', enemyId: 'enemy-7', enemyKind: 'troll' })
@@ -274,7 +279,7 @@ describe('troll consistency', () => {
     expect(early.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0.75 })
     const due = rule(waiting, makeInput({ stepSeconds: 1 }))
     expect(due.state.clods[0]?.motivation).toBeCloseTo(0.9)
-    expect(due.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll.hitIntervalSeconds })
+    expect(due.state.enemies[0]?.activity).toEqual({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: DEFAULT_GAME_TUNING.enemies.troll[1].hitIntervalSeconds })
   })
 
   it('can take a Clod down to zero motivation, leaving it for the motivation rule to flee', () => {
@@ -303,33 +308,33 @@ describe('damageEnemy', () => {
 
   it('lowers health and emits enemy-hit', () => {
     const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')] })
-    const result = damageEnemy(state, 'enemy-7', 1, 25)
+    const result = damageEnemy(state, 'enemy-7', 1, false, 25)
     expect(result.state.enemies[0]?.health).toBe(2)
     expect(result.state.clods[0]?.activity.kind).toBe('working')
-    expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 }])
+    expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1, critical: false }])
   })
 
   it('defeats the troll at zero health, pays the defeat tokens and leaves its Clod at work', () => {
     const weak = spammingTroll('clod-1').damaged(2)
     const state = makeState({ clods: [working], enemies: [weak], tokens: 3 })
-    const result = damageEnemy(state, 'enemy-7', 1, 25)
+    const result = damageEnemy(state, 'enemy-7', 1, false, 25)
     expect(result.state.enemies).toHaveLength(0)
     expect(result.state.tokens).toBe(28)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.events).toEqual([
-      { kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 },
+      { kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1, critical: false },
       { kind: 'enemy-defeated', enemyId: 'enemy-7', enemyKind: 'troll', tokensEarned: 25 },
     ])
   })
 
   it('pays nothing for a hit that does not defeat the troll', () => {
     const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')], tokens: 3 })
-    expect(damageEnemy(state, 'enemy-7', 1, 25).state.tokens).toBe(3)
+    expect(damageEnemy(state, 'enemy-7', 1, false, 25).state.tokens).toBe(3)
   })
 
   it('ignores an unknown troll', () => {
     const state = makeState()
-    expect(damageEnemy(state, 'enemy-9', 1, 25)).toEqual({ state, events: [] })
+    expect(damageEnemy(state, 'enemy-9', 1, false, 25)).toEqual({ state, events: [] })
   })
 })
 
@@ -345,7 +350,7 @@ describe('enemy behaviour override', () => {
     const base = walkingTroll({ x: 300, y: 300 }, 'enemy-7')
     const standoff = new StandoffTroll({
       id: 'enemy-7',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: base.position,
       radius: base.radius,
       health: base.health,
@@ -362,14 +367,43 @@ describe('enemy behaviour override', () => {
 describe('enemy randomness', () => {
   it('spreads the motivation a hit takes off a Clod by the troll randomness', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const plainRule = createEnemyRule(withoutCriticals(DEFAULT_GAME_TUNING))
     const lossAt = (roll: number): number => {
-      const result = rule(state, makeInput({ random: () => roll }))
+      const result = plainRule(state, makeInput({ random: () => roll }))
       const drained = result.events.find((event) => event.kind === 'clod-drained')
       return drained?.kind === 'clod-drained' ? drained.motivationLost : NaN
     }
-    const { hitMotivationLoss, randomness } = DEFAULT_GAME_TUNING.enemies.troll
+    const { hitMotivationLoss, randomness } = DEFAULT_GAME_TUNING.enemies.troll[1]
     expect(lossAt(0)).toBeCloseTo(hitMotivationLoss * (1 - randomness.motivationLoss))
     expect(lossAt(0.999999)).toBeGreaterThan(lossAt(0))
+  })
+
+  it('a critical drain multiplies the motivation lost, after the spread', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.05 }))
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    const body = DEFAULT_GAME_TUNING.enemies.troll[1]
+    const scattered = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, () => 0.05)
+    expect(drained).toMatchObject({
+      kind: 'clod-drained',
+      critical: true,
+      motivationLost: scattered * DEFAULT_GAME_TUNING.critical.trollDrain.multiplier,
+    })
+  })
+
+  it('a critical drain is still floored at 0 motivation', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.05 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.05 }))
+    expect(result.state.clods[0]?.motivation).toBe(0)
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    expect(drained).toMatchObject({ kind: 'clod-drained', critical: true })
+    expect(drained?.kind === 'clod-drained' ? drained.motivationLost : NaN).toBeCloseTo(0.05)
+  })
+
+  it('a drain that is not critical says so', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.5 }))
+    expect(result.events.find((event) => event.kind === 'clod-drained')).toMatchObject({ critical: false })
   })
 
   it('takes the same 10 points off every tier, so a bigger bar loses a smaller share', () => {
@@ -381,5 +415,93 @@ describe('enemy randomness', () => {
     }
     expect(lossOn('free')).toBeCloseTo(0.1)
     expect(lossOn('ultra')).toBeCloseTo(0.05)
+  })
+})
+
+describe('troll spawns by office level', () => {
+  // A roaming troll claims no Clod, so the Clod stays free for the spawn and the troll stays in the office.
+  function idleTroll(id: Troll['id']): Troll {
+    return new Troll({
+      id,
+      variant: 'eta-guy',
+      level: 1,
+      position: { x: 0, y: 0 },
+      radius: 10,
+      health: 3,
+      maxHealth: 3,
+      secondsUntilAttack: 0,
+      activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
+    })
+  }
+
+  function atOfficeLevel(level: number, overrides: Partial<GameStateData>): GameState {
+    const state = makeState(overrides)
+    const office = state.office.withLevel(level, state.office.bounds, state.office.entrance, [])
+    return state.withOffice(office)
+  }
+
+  it('uses the spawn entry for the office level: its cap and its interval', () => {
+    const twoIdle = [idleTroll('enemy-8'), idleTroll('enemy-9')]
+    // Office level 2 allows 4 trolls at once, so two in the office still get a spawn (a group of 1 at roll 0.5).
+    const level2 = atOfficeLevel(2, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
+    const spawnedAt2 = rule(level2, makeInput({ random: () => 0.5 }))
+    expect(spawnedAt2.state.enemies).toHaveLength(3)
+    // Interval range 12 to 21 seconds: the middle is 16.5.
+    expect(spawnedAt2.state.trollSchedule.secondsUntilNext).toBeCloseTo(16.5)
+    // Office level 1 allows 2, so the same two trolls stop the spawn.
+    const level1 = atOfficeLevel(1, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
+    expect(rule(level1, makeInput()).state.enemies).toHaveLength(2)
+  })
+
+  it('uses the last entry for a level above the list', () => {
+    const fiveIdle = [8, 9, 10, 11, 12].map((n) => idleTroll(`enemy-${n}`))
+    // Office level 9 uses the level-5 entry: 12 at once, intervals from 4 to 10 seconds.
+    const state = atOfficeLevel(9, { enemies: fiveIdle, trollSchedule: { secondsUntilNext: 0 } })
+    const result = rule(state, makeInput({ random: () => 0 }))
+    expect(result.state.enemies).toHaveLength(6)
+    expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(4)
+  })
+
+  it('gives a spawned troll the body values of its level', () => {
+    // Office level 3 weights the levels 1:2:3, so a level roll of 0.99 picks level 3.
+    const state = atOfficeLevel(3, { trollSchedule: { secondsUntilNext: 0 } })
+    const result = rule(state, makeInput({ random: () => 0.99 }))
+    const [spawned] = result.state.enemies
+    const body = DEFAULT_GAME_TUNING.enemies.troll[3]
+    expect(spawned instanceof Troll && spawned.level).toBe(3)
+    expect(spawned?.radius).toBe(body.radius)
+    expect(spawned?.maxHealth).toBe(body.maxHealth)
+    expect(spawned?.health).toBe(body.maxHealth)
+    if (spawned?.activity.kind !== 'walking') throw new Error('expected a walking troll')
+    // Its walk ends spamDistance from the seat (100, 100) of Clod 1.
+    expect(distance(spawned.activity.target, SEAT)).toBeCloseTo(body.spamDistance)
+  })
+
+  it('spawns level 1 at office level 1, whatever the level roll', () => {
+    const state = atOfficeLevel(1, { trollSchedule: { secondsUntilNext: 0 } })
+    const [spawned] = rule(state, makeInput({ random: () => 0.99 })).state.enemies
+    expect(spawned instanceof Troll && spawned.level).toBe(1)
+  })
+})
+
+describe('troll level drain', () => {
+  it('drains the Clod by the hit of the troll level, with the level 3 hit at 20 points', () => {
+    const body = DEFAULT_GAME_TUNING.enemies.troll[3]
+    const level3 = new Troll({
+      id: 'enemy-7',
+      variant: 'eta-guy',
+      level: 3,
+      // Already at its spam spot (26 below the seat), so it arrives and hits at once.
+      position: { x: SEAT.x, y: SEAT.y + body.spamDistance },
+      radius: body.radius,
+      health: body.maxHealth,
+      maxHealth: body.maxHealth,
+      secondsUntilAttack: 0,
+      activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
+    })
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [level3] })
+    const result = rule(state, makeInput({ random: () => 0.5 }))
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    expect(drained?.kind === 'clod-drained' ? drained.motivationLost : NaN).toBeCloseTo(0.2)
   })
 })

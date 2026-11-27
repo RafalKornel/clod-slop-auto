@@ -14,9 +14,9 @@ describe('tooltips', () => {
     expect(clodTooltip(max, TEST_CAPACITY.max)).toEqual({ title: 'Clod (Max)', subtitle: 'working, 75/150' })
   })
 
-  it('shows the troll variant name only', () => {
+  it('shows the troll variant name, and its level on the second line', () => {
     if (troll === undefined) throw new Error('fixture')
-    expect(enemyTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: '' })
+    expect(enemyTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: 'Lv 1' })
   })
 
   it('draws a box ending at the anchor with one text per line', () => {

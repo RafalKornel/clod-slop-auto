@@ -1,5 +1,6 @@
 import { distance } from '../core'
 import type { GameEvent, GameState } from '../core'
+import { enemyTuning } from './enemy-tuning'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
 
@@ -14,7 +15,7 @@ export function createEnemyAttackRule(tuning: GameTuning): Rule {
     let player = state.player
     const events: GameEvent[] = []
     const enemies = state.enemies.map((enemy) => {
-      const body = tuning.enemies[enemy.kind]
+      const body = enemyTuning(tuning, enemy)
       const due = enemy.secondsUntilAttack - input.stepSeconds
       if (due > 0) return enemy.withSecondsUntilAttack(due)
       const inReach = distance(enemy.position, player.position) <= body.attackReach

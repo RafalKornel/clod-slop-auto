@@ -3,7 +3,7 @@ import { Troll, type TrollData } from './troll'
 
 const data: TrollData = {
   id: 'enemy-1',
-  variant: 'eta-guy',
+  variant: 'eta-guy', level: 1,
   position: { x: 50, y: 60 },
   radius: 10,
   health: 3,

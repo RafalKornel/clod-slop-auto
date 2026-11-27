@@ -23,7 +23,7 @@ const data: EnemyData = {
 
 describe('enemyFigure', () => {
   it('draws a troll with its own sprite', () => {
-    const figure = enemyFigure(new Troll({ ...data, variant: 'eta-guy' }), false)
+    const figure = enemyFigure(new Troll({ ...data, variant: 'eta-guy', level: 1 }), false)
     expect(figure.body).toContainEqual(expect.objectContaining({ kind: 'sprite', sprite: 'troll' }))
   })
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ClodId } from '../core'
 import type { Floater } from './floater'
-import { createFloaterStore, FLOATER_LIFETIME_SECONDS, PROGRESS_TICK_SECONDS } from './floater-store'
+import { createFloaterStore, FLOATER_LIFETIME_SECONDS } from './floater-store'
 import { INCOME_TICK_SECONDS } from './income-pops'
 import { LOOK } from './palette'
 import { TEST_CAPACITY, makeState } from './test-fixtures'
@@ -13,7 +13,7 @@ const BASELINES = { motivationGain: 20, motivationLoss: 10, tokens: 5, damage: 1
 
 describe('createFloaterStore', () => {
   const state = makeState()
-  const hit = [{ kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 }] as const
+  const hit = [{ kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}] as const
 
   it('keeps a floater for its lifetime from when it appears, then drops it', () => {
     const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
@@ -45,33 +45,37 @@ describe('createFloaterStore', () => {
 
   describe('progress pop-ups', () => {
     const progressed = (clodId: ClodId, share: number) =>
-      ({ kind: 'clod-progressed', clodId, share }) as const
+      ({ kind: 'clod-progressed', clodId, share, critical: false }) as const
 
-    it('pops each working Clod once per tick, with its own fractional share', () => {
+    it('shows each progress tick as its own +N.N% number at the TV', () => {
       const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
-      const events = [progressed('clod-1', 0.001), progressed('clod-2', 0.002), progressed('clod-3', 0.003), progressed('clod-4', 0.004)]
-      // Each Clod's share is tallied from the first step; the pop comes once the tick has passed.
+      const events = [progressed('clod-1', 0.001), progressed('clod-2', 0.002), progressed('clod-3', 0.003)]
       store.record(events, state, state, 0)
-      expect(store.live(0)).toHaveLength(0)
-      store.record(events, state, state, PROGRESS_TICK_SECONDS)
-      const texts = store.live(PROGRESS_TICK_SECONDS).map((floater) => floater.text)
-      expect(texts).toEqual(['+0.2%', '+0.4%', '+0.6%', '+0.8%'])
+      const floaters = store.live(0)
+      expect(floaters.map((floater) => floater.text)).toEqual(['+0.1%', '+0.2%', '+0.3%'])
+      expect(floaters[0]?.kind).toBe('progress')
+      const tv = state.office.tv.bounds
+      expect(floaters[0]?.anchor).toEqual({ x: tv.x + tv.width / 2, y: tv.y + tv.height / 2 })
     })
 
-    it('adds up a Clod\'s share between its pops', () => {
+    it('shows a critical tick the same way, with the bonus already in its share', () => {
+      const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
+      store.record([{ kind: 'clod-progressed', clodId: 'clod-1', share: 0.003, critical: true }], state, state, 0)
+      expect(store.live(0).map((floater) => [floater.text, floater.critical])).toEqual([['+0.3%', true]])
+    })
+
+    it('does not add up ticks: each event is its own number, even for the same Clod', () => {
       const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
       store.record([progressed('clod-1', 0.001)], state, state, 0)
-      store.record([progressed('clod-1', 0.001)], state, state, PROGRESS_TICK_SECONDS / 2)
-      store.record([progressed('clod-1', 0.001)], state, state, PROGRESS_TICK_SECONDS)
-      expect(store.live(PROGRESS_TICK_SECONDS).map((floater) => floater.text)).toEqual(['+0.3%'])
+      store.record([progressed('clod-1', 0.001)], state, state, 0.1)
+      store.record([progressed('clod-1', 0.002)], state, state, 0.2)
+      expect(store.live(0.2).map((floater) => floater.text)).toEqual(['+0.1%', '+0.1%', '+0.2%'])
     })
 
-    it('starts a new tally after each pop', () => {
+    it('shows nothing for steps with no tick', () => {
       const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
-      store.record([progressed('clod-1', 0.01)], state, state, 0)
-      store.record([progressed('clod-1', 0.01)], state, state, PROGRESS_TICK_SECONDS)
-      store.record([progressed('clod-1', 0.002)], state, state, 2 * PROGRESS_TICK_SECONDS)
-      expect(store.live(2 * PROGRESS_TICK_SECONDS).map((floater) => floater.text)).toEqual(['+2.0%', '+0.2%'])
+      store.record([], state, state, 0)
+      expect(store.live(0)).toEqual([])
     })
   })
 
@@ -105,6 +109,7 @@ describe('createFloaterStore', () => {
       const floaters = store.live(INCOME_TICK_SECONDS / 2)
       expect(floaters.map((floater) => floater.text)).toEqual(['+1 T'])
       expect(floaters[0]?.kind).toBe('tokens')
+      expect(floaters[0]?.critical).toBe(false)
       const clod = state.clodById('clod-1')
       expect(floaters[0]?.anchor).toEqual(clod === null ? null : state.office.positionOf(clod))
     })

@@ -110,13 +110,14 @@ describe('buy-clod', () => {
   const buy: GameAction = { kind: 'buy-clod', deskId: 'desk-2' }
   const near = (tokens: number) => playerAt(stateWith({ tokens }), { x: 200, y: 140 })
 
-  it('buys a free Clod, pays and raises the price', () => {
+  it('buys a free Clod, pays and keeps the price', () => {
     const result = act(near(25), buy)
     expect(result.state.tokens).toBe(5)
-    expect(result.state.shop.clodPrice).toBe(30)
+    expect(result.state.shop.clodPrice).toBe(20)
     expect(result.state.nextEntityNumber).toBe(11)
     expect(result.state.clods[1]).toEqual(
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: 'clod-10',
         deskId: 'desk-2',
         tier: 'free',
@@ -156,7 +157,7 @@ describe('buy-clod', () => {
     expect(act(state, buy)).toEqual({ state, events: rejection('out-of-range') })
   })
 
-  it('grows the price exponentially', () => {
+  it('costs the same for every Clod at the same office level', () => {
     const prices: number[] = []
     let state = stateWith({ tokens: 100000 })
     for (let desk = 2; desk <= 5; desk += 1) {
@@ -164,22 +165,8 @@ describe('buy-clod', () => {
       const next = playerAt(state, { x: 200, y: 140 })
       state = act(next.withClods([makeClod()]), buy).state
     }
-    expect(prices).toEqual([20, 30, 45, 68])
-  })
-
-  it('raises the price without float noise and by at least one token', () => {
-    const noisy = createShopRule(
-      { ...tuning, shop: { ...tuning.shop, priceGrowth: 1.1 } },
-      TEST_OFFICE_LEVELS,
-    )
-    const state = near(20)
-    const result = noisy(state, makeInput({ actions: [buy] }))
-    expect(result.state.shop.clodPrice).toBe(22)
-    const flat = createShopRule(
-      { ...tuning, shop: { ...tuning.shop, priceGrowth: 1 } },
-      TEST_OFFICE_LEVELS,
-    )
-    expect(flat(near(20), makeInput({ actions: [buy] })).state.shop.clodPrice).toBe(21)
+    expect(prices).toEqual([20, 20, 20, 20])
+    expect(state.tokens).toBe(100000 - 80)
   })
 })
 
@@ -190,7 +177,7 @@ describe('buy-desk', () => {
     const state = stateWith({ tokens: 50, shop: makeShop({ deskPrice: 30 }) })
     const result = act(state, buy)
     expect(result.state.tokens).toBe(20)
-    expect(result.state.shop.deskPrice).toBe(48)
+    expect(result.state.shop.deskPrice).toBe(30)
     expect(result.state.office.deskSpots).toEqual([FAR_SPOT])
     expect(result.state.office.desks).toHaveLength(3)
     expect(result.state.office.desks[2]).toEqual({
@@ -224,7 +211,7 @@ describe('buy-desk', () => {
     expect(act(bought, buy).events).toEqual(rejection('unknown-desk-spot'))
   })
 
-  it('grows the desk price exponentially', () => {
+  it('costs the same for every desk at the same office level', () => {
     let state = stateWith({ tokens: 100000, shop: makeShop({ deskPrice: 30 }) })
     const prices: number[] = []
     const spots = [NEAR_SPOT, { ...NEAR_SPOT, id: 'spot-5' }, { ...NEAR_SPOT, id: 'spot-6' }] as const
@@ -233,19 +220,20 @@ describe('buy-desk', () => {
       prices.push(state.shop.deskPrice)
       state = act(state, { kind: 'buy-desk', spotId: spot.id }).state
     }
-    expect(prices).toEqual([30, 48, 77])
+    expect(prices).toEqual([30, 30, 30])
+    expect(state.tokens).toBe(100000 - 90)
   })
 })
 
 describe('upgrade-clod', () => {
   const upgrade: GameAction = { kind: 'upgrade-clod', clodId: 'clod-1' }
 
-  it('moves the Clod up a tier, pays and raises that tier price', () => {
+  it('moves the Clod up a tier, pays and keeps the tier price', () => {
     const state = stateWith({ tokens: 50, progress: stageAt('it-runs') })
     const result = act(state, upgrade)
     expect(result.state.tokens).toBe(10)
     expect(result.state.clods[0]?.tier).toBe('pro')
-    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 56, pro: 80, max: 160 })
+    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 80, max: 160 })
     expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
   })
 
@@ -263,7 +251,7 @@ describe('upgrade-clod', () => {
     expect(maxed).toEqual({ state, events: rejection('tier-maxed') })
   })
 
-  it('makes the same upgrade dearer for the next Clod', () => {
+  it('costs the same upgrade for every Clod after repeated upgrades', () => {
     const base = stateWith({
       tokens: 1000,
       progress: stageAt('it-runs'),
@@ -271,10 +259,10 @@ describe('upgrade-clod', () => {
     })
     const near2 = { x: 150, y: 140 }
     const first = act(playerAt(base, near2), upgrade).state
-    expect(first.shop.tierUpgradePrices.free).toBe(56)
+    expect(first.shop.tierUpgradePrices.free).toBe(40)
     const second = act(playerAt(first, near2), { kind: 'upgrade-clod', clodId: 'clod-2' })
-    expect(second.state.tokens).toBe(1000 - 40 - 56)
-    expect(second.state.shop.tierUpgradePrices.free).toBe(78)
+    expect(second.state.tokens).toBe(1000 - 40 - 40)
+    expect(second.state.shop.tierUpgradePrices.free).toBe(40)
   })
 
   it('rejects when tokens are short', () => {
@@ -326,6 +314,20 @@ describe('upgrade-office', () => {
   it('reports the max level', () => {
     const state = atMaestro(makeShop({ officeUpgrade: { kind: 'max-level' } }))
     expect(act(state, upgrade).events).toEqual(rejection('office-max-level'))
+  })
+
+  it('refreshes the Clod and desk prices for the new level only', () => {
+    const state = atMaestro(available)
+    const result = act(state, upgrade)
+    expect(result.state.shop.clodPrice).toBe(40)
+    expect(result.state.shop.deskPrice).toBe(60)
+    expect(result.state.shop.tierUpgradePrices).toEqual(tuning.shop.tierUpgradePrices)
+    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(40)
+  })
+
+  it('keeps the prices when the upgrade is refused', () => {
+    const state = atMaestro(makeShop({ officeUpgrade: { kind: 'max-level' } }))
+    expect(act(state, upgrade).state.shop.clodPrice).toBe(20)
   })
 
   it('rejects when out of range, first', () => {

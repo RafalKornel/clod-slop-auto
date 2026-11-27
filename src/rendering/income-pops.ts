@@ -1,6 +1,6 @@
 import type { ClodId, GameEvent, GameState, Vec2 } from '../core'
-import { sizeScale } from './floater'
-import type { FloaterBaselines, NewFloater } from './floater'
+import type { BaselineTracker } from './baseline-tracker'
+import type { NewFloater } from './floater'
 
 /** Each working Clod pops its own steady income this often, in simulated seconds. */
 export const INCOME_TICK_SECONDS = 1
@@ -28,7 +28,7 @@ export function incomePops(
   events: readonly GameEvent[],
   current: GameState,
   tallies: Map<ClodId, IncomeTally>,
-  baselines: FloaterBaselines,
+  tracker: BaselineTracker,
 ): NewFloater[] {
   const pops: NewFloater[] = []
   for (const event of events) {
@@ -52,7 +52,8 @@ export function incomePops(
       kind: 'tokens',
       text: `+${whole} T`,
       anchor,
-      scale: sizeScale(whole, baselines.tokens),
+      scale: tracker.scale('tokens', whole),
+      critical: false,
     })
   }
   return pops

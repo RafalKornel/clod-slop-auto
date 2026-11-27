@@ -1,13 +1,12 @@
 import type { DeskId, DeskSpotId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
-import { grownPrice } from './prices'
 import { rejected } from './purchase'
 import type { GameTuning } from './tuning'
 
 /**
  * Buys the desk at an empty desk spot: the spot is removed and a desk with the
  * same bounds and seat is added. Checks, in order: spot exists, player in
- * range, enough tokens. The desk price then grows.
+ * range, enough tokens. The price does not change.
  */
 export function buyDesk(
   state: GameState,
@@ -24,9 +23,6 @@ export function buyDesk(
   return {
     state: state
       .pay(state.shop.deskPrice)
-      .withShop(
-        state.shop.withDeskPrice(grownPrice(state.shop.deskPrice, tuning.shop.deskPriceGrowth)),
-      )
       .withOffice(state.office.buildDeskOn(spot, deskId))
       .consumeEntityNumbers(1),
     events: [{ kind: 'desk-purchased', deskId, spotId: spot.id }],

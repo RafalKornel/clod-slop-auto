@@ -16,4 +16,4 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 ## Open
 
 1. Confirm the default for progress: under tokens, or somewhere else.
-2. Ticket #12 lists motivation baselines (+20, -10). Once this ticket is done, #12 should drop them. Do this ticket first, or update #12 in the same step.
+2. Floating number sizes use a rolling average per kind (`rendering/baseline-tracker.ts`), which includes motivation baselines. Drop those with the motivation kinds.
