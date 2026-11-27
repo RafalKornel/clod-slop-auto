@@ -244,7 +244,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 
 ## 13b. Feedback from the second playtest (2026-11-26)
 
-Tasks are in `TODO.md` phase A. Built unless marked otherwise.
+Tasks are listed in `TODO.md`. Built unless marked otherwise.
 
 - **Interaction panel in a fixed corner:** only one interaction is active at a time, so its panel sits in the top-right corner instead of floating over the world, where it overlapped health bars and tooltips.
 - **Whip feel:**
@@ -263,7 +263,7 @@ Tasks are in `TODO.md` phase A. Built unless marked otherwise.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 
-Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO F1) before the unbuilt items are built.
+Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO F1) before the unbuilt items are built.
 
 - **Escape cascade (problem):**
   - A troll's hits drain a Clod until it flees, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
@@ -273,7 +273,7 @@ Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: c
   - Built: floating pop-ups for tokens and per-Clod progress, such as `+3 T` and `+0.2%` (section 9).
   - Not built: `+1 FPS` for the FPS vow.
   - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
-  - The progress bar on the TV should move continuously as the coding progresses.
+  - Built: the progress bar on the TV moves continuously as the coding progresses.
 - **Movement speed (F4):** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
 - **Power-ups (F5):**
   - A fully fed Clod (motivation at maximum) drops a power-up, or killing an enemy drops one.
@@ -292,7 +292,7 @@ Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: c
 
 ## 13d. Tiers, critical hits and numbers (2026-11-27)
 
-Recorded only, nothing built. Tasks are in `TODO.md` phases G, H and I. All need design.
+Recorded only, nothing built. Tasks are listed in `TODO.md`. All need design.
 
 - **Tiers look different (G1):** each Clod tier has its own look (colour, badge or outline for now).
 - **Tiers unlock with progress (G1):** stage 1 offers only Free, and each later stage unlocks the next tier. A locked tier shows as not yet available, not as maxed. The stage mapping is a guess. Open: does a tier unlock when its stage starts or completes?
@@ -305,7 +305,7 @@ Recorded only, nothing built. Tasks are in `TODO.md` phases G, H and I. All need
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
-Recorded only, nothing built. Tasks are in `TODO.md` phase J.
+Recorded only, nothing built. Tasks are listed in `TODO.md`.
 
 - **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. Open: whether the Maestro's desk keeps showing the count too.
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
@@ -314,7 +314,7 @@ Recorded only, nothing built. Tasks are in `TODO.md` phase J.
 
 ## 13f. Token flow, enemy levels and errands (2026-11-27)
 
-Recorded only, nothing built. Tasks are in `TODO.md` phases J and K.
+Recorded only, nothing built. Tasks are listed in `TODO.md`.
 
 - **Steady token flow (J5):** each Clod yields tokens per second based on its subscription tier. The rates are configurable. Open: whether only working Clods pay.
 - **Enemies scale with the game level (K1):** the higher the level, the more enemies spawn and the stronger they are. For now these are trolls of different levels, told apart by stats and visually by size.

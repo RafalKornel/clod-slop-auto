@@ -1,0 +1,130 @@
+# Done
+
+Ticket details only. Status, owner and dependencies are in [`TODO.md`](../TODO.md). The tickets below record the request as it was written, so "today" in them means before the work.
+
+### A1: Interaction panel (`ui`)
+- Prompts and panels (upgrade, buy, TV, Maestro's desk) overlap the health bars and tooltips above Clods and trolls.
+- Only one interaction is active at a time, so show it in a fixed corner of the screen instead of above the world object. Keep the E key hint and clickability.
+
+### A2: Spammable whip (high priority)
+- The user wants it tactile: spamming the whip must work.
+- Pressing whip during a swing ends the current swing at once and starts a new one. Targets that the rest of the old swing would have reached are not hit.
+- This needs progressive hits: a target is hit when the sweep passes its angle. Today all hits apply on the first step of a swing. Each target is hit at most once per swing, so the swing needs a record of what it has hit, or the swept angle so far.
+
+### A3: Wider arc and whip upgrades
+- Arc: `arcWidth` is 1.6 rad (about 92°). Make it about 120–130° (about 2.1–2.3 rad). Tuning only (`game`).
+- Upgrades: the whip is upgradable, like Clod tiers. Upgrades raise range, motivation refilled per Clod hit, and damage per troll hit.
+- Where it is bought (the Maestro's desk?) and the price curve are open.
+- Maestro is right handed, so whip should start from start (looking from top at maestro facing up)
+- Whip swing shuold start not from - (120/2) deg, but from (120/4) deg starting from character axis. In other words, swing is asymetrical, starts in front of the character and continues a bit over his shoulder
+
+### A6: Fleeing Clods (decided)
+- Trigger: motivation at 0. Same threshold as slacking. This flee behaviour **replaces** slacking completely.
+- Recovery: one whip hit sends the Clod back to work (it only takes one hit to restore it).
+- Flee behaviour, in order:
+  1. **Run from the player** whenever the player is within a flee radius. The radius is a constant, about 2 whip lengths for now. Hardcode it: do not import the whip distance.
+  2. **Roam** when the player is out of range: move slowly in random directions.
+  3. **Bounce off walls**: a fleeing Clod must never get stuck at a wall.
+  4. **Flee the nearest enemy** (troll) too.
+- Open: none for the design. Tune the radius and speeds in `tuning.ts` (C3).
+
+### A7: Trolls and the player (decided)
+- A troll attacks the player: when the player is in its reach and its attack timer is due, the player is pushed out of the troll's reach. Animation is the same as a Clod attack, so it waits for A9.
+
+### F2: Floating pop-ups and TV progress bar
+- Token and per-Clod progress pop-ups are built (see the handoff note). The TV bar follows stage completion continuously.
+- Moved out: `+1 FPS` pop-ups to the Vow Guy entry in `backlog.md`; explaining where tokens come from to A5.
+
+### R1: Refactor core state to classes
+See the handoff note.
+
+### R2: Generic enemies
+See the handoff note.
+
+## Handoff notes
+
+- **A7, 2026-11-26.** Trolls repel the player. Worked in worktree `/home/nerqus/Work/fgr-game-a7` on branch `a7-troll-repels` from `master`. Not committed.
+  - `core`: `Player.repel` (`Repel`: `none` or `pushed` with `from` and `distance`) and `Player.withRepel`. `Enemy.secondsUntilAttack` (every enemy kind; `withSecondsUntilAttack`). Event `player-repelled` (`enemyId`, `enemyKind`). Contract: `game` starts a push (writes `player.repel`); `physics` slides the player and clears the push.
+  - `game`: new `enemy-attacks.ts` (`createEnemyAttackRule`, runs after the enemy rule). A due enemy with the player within `attackReach` pushes the player to `repelDistance`. At most one push per step; the others wait at 0. Tuning in `tuning.enemies.troll`: `attackReach` 26, `attackIntervalSeconds` 0.5, `repelDistance` 64 (player and troll radius are 10 each). Raised after playtest: the push was too small and the repel came too slowly.
+  - `physics`: new `repel.ts` (`repelStep`). `physics-system` slides the player towards the push's goal at `repelSpeed` (400) before its own movement, stopped by walls and desks. The push ends on arrival or at a wall. A push is not restarted while one is in progress.
+  - `audio`: `player-repelled` plays the troll hit sound (`ENEMY_SOUNDS.troll.repelled`). Placeholder until a sound is chosen.
+  - Not done (A9): no animation. The push is a fast slide (about 0.16 s for 64 units), not a jump. Check by eye.
+  - Not verified in a browser: the reach and push distances and the attack interval (C3 tuning).
+  - Checks: `npm run check` passes (tsc, oxlint, vitest 568 passing, vite build).
+
+- **Troll hits replace distraction, 2026-11-26 (no task ID, requested directly).** Distraction is gone. A spamming troll now hits its Clod about once a second instead. The "Attack" note in the troll pursuit entry below is superseded.
+  - `core`: the `distracted` Clod activity, `Clod.distractedBy` and the `clod-distracted` sprite are removed. A removed troll leaves its Clod unchanged. Spamming carries `secondsUntilHit` (0 on arrival, so the first hit lands at once). `hitClod(clod, motivationLoss)` lowers motivation by the loss, down to 0.
+  - `game`: `enemies.ts` `landHits` runs after pursuit, so a hit to zero is fled by the motivation rule in the same step. Working drain is the same as before (`distractedDrainMultiplier` removed). Tuning: `enemies.troll.hitIntervalSeconds` 1 and `hitMotivationLoss` 0.1 (per hit: about 0.1 a second on top of the 0.08 a second drain). Hits do not apply the tier's drain multiplier, so better tiers take the same hit. Tune in C3.
+  - Rendering: the `!` label and distracted sprite are gone. The spamming troll's own animation (`troll-figure`) is unchanged.
+  - Not decided: whether a hit should emit an event (for sound or a pop-up). None is emitted yet.
+  - Checks: `tsc -b`, oxlint, vitest (559 passing) and `vite build` all pass. Not committed.
+
+- **Troll pursuit, 2026-11-26 (no task ID, requested directly).** A fleeing Clod is no longer followed. Trolls take the nearest free Clod instead.
+  - Rules: a troll keeps its Clod unless it flees. Then it takes the nearest Clod that is not fleeing and not claimed by another enemy. A Clod walking back is still chased, not spammed. With no free Clod, the troll roams (like a fleeing Clod: random headings, walls stop it).
+  - `core`: `Enemy` gains the `roaming` activity (`heading`, `secondsUntilTurn`), `startRoaming()` and `roamedTo()`. `clodId` is now `ClodId | null` (null while roaming). `claimedClodIds()` skips roaming enemies.
+  - `game`: `enemies.ts` `pursue` holds the rule. Enemies pursue one after another, so two never take the same free Clod.
+  - `physics`: new `roam.ts` (`roamStep`) is shared by fleeing Clods and roaming trolls. Roaming trolls use `roamSpeed` (25), not the walking `enemySpeed`. The random draw order for fleeing Clods is unchanged.
+  - Attack: not added as a new mechanic. A spammed Clod is already distracted, and distraction drains motivation at twice the rate (`distractedDrainMultiplier`). Say so if the user wants a separate hit on motivation.
+  - Not verified by eye in a browser: how roaming trolls look (the figure is unchanged) and whether the nearest-Clod switch feels right.
+  - Checks: `tsc -b`, oxlint, vitest (561 passing) and `vite build` all pass. Not committed.
+
+- **R2, 2026-11-26.** Enemies are generic; trolls are the first kind.
+  - `core`: `Enemy` (`state/enemy.ts`) is an abstract base class. `Troll` extends it with `variant`. Transitions return the same subclass. `GameState.trolls` is now `enemies` (`enemyById`, `withEnemy`, `withEnemies`, `addEnemy`, `withoutEnemy`). `TrollId` is now `EnemyId` (`enemy-N`). Events are `enemy-arrived`, `enemy-hit`, `enemy-defeated`, `enemy-removed`, each with `enemyId` and `enemyKind`. `Clod`'s `distracted` activity uses `enemyId`. The overridable behaviour is `engagePoint`. `hitClod` is an empty placeholder (enemies do not hit Clods yet).
+  - `game`: `enemies.ts` holds the generic rules (follow, spam, distract, remove, damage). `troll-spawner.ts` holds the troll spawn timer. Body values are per kind in `tuning.enemies` (radius, hit box, health, spam and arrival distances). `troll` keeps only spawn timing. `trollDamage` is now `enemyDamage`.
+  - `physics`: walking enemies use `enemySpeed` (was `trollSpeed`).
+  - `rendering`: `enemy-figure.ts` dispatches per kind (`troll-figure.ts` for trolls, a placeholder circle otherwise). `figure.ts` holds the shared figure helpers. `enemy-bar.ts` is the health bar for any enemy. `names.ts` and `tooltip.ts` give `enemyName` and `enemyTooltip`, with troll content kept per kind.
+  - `audio`: `ENEMY_SOUNDS` maps each kind to its sounds. It is exhaustive over `EnemyKind`.
+  - Behaviour is unchanged on purpose. Tests were renamed and the event expectations gained `enemyKind`. New tests cover subclass fields surviving a change, the `engagePoint` override, and the placeholder visuals.
+  - Not done: per-kind pursuit and spawn rules beyond trolls, and a second enemy kind. The placeholder for unknown kinds is only visible when a kind has no figure of its own.
+  - Checks: `tsc -b`, oxlint, vitest (553 passing) and `vite build` all pass. Not committed.
+
+- **A1, 2026-11-26.** The interaction panel (action, info, Maestro desk, TV) is now pinned to the top-right corner (`CornerPanel.tsx`, `hud-styles.ts` `corner`), not placed over the world object. `PromptView` no longer has an `anchor`. Removed `PlacedPanel.tsx` and `placement.ts` (and its test). `Hud` no longer takes `worldToScreen`; `GameView` stops passing it.
+  - Left alone: `promptAnchor` in `core` (still tested, now unused by the UI) and `worldToScreen` on the engine. Remove them in a `core` contract task if nobody needs them.
+  - The E key hint and click-to-buy still work. Clicks in the corner stop at the panel, as before.
+  - Not verified by eye in a browser. Check the corner does not hide anything important, and that the TV panel fits at the chosen size.
+  - Checks: `tsc -b`, oxlint, vitest (391 passing) and `vite build` all pass. Not committed.
+- **A2, 2026-11-26.** Spammable whip with progressive hits. A whip press starts a new swing at once, cancelling any swing in progress. A target is hit when the leading edge first reaches it, at most once per swing; targets the old swing had not reached are not hit.
+  - `core`: new `sweepFraction(progress)` (`math/sweep-fraction.ts`, exported). It is the one easing shared by the game's hits and the drawn edge in `rendering/sweep.ts`, so they agree. This is the only `core` change: no `Whip` type change.
+  - `game`: `whip.ts` applies hits per step over the swept range (`from`, `to`]. New `sweepEntryFraction` in `arc.ts` gives where the edge first touches a circle. A press at the crack hits targets at the start of the arc (fraction 0), so the rest hit as the swing runs out. Hits now land a few steps after the crack. Tests that expected an immediate hit now let the swing run out.
+  - Rendering: only the easing changed; no new draw code.
+  - Not verified by eye in a browser: check that spamming feels right and that hits line up with the visible edge. Tuning (swing length, cooldown) is for C3 and A3.
+  - Checks: `tsc -b`, oxlint, vitest (403 passing) and `vite build` all pass. Not committed.
+- **A3, 2026-11-26.** Wider arc, asymmetric swing, and whip upgrades bought at the Maestro's desk.
+  - Arc: `arcWidth` 2.2 rad (about 126°). The swing now starts a quarter arc behind the aim and sweeps past it (three quarters ahead). The side is a guess from "starts in front, continues over the shoulder": the sweep still runs towards larger angles. Check by eye and flip the sign if it looks wrong.
+  - `core`: new `swingStartAngle` (`math/swing-start.ts`, exported). `Player.whipLevel` (0 = starting whip). `Shop.whipUpgrade` (`available` with price, or `max-level`). Action `upgrade-whip`, events `whip-upgraded` and rejection `whip-max-level`.
+  - Upgrade choices (all open in the ticket, now set in `tuning.ts` under `whip.upgrade`): one track, max level 4. Each level adds 8 range, 0.05 motivation refill per Clod hit, and 1 troll damage. Price 40, then doubling (40, 80, 160). Not gated by stage. Bought by clicking the second row of the Maestro's desk panel; E still buys the office upgrade.
+  - `game`: `whip-stats.ts` (pure stats per level), `whip-offer.ts` (the only writer of `shop.whipUpgrade`), `whip-upgrade.ts` (the purchase). The sweep and hits read the level's stats.
+  - `ui`: the Maestro panel shows the whip row ("Upgrade whip to level N (price)" or "Whip maxed").
+  - Not verified by eye in a browser: arc width, swing side, and whether the upgrade prices feel right (C3 tuning).
+  - Checks: `tsc -b`, oxlint, vitest (417 passing) and `vite build` all pass. Not committed.
+- **Whip auto-target, 2026-11-26 (no task ID, requested directly).** The whip no longer aims at the mouse or the facing. On a press it turns to a target in reach: enemies (trolls) first, then Clods. Enemies beat a closer Clod. Among Clods in reach, the one with the lowest motivation wins (the nearest among equals). If nothing is in reach, it swings symmetrically about the facing.
+  - "In reach" means the target's hit box reaches the whip range (centre distance minus half its larger side is at most the range), the same reach the sweep uses. A targeted swing keeps the A3 asymmetric start (a quarter arc behind the aim). A facing swing is centred on the facing.
+  - `core`: `Whip` swinging state gains `startAngle` (where the arc begins). Rendering and hits now read it instead of recomputing it. This is the one `core` change.
+  - `game`: new `whip-aim.ts` (`findWhipTarget`, `planSwing`). `whip.ts` uses it. `aimAngle` is no longer exported from `game`.
+  - Left alone: the input still sends `WhipAim` (mouse point or facing), but the rule ignores it. Remove it from `core` and `input` in a later contract task if nobody needs it.
+  - Behaviour change worth knowing: Clods behind the player are now hit (the whip turns round for them).
+  - Tests: `whip-aim.test.ts` (new) and `whip.test.ts` updated; the arc-edge and cancel-retarget tests were rewritten for targeting. The retarget-cancel test was removed because the first swing now aims at the seat; the mid-swing restart test still covers cancelling.
+  - Not verified by eye in a browser: whether the turn reads well, and whether a facing swing feels right when a target is just out of reach.
+  - Checks: `tsc -b`, oxlint, vitest (423 passing) and `vite build` all pass. Not committed.
+- **A6, 2026-11-26.** Fleeing Clods replace slacking. A Clod at 0 motivation runs from threats, roams when none is near, and one whip hit sends it back to work.
+  - `core`: `ClodActivity` `slacking` becomes `fleeing` with `position`, `heading` and `secondsUntilTurn`. New `clodPosition(clod, seat)` (exported): the Clod's own position while fleeing, otherwise its seat. Event `clod-started-slacking` becomes `clod-started-fleeing`. The `Clod` comment now says it has a position only while fleeing.
+  - `game`: new `flee.ts` (`startFleeing`). Motivation at 0 starts fleeing from the seat, as does a distracted Clod whose troll leaves at 0. A hit on a fleeing Clod works again. Whip hits and auto-aim read `clodPosition`, so a fleeing Clod is hit where it runs, and at 0 motivation it is the first Clod the whip turns to.
+  - `physics`: new `clod-movement.ts` (`moveFleeingClod`, `walkBackClod`), called from the physics system. It runs from the nearest threat (player or troll) within `fleeRadius` at `fleeSpeed`. Otherwise it roams at `roamSpeed` and picks a random heading every 1–3 s. Walls stop it (no bounce). It ignores desks. Tuning is in `physics/tuning.ts` (`fleeRadius` 112, hardcoded, not linked to the whip range). `physics` now also writes fleeing Clods' position and heading, and returning Clods' position (contract updated in `core/contracts/simulation.ts`).
+  - `rendering`: a fleeing Clod is drawn and hit-boxed at its position, with the `!!` label. Its sprite is still the placeholder `clod-slacking` (id kept, so the art can be renamed later). The flee sound is still the `slack` cue.
+  - Follow-up after playtest feedback: (1) wall bounce removed; (2) a whipped Clod now walks back to its seat (new `returning` activity, `returnSpeed` 60 in `physics/tuning.ts`) and works again on arrival (`motivation.returnArrivalDistance` 2). A returning Clod is still a whip target and can be hit again; (3) trolls target the Clod, not the desk: each troll follows its Clod's live position and spams from `troll.spamDistance` (20) beside it, and chases again if the Clod flees or walks back. `deskGap` is removed. Trolls use the same flee radius as the player.
+  - Choices to check by playing: a spam spot can sit over the desk's footprint, since trolls ignore desks (the troll draws over the desk). Trolls cannot catch a fleeing Clod (it runs faster); they catch it once it roams or walks back. A Clod that runs into a wall or corner while fleeing stops there until the threat leaves or its roam timer picks a new heading. Trolls still spam a fleeing Clod with no effect on it (F3 covers troll behaviour).
+  - Test change: `office-playthrough.test.ts` sets fleeing Clods back to work in its stage-1 shortcut (it previously set motivation only, which a fleeing Clod ignores).
+  - Not verified by eye in a browser: flee speed against the player's 160, roam speed, the walk back, and trolls chasing a moving Clod.
+  - Checks: `tsc -b`, oxlint, vitest (450 passing) and `vite build` all pass. Not committed.
+- **R1, 2026-11-26.** Refactor core state to classes. `GameState`, `Office`, `Player`, `Clod`, `Troll`, `Shop` and `PortProgress` are now immutable classes in `core/state`, with the behaviour that belongs to each object as methods.
+  - `clodPosition`, `game/flee.ts`, `stageStatus` and `officeSolids` are replaced by methods: `Clod.positionAt`, `Clod.startFleeing`, `PortProgress.stageStatus` and `Office.solidRects`.
+  - Call sites updated in `game`, `physics`, `rendering`, `scenes`, `ui` and tests. Never spread an instance; use or add a method.
+  - Checks: `npm run check` passes with 544 tests.
+  - Not checked by playing in a browser.
+- **F2 progress pop-ups, 2026-11-27.** Each working Clod now pops its own progress number every 0.5 s (`PROGRESS_TICK_SECONDS` in `rendering/floater-store.ts`), showing its share of the stage to one decimal, e.g. `+0.2%`. Four working Clods give four pop-ups per tick.
+  - `core`: new event `clod-progressed` (`clodId`, `share` as a fraction of the stage), emitted by the progress rule for each working Clod each step. The contract change is in `core/contracts/events.ts`.
+  - `game`: `progress.ts` reports each Clod's share and sums them for the stage completion as before.
+  - `rendering`: `progressFloater` is removed from `floater.ts`. The store tallies each Clod's share and pops when its tick has passed; a tally restarts after each pop.
+  - Tests: exact-event assertions in `progress`, `stages` and `office-scene` tests use the new `withoutProgressEvents` helper (`game/testing.ts`). `event-sounds.ts` treats the new event as silent.
+  - Choice to check by playing: all Clods start their tick together, so they pop at the same moment. The 0.5 s interval is untuned.
+  - Checks: `tsc -b`, oxlint, vitest (609 passing) and `vite build` pass. Not committed.
