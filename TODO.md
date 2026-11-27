@@ -35,6 +35,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [39](tasks/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | needs info | — | Formula, base rate, token share, whether Claude count and subscriptions still count, progress crit, HUD | `core`, `game`, `ui`? |  |
 | [40](tasks/40-long-charge-attack.md) | Long charge attack: more efficient, bigger range, late unlock | needs brainstorm | — | Charge time and trigger, efficiency meaning, range, unlock; overlap with #14 | `core`, `game`, `rendering`, `audio` |  |
 | [41](tasks/41-enemy-pushback.md) | Enemy pushback on hit | needs info | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
+| [42](tasks/42-dmca-agent-steals-progress.md) | DMCA agent: new enemy that stops and steals TV progress | ready | — | — | `core`, `game`, `rendering`, `audio` |  |
 
 ## Handoff protocol
 
