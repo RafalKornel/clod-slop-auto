@@ -1,4 +1,4 @@
-import type { EnemyKind, HitBoxSize, StageId, SubscriptionTier } from '../core'
+import type { EnemyKind, HitBoxSize, StageId, SubscriptionTier, UpgradableTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -142,15 +142,15 @@ export type GameTuning = {
     readonly upgradePriceGrowth: number
   }
   readonly shop: {
-    /** Clod price multiplier applied after each Clod bought. */
-    readonly priceGrowth: number
-    /** Desk price multiplier applied after each desk bought. */
-    readonly deskPriceGrowth: number
     /**
-     * Multiplier applied to a tier's upgrade price after each upgrade out of
-     * that tier (so the second Free to Pro upgrade costs more than the first).
+     * Clod price per office level, in tokens. Index 0 is level 1. A level above
+     * the list uses the last price. Prices only change when the office does.
      */
-    readonly tierUpgradePriceGrowth: number
+    readonly clodPrices: readonly [number, ...number[]]
+    /** Desk price per office level, in tokens, with the same rule as `clodPrices`. */
+    readonly deskPrices: readonly [number, ...number[]]
+    /** Price to move a Clod out of each tier, in tokens. Fixed for the whole game. */
+    readonly tierUpgradePrices: Readonly<Record<UpgradableTier, number>>
     /** Motivation of a freshly bought Clod. */
     readonly newClodMotivation: number
   }
@@ -260,9 +260,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   office: { firstUpgradePrice: 150, upgradePriceGrowth: 3 },
   shop: {
-    priceGrowth: 1.5,
-    deskPriceGrowth: 1.6,
-    tierUpgradePriceGrowth: 1.4,
+    clodPrices: [20, 40, 80, 160, 320],
+    deskPrices: [30, 60, 120, 240, 480],
+    tierUpgradePrices: { free: 40, pro: 120, max: 360 },
     newClodMotivation: 0.6,
   },
 }

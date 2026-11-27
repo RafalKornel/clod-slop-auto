@@ -4,12 +4,14 @@ import { applyOfficeLevel } from './office-levels'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
 import { rejected } from './purchase'
+import { withShopPrices } from './shop-prices'
 import type { GameTuning } from './tuning'
 
 /**
  * The office upgrade at the Maestro's desk. Checks, in order: player in range,
  * the offer (locked or max level), enough tokens. Then charges the price,
- * raises the level, applies the next level's layout and refreshes the offer.
+ * raises the level, applies the next level's layout, refreshes the prices and
+ * the offer.
  */
 export function upgradeOffice(
   state: GameState,
@@ -33,7 +35,7 @@ export function upgradeOffice(
       const paid = state.pay(offer.price)
       return {
         state: withOfficeOffer(
-          applyOfficeLevel(paid, level, layout),
+          withShopPrices(applyOfficeLevel(paid, level, layout), tuning.shop),
           tuning.office,
           levels.length,
         ),

@@ -185,7 +185,7 @@ describe('createOfficeScene', () => {
     expect(withoutTickEvents(bought.events).map((event) => event.kind)).toEqual(['desk-purchased'])
     expect(bought.state.office.desks).toHaveLength(3)
     expect(bought.state.office.deskSpots).toHaveLength(3)
-    expect(bought.state.shop.deskPrice).toBeGreaterThan(30)
+    expect(bought.state.shop.deskPrice).toBe(30)
     // The spot is now an empty desk: interact buys a Clod there.
     const clod = scene.step(bought.state, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(withoutTickEvents(clod.events).map((event) => event.kind)).toEqual(['clod-purchased'])

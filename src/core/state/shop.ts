@@ -61,22 +61,9 @@ export class Shop {
     this.unlockedOfficeLevel = data.unlockedOfficeLevel
   }
 
-  /** This shop with the price of one more Clod set to `price`. */
-  withClodPrice(price: number): Shop {
-    return this.with({ clodPrice: price })
-  }
-
-  /** This shop with the price of one more desk set to `price`. */
-  withDeskPrice(price: number): Shop {
-    return this.with({ deskPrice: price })
-  }
-
-  /**
-   * This shop with the price of upgrading out of `tier` set to `price`. The other tiers are
-   * unchanged.
-   */
-  withTierUpgradePrice(tier: UpgradableTier, price: number): Shop {
-    return this.with({ tierUpgradePrices: { ...this.tierUpgradePrices, [tier]: price } })
+  /** This shop with the Clod price, desk price and tier upgrade prices set to `prices`. */
+  withPrices(prices: Pick<ShopData, 'clodPrice' | 'deskPrice' | 'tierUpgradePrices'>): Shop {
+    return this.with(prices)
   }
 
   /** This shop with the office upgrade offer set to `offer`. */

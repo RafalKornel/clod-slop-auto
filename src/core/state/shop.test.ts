@@ -16,20 +16,11 @@ describe('Shop', () => {
     expect(shop).toMatchObject(data)
   })
 
-  it('sets the Clod price and keeps the rest', () => {
-    const shop = new Shop(data).withClodPrice(30)
-    expect(shop).toEqual({ ...data, clodPrice: 30 })
+  it('sets the Clod, desk and tier upgrade prices and keeps the rest', () => {
+    const prices = { clodPrice: 30, deskPrice: 75, tierUpgradePrices: { free: 1, pro: 99, max: 160 } }
+    const shop = new Shop(data).withPrices(prices)
+    expect(shop).toEqual({ ...data, ...prices })
     expect(shop).toBeInstanceOf(Shop)
-  })
-
-  it('sets the desk price and keeps the rest', () => {
-    expect(new Shop(data).withDeskPrice(75)).toEqual({ ...data, deskPrice: 75 })
-  })
-
-  it('sets the price of one tier and keeps the other tiers', () => {
-    const shop = new Shop(data).withTierUpgradePrice('pro', 99)
-    expect(shop.tierUpgradePrices).toEqual({ free: 40, pro: 99, max: 160 })
-    expect(shop.clodPrice).toBe(20)
   })
 
   it('sets the office upgrade offer', () => {
@@ -52,7 +43,8 @@ describe('Shop', () => {
 
   it('does not change the shop it is called on', () => {
     const shop = new Shop(data)
-    shop.withClodPrice(30).withTierUpgradePrice('free', 1).withUnlockedOfficeLevel(2)
+    shop.withPrices({ clodPrice: 30, deskPrice: 75, tierUpgradePrices: { free: 1, pro: 2, max: 3 } })
+    shop.withUnlockedOfficeLevel(2)
     expect(shop).toEqual(new Shop(data))
   })
 })

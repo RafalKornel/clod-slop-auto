@@ -1,13 +1,12 @@
 import { Clod } from '../core'
 import type { ClodId, DeskId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
-import { grownPrice } from './prices'
 import { rejected } from './purchase'
 import type { GameTuning } from './tuning'
 
 /**
  * Buys a free-tier Clod at an empty desk. Checks, in order: desk exists, player
- * in range, desk empty, enough tokens. The Clod price then grows.
+ * in range, desk empty, enough tokens. The price does not change.
  */
 export function buyClod(
   state: GameState,
@@ -32,10 +31,7 @@ export function buyClod(
     activity: { kind: 'working' },
   })
   return {
-    state: state
-      .pay(state.shop.clodPrice)
-      .withShop(state.shop.withClodPrice(grownPrice(state.shop.clodPrice, tuning.shop.priceGrowth)))
-      .addClod(clod),
+    state: state.pay(state.shop.clodPrice).addClod(clod),
     events: [{ kind: 'clod-purchased', clodId }],
   }
 }

@@ -212,7 +212,11 @@ describe('GameState setters', () => {
 
   it('sets the shop and keeps the rest', () => {
     const state = makeState()
-    const shop = state.shop.withClodPrice(30)
+    const shop = state.shop.withPrices({
+      clodPrice: 30,
+      deskPrice: state.shop.deskPrice,
+      tierUpgradePrices: state.shop.tierUpgradePrices,
+    })
     const next = state.withShop(shop)
     expect(next.shop).toBe(shop)
     expect(next.tokens).toBe(state.tokens)
