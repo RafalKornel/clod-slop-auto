@@ -17,3 +17,7 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 
 1. Confirm the default: does every moving entity pass through desks, or only Clods?
 2. Should desks keep any collision with the player, or with the whip?
+
+## Answers (2026-11-27)
+
+Every mover, including the player and pushes, passes through Clod desks. The Maestro's desk and the drum kit stay solid. Whip behaviour is unchanged.

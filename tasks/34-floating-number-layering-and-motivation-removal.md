@@ -17,3 +17,7 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 
 1. Confirm the default for progress: under tokens, or somewhere else.
 2. Floating number sizes use a rolling average per kind (`rendering/baseline-tracker.ts`), which includes motivation baselines. Drop those with the motivation kinds.
+
+## Answers (2026-11-27)
+
+Draw order, bottom to top: progress, tokens, damage. Drop the motivation baselines.

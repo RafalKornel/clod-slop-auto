@@ -38,3 +38,10 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 3. Current layout has 10 spot placements across the 5 levels. Confirm whether the 4-per-extension rule replaces these counts, or whether they stay and only the unlock timing changes.
 4. Office-level purchases today add spots directly. Confirm they still add spots, but only as locked until their milestone.
 5. Sub-stage naming on the TV: use the milestone label as is (`4K`, `120 FPS`), or add the stage prefix.
+
+## Answers (2026-11-27)
+
+- One office level (levels 2-5) adds 4 gated slots; level 5 is trimmed from 5 spots to 4. The 4 level 1 slots are open from the start: 20 slots, 16 gated.
+- Milestones 1-16 open the gated slots in layout order. The last 4 open nothing. A slot from a level bought after its milestone is open on purchase.
+- One top-right box with tokens, tokens per second, stage name, percent and the milestone label as is; the nearby-object panel stays below it. The top-left box is unchanged.
+- The `core` part is #37.
