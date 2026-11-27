@@ -19,12 +19,22 @@ export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
       return rejected(state, 'whip-max-level')
     case 'available': {
       if (state.tokens < offer.price) return rejected(state, 'not-enough-tokens')
-      const level = state.player.whipLevel + 1
-      const paid = state.pay(offer.price).withPlayer(state.player.whipUpgradedTo(level))
-      return {
-        state: withWhipOffer(paid, tuning.whip),
-        events: [{ kind: 'whip-upgraded', level }],
-      }
+      return raiseWhipLevel(state.pay(offer.price), tuning)
     }
+  }
+}
+
+/**
+ * Raises the whip one level without checking range or tokens, and refreshes the offer.
+ * Rejected at the highest level.
+ */
+export function raiseWhipLevel(state: GameState, tuning: GameTuning): StepResult {
+  if (state.player.whipLevel >= tuning.whip.upgrade.maxLevel) {
+    return rejected(state, 'whip-max-level')
+  }
+  const level = state.player.whipLevel + 1
+  return {
+    state: withWhipOffer(state.withPlayer(state.player.whipUpgradedTo(level)), tuning.whip),
+    events: [{ kind: 'whip-upgraded', level }],
   }
 }

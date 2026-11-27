@@ -28,19 +28,30 @@ export function upgradeOffice(
     case 'max-level':
       return rejected(state, 'office-max-level')
     case 'available': {
-      const layout = levels[state.office.level]
-      if (layout === undefined) return rejected(state, 'office-max-level')
       if (state.tokens < offer.price) return rejected(state, 'not-enough-tokens')
-      const level = state.office.level + 1
-      const paid = state.pay(offer.price)
-      return {
-        state: withOfficeOffer(
-          withShopPrices(applyOfficeLevel(paid, level, layout), tuning.shop),
-          tuning.office,
-          levels.length,
-        ),
-        events: [{ kind: 'office-upgraded', level }],
-      }
+      return raiseOfficeLevel(state.pay(offer.price), tuning, levels)
     }
+  }
+}
+
+/**
+ * Moves the office up one level without checking range, the offer or tokens: applies the
+ * layout, then refreshes the prices and the offer. Rejected past the last level.
+ */
+export function raiseOfficeLevel(
+  state: GameState,
+  tuning: GameTuning,
+  levels: OfficeLevels,
+): StepResult {
+  const layout = levels[state.office.level]
+  if (layout === undefined) return rejected(state, 'office-max-level')
+  const level = state.office.level + 1
+  return {
+    state: withOfficeOffer(
+      withShopPrices(applyOfficeLevel(state, level, layout), tuning.shop),
+      tuning.office,
+      levels.length,
+    ),
+    events: [{ kind: 'office-upgraded', level }],
   }
 }

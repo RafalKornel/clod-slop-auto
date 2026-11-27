@@ -1,6 +1,7 @@
 import type { GameAction, GameEvent, GameState, StepResult } from '../core'
 import { buyClod } from './buy-clod'
 import { buyDesk } from './buy-desk'
+import { performDebug } from './debug'
 import { resolveInteract } from './interaction'
 import type { OfficeLevels } from './office-levels'
 import type { Rule } from './step-result'
@@ -33,6 +34,8 @@ function perform(
       return upgradeOffice(state, tuning, levels)
     case 'upgrade-whip':
       return upgradeWhip(state, tuning)
+    case 'debug':
+      return performDebug(state, action.command, tuning, levels)
     case 'move':
     case 'whip':
       return { state, events: [] }
@@ -42,7 +45,8 @@ function perform(
 /**
  * Handles `interact` (the nearest interactable's offer, resolved against the
  * state at that moment; the TV and empty space do nothing) and the targeted
- * purchases. Every purchase needs the player in range of its target.
+ * purchases. Every purchase needs the player in range of its target. Debug menu
+ * commands (see `debug.ts`) go through here too.
  */
 export function createShopRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {

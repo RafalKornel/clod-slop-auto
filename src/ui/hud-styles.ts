@@ -62,6 +62,9 @@ export const hudStyles = {
   progressStage: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   progressPercent: { flexShrink: 0, fontWeight: 'bold' },
   tvPanel: { minWidth: 220 },
+  /** Bottom-left, clear of the progress box and the top-right column. */
+  debugMenu: { position: 'absolute', left: 12, bottom: 12, maxWidth: 360, whiteSpace: 'normal' },
+  debugRow: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
   heading: { fontSize: 12, marginBottom: 4, opacity: 0.8 },
   info: { fontSize: 13 },
   actionButton: {

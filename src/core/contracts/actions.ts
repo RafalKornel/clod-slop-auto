@@ -1,9 +1,20 @@
 import type { Vec2 } from '../math/vec2'
 import type { ClodId, DeskId, DeskSpotId } from '../state/ids'
+import type { StageId } from '../state/progress'
 
 export type WhipAim =
   | { readonly kind: 'facing' }
   | { readonly kind: 'point'; readonly target: Vec2 }
+
+/** A cheat from the debug menu. Free, and usable from anywhere. */
+export type DebugCommand =
+  | { readonly kind: 'add-tokens'; readonly amount: number }
+  /** `share` is a fraction of the current stage, 0..1. */
+  | { readonly kind: 'add-progress'; readonly share: number }
+  /** Starts `stage` from zero, with every stage before it done. */
+  | { readonly kind: 'jump-to-stage'; readonly stage: StageId }
+  | { readonly kind: 'upgrade-office' }
+  | { readonly kind: 'upgrade-whip' }
 
 /** What the player wants to do during one simulation step. */
 export type GameAction =
@@ -18,3 +29,4 @@ export type GameAction =
   | { readonly kind: 'upgrade-clod'; readonly clodId: ClodId }
   | { readonly kind: 'upgrade-office' }
   | { readonly kind: 'upgrade-whip' }
+  | { readonly kind: 'debug'; readonly command: DebugCommand }
