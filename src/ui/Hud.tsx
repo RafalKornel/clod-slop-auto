@@ -1,6 +1,7 @@
 import type { ActionSink, StateReader } from '../core'
 import { ActionButton } from './ActionButton'
 import { CornerPanel } from './CornerPanel'
+import { ProgressHud } from './ProgressHud'
 import { TokenCounter } from './TokenCounter'
 import { TvPanel } from './TvPanel'
 import { hudStyles } from './hud-styles'
@@ -60,15 +61,17 @@ function PromptContent({
 }
 
 /**
- * Overlay HUD. A top-right column holds the token counter (always shown) and,
- * below it, the panel for the nearest interactable. The panel is not drawn over
- * the object. Mount inside a `position: relative` container over the canvas.
+ * Overlay HUD. The top-left box shows port progress (always shown). A top-right
+ * column holds the token counter (always shown) and, below it, the panel for
+ * the nearest interactable. The panel is not drawn over the object. Mount inside
+ * a `position: relative` container over the canvas.
  */
 export function Hud({ reader, dispatch, interactionRange }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   return (
     <div style={hudStyles.root}>
+      <ProgressHud state={state} />
       <div style={hudStyles.corner}>
         <TokenCounter tokens={state.tokens} />
         {prompt === null ? null : (

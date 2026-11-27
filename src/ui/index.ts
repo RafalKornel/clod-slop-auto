@@ -1,6 +1,6 @@
 /**
- * React HUD: token counter and interaction panel in a top-right column, and the
- * TV panel.
+ * React HUD: port progress box in the top-left corner, token counter and
+ * interaction panel in a top-right column, and the TV panel.
  */
 export { Hud } from './Hud'
 export type { HudProps } from './Hud'
