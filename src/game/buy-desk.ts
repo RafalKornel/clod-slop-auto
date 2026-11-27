@@ -1,3 +1,4 @@
+import { isDeskSpotOpen } from '../core'
 import type { DeskId, DeskSpotId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
 import { rejected } from './purchase'
@@ -5,8 +6,8 @@ import type { GameTuning } from './tuning'
 
 /**
  * Buys the desk at an empty desk spot: the spot is removed and a desk with the
- * same bounds and seat is added. Checks, in order: spot exists, player in
- * range, enough tokens. The price does not change.
+ * same bounds and seat is added. Checks, in order: spot exists, spot unlocked,
+ * player in range, enough tokens. The price does not change.
  */
 export function buyDesk(
   state: GameState,
@@ -15,6 +16,7 @@ export function buyDesk(
 ): StepResult {
   const spot = state.office.spotById(spotId)
   if (spot === null) return rejected(state, 'unknown-desk-spot')
+  if (!isDeskSpotOpen(spot, state.progress)) return rejected(state, 'desk-spot-locked')
   if (!withinRange(state, spot.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }

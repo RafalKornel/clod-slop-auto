@@ -29,11 +29,11 @@ export function TvPanel({ view }: { readonly view: TvView }) {
           <span>{stage.label}</span>
         </div>
       ))}
+      <div style={hudStyles.heading}>{view.currentLabel}</div>
+      <div style={hudStyles.tvPercent}>{view.percentLabel}</div>
+      <div style={hudStyles.tvSubStage}>{view.subStageLabel}</div>
       <div style={hudStyles.track}>
         <div style={{ ...hudStyles.fill, width: `${view.percent}%` }} />
-      </div>
-      <div style={hudStyles.heading}>
-        {view.currentLabel}: {view.percentLabel}
       </div>
       {view.milestones.map((milestone) => (
         <div

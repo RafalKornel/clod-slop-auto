@@ -107,6 +107,7 @@ function makeSpot(centerX: number, top: number): SpotPlace {
   return {
     bounds: { x: centerX - 16, y: top, width: 32, height: 32 },
     seat: { x: centerX, y: top + 16 },
+    gate: { kind: 'none' },
   }
 }
 

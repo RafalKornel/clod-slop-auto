@@ -3,8 +3,10 @@ import { circleOverlapsRect, closestPointInRect, distance } from '../core'
 import { Office } from '../core'
 import type { DeskId, GameState, Rect, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
+import { withoutTickEvents } from '../game/testing'
 import { createOfficeState } from './office-layout'
 import { OFFICE_LEVELS } from './office-levels'
+import { createOfficeScene } from './office-scene'
 
 const RADIUS = 10
 const STEP = 5
@@ -143,6 +145,34 @@ describe('office levels data', () => {
         )
       }
     })
+  })
+
+  it('has four spots per level: level 1 open, then milestones 1 to 16 in layout order', () => {
+    expect(OFFICE_LEVELS.map((layout) => layout.newSpots.length)).toEqual([4, 4, 4, 4, 4])
+    const gates = OFFICE_LEVELS.flatMap((layout) => layout.newSpots.map((place) => place.gate))
+    expect(gates).toEqual([
+      ...Array.from({ length: 4 }, () => ({ kind: 'none' })),
+      ...Array.from({ length: 16 }, (_, index) => ({ kind: 'milestone', number: index + 1 })),
+    ])
+    expect(stateAt(OFFICE_LEVELS.length, false).office.deskSpots.map((spot) => spot.gate)).toEqual(
+      gates,
+    )
+  })
+
+  it('rejects buying a spot whose milestone is not reached', () => {
+    const state = stateAt(2, false)
+    const spot = state.office.deskSpots.find((candidate) => candidate.gate.kind === 'milestone')
+    if (spot === undefined) throw new Error('no gated spot')
+    const buy = { kind: 'buy-desk', spotId: spot.id } as const
+    const result = createOfficeScene().step(state, {
+      actions: [buy],
+      stepSeconds: 1 / 60,
+      random: () => 0.5,
+    })
+    expect(withoutTickEvents(result.events)).toEqual([
+      { kind: 'purchase-rejected', reason: 'desk-spot-locked' },
+    ])
+    expect(result.state.office.desks).toEqual(state.office.desks)
   })
 
   it('keeps every existing entity in place when a level is applied', () => {
