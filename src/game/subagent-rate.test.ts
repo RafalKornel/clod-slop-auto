@@ -12,7 +12,7 @@ describe('subagentTokensPerSecond', () => {
         makeSubagent({ id: 'subagent-3', model: 'fable', ownerId: 'clod-2' }),
       ],
     })
-    expect(subagentTokensPerSecond(state, 'clod-1', tuning)).toBe(3.25)
+    expect(subagentTokensPerSecond(state, 'clod-1', tuning)).toBe(4)
   })
 
   it('is zero without subagents', () => {

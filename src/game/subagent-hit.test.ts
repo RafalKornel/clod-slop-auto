@@ -55,23 +55,25 @@ describe('hitSubagent', () => {
     const { clodTokens, whipLevelMod } = tuning.critical
     const result = hit(makeClod(), CRITICAL, undefined, 4)
     expect(result.events[0]).toMatchObject({
-      tokensEarned: clodTokens.multiplier * (1 + 4 * whipLevelMod.multiplierPerStep),
+      tokensEarned: Math.round(clodTokens.multiplier * (1 + 4 * whipLevelMod.multiplierPerStep)),
     })
   })
 
-  it('keeps fractions until they make a whole token', () => {
+  it('pays whole tokens, rounding a fractional critical', () => {
+    const { clodTokens, whipLevelMod } = tuning.critical
+    const raw = clodTokens.multiplier * (1 + whipLevelMod.multiplierPerStep)
+    const result = hit(makeClod(), CRITICAL, undefined, 1)
+    expect(result.events[0]).toMatchObject({ tokensEarned: Math.round(raw) })
+    expect(result.state.tokens).toBe(Math.round(raw))
+  })
+
+  it('pays at least 1 token for the smallest model and leaves the remainder alone', () => {
     const owner = makeClod()
     const haiku = makeSubagent({ model: 'haiku' })
-    let state = makeState({ clods: [owner], subagents: [haiku], tokenRemainder: 0.1 })
-    const paid: number[] = []
-    for (let i = 0; i < 4; i += 1) {
-      const result = hitSubagent(state, haiku, owner, tuning, 0, PLAIN)
-      expect(result.events[0]).toMatchObject({ tokensEarned: 0.25 })
-      state = result.state
-      paid.push(state.tokens)
-    }
-    expect(paid).toEqual([0, 0, 0, 1])
-    expect(state.tokenRemainder).toBeCloseTo(0.1, 9)
+    const state = makeState({ clods: [owner], subagents: [haiku], tokenRemainder: 0.1 })
+    const result = hitSubagent(state, haiku, owner, tuning, 0, PLAIN)
+    expect(result.state.tokens).toBe(1)
+    expect(result.state.tokenRemainder).toBe(0.1)
   })
 
   it('spawns no other subagent with recursion off', () => {
@@ -94,7 +96,7 @@ describe('hitSubagent', () => {
 
     it('a non-critical hit can spawn: the critical roll misses, then the spawn roll hits', () => {
       const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
-      // Critical roll (0.99, no), spawn roll (0.1, under 0.25), model pick (0.5).
+      // Critical roll (0.99, no), spawn roll (0.1, under 0.4), model pick (0.5).
       const result = hit(owner, draws(0.99, 0.1, 0.5), recursive(owner))
       expect(result.spawnedIds).toEqual(['subagent-9'])
       expect(result.events[0]).toMatchObject({ critical: false })

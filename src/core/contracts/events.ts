@@ -57,8 +57,8 @@ export type GameEvent =
       readonly model: ModelKind
     }
   /**
-   * The whip hit a subagent. `tokensEarned` may be a fraction (paid in whole tokens as they
-   * complete) and includes any critical multiplier.
+   * The whip hit a subagent. `tokensEarned` is a whole number, at least 1, and includes any
+   * critical multiplier.
    */
   | {
       readonly kind: 'subagent-whipped'

@@ -101,9 +101,9 @@ export type CriticalMod = {
 
 /** One model size of subagent. */
 export type ModelTuning = {
-  /** Steady income per second while its Clod works. */
+  /** Steady income per second while its Clod works. A whole number, at least 1. */
   readonly tokensPerSecond: number
-  /** Tokens for one whip hit on it, before multipliers. */
+  /** Tokens for one whip hit on it, before multipliers. A whole number, at least 1. */
   readonly hitTokens: number
   /** Seconds it lives after spawning. */
   readonly lifetimeSeconds: number
@@ -462,7 +462,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   subagents: {
     models: {
-      haiku: { tokensPerSecond: 0.25, hitTokens: 0.25, lifetimeSeconds: 3, hitBox: { width: 16, height: 16 } },
+      haiku: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 3, hitBox: { width: 16, height: 16 } },
       sonnet: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 5, hitBox: { width: 22, height: 22 } },
       opus: { tokensPerSecond: 3, hitTokens: 3, lifetimeSeconds: 8, hitBox: { width: 28, height: 28 } },
       fable: { tokensPerSecond: 10, hitTokens: 10, lifetimeSeconds: 12, hitBox: { width: 40, height: 40 } },

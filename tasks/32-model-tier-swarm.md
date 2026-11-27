@@ -27,9 +27,9 @@ Built on branch `model-swarm`, awaiting playtest. These replace all earlier prop
 
 - **Which model:** random among the free slots, so Haiku is the most likely.
 - **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent stays after the frenzy ends or is cancelled, until its time runs out.
-- **Yield per model:** Haiku 0.25, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
+- **Yield per model:** Haiku 1, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
   - Tokens per second while the Clod works, added to its income, tripled while it is in frenzy.
-  - The same number per whip hit, once per swing, tripled in frenzy, doubled or more on a critical. Fractions add up to whole tokens.
+  - The same number per whip hit, once per swing, tripled in frenzy, doubled or more on a critical, rounded to a whole number (at least 1).
   - Progress rises in proportion to the added tokens per second, without the frenzy tripling.
 - **Recursion (switch, off by default):** each hit on a subagent, while its Clod is in frenzy, has a 40% chance to spawn another one for that Clod, within the same maximum. Switched in `tuning.subagents.recursiveByDefault` or in the debug menu (O).
 - **Trolls** ignore subagents. They have no motivation or health.
