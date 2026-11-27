@@ -77,6 +77,7 @@ describe('sweep', () => {
       arcWidth: tuning.arcWidth,
       range: tuning.range,
       progress: 0,
+      hitIds: [],
     })
     expect(result.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
   })
@@ -328,6 +329,23 @@ describe('swing timing', () => {
     const whipped = [...cracked.events, ...early.events, ...passed.events, ...rest.events]
       .filter((event) => event.kind === 'clod-whipped')
     expect(whipped).toHaveLength(1)
+  })
+
+  it.each([
+    { target: 'Clod', clods: [makeClod({ motivation: 0.2 })], enemies: [], hit: 'clod-whipped' },
+    { target: 'troll', clods: [], enemies: [makeTroll('enemy-7', 100, 100)], hit: 'enemy-hit' },
+  ])('hits a $target once when the player moves so the edge reaches it again', ({ clods, enemies, hit }) => {
+    // The target is 40 ahead of the player. Turning the player's position around it moves
+    // it from early in the arc to late in the arc, ahead of the leading edge again.
+    const state = makeState({ clods, enemies, player: playerAt(100, 140) })
+    const cracked = pointRule(state, whipInput)
+    const first = pointRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.2 }))
+    const moved = first.state.withPlayer(
+      first.state.player.movedTo({ x: 60, y: 100 }, 'right', 'walking'),
+    )
+    const rest = pointRule(moved, makeInput({ stepSeconds: tuning.swingSeconds * 0.7 }))
+    const hits = [...cracked.events, ...first.events, ...rest.events].filter((event) => event.kind === hit)
+    expect(hits).toHaveLength(1)
   })
 
   it('cannot start a swing without input while it is swinging and then becomes ready', () => {

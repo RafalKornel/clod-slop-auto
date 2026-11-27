@@ -1,4 +1,5 @@
 import type { Vec2 } from '../math/vec2'
+import type { ClodId, EnemyId } from './ids'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -39,10 +40,12 @@ export type Whip =
       readonly range: number
       /** From 0 (start of the swing) to 1 (end). Back to `ready` after 1. */
       readonly progress: number
+      /** Clods and enemies this swing has already hit. It cannot hit them again. */
+      readonly hitIds: readonly (ClodId | EnemyId)[]
     }
 
-/** What a new swing needs. Its progress starts at 0. */
-export type SwingStart = Omit<Extract<Whip, { readonly kind: 'swinging' }>, 'kind' | 'progress'>
+/** What a new swing needs. Its progress starts at 0, with nothing hit yet. */
+export type SwingStart = Omit<Extract<Whip, { readonly kind: 'swinging' }>, 'kind' | 'progress' | 'hitIds'>
 
 /**
  * A movement speed boost from whip swings. Each swing adds a stack (up to a cap), and all stacks expire
@@ -123,7 +126,7 @@ export class Player {
 
   /** This player with a new swing started at once. Any swing in progress is cancelled. */
   startSwing(swing: SwingStart): Player {
-    return this.with({ whip: { ...swing, kind: 'swinging', progress: 0 } })
+    return this.with({ whip: { ...swing, kind: 'swinging', progress: 0, hitIds: [] } })
   }
 
   /**
@@ -135,6 +138,13 @@ export class Player {
     if (whip.kind !== 'swinging') return this
     if (progress >= 1) return this.with({ whip: { kind: 'ready' } })
     return this.with({ whip: { ...whip, progress } })
+  }
+
+  /** This player with `ids` added to what the swing has hit. Without a swing in progress, unchanged. */
+  recordSwingHits(ids: readonly (ClodId | EnemyId)[]): Player {
+    const { whip } = this
+    if (whip.kind !== 'swinging' || ids.length === 0) return this
+    return this.with({ whip: { ...whip, hitIds: [...whip.hitIds, ...ids] } })
   }
 
   /** This player with the whip raised to `level`. The caller checks the level is allowed. */

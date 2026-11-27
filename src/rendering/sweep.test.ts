@@ -3,7 +3,7 @@ import { sweepCommands, sweepGeometry } from './sweep'
 import type { Swing } from './sweep'
 
 function swing(progress: number): Swing {
-  return { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 56, progress }
+  return { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 56, progress, hitIds: [] }
 }
 
 describe('sweepGeometry', () => {

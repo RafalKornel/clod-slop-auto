@@ -14,7 +14,7 @@ function withSwing(state: GameState): GameState {
   return state.withPlayer(
     new Player({
       ...state.player,
-      whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.5, arcWidth: 2, range: 60, progress: 0.2 },
+      whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.5, arcWidth: 2, range: 60, progress: 0.2, hitIds: [] },
     }),
   )
 }

@@ -1,6 +1,6 @@
 import { rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
-import type { GameEvent, GameState, RandomSource, StepInput, StepResult, Vec2 } from '../core'
+import type { Clod, Enemy, GameEvent, GameState, RandomSource, StepInput, StepResult, Vec2 } from '../core'
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
@@ -18,7 +18,7 @@ import type { GameTuning } from './tuning'
 /**
  * The part of a swing's arc the leading edge crossed in one step, as fractions
  * of the arc (0 at the trailing start, 1 at the far end). A target is hit when
- * its entry fraction is in `(from, to]`, so each target is hit at most once per swing.
+ * its entry fraction is in `(from, to]`.
  */
 type SweptRange = { readonly from: number; readonly to: number }
 
@@ -28,7 +28,9 @@ const BEFORE_START = -1
 /**
  * Hits every Clod and enemy in the sector that the leading edge reaches within
  * `swept`: Clods first, then enemies, in state order. `stats` are the whip's
- * current upgrade stats (refill per Clod hit, damage per enemy hit).
+ * current upgrade stats (refill per Clod hit, damage per enemy hit). Targets the
+ * swing already hit are skipped, and new hits are recorded on the swing: targets
+ * and the player move, so one can enter a later part of the arc again.
  */
 function sweep(
   state: GameState,
@@ -44,13 +46,17 @@ function sweep(
     entry !== null && entry > swept.from && entry <= swept.to
   const reachedBox = (center: Vec2, size: HitBoxSize): boolean =>
     inSweep(sweepEntryForRect(sector, rectAround(center, size.width, size.height)))
+  const alreadyHit = state.player.whip.kind === 'swinging' ? state.player.whip.hitIds : []
+  const hitIds: (Clod['id'] | Enemy['id'])[] = []
   let current = state
   const events: GameEvent[] = []
   let tokens = 0
   const clods = state.clods.map((clod) => {
+    if (alreadyHit.includes(clod.id)) return clod
     const at = state.office.positionOf(clod)
     if (at === null) return clod
     if (!reachedBox(at, tuning.clodHitBox)) return clod
+    hitIds.push(clod.id)
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
     const hit = hitClod(clod, tuning, effects, fullTuning.critical, whipSteps, random)
@@ -60,8 +66,10 @@ function sweep(
   })
   current = current.withClods(clods).earn(tokens)
   for (const enemy of state.enemies) {
+    if (alreadyHit.includes(enemy.id)) continue
     const body = enemyTuning(fullTuning, enemy)
     if (!reachedBox(enemy.position, body.hitBox)) continue
+    hitIds.push(enemy.id)
     const spread = body.randomness.damageTaken
     const scattered = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
     const roll = rollCritical(fullTuning.critical.enemyDamage, fullTuning.critical.whipLevelMod, whipSteps, random)
@@ -71,7 +79,7 @@ function sweep(
     current = damaged.state
     events.push(...damaged.events)
   }
-  return { state: current, events }
+  return { state: current.withPlayer(current.player.recordSwingHits(hitIds)), events }
 }
 
 /** Starts a new swing. Hits what the edge reaches at its start. */

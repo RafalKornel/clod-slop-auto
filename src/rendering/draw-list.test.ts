@@ -115,7 +115,7 @@ describe('buildDrawList', () => {
       base.withPlayer(
         new Player({
           ...base.player,
-          whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 50, progress: 0.3 },
+          whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 50, progress: 0.3, hitIds: [] },
         }),
       ),
       0,
