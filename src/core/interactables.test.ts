@@ -41,7 +41,9 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
         { id: 'desk-1', bounds: rect(0, 0), seat: { x: 16, y: 16 } },
         { id: 'desk-2', bounds: rect(100, 0), seat: { x: 116, y: 16 } },
       ],
-      deskSpots: [{ id: 'spot-1', bounds: rect(200, 0), seat: { x: 216, y: 16 } }],
+      deskSpots: [
+        { id: 'spot-1', bounds: rect(200, 0), seat: { x: 216, y: 16 }, gate: { kind: 'none' } },
+      ],
       tv: { bounds: rect(400, 0) },
       maestroDesk: { bounds: rect(300, 0) },
       drumKit: { bounds: rect(500, 0) },
@@ -86,6 +88,26 @@ describe('listInteractables', () => {
       'drum-kit',
       'tv',
     ])
+  })
+
+  it('lists a gated desk spot only once its milestone is reached', () => {
+    const base = makeState(216)
+    const gated = base.withOffice(
+      new Office({
+        ...base.office,
+        deskSpots: base.office.deskSpots.map((spot) => ({
+          ...spot,
+          gate: { kind: 'milestone', number: 1 },
+        })),
+      }),
+    )
+    const reached = gated.withProgress(gated.progress.withCompletion(0.25))
+    expect(listInteractables(gated).map((i) => i.kind)).not.toContain('desk-spot')
+    expect(nearestInteractable(gated, RANGE)).toBeNull()
+    expect(nearestInteractable(reached, RANGE)).toMatchObject({
+      kind: 'desk-spot',
+      spotId: 'spot-1',
+    })
   })
 })
 

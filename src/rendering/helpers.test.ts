@@ -27,6 +27,7 @@ describe('desk spots', () => {
       id: 'spot-1',
       bounds: { x: 0, y: 0, width: 64, height: 32 },
       seat: { x: 32, y: 40 },
+      gate: { kind: 'none' },
     })
     expect(commands.length).toBeGreaterThan(8)
   })

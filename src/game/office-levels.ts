@@ -37,6 +37,7 @@ export function applyOfficeLevel(
     id: `spot-${state.nextEntityNumber + index}`,
     bounds: place.bounds,
     seat: place.seat,
+    gate: { kind: 'none' },
   }))
   return state
     .withOffice(state.office.withLevel(level, layout.bounds, layout.entrance, spots))

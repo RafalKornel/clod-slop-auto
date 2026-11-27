@@ -46,7 +46,7 @@ function resolve(
   bounds: Rect,
 ): Vec2 {
   let result = position
-  // A second pass settles corners between a desk and a wall.
+  // A second pass settles corners between a solid and a wall.
   for (let pass = 0; pass < 2; pass += 1) {
     for (const solid of solids) result = pushOutOfRect(result, radius, solid)
     result = keepInside(result, radius, bounds)

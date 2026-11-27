@@ -12,6 +12,8 @@ export type PurchaseRejection =
   | 'desk-occupied'
   | 'unknown-desk'
   | 'unknown-desk-spot'
+  /** The desk spot is still locked by its milestone gate. */
+  | 'desk-spot-locked'
   | 'unknown-clod'
   | 'tier-maxed'
   /** The Clod's next tier is not unlocked at the current stage yet. */

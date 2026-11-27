@@ -1,4 +1,5 @@
-import type { StageId } from './state/progress'
+import { STAGE_ORDER } from './stages'
+import type { PortProgress, StageId } from './state/progress'
 
 export type MilestoneId =
   // Stage 1: it boots
@@ -92,4 +93,21 @@ export function nextMilestone(
     }
   }
   return { kind: 'all-reached' }
+}
+
+/**
+ * How many milestones are reached, over all stages: every milestone of the
+ * completed stages plus those reached in the current stage.
+ */
+export function reachedMilestoneCount(progress: PortProgress): number {
+  let count = 0
+  for (const stage of STAGE_ORDER) {
+    const milestones = STAGE_MILESTONES[stage]
+    if (progress.completedStages.includes(stage)) {
+      count += milestones.length
+    } else if (progress.stage === stage) {
+      count += milestones.filter((milestone) => progress.completion >= milestone.reachedAt).length
+    }
+  }
+  return count
 }

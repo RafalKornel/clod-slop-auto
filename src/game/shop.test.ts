@@ -8,8 +8,8 @@ import { DEFAULT_GAME_TUNING } from './tuning'
 const tuning = DEFAULT_GAME_TUNING
 const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 
-const NEAR_SPOT = { id: 'spot-3', bounds: { x: 60, y: 176, width: 32, height: 32 }, seat: { x: 76, y: 192 } } as const
-const FAR_SPOT = { id: 'spot-4', bounds: { x: 300, y: 200, width: 32, height: 32 }, seat: { x: 316, y: 216 } } as const
+const NEAR_SPOT = { id: 'spot-3', bounds: { x: 60, y: 176, width: 32, height: 32 }, seat: { x: 76, y: 192 }, gate: { kind: 'none' } } as const
+const FAR_SPOT = { id: 'spot-4', bounds: { x: 300, y: 200, width: 32, height: 32 }, seat: { x: 316, y: 216 }, gate: { kind: 'none' } } as const
 
 function act(state: GameState, ...actions: readonly GameAction[]) {
   return rule(state, makeInput({ actions }))

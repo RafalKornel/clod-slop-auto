@@ -186,7 +186,7 @@ describe('buildDrawList', () => {
       tokens: 1234,
       office: new Office({
         ...base.office,
-        deskSpots: [{ id: 'spot-2', bounds: { x: 150, y: 100, width: 64, height: 32 }, seat: { x: 180, y: 140 } }],
+        deskSpots: [{ id: 'spot-2', bounds: { x: 150, y: 100, width: 64, height: 32 }, seat: { x: 180, y: 140 }, gate: { kind: 'none' } }],
       }),
     })
     const list = build(state, 0)
