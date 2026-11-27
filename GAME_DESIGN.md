@@ -404,7 +404,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 - **Look:** one sprite per model, from the small Haiku to the crowned Fable (placeholder art). Opus uses the Clod sprite.
 - **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 
-## 13i. Progress driven by tokens (TODO #39)
+## 13i. Progress driven by tokens 
 
 Built. It is the only way the port advances. Start values, to be playtested; they are in `tuning.progress`.
 
