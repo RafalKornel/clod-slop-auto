@@ -11,60 +11,40 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 - Build it on its own branch (for example `model-swarm`) in its own worktree under `.claude/worktrees/`, with its own build. `master` stays untouched until the values and the spawn rule are chosen.
 - Tuning values live in `tuning`, not in code, so they can be changed without touching logic.
 
-## Ticket
+## Decisions (2026-11-27)
 
-- **Model mix per tier (starting proposal, to tune):**
+These replace the earlier proposal, including the sprite cap and the choice of spawn rule.
 
-  | Tier | Models per Clod |
-  |---|---|
-  | Free | Haiku only (1 to 2) |
-  | Pro | Sonnet, plus up to 2 Haiku |
-  | Max | Opus, 2 to 3 Sonnet, about 5 Haiku |
-  | Ultra | Fable, 2 Opus, 5 to 10 Sonnet, 10 to 20 Haiku |
+- **The Clod** stays seated at its desk as today. Its crew is extra, smaller figures.
+- **Crew only in frenzy.** No models are around until the Clod's bar is filled and frenzy starts. The whole crew then appears, and fades about 2 s after the 6 s frenzy ends.
+- **Crew per Clod (fixed):**
 
-- **The existing rules still hold.** Everything a Clod does today keeps working as is: tier base stats, motivation, whip hits, fleeing, rate limits, income. The swarm adds to a Clod; it does not replace its numbers. The values are tuned on top.
-- **Yield per model size.** Each model type has its own yield rate for tokens and progress. Haiku is low, Fable is very high. Values are tuned in `tuning`, not in code.
-- **Yield applies to tokens and progress.** Each working model contributes to the Clod's token income and to its progress.
-- **Models outnumber desks, so they do not sit on the desk.**
-  - In the working state, models hover around the desk and walk around it.
-  - When scared, they run away from the desk (the flee behaviour), then return.
-  - They must not stack on one spot.
-- **Visual size.** Haiku is drawn visually smaller than Sonnet, Sonnet smaller than Opus, and so on up to Fable. Placeholder art and shapes only (see `ART_AUDIO.md`).
-- **Spawn: two options to test.**
-  - **A. Flat rate:** a Clod spawns its models at a steady rate up to its tier's cap.
-  - **B. Frenzy spawn (uses frenzy, built: `GAME_DESIGN.md` section 13g):** during frenzy, a Clod spawns extra smaller models. They are timed and disappear after a set time, so the crowd grows with frenzy and fades afterwards.
-- **Performance.** A hard cap on total sprites on screen, set in tuning. The headless and browser builds must both stay within it.
+  | Tier | Fable | Opus | Sonnet | Haiku | Total |
+  |---|---|---|---|---|---|
+  | Free | 0 | 0 | 0 | 1 | 1 |
+  | Pro | 0 | 0 | 1 | 3 | 4 |
+  | Max | 0 | 1 | 3 | 6 | 10 |
+  | Ultra | 1 | 2 | 6 | 12 | 21 |
+
+- **Visual size:** Haiku < Sonnet < Opus < Fable. Placeholder art and shapes only.
+- **Yield per model (tuning):** Haiku 0.25, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
+  - Tokens per second, added to the Clod's own income and tripled by frenzy.
+  - The same number is paid when the whip hits that model.
+  - Progress rises in the same proportion as the steady tokens.
+- **Whip and trolls:** the whip hits models for tokens. Models have no motivation or health. Trolls ignore them.
+- **Fleeing:** models react only to their own Clod, not to the player or trolls passing by.
+- **Movement:** each model wanders 1 to 3 desks from its own desk, over desks, without stacking.
+- **No sprite cap** in this experiment: every model is drawn.
+- **Information:** the Clod tooltip lists the crew. One combined income pop-up per Clod.
+
+## Experiment values to confirm
+
+- Max crew split (1 Opus, 3 Sonnet, 6 Haiku): only the total of 10 was given.
+- A model hit pays once per swing, ignores whip level and tier, is tripled in frenzy, and keeps fractions until they add up to a whole token.
+- Models earn during the 6 s frenzy only. They can still be hit while fading, at the untripled rate.
+- An enemy hit that cancels the frenzy makes the crew scatter and fade.
+- Frenzy does not triple progress (the Clod's progress is not tripled today).
 
 ## Module
 
-`core` (model types, tier mix and yield in tuning, a contract change that needs its own step), `game` (spawning, yield, the timed frenzy spawns), `physics` (walk-around and flee steering), `rendering` (per-model size and placement), `ui` (only if the tooltip shows the model mix).
-
-## Open
-
-1. Values: the number of each model per tier (the table above is a starting proposal); the yield per model; the spawn rate or frenzy spawn count; the sprite cap.
-2. Spawn rule: A (flat rate) or B (frenzy-timed), or both as a comparison in the experiment branch?
-3. Timing for option B: how long spawned models last, and do they respawn while frenzy continues?
-4. Walk-around: radius and speed around the desk; how fast a scared model runs away and returns.
-5. Does the tooltip or HUD show the model mix per Clod?
-6. Do the model counts scale with the tier's base stats, or are they fixed per tier?
-
-## Brainstorm (open, awaiting answers)
-
-Facts from the current build that constrain the design:
-
-- Desks are 80 apart across and 70 apart down. A Clod is drawn 36 wide.
-- 20 Ultra Clods at the top of the table are 660 models (33 each), in a room of at most 960x540.
-- Frenzy lasts 6 s, followed by a 6 s pause.
-- Steady income per working Clod per second: Free 1, Pro 2, Max 4, Ultra 8.
-
-Questions, each with the proposed default:
-
-1. **The Clod at the desk.** Default: it stays seated as today; the models are extra small figures around it.
-2. **Spawn rule.** Default: both, switchable in tuning: a permanent crew that arrives one by one (A) plus extra Haiku during frenzy (B).
-3. **When the models run.** Default: with their Clod only. It flees, they scatter; it is whipped back, they return.
-4. **Whip and trolls.** Default: both pass through models. They have no motivation or health.
-5. **Income.** Default: added on top of the Clod's own. Per second: Haiku 0.25, Sonnet 1, Opus 3, Fable 10 (an average Ultra crew adds about 27 to the Clod's 8). Progress is added in the same proportion.
-6. **Counts.** Default: fixed per Clod: Free 1 Haiku; Pro 1 Sonnet, 2 Haiku; Max 1 Opus, 2 Sonnet, 5 Haiku; Ultra 1 Fable, 2 Opus, 6 Sonnet, 12 Haiku.
-7. **Crowd limit.** Default: 150 models drawn. Over it, small models are hidden first and still earn.
-8. **Movement.** Default: loose wandering within about one desk of their own desk, passing over desks and each other without stacking; fast scatter, slower return.
-9. **Information.** Default: the Clod tooltip lists its crew; one income pop-up per Clod, including the crew.
+`core` (model types, crew and yield in tuning, a contract change that needs its own step), `game` (crew spawning, yield, model hits), `physics` (wandering), `rendering` (model size, placement, tooltip).
