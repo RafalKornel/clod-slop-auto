@@ -1,0 +1,12 @@
+/** The game without a browser: a JSON Lines protocol and tools for agents. Pure: no I/O of its own. */
+export { createHeadlessGame, finish } from './headless-game'
+export type { HeadlessGame, HeadlessGameConfig, Progressed } from './headless-game'
+export { NO_SINK } from './logging/run-sink'
+export type { LogStream, RunSink } from './logging/run-sink'
+export { SERVER_NAME, handleMcpMessage } from './mcp/mcp-server'
+export { TOOLS } from './mcp/tools'
+export { KEEP_PLAYING_PROMPT, REPORT_PROMPT, playerPrompt } from './playtest/player-prompt'
+export type { Command } from './protocol/command'
+export { decodeLine, handleLine } from './protocol/line-handler'
+export type { LineOutput } from './protocol/line-handler'
+export type { TimeLimit } from './session/session'

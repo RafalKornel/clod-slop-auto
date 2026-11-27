@@ -18,6 +18,7 @@ src/
   physics/    collisions and movement
   game/       rules: motivation, whip, tokens, progress, events
   scenes/     office, menu: what exists and which systems run
+  headless/   the game in Node: JSON Lines and MCP tools for agents (docs/HEADLESS.md)
   input/      keyboard and mouse mapped to game actions
   rendering/  draws the game state
   audio/      sound effects and adaptive drum layers
@@ -30,7 +31,7 @@ src/
 1. `core` imports nothing from other modules.
 2. `loop`, `physics` and `game` import only `core`. They are pure: no DOM, canvas, audio or React.
 3. `rendering`, `audio`, `input` and `ui` read state and send actions through types in `core`. They do not import each other.
-4. `scenes` composes modules. `engine` runs scenes.
+4. `scenes` composes modules. `engine` runs scenes. `headless` drives a scene through `engine`'s simulation; only `headless/node` uses Node (checked by `tsconfig.headless.json`).
 5. Each module exposes one public entry (`index.ts`). No deep imports from outside.
 6. External libraries are wrapped inside the module that uses them.
 

@@ -29,7 +29,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [26](tasks/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | needs brainstorm | 21, 23 | Scope left after #21 and #23 | TBD |  |
 | [27](tasks/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | needs info | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
-| [30](tasks/30-headless-mode.md) | Headless mode: game over stdin and stdout for agents | needs info | — | Wire format, important-event list, how to run the bundle, MCP bridge scope | `engine`, new `headless`, `core` (protocol types, own ticket) |  |
 | [39](tasks/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | in progress | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` | Claude |
 | [41](tasks/41-enemy-pushback.md) | Enemy pushback on hit | needs info | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [43](tasks/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | needs brainstorm | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
