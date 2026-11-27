@@ -1,3 +1,4 @@
+import { formatAmount } from '../core'
 import type { ClodId, GameEvent, GameState, Vec2 } from '../core'
 import type { BaselineTracker } from './baseline-tracker'
 import type { NewFloater } from './floater'
@@ -50,7 +51,7 @@ export function incomePops(
     if (whole <= 0) continue
     pops.push({
       kind: 'tokens',
-      text: `+${whole} T`,
+      text: `+${formatAmount(whole)}`,
       anchor,
       scale: tracker.scale('tokens', whole),
       critical: false,

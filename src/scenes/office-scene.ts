@@ -71,6 +71,7 @@ export function createOfficeScene(): Scene {
           1: DEFAULT_GAME_TUNING.enemies.troll[1].hitBox,
           2: DEFAULT_GAME_TUNING.enemies.troll[2].hitBox,
           3: DEFAULT_GAME_TUNING.enemies.troll[3].hitBox,
+          4: DEFAULT_GAME_TUNING.enemies.troll[4].hitBox,
         },
         dmcaAgent: {
           1: DEFAULT_GAME_TUNING.enemies.dmcaAgent[1].hitBox,

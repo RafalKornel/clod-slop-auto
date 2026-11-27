@@ -27,7 +27,7 @@ export const TEST_CONFIG: RenderConfig = {
       fable: { width: 24, height: 24 },
     },
     enemy: {
-      troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX },
+      troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX, 4: TROLL_BOX },
       dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
     },
   },

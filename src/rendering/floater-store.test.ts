@@ -130,7 +130,7 @@ describe('createFloaterStore', () => {
       // The second step completes the tick, so it pops both steps' income (1 token).
       store.record([income('clod-1', 0.5, 0.5)], state, state, INCOME_TICK_SECONDS / 2)
       const floaters = store.live(INCOME_TICK_SECONDS / 2)
-      expect(floaters.map((floater) => floater.text)).toEqual(['+1 T'])
+      expect(floaters.map((floater) => floater.text)).toEqual(['+1'])
       expect(floaters[0]?.kind).toBe('tokens')
       expect(floaters[0]?.critical).toBe(false)
       const clod = state.clodById('clod-1')
@@ -141,18 +141,18 @@ describe('createFloaterStore', () => {
       { tier: 'free', rate: 1 },
       { tier: 'ultra', rate: 8 },
     ])('a continuously working $tier Clod at $rate per second', ({ rate }) => {
-      it(`pops exactly +${rate} T each second over 5 s of 1/60 steps, despite float error`, () => {
+      it(`pops exactly +${rate} each second over 5 s of 1/60 steps, despite float error`, () => {
         const texts = popsFor(rate, 5 * 60, (i) => i * STEP)
         // Pops at 1, 2, 3, 4 and 5 s. Each covers exactly 60 steps: no extra step, none lost.
-        expect(texts).toEqual(Array(5).fill(`+${rate} T`))
+        expect(texts).toEqual(Array(5).fill(`+${rate}`))
       })
 
-      it(`still pops exactly +${rate} T each second when the clock is irregular`, () => {
+      it(`still pops exactly +${rate} each second when the clock is irregular`, () => {
         // Several steps at one time, and clock readings that jump around the true time.
         const sameTime = popsFor(rate, 5 * 60, () => 0.25)
         const jittery = popsFor(rate, 5 * 60, (i) => i * STEP + (i % 3 === 0 ? 0.4 : -0.2))
-        expect(sameTime).toEqual(Array(5).fill(`+${rate} T`))
-        expect(jittery).toEqual(Array(5).fill(`+${rate} T`))
+        expect(sameTime).toEqual(Array(5).fill(`+${rate}`))
+        expect(jittery).toEqual(Array(5).fill(`+${rate}`))
       })
     })
 
@@ -166,7 +166,7 @@ describe('createFloaterStore', () => {
       }
       // Each step is one second and 0.75 tokens: 3 tokens over 4 s, one pop a second. The fraction
       // carries from pop to pop, so all three are shown and none is lost.
-      expect([...seen].map((floater) => floater.text)).toEqual(['+1 T', '+1 T', '+1 T'])
+      expect([...seen].map((floater) => floater.text)).toEqual(['+1', '+1', '+1'])
     })
 
     it('shows nothing for a tick with no whole token, and keeps the fraction', () => {
@@ -176,7 +176,7 @@ describe('createFloaterStore', () => {
       expect(store.live(0.5)).toHaveLength(0)
       store.record([income('clod-1', 0.75, 0.5)], state, state, 1)
       store.record([income('clod-1', 0.5, 0.5)], state, state, 1.5)
-      expect(store.live(1.5).map((floater) => floater.text)).toEqual(['+1 T'])
+      expect(store.live(1.5).map((floater) => floater.text)).toEqual(['+1'])
     })
 
     it('pops nothing for a Clod that earns nothing', () => {

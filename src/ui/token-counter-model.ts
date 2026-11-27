@@ -1,8 +1,9 @@
+import { formatAmount } from '../core'
 import type { Clod, TierRates } from '../core'
 
-/** Token counter label: whole tokens, never negative, like `1234 T`. */
+/** Token counter label: the held tokens, never negative, like `1.25K` or `999`. */
 export function tokenCounterLabel(tokens: number): string {
-  return `${Math.max(0, Math.floor(tokens))} T`
+  return formatAmount(Math.max(0, tokens))
 }
 
 /**
@@ -22,8 +23,8 @@ export function tokensPerSecond(
   return base * incomeMultiplier
 }
 
-/** Income line under the counter: `+3/s` while tokens flow, `0/s` when no Clod is working. Tier rates and multipliers are whole numbers. */
+/** Income line under the counter: `+3/s` or `+1.25K/s` while tokens flow, `0/s` when no Clod is working. */
 export function tokenRateLabel(perSecond: number): string {
   if (perSecond <= 0) return '0/s'
-  return `+${perSecond}/s`
+  return `+${formatAmount(perSecond)}/s`
 }

@@ -8,7 +8,7 @@ const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8 }
 describe('deriveStatus', () => {
   it('gathers tokens, income, stage, percent and sub-stage', () => {
     expect(deriveStatus(makeState('tv', {}), RATES, 3, 8)).toEqual({
-      tokensLabel: '50 T',
+      tokensLabel: '50',
       rateLabel: '+8/s',
       stageName: 'It boots',
       percentLabel: '30%',

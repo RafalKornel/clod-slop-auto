@@ -136,25 +136,27 @@ Built:
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - A troll with the player in reach pushes them back out of it.
 - Trolls have health. Whip them to remove them (about five hits on a level 1 troll with the starting whip).
-- **Troll levels:** there are three. A higher level is bigger and has more health, drains more and pays more:
+- **Troll levels:** there are four. A higher level is bigger and has more health, drains more and pays more. Level 4 is the "Huge troll", with its own look and name:
 
   | Level | Radius | Health | Motivation per hit | Base tokens when defeated |
   |---|---|---|---|---|
   | 1 | 10 | 100 | 10 | 25 |
   | 2 | 13 | 200 | 15 | 50 |
   | 3 | 16 | 350 | 20 | 90 |
+  | 4 | 26 | 900 | 25 | 600 |
 
-- **Trolls follow the office level:** higher levels allow more trolls, spawn them more often and send groups. Office level 1 spawns only level 1 trolls, level 2 adds level 2, and level 3 and up mix all three, with higher levels more likely. All values are in `tuning.troll`.
+- **Trolls follow the office level:** the first troll comes after 10 s. Office levels 1 to 4 send small random groups, with more trolls and higher levels as the office grows. Office levels 5 and 6 send a swarm instead: a fixed mix, less often, led by one huge troll. All values are in `tuning.troll`.
 
-  | Office level | Most at once | Seconds between spawns | Group size weights (1, 2, 3, 4 trolls) |
-  |---|---|---|---|
-  | 1 | 2 | 15-25 | 1 |
-  | 2 | 4 | 12-21 | 3, 1 |
-  | 3 | 6 | 9-18 | 2, 2, 1 |
-  | 4 | 9 | 7-14 | 1, 2, 2 |
-  | 5 | 12 | 4-10 | 1, 2, 2, 1 |
+  | Office level | Most at once | Seconds between spawns | Group | Troll levels |
+  |---|---|---|---|---|
+  | 1 | 2 | 9-14 | 1 troll | level 1 |
+  | 2 | 3 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 2, 1) |
+  | 3 | 4 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
+  | 4 | 5 | 11-16 | 1 to 3 (weights 1, 2, 1) | levels 1, 2, 3 (weights 1, 2, 2) |
+  | 5 | 8 | 25-35 | swarm of 8 | one level 4, two level 2, five level 1 |
+  | 6 | 8 | 20-30 | swarm of 8 | one level 4, two level 3, five level 1 |
 
-- A group is cut to the room left under the limit. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free.
+- A group or swarm is cut to the room left under the limit; a swarm loses its smallest trolls first. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free. Trolls of one group arrive side by side at the entrance.
 - Whipping a troll to zero health pays tokens by its level (table above) times the whip and office level multipliers (section 7), shown as a `+N T` pop-up at the troll. It does not depend on tiers and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
@@ -256,6 +258,7 @@ Built:
 - GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
 - One interaction panel, in the top-right corner under that box
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
+- Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
 Planned:
 - Tutorial (TODO #13)
@@ -425,7 +428,7 @@ Tasks are listed in `TODO.md`. Built.
 Recorded only, except the steady token flow (J5) and enemy levels, which are built. Tasks are listed in `TODO.md`.
 
 - **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier, times the whip and office level multipliers (section 7). Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits do not apply.
-- **Enemies scale with the game level (built):** the higher the office level, the more enemies spawn and the stronger they are. For now these are trolls of three levels, told apart by stats and visually by size (section 6.2).
+- **Enemies scale with the game level (built):** the higher the office level, the more enemies spawn and the stronger they are. For now these are trolls of four levels, told apart by stats and visually by size (section 6.2).
 - **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
 - **Direction: two halves (#21):**
   - *Vampire Survivors:* enemies, hitting, floating numbers.

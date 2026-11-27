@@ -15,7 +15,7 @@ import { OFFICE_LEVELS } from './office-levels'
 const FIRST_DESK: DeskPlace = { centerX: 240, top: 100 }
 const PLAYER_RADIUS = 10
 const STARTING_MOTIVATION = 0.6
-const SECONDS_UNTIL_FIRST_TROLL = 20
+const SECONDS_UNTIL_FIRST_TROLL = 10
 const SECONDS_UNTIL_FIRST_DMCA_AGENT = 30
 
 function makeDesk(number: number, place: DeskPlace): Desk {

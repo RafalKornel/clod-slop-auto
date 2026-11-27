@@ -10,18 +10,23 @@ function clod(tier: SubscriptionTier, activity: ClodActivity = { kind: 'working'
 }
 
 describe('tokenCounterLabel', () => {
-  it('shows whole tokens with the T suffix', () => {
-    expect(tokenCounterLabel(1234)).toBe('1234 T')
-    expect(tokenCounterLabel(0)).toBe('0 T')
+  it('shows whole tokens below 1000 as they are', () => {
+    expect(tokenCounterLabel(0)).toBe('0')
+    expect(tokenCounterLabel(999)).toBe('999')
+  })
+
+  it('abbreviates big amounts', () => {
+    expect(tokenCounterLabel(1234)).toBe('1.23K')
+    expect(tokenCounterLabel(3_100_000_000)).toBe('3.1B')
   })
 
   it('floors fractions', () => {
-    expect(tokenCounterLabel(123.9)).toBe('123 T')
+    expect(tokenCounterLabel(123.9)).toBe('123')
   })
 
   it('never goes below zero', () => {
-    expect(tokenCounterLabel(-5)).toBe('0 T')
-    expect(tokenCounterLabel(-0.5)).toBe('0 T')
+    expect(tokenCounterLabel(-5)).toBe('0')
+    expect(tokenCounterLabel(-0.5)).toBe('0')
   })
 })
 
@@ -58,6 +63,10 @@ describe('tokenRateLabel', () => {
   it('shows the whole-number income with a plus sign', () => {
     expect(tokenRateLabel(3)).toBe('+3/s')
     expect(tokenRateLabel(8)).toBe('+8/s')
+  })
+
+  it('abbreviates big income', () => {
+    expect(tokenRateLabel(1250)).toBe('+1.25K/s')
   })
 
   it('shows 0/s when nothing flows', () => {

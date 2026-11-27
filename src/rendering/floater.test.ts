@@ -45,7 +45,7 @@ describe('floatersForEvents', () => {
       { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 3, motivationGained: 0.2, tokensCritical: false, motivationCritical: false },
     ]
     expect(floatersForEvents(events, state, state, createBaselineTracker(BASELINES))).toEqual([
-      { kind: 'tokens', text: '+3 T', anchor: clodSeat, scale: sizeScale(3, 5), critical: false },
+      { kind: 'tokens', text: '+3', anchor: clodSeat, scale: sizeScale(3, 5), critical: false },
     ])
   })
 
@@ -69,7 +69,7 @@ describe('floatersForEvents', () => {
       { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.05, critical: false },
     ]
     expect(floatersForEvents(events, state, state, createBaselineTracker(BASELINES))).toEqual([
-      { kind: 'tokens', text: '+2 T', anchor: clodSeat, scale: sizeScale(2, 5), critical: false },
+      { kind: 'tokens', text: '+2', anchor: clodSeat, scale: sizeScale(2, 5), critical: false },
     ])
   })
 
@@ -94,7 +94,7 @@ describe('floatersForEvents', () => {
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
     ]
     expect(floatersForEvents(events, state, gone, createBaselineTracker(BASELINES))).toEqual([
-      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
+      { kind: 'tokens', text: '+25', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
   })
 
@@ -115,7 +115,7 @@ describe('floatersForEvents', () => {
     ]
     expect(floatersForEvents(events, state, gone, createBaselineTracker(BASELINES))).toEqual([
       { kind: 'damage', text: '-1', anchor: trollAt, scale: 1, critical: false },
-      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
+      { kind: 'tokens', text: '+25', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
   })
 
@@ -125,7 +125,7 @@ describe('floatersForEvents', () => {
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
     ]
     expect(floatersForEvents(paid, state, gone, createBaselineTracker(BASELINES))).toEqual([
-      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
+      { kind: 'tokens', text: '+25', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
     const unpaid: GameEvent[] = [
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 0 },
@@ -144,7 +144,7 @@ describe('floatersForEvents', () => {
 })
 
 describe('launchFloater', () => {
-  const base = { kind: 'tokens', text: '+3 T', anchor: { x: 0, y: 0 }, scale: 1, critical: false } as const
+  const base = { kind: 'tokens', text: '+3', anchor: { x: 0, y: 0 }, scale: 1, critical: false } as const
 
   it('delays the floater inside the configured range', () => {
     const floater = launchFloater(base, 10, () => 0.5)

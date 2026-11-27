@@ -1,10 +1,9 @@
 import { Troll } from '../core'
-import type { Clod, GameState, RandomSource, StepInput, Vec2 } from '../core'
-import { pickGroupSize } from './group-size'
+import type { Clod, GameState, StepInput, Vec2 } from '../core'
 import type { Rule } from './step-result'
-import { pickTrollLevel } from './troll-level'
 import { groupPosition } from './troll-group'
 import { pickVariant } from './troll-variants'
+import { planWave } from './troll-wave'
 import type { GameTuning, TrollSpawn } from './tuning'
 
 /**
@@ -24,29 +23,10 @@ function nextInterval(input: StepInput, spawn: TrollSpawn): number {
   return spawn.minIntervalSeconds + input.random() * span
 }
 
-/** The three rolls of one troll in a group: which Clod it takes, its variant and its level. */
-type TrollRolls = {
-  readonly clod: number
-  readonly variant: number
-  readonly level: number
-}
-
 /** A Clod that is free to take, with its seat's position in the office. */
 type FreeClod = {
   readonly clod: Clod
   readonly at: Vec2
-}
-
-/** Draws the three rolls of each of `count` trolls, in order: Clod, variant, level. */
-function drawRolls(count: number, random: RandomSource): readonly TrollRolls[] {
-  const rolls: TrollRolls[] = []
-  for (let index = 0; index < count; index++) {
-    const clod = random()
-    const variant = random()
-    const level = random()
-    rolls.push({ clod, variant, level })
-  }
-  return rolls
 }
 
 /**
@@ -65,14 +45,13 @@ function takeFreeClod(roll: number, free: FreeClod[]): FreeClod | null {
  * from the entrance. The spawn entry is the one for the office's level.
  *
  * When the timer fires it always draws `random` in this order, even if fewer trolls
- * spawn or none does: next interval, group size, then for each troll of the rolled
- * group size (3 draws each) Clod choice, variant, level. That is 2 + 3 * group size draws.
+ * spawn or none does: next interval, then the draws of the entry's wave (see `planWave`).
  *
- * The number that spawns is the group size, clipped to `maxSimultaneous` minus the
- * trolls already in the office (never below 0). Nothing spawns when no Clod is
- * unclaimed. Each spawned troll takes a different unclaimed Clod; a troll left over
- * roams (see `enemies.ts`, it picks up a free Clod later). Trolls of the group stand
- * side by side at the entrance (see `groupPosition`).
+ * The number that spawns is the wave's size, clipped to `maxSimultaneous` minus the
+ * trolls already in the office (never below 0): the first of the wave come. Nothing spawns
+ * when no Clod is unclaimed. Each spawned troll takes a different unclaimed Clod; a troll
+ * left over roams (see `enemies.ts`, it picks up a free Clod later). Trolls of the group
+ * stand side by side at the entrance (see `groupPosition`).
  */
 function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): GameState {
   const remaining = state.trollSchedule.secondsUntilNext - input.stepSeconds
@@ -81,10 +60,9 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
   }
   const spawn = spawnForOfficeLevel(tuning.troll.byOfficeLevel, state.office.level)
   const reset = { secondsUntilNext: nextInterval(input, spawn) }
-  const groupSize = pickGroupSize(input.random(), spawn.groupSizeWeights)
-  const rolls = drawRolls(groupSize, input.random)
+  const wave = planWave(spawn.wave, input.random)
   const trollCount = state.enemies.filter((enemy) => enemy.kind === 'troll').length
-  const count = Math.max(0, Math.min(groupSize, spawn.maxSimultaneous - trollCount))
+  const count = Math.max(0, Math.min(wave.length, spawn.maxSimultaneous - trollCount))
   const claimed = state.claimedClodIds()
   const free: FreeClod[] = []
   for (const clod of state.clods) {
@@ -96,8 +74,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
     return state.withTrollSchedule(reset)
   }
   let next = state
-  for (const [index, roll] of rolls.slice(0, count).entries()) {
-    const level = pickTrollLevel(roll.level, spawn.levelWeights)
+  for (const [index, { level, clodRoll, variantRoll }] of wave.slice(0, count).entries()) {
     const body = tuning.enemies.troll[level]
     const position = groupPosition(
       state.office.entrance,
@@ -110,7 +87,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
     // Same as `Enemy.startRoaming`: heading 0, turn due at once.
     const fresh = new Troll({
       id: `enemy-${next.nextEntityNumber}`,
-      variant: pickVariant(roll.variant),
+      variant: pickVariant(variantRoll),
       level,
       position,
       radius: body.radius,
@@ -119,7 +96,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
       secondsUntilAttack: 0,
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 },
     })
-    const taken = takeFreeClod(roll.clod, free)
+    const taken = takeFreeClod(clodRoll, free)
     const troll =
       taken === null
         ? fresh

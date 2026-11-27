@@ -16,7 +16,7 @@ export function trollFigure(troll: Troll, near: boolean): Figure {
       shadow(troll.position, troll.radius),
       {
         kind: 'sprite',
-        sprite: 'troll',
+        sprite: troll.level === 4 ? 'troll-huge' : 'troll',
         bounds: centeredRect(troll.position, size, size),
         flipX: false,
         alpha: 1,

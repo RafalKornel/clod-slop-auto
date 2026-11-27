@@ -10,6 +10,7 @@ export {
 } from './interactables'
 export type { InteractOffer, Interactable } from './interactables'
 export { clamp } from './math/clamp'
+export { formatAmount } from './math/format-amount'
 export { sweepFraction } from './math/sweep-fraction'
 export { sweepLeadAngle, swingStartAngle } from './math/swing-start'
 export { circleOverlapsRect, closestPointInRect, rectAround } from './math/rect'

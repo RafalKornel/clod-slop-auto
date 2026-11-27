@@ -1,6 +1,7 @@
 import {
   STAGE_NAMES,
   TIER_UNLOCK_STAGE,
+  formatAmount,
   isTierUnlocked,
   nearestInteractable,
   nextTier,
@@ -48,7 +49,7 @@ function priceRow(
   action: GameAction,
 ): ActionRow {
   return {
-    label: `${text} (${price})`,
+    label: `${text} (${formatAmount(price)})`,
     action,
     affordable: state.tokens >= price,
   }

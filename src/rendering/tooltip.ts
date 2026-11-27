@@ -38,7 +38,7 @@ export function drumKitTooltip(): TooltipLines {
 
 /** The troll's name, and its level on the second line (for example "Lv 2"). */
 export function trollTooltip(troll: Troll): TooltipLines {
-  return { title: trollName(troll.variant), subtitles: [`Lv ${troll.level}`] }
+  return { title: trollName(troll), subtitles: [`Lv ${troll.level}`] }
 }
 
 export function dmcaAgentTooltip(): TooltipLines {

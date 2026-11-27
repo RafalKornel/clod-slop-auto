@@ -3,8 +3,8 @@ import { Enemy, type EnemyData } from './enemy'
 /** Parody types of community troll, shown in the tooltip. */
 export type TrollVariant = 'eta-guy' | 'old-gpu-guy' | 'fake-download-guy'
 
-/** How strong a troll is. Set by the spawn roll; the office level decides which levels spawn. */
-export type TrollLevel = 1 | 2 | 3
+/** How strong a troll is (4 is the huge one). Set at spawn; the office level decides which levels spawn. */
+export type TrollLevel = 1 | 2 | 3 | 4
 
 /** The data of a troll: the enemy data plus its variant and level. Build a `Troll` with `new Troll(data)`. */
 export type TrollData = EnemyData & {

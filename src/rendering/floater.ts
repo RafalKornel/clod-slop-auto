@@ -1,3 +1,4 @@
+import { formatAmount } from '../core'
 import type { ClodId, EnemyId, GameEvent, GameState, RandomSource, Vec2 } from '../core'
 import type { BaselineTracker } from './baseline-tracker'
 import { LOOK } from './palette'
@@ -101,7 +102,7 @@ export function floatersForEvents(
         if (anchor === null || event.tokensEarned <= 0) break
         floaters.push({
           kind: 'tokens',
-          text: `+${event.tokensEarned} T`,
+          text: `+${formatAmount(event.tokensEarned)}`,
           anchor,
           scale: tracker.scale('tokens', event.tokensEarned),
           critical: event.tokensCritical,
@@ -125,7 +126,7 @@ export function floatersForEvents(
         if (anchor === null || event.tokensEarned <= 0) break
         floaters.push({
           kind: 'tokens',
-          text: `+${event.tokensEarned} T`,
+          text: `+${formatAmount(event.tokensEarned)}`,
           anchor,
           scale: tracker.scale('tokens', event.tokensEarned),
           critical: false,

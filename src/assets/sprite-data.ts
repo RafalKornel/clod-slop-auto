@@ -4,7 +4,7 @@ import type { PixelSprite } from './pixel-sprite'
 import type { SpriteId } from './sprite-ids'
 
 import { SUBAGENT_SPRITE_DATA } from './subagent-sprite-data'
-import { TROLL_SPRITE_DATA } from './troll-sprite-data'
+import { HUGE_TROLL_SPRITE_DATA, TROLL_SPRITE_DATA } from './troll-sprite-data'
 
 /** Placeholder pixel grids, 12x12 apart from the subagents and the troll. `.` is transparent. */
 const PLAYER_PALETTE = {
@@ -122,4 +122,5 @@ export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
   ...DMCA_AGENT_SPRITE_DATA,
   ...SUBAGENT_SPRITE_DATA,
   troll: TROLL_SPRITE_DATA,
+  'troll-huge': HUGE_TROLL_SPRITE_DATA,
 }

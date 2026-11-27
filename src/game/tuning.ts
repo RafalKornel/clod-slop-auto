@@ -94,6 +94,25 @@ export type DmcaTuning = {
   readonly popSeconds: number
 }
 
+/** Which trolls one spawn sends. */
+export type TrollWave =
+  /** A group whose size, and the level of each of its trolls, are rolled by weight. */
+  | {
+      readonly kind: 'random'
+      /**
+       * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll,
+       * index 1 of 2 trolls, and so on. A size with weight 0 is never picked.
+       */
+      readonly groupSizeWeights: readonly [number, ...number[]]
+      /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
+      readonly levelWeights: Readonly<Record<TrollLevel, number>>
+    }
+  /** A fixed group: this many trolls of each level. */
+  | {
+      readonly kind: 'swarm'
+      readonly counts: Readonly<Record<TrollLevel, number>>
+    }
+
 /** When one troll spawn entry applies: a spawn picks the entry of the office's level. */
 export type TrollSpawn = {
   /** No new troll spawns while this many trolls are in the office. */
@@ -101,13 +120,7 @@ export type TrollSpawn = {
   /** Seconds between spawns are drawn from this range. */
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
-  /**
-   * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll, index 1
-   * of 2 trolls, and so on. A size with weight 0 is never picked.
-   */
-  readonly groupSizeWeights: readonly [number, ...number[]]
-  /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
-  readonly levelWeights: Readonly<Record<TrollLevel, number>>
+  readonly wave: TrollWave
 }
 
 /** One critical rule: how often a roll is critical, and how much bigger the critical result is. */
@@ -499,6 +512,17 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         repelDistance: 70,
         hitBox: { width: 48, height: 48 },
       },
+      4: {
+        ...TROLL_SHARED,
+        radius: 26,
+        maxHealth: 900,
+        defeatTokens: 600,
+        spamDistance: 36,
+        hitMotivationLoss: 0.25,
+        attackReach: 42,
+        repelDistance: 80,
+        hitBox: { width: 68, height: 68 },
+      },
     },
     dmcaAgent: {
       1: {
@@ -550,41 +574,58 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     byOfficeLevel: [
       {
         maxSimultaneous: 2,
-        minIntervalSeconds: 15,
-        maxIntervalSeconds: 25,
-        groupSizeWeights: [1],
-        levelWeights: { 1: 1, 2: 0, 3: 0 },
+        minIntervalSeconds: 9,
+        maxIntervalSeconds: 14,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [1],
+          levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 },
+        },
+      },
+      {
+        maxSimultaneous: 3,
+        minIntervalSeconds: 9,
+        maxIntervalSeconds: 14,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [3, 1],
+          levelWeights: { 1: 2, 2: 1, 3: 0, 4: 0 },
+        },
       },
       {
         maxSimultaneous: 4,
-        minIntervalSeconds: 12,
-        maxIntervalSeconds: 21,
-        groupSizeWeights: [3, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 0 },
+        minIntervalSeconds: 10,
+        maxIntervalSeconds: 15,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [2, 2],
+          levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 },
+        },
       },
       {
-        maxSimultaneous: 6,
-        minIntervalSeconds: 9,
-        maxIntervalSeconds: 18,
-        groupSizeWeights: [2, 2, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
+        maxSimultaneous: 5,
+        minIntervalSeconds: 11,
+        maxIntervalSeconds: 16,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [1, 2, 1],
+          levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 },
+        },
       },
       {
-        maxSimultaneous: 9,
-        minIntervalSeconds: 7,
-        maxIntervalSeconds: 14,
-        groupSizeWeights: [1, 2, 2],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
+        maxSimultaneous: 8,
+        minIntervalSeconds: 25,
+        maxIntervalSeconds: 35,
+        wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } },
       },
       {
-        maxSimultaneous: 12,
-        minIntervalSeconds: 4,
-        maxIntervalSeconds: 10,
-        groupSizeWeights: [1, 2, 2, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
+        maxSimultaneous: 8,
+        minIntervalSeconds: 20,
+        maxIntervalSeconds: 30,
+        wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } },
       },
     ],
-    groupSpacing: 36,
+    groupSpacing: 48,
   },
   whip: {
     range: 44,

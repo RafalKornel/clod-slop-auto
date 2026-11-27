@@ -21,6 +21,7 @@ const LIBRARY: Readonly<Record<SpriteId, SpriteImage>> = {
   'clod-slacking': buildImage('clod-slacking'),
   'clod-rate-limited': buildImage('clod-rate-limited'),
   troll: buildImage('troll'),
+  'troll-huge': buildImage('troll-huge'),
   'dmca-agent': buildImage('dmca-agent'),
   'subagent-haiku': buildImage('subagent-haiku'),
   'subagent-sonnet': buildImage('subagent-sonnet'),
