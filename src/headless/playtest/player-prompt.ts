@@ -9,13 +9,13 @@ export function playerPrompt(limitSeconds: number): string {
 ## The game
 You are the Maestro, running an office of AI mascots ("Clods") who port a video game to PC.
 
-- Goal: finish all five stages (It boots, It runs, It renders, It performs, Master Race). Each stage has four milestones. Working Clods advance the current stage; the next one starts at once.
+- Goal: finish all six stages (It boots, It runs, It renders, It performs, Native PC, Modding). Each stage has four milestones. While at least one Clod works, the current stage advances, faster the more tokens you hold (spending slows it); the next stage starts at once.
 - Tokens are the money. Working Clods earn them steadily, and so do your whip hits. Defeating a troll pays too.
 - Motivation: it drains while Clods work. A whip hit restores some and pays tokens. At zero the Clod flees and neither works nor earns; one hit sends it walking back to its desk.
 - Frenzy: a hit that fills a Clod's motivation starts a short frenzy with much higher earnings. It cannot restart right away, and an enemy hit cancels it.
-- Subagents: hitting a Clod already in frenzy can spawn small short-lived helpers that earn tokens, speed up that Clod's work and can be whipped for tokens.
+- Subagents: hitting a Clod already in frenzy can spawn small short-lived helpers that earn tokens and can be whipped for tokens.
 - Desks: you start with two desks and one Clod. Buy a Clod for an empty desk. New desks go on desk spots; a locked spot opens when a milestone is reached.
-- Subscriptions: each Clod can be upgraded Free, Pro, Max, Ultra. A higher one works faster, holds more motivation, drains slower and pays more. Pro, Max and Ultra unlock when stages 2, 3 and 4 start.
+- Subscriptions: each Clod can be upgraded Free, Pro, Max, Ultra. A higher one holds more motivation, drains slower and pays more. Pro, Max and Ultra unlock when stages 2, 3 and 4 start.
 - Whip upgrades (bought at the drum kit, four levels): more reach, wider and faster swings, more motivation and damage per hit. Level 1 adds a backhand follow-up, level 2 a charged spin that hits all around you, level 4 a longer, bigger spin.
 - Office upgrades (bought at the Maestro's desk): finishing a stage unlocks the next one. It enlarges the room and adds four desk spots. Enemies get more numerous and stronger with the office level.
 - Trolls walk to Clods and drain their motivation, and push you away. Whip them until their health is gone.

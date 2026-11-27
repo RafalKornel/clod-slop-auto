@@ -61,7 +61,7 @@ export function createSession(config: SessionConfig): Session {
     time,
     status: () => {
       const { progress } = simulation.reader.getState()
-      if (progress.stage === 'master-race' && progress.isCurrentStageDone) return 'game-won'
+      if (progress.stage === 'modding' && progress.isCurrentStageDone) return 'game-won'
       // Half a step of slack, so float error never adds or drops a step at the limit.
       const { limit } = config
       return limit.kind === 'limited' && time() > limit.seconds - STEP_SECONDS / 2 ? 'time-up' : 'running'

@@ -6,7 +6,7 @@ import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-coun
 const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8 }
 
 function clod(tier: SubscriptionTier, activity: ClodActivity = { kind: 'working' }): Clod {
-  return new Clod({ id: 'clod-1', deskId: 'desk-1', tier, motivation: 1, activity, frenzy: { kind: 'calm' }, progressTick: { seconds: 0, share: 0 } })
+  return new Clod({ id: 'clod-1', deskId: 'desk-1', tier, motivation: 1, activity, frenzy: { kind: 'calm' } })
 }
 
 describe('tokenCounterLabel', () => {

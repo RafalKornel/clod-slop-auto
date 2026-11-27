@@ -142,14 +142,6 @@ export function DebugMenu({
           />
         ))}
       </div>
-      <div style={hudStyles.debugRow}>
-        <DebugButton
-          label={`Driven by: ${state.progressMode === 'clods' ? 'Clods' : 'tokens'}`}
-          command={{ kind: 'toggle-progress-mode' }}
-          dim={false}
-          dispatch={dispatch}
-        />
-      </div>
       <div style={hudStyles.heading}>Subagents</div>
       <div style={hudStyles.debugRow}>
         <DebugButton

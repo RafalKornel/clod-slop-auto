@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { Office, PortProgress, STAGE_ORDER } from '../core'
 import type { GameState, GameStateData, StageId } from '../core'
-import { createProgressRule } from './progress'
-import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS, withoutTickEvents } from './testing'
+import { advanceStage } from './progress'
+import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
+import { createTokenProgressRule } from './token-progress'
+import { tokenProgressPerSecond } from './token-progress-rate'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
-const perSecond = DEFAULT_GAME_TUNING.progress.perWorkingClodPerSecond
-const big = makeInput({ stepSeconds: 100000 })
+/** Advances the current stage by `gain`; by default more than a whole stage. */
+const advance = (state: GameState, gain = 1) =>
+  advanceStage(state, gain, DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 
 function at(stage: StageId, completion: number, overrides: Partial<GameStateData> = {}): GameState {
   return makeState({
@@ -18,8 +20,8 @@ function at(stage: StageId, completion: number, overrides: Partial<GameStateData
 
 describe('stage transitions', () => {
   it('starts the next stage at once, emitting events in order', () => {
-    const result = rule(at('it-boots', 0.999), big)
-    expect(withoutTickEvents(result.events)).toEqual([
+    const result = advance(at('it-boots', 0.999))
+    expect(result.events).toEqual([
       { kind: 'milestone-reached', milestoneId: 'boot-menu' },
       { kind: 'stage-completed', stage: 'it-boots' },
       { kind: 'stage-started', stage: 'it-runs' },
@@ -34,8 +36,8 @@ describe('stage transitions', () => {
   it('emits stage-completed exactly once per stage across many steps', () => {
     let state = at('it-boots', 0.99)
     const completed: StageId[] = []
-    for (let i = 0; i < 20; i += 1) {
-      const result = rule(state, makeInput({ stepSeconds: 1000 }))
+    for (let i = 0; i < 20 && !state.progress.isCurrentStageDone; i += 1) {
+      const result = advance(state)
       state = result.state
       for (const event of result.events) {
         if (event.kind === 'stage-completed') completed.push(event.stage)
@@ -49,70 +51,59 @@ describe('stage transitions', () => {
     let state = at('it-boots', 0)
     const milestones: string[] = []
     for (let i = 0; i < 40; i += 1) {
-      const result = rule(state, makeInput({ stepSeconds: 20 }))
+      const result = advance(state, 0.08)
       state = result.state
       for (const event of result.events) {
         if (event.kind === 'milestone-reached') milestones.push(event.milestoneId)
       }
     }
-    // Stage 1 has 4 milestones; the 40 steps of 20 s finish it and start stage 2.
+    // Stage 1 has 4 milestones; the 40 gains of 8% finish it and several more.
     expect(new Set(milestones).size).toBe(milestones.length)
     expect(milestones.length).toBeGreaterThanOrEqual(4)
   })
 
   it('wins after the last stage: stays at 1 and fires nothing more', () => {
-    const last = at('master-race', 0.9999, {
+    const last = at('modding', 0.9999, {
       progress: new PortProgress({
-        stage: 'master-race',
+        stage: 'modding',
         completion: 0.9999,
-        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs'],
+        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs', 'native-pc'],
       }),
     })
-    const result = rule(last, big)
-    expect(withoutTickEvents(result.events).map((event) => event.kind)).toEqual([
+    const result = advance(last)
+    expect(result.events.map((event) => event.kind)).toEqual([
       'milestone-reached',
       'stage-completed',
     ])
-    expect(result.state.progress.stage).toBe('master-race')
+    expect(result.state.progress.stage).toBe('modding')
     expect(result.state.progress.completion).toBe(1)
     expect(result.state.progress.completedStages).toEqual(STAGE_ORDER)
-    expect(rule(result.state, big)).toEqual({ state: result.state, events: [] })
+    const rule = createTokenProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
+    expect(rule(result.state, makeInput({ stepSeconds: 100000 }))).toEqual({ state: result.state, events: [] })
   })
 })
 
 describe('stage work', () => {
   it('needs exponentially more work per stage', () => {
-    const gain = (stage: StageId): number =>
-      rule(at(stage, 0), makeInput({ stepSeconds: 1 })).state.progress.completion
-    expect(gain('it-boots')).toBeCloseTo(perSecond)
-    expect(gain('it-runs')).toBeCloseTo(perSecond / 2.5)
-    expect(gain('master-race')).toBeCloseTo(perSecond / 40)
+    const rate = (stage: StageId) => tokenProgressPerSecond(at(stage, 0), DEFAULT_GAME_TUNING)
+    expect(rate('it-runs')).toBeCloseTo(rate('it-boots') / 2.5, 12)
+    expect(rate('modding')).toBeCloseTo(rate('it-boots') / 100, 12)
     const work = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stageWork[stage])
     for (let i = 1; i < work.length; i += 1) {
       expect(work[i] ?? 0).toBeGreaterThanOrEqual(2 * (work[i - 1] ?? Infinity))
     }
   })
-
-  it('takes one Free Clod about 250 s for stage 1', () => {
-    let state = at('it-boots', 0)
-    let seconds = 0
-    while (state.progress.completedStages.length === 0 && seconds < 1000) {
-      state = rule(state, makeInput({ stepSeconds: 1 })).state
-      seconds += 1
-    }
-    expect(seconds).toBe(250)
-  })
 })
 
 describe('office upgrade unlock', () => {
   it('unlocks the next level and offers it, capped at the last level', () => {
-    const first = rule(at('it-boots', 0.9999), big).state
+    const first = advance(at('it-boots', 0.9999)).state
     expect(first.shop.unlockedOfficeLevel).toBe(2)
     expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
-    const second = rule(first.withProgress(first.progress.withCompletion(0.9999)), big).state
+    const second = advance(first.withProgress(first.progress.withCompletion(0.9999))).state
     expect(second.shop.unlockedOfficeLevel).toBe(3)
     // Only three test levels, so stage 3 cannot unlock more.
-    const third = rule(second.withProgress(second.progress.withCompletion(0.9999)), big).state
+    const third = advance(second.withProgress(second.progress.withCompletion(0.9999))).state
     expect(third.shop.unlockedOfficeLevel).toBe(3)
     // The office is still level 1, so the offer is the level 2 price.
     expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
@@ -123,11 +114,11 @@ describe('office upgrade unlock', () => {
       office: new Office({ ...makeState().office, level: 2 }),
       shop: makeShop({ unlockedOfficeLevel: 2 }),
     })
-    expect(rule(built, big).state.shop.officeUpgrade).toEqual({ kind: 'locked' })
+    expect(advance(built).state.shop.officeUpgrade).toEqual({ kind: 'locked' })
     const max = at('it-runs', 0.9999, {
       office: new Office({ ...makeState().office, level: 3 }),
       shop: makeShop({ unlockedOfficeLevel: 3 }),
     })
-    expect(rule(max, big).state.shop.officeUpgrade).toEqual({ kind: 'max-level' })
+    expect(advance(max).state.shop.officeUpgrade).toEqual({ kind: 'max-level' })
   })
 })

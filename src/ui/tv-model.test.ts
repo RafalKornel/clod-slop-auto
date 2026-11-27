@@ -19,6 +19,7 @@ describe('deriveTv', () => {
       'current',
       'locked',
       'locked',
+      'locked',
     ])
     expect(tv.stages[0]?.label).toBe('1. It boots')
     expect(tv.currentLabel).toBe('It renders')
@@ -28,7 +29,7 @@ describe('deriveTv', () => {
     const at = (completion: number) =>
       deriveTv(
         makeState('tv', {
-          progress: new PortProgress({ stage: 'master-race', completion, completedStages: [] }),
+          progress: new PortProgress({ stage: 'native-pc', completion, completedStages: [] }),
         }),
       ).subStageLabel
     expect(at(0)).toBe('4K')
@@ -38,7 +39,7 @@ describe('deriveTv', () => {
 
   it('says complete once the last milestone is reached', () => {
     const progress = new PortProgress({
-      stage: 'master-race',
+      stage: 'modding',
       completion: 1,
       completedStages: STAGE_ORDER,
     })

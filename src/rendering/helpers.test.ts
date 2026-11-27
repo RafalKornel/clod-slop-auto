@@ -87,7 +87,7 @@ describe('TV', () => {
     }
   })
   it('says complete once the last milestone is reached', () => {
-    const done = new PortProgress({ stage: 'master-race', completion: 1, completedStages: STAGE_ORDER })
+    const done = new PortProgress({ stage: 'modding', completion: 1, completedStages: STAGE_ORDER })
     expect(tvSubStage(done, 74)).toBe('Complete')
     expect(tvPercent(done)).toBe('100%')
   })

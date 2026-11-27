@@ -47,17 +47,7 @@ export type GameEvent =
       readonly motivationCritical: boolean
     }
   /**
-   * A working Clod's progress tick completed: it advanced its stage by `share` (a fraction of the
-   * stage, 0..1) over the tick, including any critical bonus. Emitted once per tick, not per step.
-   */
-  | {
-      readonly kind: 'clod-progressed'
-      readonly clodId: ClodId
-      readonly share: number
-      readonly critical: boolean
-    }
-  /**
-   * The office's progress tick completed, in the `tokens` progress mode: the stage advanced by
+   * The office's progress tick completed: the stage advanced by
    * `share` (a fraction of the stage, 0..1) over the tick, including any critical bonus.
    */
   | { readonly kind: 'office-progressed'; readonly share: number; readonly critical: boolean }

@@ -14,8 +14,8 @@ describe('STAGE_MILESTONES', () => {
     const ids = STAGE_ORDER.flatMap((stage) =>
       STAGE_MILESTONES[stage].map((m) => m.id),
     )
-    expect(ids).toHaveLength(20)
-    expect(new Set(ids).size).toBe(20)
+    expect(ids).toHaveLength(24)
+    expect(new Set(ids).size).toBe(24)
   })
 })
 
@@ -66,7 +66,7 @@ describe('reachedMilestoneCount', () => {
 
   it('counts the last stage once when it is both current and completed', () => {
     expect(
-      count({ stage: 'master-race', completion: 1, completedStages: STAGE_ORDER }),
-    ).toBe(20)
+      count({ stage: 'modding', completion: 1, completedStages: STAGE_ORDER }),
+    ).toBe(24)
   })
 })

@@ -97,7 +97,6 @@ export function makeState(): GameState {
     }),
     clods: [
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -121,7 +120,6 @@ export function makeState(): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,

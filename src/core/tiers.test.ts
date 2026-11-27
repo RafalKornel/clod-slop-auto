@@ -30,7 +30,8 @@ describe('isTierUnlocked', () => {
   })
 
   it('keeps every tier open in the last stage', () => {
-    expect(unlockedAt('master-race')).toEqual(TIER_ORDER)
+    expect(unlockedAt('native-pc')).toEqual(TIER_ORDER)
+    expect(unlockedAt('modding')).toEqual(TIER_ORDER)
   })
 
   it('unlocks tiers in order, never skipping one', () => {

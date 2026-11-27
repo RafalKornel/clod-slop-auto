@@ -1,9 +1,19 @@
+/**
+ * A progress tick in progress: the seconds it has run and the share of the stage (0..1) over
+ * them. Used by the office's progress and by a DMCA agent's stealing (see `game`).
+ */
+export type ProgressTick = {
+  readonly seconds: number
+  readonly share: number
+}
+
 export type StageId =
   | 'it-boots'
   | 'it-runs'
   | 'it-renders'
   | 'it-performs'
-  | 'master-race'
+  | 'native-pc'
+  | 'modding'
 
 export type NextStage =
   | { readonly kind: 'next'; readonly stage: StageId }

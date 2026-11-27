@@ -58,7 +58,6 @@ describe('Enemy', () => {
 
   it('hitClod lowers the Clod motivation by the loss, down to zero', () => {
     const clod = new Clod({
-      progressTick: { seconds: 0, share: 0 },
       id: 'clod-1',
       deskId: 'desk-1',
       tier: 'free',

@@ -17,10 +17,10 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [39](tasks/ready/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | ready | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` |  |
+| [39](tasks/ready/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | in progress | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` | Claude (rebalance) |
 | [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | ready | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
-| [43](tasks/ready/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | ready | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
-| [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | ready | 43, 13 | Level count and boundaries, level 1 costs, tutorial length, number display | `core`, `game`, `ui`, design |  |
+| [43](tasks/ready/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | in progress | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` | Claude (rebalance) |
+| [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 43, 13 | Level count and boundaries, level 1 costs, tutorial length, number display | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
 
 ## Backlog

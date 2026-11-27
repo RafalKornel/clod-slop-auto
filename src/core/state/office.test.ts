@@ -39,7 +39,6 @@ function officeWith(overrides: Partial<OfficeData>): Office {
 
 function clodAt(deskId: DeskId, activity: ClodActivity): Clod {
   return new Clod({
-    progressTick: { seconds: 0, share: 0 },
     id: 'clod-1',
     deskId,
     tier: 'free',

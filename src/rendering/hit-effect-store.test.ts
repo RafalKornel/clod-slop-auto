@@ -32,7 +32,6 @@ describe('createHitEffectStore', () => {
   it('records a hit on a Clod that has just started fleeing', () => {
     const fleeing = state.withClods([
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',

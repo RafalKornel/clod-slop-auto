@@ -27,7 +27,7 @@ export type Engine = {
   readonly tokenRates: TierRates
   /** For the HUD's token income line: multiplier on a frenzied Clod's tokens per second. */
   readonly frenzyIncomeMultiplier: number
-  /** For the HUD's progress rate line, in the `tokens` progress mode. */
+  /** For the HUD's progress rate line. */
   readonly tokenProgressRate: ProgressRate
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */

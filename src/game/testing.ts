@@ -22,7 +22,6 @@ export function makeClod(overrides: Partial<ClodData> = {}): Clod {
     motivation: 1,
     activity: { kind: 'working' },
     frenzy: { kind: 'calm' },
-    progressTick: { seconds: 0, share: 0 },
     ...overrides,
   })
 }
@@ -110,7 +109,6 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -175,13 +173,12 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
 ]
 
 /**
- * The events without the per-step, per-Clod tick events (progress and steady income), for tests
+ * The events without the tick events (the office's progress and each Clod's steady income), for tests
  * that check the other events. Those two are checked on their own in their rules' tests.
  */
 export function withoutTickEvents(events: readonly GameEvent[]): GameEvent[] {
   return events.filter(
     (event) =>
-      event.kind !== 'clod-progressed' &&
       event.kind !== 'office-progressed' &&
       event.kind !== 'clod-income',
   )

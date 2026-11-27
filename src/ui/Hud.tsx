@@ -23,7 +23,7 @@ export type HudProps = {
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's tokens per second. Same value `game` pays with. */
   readonly frenzyIncomeMultiplier: number
-  /** Progress per second in the `tokens` progress mode. Same rate `game` advances with. */
+  /** Port progress per second. Same rate `game` advances with. */
   readonly tokenProgressRate: ProgressRate
 }
 

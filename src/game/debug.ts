@@ -2,7 +2,7 @@ import { PortProgress, STAGE_ORDER } from '../core'
 import type { DebugCommand, GameState, StageId, StepResult } from '../core'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
-import { advanceStage, resetProgressTicks } from './progress'
+import { NO_TICK, advanceStage } from './progress'
 import { unchanged } from './step-result'
 import type { GameTuning } from './tuning'
 import { raiseOfficeLevel } from './upgrade-office'
@@ -25,7 +25,8 @@ function jumpToStage(
     completedStages: STAGE_ORDER.slice(0, index),
   })
   const unlocked = Math.min(levels.length, index + 1)
-  const jumped = resetProgressTicks(state)
+  const jumped = state
+    .withOfficeTick(NO_TICK)
     .withProgress(progress)
     .withShop(state.shop.withUnlockedOfficeLevel(unlocked))
   return {
@@ -60,12 +61,5 @@ export function performDebug(
       return unchanged(state.withWhipLab(command.lab))
     case 'toggle-recursive-subagents':
       return unchanged(state.withRecursiveSubagents(!state.recursiveSubagents))
-    case 'toggle-progress-mode':
-      // Ticks start again, so one mode's unfinished tick never pops after switching back.
-      return unchanged(
-        resetProgressTicks(state).withProgressMode(
-          state.progressMode === 'clods' ? 'tokens' : 'clods',
-        ),
-      )
   }
 }

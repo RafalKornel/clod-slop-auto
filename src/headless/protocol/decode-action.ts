@@ -24,7 +24,6 @@ function debugCommand(fields: Fields): DebugCommand {
     'set-whip-level',
     'set-whip-lab',
     'toggle-recursive-subagents',
-    'toggle-progress-mode',
   ])
   switch (kind) {
     case 'add-tokens':
@@ -49,7 +48,6 @@ function debugCommand(fields: Fields): DebugCommand {
     case 'upgrade-office':
     case 'upgrade-whip':
     case 'toggle-recursive-subagents':
-    case 'toggle-progress-mode':
       return { kind }
   }
 }

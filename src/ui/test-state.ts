@@ -53,7 +53,6 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     }),
     clods: [
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: clodId,
         deskId: deskId(0),
         tier: 'free',
@@ -66,7 +65,6 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,

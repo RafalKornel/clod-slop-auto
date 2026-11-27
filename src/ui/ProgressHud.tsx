@@ -5,8 +5,7 @@ import { deriveTv } from './tv-model'
 
 /**
  * Port progress in the top-left corner, always visible: the current stage's
- * name, a bar for that stage and the whole percent, plus the percent per second
- * in the `tokens` progress mode. Same box as the status
+ * name, a bar for that stage, the whole percent and the percent per second. Same box as the status
  * box. It takes no pointer events (the root is `pointer-events: none` and
  * this sets nothing), so clicks pass through to the canvas.
  */
@@ -27,9 +26,7 @@ export function ProgressHud({
       <div style={hudStyles.track}>
         <div style={{ ...hudStyles.fill, width: `${view.percent}%` }} />
       </div>
-      {state.progressMode === 'tokens' ? (
-        <div style={hudStyles.progressRate}>{progressRateLabel(tokenProgressRate(state))}</div>
-      ) : null}
+      <div style={hudStyles.progressRate}>{progressRateLabel(tokenProgressRate(state))}</div>
     </div>
   )
 }

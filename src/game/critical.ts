@@ -1,8 +1,8 @@
-import { TIER_ORDER, clamp } from '../core'
-import type { RandomSource, SubscriptionTier } from '../core'
+import { clamp } from '../core'
+import type { RandomSource } from '../core'
 import type { CriticalChance, CriticalMod } from './tuning'
 
-/** A mod with no effect, for a rule that has no level or tier to scale by (such as troll drain). */
+/** A mod with no effect, for a rule that has no level to scale by (such as troll drain). */
 export const NO_MOD: CriticalMod = { chancePerStep: 0, multiplierPerStep: 0 }
 
 /** The outcome of one roll. `multiplier` is 1 when the roll is not critical. */
@@ -44,9 +44,4 @@ export function rollCritical(
 /** Whip levels to scale by: the level, clamped to 0..`maxLevel`. */
 export function whipLevelSteps(level: number, maxLevel: number): number {
   return clamp(level, 0, maxLevel)
-}
-
-/** Tier steps to scale by: 0 for free, 1 for pro, 2 for max, 3 for ultra. */
-export function tierSteps(tier: SubscriptionTier): number {
-  return TIER_ORDER.indexOf(tier)
 }

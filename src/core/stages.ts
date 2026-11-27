@@ -6,7 +6,8 @@ export const STAGE_ORDER: readonly StageId[] = [
   'it-runs',
   'it-renders',
   'it-performs',
-  'master-race',
+  'native-pc',
+  'modding',
 ]
 
 export const STAGE_NAMES: Readonly<Record<StageId, string>> = {
@@ -14,7 +15,8 @@ export const STAGE_NAMES: Readonly<Record<StageId, string>> = {
   'it-runs': 'It runs',
   'it-renders': 'It renders',
   'it-performs': 'It performs',
-  'master-race': 'Master Race',
+  'native-pc': 'Native PC',
+  modding: 'Modding',
 }
 
 /** The stage that starts when `stage` is completed. */

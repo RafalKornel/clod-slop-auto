@@ -57,7 +57,6 @@ export function createOfficeState(): GameState {
     }),
     clods: [
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -70,7 +69,6 @@ export function createOfficeState(): GameState {
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     dmcaSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_DMCA_AGENT },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: DEFAULT_GAME_TUNING.subagents.recursiveByDefault,
     whipLab: DEFAULT_WHIP_LAB,

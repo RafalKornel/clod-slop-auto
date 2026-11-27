@@ -39,7 +39,7 @@ export type SceneConfig = {
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
   readonly frenzyIncomeMultiplier: number
-  /** Progress per second in the `tokens` progress mode; for the HUD's progress rate line. */
+  /** Port progress per second; for the HUD's progress rate line. */
   readonly tokenProgressRate: ProgressRate
 }
 

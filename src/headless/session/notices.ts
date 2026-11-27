@@ -35,7 +35,6 @@ function isImportant(event: GameEvent): boolean {
     case 'whip-charged':
     case 'whip-spun':
     case 'clod-whipped':
-    case 'clod-progressed':
     case 'office-progressed':
     case 'subagent-spawned':
     case 'subagent-whipped':

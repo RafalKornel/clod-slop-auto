@@ -202,7 +202,7 @@ describe('createOfficeScene', () => {
     expect(withoutTickEvents(clod.events).map((event) => event.kind)).toEqual(['clod-purchased'])
   })
 
-  it('upgrades the starting Clod with interact and the tier speeds up progress', () => {
+  it('upgrades the starting Clod with interact, and spending the tokens slows progress', () => {
     const scene = createOfficeScene()
     const [desk] = scene.initialState.office.desks
     if (desk === undefined) throw new Error('no desk')
@@ -217,9 +217,9 @@ describe('createOfficeScene', () => {
     })
     const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(withoutTickEvents(upgraded.events)).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
-    const free = scene.step(start, baseInput).state.progress.completion
-    const pro = scene.step(upgraded.state, baseInput).state.progress.completion
-    expect(pro).toBeGreaterThan(free)
+    const holding = scene.step(start, baseInput).state.progress.completion
+    const spent = scene.step(upgraded.state, baseInput).state.progress.completion
+    expect(spent).toBeLessThan(holding)
   })
 
   it('sends a troll in, hits the Clod on arrival, and enough whips defeat it', () => {
@@ -270,7 +270,7 @@ describe('createOfficeScene', () => {
     const atMaestro = new GameState({
       ...scene.initialState,
       tokens: 1000,
-      progress: new PortProgress({ stage: 'it-boots', completion: 0.9999, completedStages: [] }),
+      progress: new PortProgress({ stage: 'it-boots', completion: 0.99, completedStages: [] }),
       player: new Player({
         ...scene.initialState.player,
         position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },

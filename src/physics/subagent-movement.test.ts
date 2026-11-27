@@ -16,7 +16,6 @@ function sequence(values: readonly number[]): RandomSource {
 
 function clod(id: ClodId, deskId: DeskId, activity: 'working' | 'fleeing'): Clod {
   const base = {
-    progressTick: { seconds: 0, share: 0 },
     id,
     deskId,
     tier: 'free' as const,
@@ -66,7 +65,6 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents,
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,

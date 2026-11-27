@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { NO_MOD, rollCritical, scaledCritical, tierSteps, whipLevelSteps } from './critical'
+import { NO_MOD, rollCritical, scaledCritical, whipLevelSteps } from './critical'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const { critical } = DEFAULT_GAME_TUNING
-const { whipLevelMod, tierMod } = critical
+const { whipLevelMod } = critical
 
 /** A random source that always returns `value`. */
 const constant = (value: number) => () => value
@@ -20,7 +20,7 @@ describe('scaledCritical', () => {
   })
 
   it('scales relative to the base rule, not by a fixed amount', () => {
-    const big = scaledCritical({ chance: 0.2, multiplier: 4 }, tierMod, 1)
+    const big = scaledCritical({ chance: 0.2, multiplier: 4 }, whipLevelMod, 1)
     expect(big.chance).toBeCloseTo(0.2 * 1.25)
     expect(big.multiplier).toBeCloseTo(4 * 1.1)
   })
@@ -60,7 +60,7 @@ describe('rollCritical', () => {
   })
 
   it('returns the scaled multiplier when critical', () => {
-    const roll = rollCritical(critical.progress, tierMod, 3, constant(0))
+    const roll = rollCritical(critical.progress, whipLevelMod, 3, constant(0))
     expect(roll.critical).toBe(true)
     expect(roll.multiplier).toBeCloseTo(3 * (1 + 0.1 * 3))
   })
@@ -80,12 +80,5 @@ describe('step helpers', () => {
     expect(whipLevelSteps(-1, 4)).toBe(0)
     expect(whipLevelSteps(2, 4)).toBe(2)
     expect(whipLevelSteps(9, 4)).toBe(4)
-  })
-
-  it('counts a tier as its place from free', () => {
-    expect(tierSteps('free')).toBe(0)
-    expect(tierSteps('pro')).toBe(1)
-    expect(tierSteps('max')).toBe(2)
-    expect(tierSteps('ultra')).toBe(3)
   })
 })

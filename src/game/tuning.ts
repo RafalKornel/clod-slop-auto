@@ -10,8 +10,6 @@ import type {
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
-  /** Multiplier on the stage progress a working Clod contributes. */
-  readonly workSpeed: number
   /** Motivation a full bar holds, in points (100 is the Free bar). */
   readonly motivationCapacity: number
   /** Multiplier on motivation drain (1 is the base drain; below 1 drains slower). */
@@ -81,8 +79,8 @@ export type DmcaTuning = {
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
   /**
-   * What an agent at the TV removes, as a fraction of what all the office's Clods would add by
-   * their tiers (working or not), by the agent's level.
+   * What an agent at the TV removes, as a fraction of the office's progress rate (whether or not
+   * the Clods work), by the agent's level.
    */
   readonly stealShareByLevel: Readonly<Record<DmcaLevel, number>>
   /**
@@ -121,7 +119,7 @@ export type CriticalChance = {
 }
 
 /**
- * How a level-like step (the whip level, or a Clod's tier) raises a critical rule. Each step
+ * How a level-like step (the whip level) raises a critical rule. Each step
  * scales the chance and the multiplier of the base rule: chance * (1 + chancePerStep * steps),
  * multiplier * (1 + multiplierPerStep * steps).
  */
@@ -339,34 +337,27 @@ export type GameTuning = {
     readonly clodMotivation: CriticalChance
     /** Whip hit on an enemy: the damage it deals. Scaled by the whip level. */
     readonly enemyDamage: CriticalChance
-    /** A progress tick of a working Clod. Scaled by the Clod's tier. */
+    /** A progress tick of the office. No mod. */
     readonly progress: CriticalChance
     /** An enemy's hit on a Clod: the motivation it takes. No mod. */
     readonly trollDrain: CriticalChance
     /** How the whip level scales the Clod-hit and enemy-hit rules above. */
     readonly whipLevelMod: CriticalMod
-    /** How the Clod's tier scales the progress rule. */
-    readonly tierMod: CriticalMod
   }
+  /**
+   * Port progress: the office adds (`basePerSecond` + `perRootTokenPerSecond` * sqrt(tokens
+   * held)) / `stageWork` of the stage per second while at least one Clod works, whatever the
+   * number and tiers of the working Clods.
+   */
   readonly progress: {
-    /** Stage completion gained per second by each working Clod. */
-    readonly perWorkingClodPerSecond: number
     /**
-     * Seconds of work between a working Clod's progress ticks. Each tick is one `clod-progressed`
-     * event, and its critical roll (see `critical.progress`) is made once per tick.
+     * Seconds of progress between the office's progress ticks. Each tick is one
+     * `office-progressed` event, and its critical roll (see `critical.progress`) is made once
+     * per tick.
      */
     readonly tickSeconds: number
-    /**
-     * Work a stage needs, relative to stage 1 (which is 1: one Free Clod takes
-     * 1 / perWorkingClodPerSecond = 250 s). Grows exponentially.
-     */
+    /** Work a stage needs, relative to stage 1 (which is 1). Grows exponentially. */
     readonly stageWork: Readonly<Record<StageId, number>>
-    /**
-     * The `tokens` progress mode. The office adds
-     * (`basePerSecond` + `perRootTokenPerSecond` * sqrt(tokens held)) / `stageWork` of the stage
-     * per second, whatever the number and tiers of the working Clods. It uses `tickSeconds` and
-     * `critical.progress` (with no tier mod) for the office's own tick.
-     */
     readonly tokenMode: {
       /** Stage 1 completion gained per second with no tokens. */
       readonly basePerSecond: number
@@ -424,7 +415,6 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   interaction: { range: INTERACTION_RANGE },
   tiers: {
     free: {
-      workSpeed: 1,
       motivationCapacity: 100,
       drainMultiplier: 1,
       refillPerHit: 0.2,
@@ -434,7 +424,6 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       tokensPerSecond: 1,
     },
     pro: {
-      workSpeed: 1.5,
       motivationCapacity: 125,
       drainMultiplier: 0.8,
       refillPerHit: 0.25,
@@ -444,7 +433,6 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       tokensPerSecond: 2,
     },
     max: {
-      workSpeed: 2.25,
       motivationCapacity: 150,
       drainMultiplier: 0.6,
       refillPerHit: 0.3,
@@ -454,7 +442,6 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       tokensPerSecond: 4,
     },
     ultra: {
-      workSpeed: 3.5,
       motivationCapacity: 200,
       drainMultiplier: 0.4,
       refillPerHit: 0.4,
@@ -672,17 +659,16 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     progress: { chance: 0.05, multiplier: 3 },
     trollDrain: { chance: 0.1, multiplier: 1.5 },
     whipLevelMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
-    tierMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
   },
   progress: {
-    perWorkingClodPerSecond: 0.004,
     tickSeconds: 0.5,
     stageWork: {
       'it-boots': 1,
       'it-runs': 2.5,
       'it-renders': 6,
       'it-performs': 15,
-      'master-race': 40,
+      'native-pc': 40,
+      modding: 100,
     },
     tokenMode: { basePerSecond: 0.002, perRootTokenPerSecond: 0.0004 },
   },

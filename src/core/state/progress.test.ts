@@ -42,17 +42,18 @@ describe('PortProgress', () => {
 
     it('shows the last stage as done once finished', () => {
       const finished = new PortProgress({
-        stage: 'master-race',
+        stage: 'modding',
         completion: 1,
         completedStages: [
           'it-boots',
           'it-runs',
           'it-renders',
           'it-performs',
-          'master-race',
+          'native-pc',
+          'modding',
         ],
       })
-      expect(finished.stageStatus('master-race')).toBe('done')
+      expect(finished.stageStatus('modding')).toBe('done')
     })
   })
 
@@ -76,14 +77,14 @@ describe('PortProgress', () => {
 
     it('keeps the last stage at 1 completion once it is finished', () => {
       const last = new PortProgress({
-        stage: 'master-race',
+        stage: 'modding',
         completion: 0.999,
-        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs'],
+        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs', 'native-pc'],
       })
       expect(last.completeStage({ kind: 'last' })).toEqual({
-        stage: 'master-race',
+        stage: 'modding',
         completion: 1,
-        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs', 'master-race'],
+        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs', 'native-pc', 'modding'],
       })
     })
 

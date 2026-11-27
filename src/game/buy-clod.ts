@@ -30,7 +30,6 @@ export function buyClod(
     motivation: tuning.shop.newClodMotivation,
     activity: { kind: 'working' },
     frenzy: { kind: 'calm' },
-    progressTick: { seconds: 0, share: 0 },
   })
   return {
     state: state.pay(state.shop.clodPrice).addClod(clod),
