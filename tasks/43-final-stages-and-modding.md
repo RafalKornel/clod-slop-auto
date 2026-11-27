@@ -19,6 +19,7 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 ## Open
 
 1. Final name for stage 5: "Quality", "Native PC" or another.
+   - Milestone wording: the "DLSSish" milestone (`GAME_DESIGN.md` section 5 table, and the `dlss-ish` label "DLSS-ish upscaling" in `src/core/milestones.ts`) becomes plain "upscaling".
 2. What the modding stage is in play: a new stage with its own milestones, a post-win mode, or an unlock after the win? The current win condition is 4K 120 FPS with ray tracing and AI upscaling (section 5).
 3. Does each sub-goal count as one milestone, and how is it shown on the TV?
 4. Names: "Mandy" is a fan joke (`INSIDE_JOKES.md`). Check the rule "no real names, likenesses or leaked material" (`CLAUDE.md`, `GAME_DESIGN.md` section 1). Lucia and Json are names from leaked material, so confirm they are parody names and that the stage text does not reuse them.
