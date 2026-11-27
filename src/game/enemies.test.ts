@@ -446,8 +446,8 @@ describe('troll spawns by office level', () => {
     const level2 = atOfficeLevel(2, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
     const spawnedAt2 = rule(level2, makeInput({ random: () => 0.5 }))
     expect(spawnedAt2.state.enemies).toHaveLength(3)
-    // Interval range 20 to 34 seconds: the middle is 27.
-    expect(spawnedAt2.state.trollSchedule.secondsUntilNext).toBeCloseTo(27)
+    // Interval range 12 to 21 seconds: the middle is 16.5.
+    expect(spawnedAt2.state.trollSchedule.secondsUntilNext).toBeCloseTo(16.5)
     // Office level 1 allows 2, so the same two trolls stop the spawn.
     const level1 = atOfficeLevel(1, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
     expect(rule(level1, makeInput()).state.enemies).toHaveLength(2)
@@ -455,11 +455,11 @@ describe('troll spawns by office level', () => {
 
   it('uses the last entry for a level above the list', () => {
     const fiveIdle = [8, 9, 10, 11, 12].map((n) => idleTroll(`enemy-${n}`))
-    // Office level 9 uses the level-5 entry: 12 at once, intervals from 8 to 14 seconds.
+    // Office level 9 uses the level-5 entry: 12 at once, intervals from 4 to 10 seconds.
     const state = atOfficeLevel(9, { enemies: fiveIdle, trollSchedule: { secondsUntilNext: 0 } })
     const result = rule(state, makeInput({ random: () => 0 }))
     expect(result.state.enemies).toHaveLength(6)
-    expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(8)
+    expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(4)
   })
 
   it('gives a spawned troll the body values of its level', () => {

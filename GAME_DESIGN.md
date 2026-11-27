@@ -142,11 +142,11 @@ Built:
 
   | Office level | Most at once | Seconds between spawns | Group size weights (1, 2, 3, 4 trolls) |
   |---|---|---|---|
-  | 1 | 2 | 25-45 | 1 |
-  | 2 | 4 | 20-34 | 3, 1 |
-  | 3 | 6 | 15-26 | 2, 2, 1 |
-  | 4 | 9 | 11-19 | 1, 2, 2 |
-  | 5 | 12 | 8-14 | 1, 2, 2, 1 |
+  | 1 | 2 | 15-25 | 1 |
+  | 2 | 4 | 12-21 | 3, 1 |
+  | 3 | 6 | 9-18 | 2, 2, 1 |
+  | 4 | 9 | 7-14 | 1, 2, 2 |
+  | 5 | 12 | 4-10 | 1, 2, 2, 1 |
 
 - A group is cut to the room left under the limit. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free.
 - Whipping a troll to zero health pays tokens by its level (table above), shown as a `+N T` pop-up at the troll. The amount does not scale with stage or whip level and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
