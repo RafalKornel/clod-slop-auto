@@ -23,15 +23,40 @@ const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] 
   { event: { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}, sound: 'troll-hit' },
   { event: { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 }, sound: 'troll-defeat' },
   { event: { kind: 'enemy-removed', enemyId: 'enemy-1', enemyKind: 'troll' }, sound: 'troll-removed' },
+  { event: { kind: 'enemy-arrived', enemyId: 'enemy-2', enemyKind: 'dmca-agent' }, sound: 'dmca-arrived' },
+  { event: { kind: 'enemy-hit', enemyId: 'enemy-2', enemyKind: 'dmca-agent', damage: 1, critical: false }, sound: 'dmca-hit' },
+  { event: { kind: 'enemy-defeated', enemyId: 'enemy-2', enemyKind: 'dmca-agent', tokensEarned: 25 }, sound: 'dmca-defeat' },
+  { event: { kind: 'enemy-removed', enemyId: 'enemy-2', enemyKind: 'dmca-agent' }, sound: 'dmca-removed' },
+  { event: { kind: 'player-repelled', enemyId: 'enemy-2', enemyKind: 'dmca-agent' }, sound: 'dmca-repel' },
   { event: { kind: 'milestone-reached', milestoneId: 'black-screen' }, sound: 'milestone' },
   { event: { kind: 'stage-completed', stage: 'it-runs' }, sound: 'stage-complete' },
   { event: { kind: 'stage-started', stage: 'it-runs' }, sound: 'stage-start' },
 ]
 
+function isDmca(event: GameEvent): boolean {
+  return 'enemyKind' in event && event.enemyKind === 'dmca-agent'
+}
+
 describe('soundForEvent', () => {
   it.each(EVENTS)('maps $event.kind to $sound', ({ event, sound }) => {
     expect(soundForEvent(event)).toBe(sound)
     expect(SOUND_RECIPES[sound].id).toBe(sound)
+  })
+
+  it('gives each dmca-agent event its own sound, distinct from the troll sounds', () => {
+    const dmca = EVENTS.filter((e) => isDmca(e.event))
+    const otherIds = new Set(EVENTS.filter((e) => !isDmca(e.event)).map((e) => e.sound))
+    const ids = dmca.map((e) => e.sound)
+    expect(ids).toHaveLength(5)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(otherIds.has(id)).toBe(false)
+  })
+
+  it('is silent for progress stolen from the TV, which is shown as a floating number', () => {
+    expect(
+      cueForEvent({ kind: 'progress-stolen', enemyId: 'enemy-2', enemyKind: 'dmca-agent', share: 0.01 }),
+    ).toBeNull()
+    expect(soundForEvent({ kind: 'progress-stolen', enemyId: 'enemy-2', enemyKind: 'dmca-agent', share: 0.01 })).toBeNull()
   })
 
   it('has a distinct sound for each purchase, troll and stage event', () => {
@@ -45,7 +70,7 @@ describe('soundForEvent', () => {
       'stage-started',
       'stage-completed',
     ]
-    const ids = EVENTS.filter((e) => kinds.includes(e.event.kind)).map((e) => e.sound)
+    const ids = EVENTS.filter((e) => kinds.includes(e.event.kind) && !isDmca(e.event)).map((e) => e.sound)
     expect(ids).toHaveLength(kinds.length)
     expect(new Set(ids).size).toBe(kinds.length)
   })

@@ -8,18 +8,19 @@ import type {
   RandomSource,
   StepResult,
 } from '../core'
+import { clodProgressPerSecond } from './clod-progress-rate'
 import { rollCritical, tierSteps } from './critical'
+import { isAnyAgentNearTv } from './near-tv'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
 import type { Rule } from './step-result'
-import { subagentTokensPerSecond } from './subagent-rate'
 import type { GameTuning } from './tuning'
 
 /** A tick this close to its length still counts as complete, so float error never drops a tick. */
-const TICK_EPSILON = 1e-9
+export const TICK_EPSILON = 1e-9
 
-/** The tick of a Clod that has none in progress. */
-const NO_TICK: ProgressTick = { seconds: 0, share: 0 }
+/** The tick of a Clod (or DMCA agent) that has none in progress. */
+export const NO_TICK: ProgressTick = { seconds: 0, share: 0 }
 
 /** Completing a stage unlocks the next office level (capped at the last one). */
 function unlockOfficeLevel(
@@ -125,29 +126,20 @@ function advanceTick(
  * when crossed. Completing a stage starts the next one at once (events: milestones,
  * `stage-completed`, `stage-started`), resets every Clod's tick, and unlocks the next office
  * level. After the last stage the game is won: completion stays at 1 and nothing more fires.
+ * While a DMCA agent is near the TV the rule does nothing: no gain, and ticks stay frozen.
  */
 export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {
     const { progress } = state
-    const { stage } = progress
     if (progress.isCurrentStageDone) return { state, events: [] }
     if (!state.clods.some((clod) => clod.isWorking)) return { state, events: [] }
+    if (isAnyAgentNearTv(state, tuning)) return { state, events: [] }
     let gain = 0
     let bonus = 0
     const ticks: { readonly clodId: ClodId; readonly share: number; readonly critical: boolean }[] = []
     const clods = state.clods.map((clod) => {
       if (!clod.isWorking) return clod
-      // Each working Clod contributes its tier's work speed to the stage this step,
-      // raised by its subagents' share of extra income.
-      const tier = tuning.tiers[clod.tier]
-      const subagentBoost =
-        1 + subagentTokensPerSecond(state, clod.id, tuning) / tier.tokensPerSecond
-      const stepShare =
-        (tier.workSpeed *
-          subagentBoost *
-          tuning.progress.perWorkingClodPerSecond *
-          input.stepSeconds) /
-        tuning.progress.stageWork[stage]
+      const stepShare = clodProgressPerSecond(state, clod, tuning) * input.stepSeconds
       gain += stepShare
       const step = advanceTick(clod, stepShare, input.stepSeconds, tuning, input.random)
       bonus += step.bonus

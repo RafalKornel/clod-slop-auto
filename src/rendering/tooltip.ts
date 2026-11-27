@@ -1,8 +1,8 @@
-import { Troll } from '../core'
+import { DmcaAgent, Troll } from '../core'
 import type { Clod, ClodFrenzy, Enemy, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { motivationPoints } from './motivation-points'
-import { activityName, enemyName, tierName, trollName } from './names'
+import { DMCA_AGENT_NAME, activityName, enemyName, tierName, trollName } from './names'
 import { COLORS, LOOK } from './palette'
 import { textWidth } from './text-metrics'
 
@@ -41,9 +41,14 @@ export function trollTooltip(troll: Troll): TooltipLines {
   return { title: trollName(troll.variant), subtitles: [`Lv ${troll.level}`] }
 }
 
-/** The tooltip of any enemy: troll-specific content for trolls, a plain name otherwise. */
+export function dmcaAgentTooltip(): TooltipLines {
+  return { title: DMCA_AGENT_NAME, subtitles: ['Steals progress at the TV'] }
+}
+
+/** The tooltip of any enemy: content of its own for trolls and DMCA agents, a plain name otherwise. */
 export function enemyTooltip(enemy: Enemy): TooltipLines {
   if (enemy instanceof Troll) return trollTooltip(enemy)
+  if (enemy instanceof DmcaAgent) return dmcaAgentTooltip()
   return { title: enemyName(enemy), subtitles: [] }
 }
 

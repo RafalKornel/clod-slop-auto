@@ -48,6 +48,14 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(entries[4]).toEqual({ maxSimultaneous: 12, minIntervalSeconds: 4, maxIntervalSeconds: 10, groupSizeWeights: [1, 2, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 3 } })
   })
 
+  it('gives the DMCA agent its body values and pays nothing for it', () => {
+    expect(DEFAULT_GAME_TUNING.enemies.dmcaAgent).toMatchObject({ radius: 11, maxHealth: 200, defeatTokens: 0, hitBox: { width: 38, height: 38 } })
+  })
+
+  it('has the DMCA values, near the TV within the interaction range', () => {
+    expect(DEFAULT_GAME_TUNING.dmca).toEqual({ minOfficeLevel: 2, maxSimultaneous: 1, minIntervalSeconds: 30, maxIntervalSeconds: 50, stealShare: 0.5, nearRadius: DEFAULT_GAME_TUNING.interaction.range, tvGap: 4, popSeconds: 0.5 })
+  })
+
   it('places a group at the entrance with a 36 unit spacing', () => {
     expect(DEFAULT_GAME_TUNING.troll.groupSpacing).toBe(36)
   })

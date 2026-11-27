@@ -1,4 +1,4 @@
-import { Troll } from '../core'
+import { DmcaAgent, Troll } from '../core'
 import type { Clod, Enemy, ModelKind, SubscriptionTier, TrollVariant } from '../core'
 
 const CLOD_PREFIX = 'clod-'
@@ -58,8 +58,11 @@ export function trollName(variant: TrollVariant): string {
   return TROLL_NAMES[variant]
 }
 
+export const DMCA_AGENT_NAME = 'DMCA agent'
+
 /** The name of any enemy. A kind without a name yet is shown as "Enemy". */
 export function enemyName(enemy: Enemy): string {
   if (enemy instanceof Troll) return trollName(enemy.variant)
+  if (enemy instanceof DmcaAgent) return DMCA_AGENT_NAME
   return 'Enemy'
 }

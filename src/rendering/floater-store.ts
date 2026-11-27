@@ -6,6 +6,7 @@ import type { Floater, FloaterBaselines, NewFloater } from './floater'
 import { incomePops } from './income-pops'
 import type { IncomeTally } from './income-pops'
 import { subagentPops } from './subagent-pops'
+import { theftPops } from './theft-pops'
 
 /** How long a floating number stays on screen, in seconds, counted from when it appears. */
 export const FLOATER_LIFETIME_SECONDS = 1.2
@@ -34,6 +35,8 @@ export function createFloaterStore(random: RandomSource, baselines: FloaterBasel
   const tracker = createBaselineTracker(baselines)
   // Their own averages, so many small subagent hits do not enlarge the Clods' token numbers.
   const subagentTracker = createBaselineTracker(baselines)
+  // Its own average, so stolen shares do not change the size of the progress numbers.
+  const theftTracker = createBaselineTracker(baselines)
 
   return {
     record(events, previous, current, nowSeconds) {
@@ -41,7 +44,8 @@ export function createFloaterStore(random: RandomSource, baselines: FloaterBasel
       const pops = progressPops(events, current, tracker)
       const income = incomePops(events, current, incomeTallies, tracker)
       const swarm = subagentPops(events, previous, current, subagentTracker)
-      const all = [...created, ...pops, ...income, ...swarm]
+      const theft = theftPops(events, current, theftTracker)
+      const all = [...created, ...pops, ...income, ...swarm, ...theft]
       floaters = [...floaters, ...all.map((floater) => launchFloater(floater, nowSeconds, random))]
     },
     live(nowSeconds) {

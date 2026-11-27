@@ -118,13 +118,20 @@ function pursue(
   return enemy.walkTo(spot, clod.id)
 }
 
-/** Every enemy pursues its Clod (see `pursue`), one after another, so two enemies never take the same free Clod. */
+/**
+ * Every enemy that follows Clods pursues its own (see `pursue`), one after another, so two never
+ * take the same free Clod. DMCA agents go for the TV instead (see `dmca-arrival.ts`) and are kept
+ * as they are.
+ */
 function runPursuit(state: GameState, tuning: GameTuning): StepResult {
   const events: GameEvent[] = []
   const enemies: Enemy[] = []
   state.enemies.forEach((enemy, index) => {
     const others = [...enemies, ...state.enemies.slice(index + 1)]
-    const next = pursue(enemy, others, state, enemyTuning(tuning, enemy), events)
+    const next =
+      enemy.kind === 'dmca-agent'
+        ? enemy
+        : pursue(enemy, others, state, enemyTuning(tuning, enemy), events)
     if (next !== null) enemies.push(next)
   })
   return { state: state.withEnemies(enemies), events }
@@ -175,8 +182,8 @@ function landHits(
 
 /**
  * The generic enemy rule: every enemy follows its Clod (see `pursue`), and each
- * spamming enemy hits it on a timer (see `landHits`). It works for any `Enemy` kind;
- * the kind's body values come from `tuning.enemies`.
+ * spamming enemy hits it on a timer (see `landHits`). It works for any `Enemy` kind
+ * that follows Clods (not the DMCA agent); the kind's body values come from `tuning.enemies`.
  */
 export function createEnemyRule(tuning: GameTuning): Rule {
   return (state, input) => {

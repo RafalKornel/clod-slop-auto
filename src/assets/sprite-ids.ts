@@ -6,6 +6,7 @@ export const SPRITE_IDS = [
   'clod-slacking',
   'clod-rate-limited',
   'troll',
+  'dmca-agent',
   'subagent-haiku',
   'subagent-sonnet',
   'subagent-fable',

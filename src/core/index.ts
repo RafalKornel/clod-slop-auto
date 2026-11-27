@@ -30,10 +30,12 @@ export { STAGE_NAMES, STAGE_ORDER, nextStage } from './stages'
 export { Clod } from './state/clod'
 export type { ClodActivity, ClodData, ClodFrenzy, ProgressTick } from './state/clod'
 export { GameState } from './state/game-state'
-export type { GameStateData, TrollSchedule } from './state/game-state'
+export type { DmcaSchedule, GameStateData, TrollSchedule } from './state/game-state'
 export type * from './state/ids'
 export { Enemy } from './state/enemy'
 export type { EnemyActivity, EnemyData, EnemyKind } from './state/enemy'
+export { DmcaAgent } from './state/dmca-agent'
+export type { DmcaAgentData } from './state/dmca-agent'
 export { Office, isDeskSpotOpen } from './state/office'
 export type {
   Desk,

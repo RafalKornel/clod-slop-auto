@@ -2,20 +2,25 @@ import type { Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { FLOATER_LIFETIME_SECONDS } from './floater-store'
 import type { Floater, FloaterKind } from './floater'
-import { LOOK } from './palette'
+import { DMCA_AGENT_RGB, LOOK } from './palette'
 
-/** Colours per kind, as rgb so alpha can fade. Yellow, red and blue as the playtest asked. */
+/**
+ * Colours per kind, as rgb so alpha can fade. Yellow, red and blue as the playtest asked;
+ * stolen progress is in the DMCA agent's amber.
+ */
 const FLOATER_RGB: Readonly<Record<FloaterKind, readonly [number, number, number]>> = {
   damage: [255, 77, 77],
   tokens: [255, 225, 77],
   progress: [94, 200, 255],
+  stolen: DMCA_AGENT_RGB,
 }
 
-/** Draw order, bottom to top: progress, then tokens, then damage. Damage covers tokens where they overlap. */
+/** Draw order, bottom to top: progress, then stolen progress, then tokens, then damage. Damage covers tokens where they overlap. */
 const DRAW_ORDER: Readonly<Record<FloaterKind, number>> = {
   progress: 0,
-  tokens: 1,
-  damage: 2,
+  stolen: 1,
+  tokens: 2,
+  damage: 3,
 }
 
 /** Share of the lifetime during which a floater is fully opaque. */

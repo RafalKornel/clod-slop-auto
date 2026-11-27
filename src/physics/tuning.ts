@@ -1,8 +1,10 @@
 /** Tuning for movement. World units per second. */
 export type PhysicsTuning = {
   readonly playerSpeed: number
-  /** Speed of a walking enemy (a troll, for now). */
+  /** Speed of a walking troll. */
   readonly enemySpeed: number
+  /** Speed of a walking DMCA agent. */
+  readonly dmcaAgentSpeed: number
   /** A walking enemy closer than this to its target counts as arrived and stops. */
   readonly arrivalDistance: number
   /** Largest distance a body moves in one sub-step, as a fraction of its radius. */
@@ -42,6 +44,7 @@ export type PhysicsTuning = {
 export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
   playerSpeed: 160,
   enemySpeed: 70,
+  dmcaAgentSpeed: 60,
   arrivalDistance: 2,
   maxSubstepRadiusFraction: 0.5,
   clodRadius: 8,

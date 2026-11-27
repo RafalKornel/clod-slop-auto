@@ -19,6 +19,7 @@ const LEVEL_1_DESKS: readonly DeskPlace[] = [
 const PLAYER_RADIUS = 10
 const STARTING_MOTIVATION = 0.6
 const SECONDS_UNTIL_FIRST_TROLL = 20
+const SECONDS_UNTIL_FIRST_DMCA_AGENT = 30
 
 function makeDesk(number: number, place: DeskPlace): Desk {
   const id: DeskId = `desk-${number}`
@@ -67,6 +68,7 @@ export function createOfficeState(): GameState {
     ],
     enemies: [],
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
+    dmcaSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_DMCA_AGENT },
     subagents: [],
     recursiveSubagents: DEFAULT_GAME_TUNING.subagents.recursiveByDefault,
     tokens: 0,

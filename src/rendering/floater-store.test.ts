@@ -79,6 +79,29 @@ describe('createFloaterStore', () => {
     })
   })
 
+  describe('stolen progress pop-ups', () => {
+    const stolen = {
+      kind: 'progress-stolen',
+      enemyId: 'enemy-2',
+      enemyKind: 'dmca-agent',
+      share: 0.08,
+    } as const
+    const progressed = { kind: 'clod-progressed', clodId: 'clod-1', share: 0.01, critical: false } as const
+
+    it('shows a -N.N% number for stolen progress', () => {
+      const store = createFloaterStore(constant(0), BASELINES)
+      store.record([stolen], state, state, 0)
+      expect(store.live(0).map((floater) => [floater.kind, floater.text])).toEqual([['stolen', '-8.0%']])
+    })
+
+    it('does not change the size of later progress numbers', () => {
+      const store = createFloaterStore(constant(0), BASELINES)
+      store.record([stolen], state, state, 0)
+      store.record([progressed], state, state, 0)
+      expect(store.live(0)[1]?.scale).toBe(1)
+    })
+  })
+
   describe('income pop-ups', () => {
     const STEP = 1 / 60
 

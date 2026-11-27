@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Player } from '../core'
+import { DmcaAgent, Player } from '../core'
 import { interpolateState } from './interpolate'
 import { createRenderer } from './renderer'
-import { TEST_CONFIG, makeRecordingSurface, makeState, makeSubagent } from './test-fixtures'
+import { TEST_CONFIG, makeDmcaAgent, makeRecordingSurface, makeState, makeSubagent } from './test-fixtures'
 
 const viewport = { width: 704, height: 512, clientOrigin: { x: 50, y: 30 } }
 
@@ -28,6 +28,13 @@ describe('interpolateState', () => {
     const after = current.withSubagents([at(160)])
     expect(interpolateState(previous.withSubagents([at(150)]), after, 0.5).subagents[0]?.position.x).toBe(155)
     expect(interpolateState(previous, after, 0.5).subagents[0]?.position.x).toBe(160)
+  })
+
+  it('blends DMCA agent positions and keeps its kind', () => {
+    const at = (x: number) => makeDmcaAgent({ position: { x, y: 40 } })
+    const state = interpolateState(previous.withEnemies([at(250)]), current.withEnemies([at(260)]), 0.5)
+    expect(state.enemies[0]).toBeInstanceOf(DmcaAgent)
+    expect(state.enemies[0]?.position.x).toBe(255)
   })
 
   it('draws a new troll where it is', () => {

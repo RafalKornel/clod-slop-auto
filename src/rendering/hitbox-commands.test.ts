@@ -3,12 +3,15 @@ import { Player, Troll, type GameState } from '../core'
 import { hitboxCommands } from './hitbox-commands'
 import { HITBOX } from './palette'
 import type { HitBoxes } from './render-config'
-import { TEST_CONFIG, makeState, makeSubagent } from './test-fixtures'
+import { TEST_CONFIG, makeDmcaAgent, makeState, makeSubagent } from './test-fixtures'
 
 const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
   subagent: TEST_CONFIG.hitBoxes.subagent,
-  enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } },
+  enemy: {
+    troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } },
+    dmcaAgent: { width: 30, height: 34 },
+  },
 }
 
 function withSwing(state: GameState): GameState {
@@ -56,7 +59,10 @@ describe('hitboxCommands', () => {
     const boxes: HitBoxes = {
       clod: { width: 40, height: 40 },
       subagent: TEST_CONFIG.hitBoxes.subagent,
-      enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } } },
+      enemy: {
+        troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } },
+        dmcaAgent: BOXES.enemy.dmcaAgent,
+      },
     }
     const troll = new Troll({
       id: 'enemy-1',
@@ -72,6 +78,15 @@ describe('hitboxCommands', () => {
     expect(hitboxCommands(makeState().withEnemies([troll]), boxes)).toContainEqual({
       kind: 'rect',
       bounds: { x: 26, y: 36, width: 48, height: 48 },
+      color: HITBOX.enemy,
+    })
+  })
+
+  it('draws each DMCA agent hit rectangle centred on its body', () => {
+    const state = makeState().withEnemies([makeDmcaAgent({ position: { x: 50, y: 60 } })])
+    expect(hitboxCommands(state, BOXES)).toContainEqual({
+      kind: 'rect',
+      bounds: { x: 35, y: 43, width: 30, height: 34 },
       color: HITBOX.enemy,
     })
   })

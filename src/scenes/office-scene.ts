@@ -54,6 +54,7 @@ export function createOfficeScene(): Scene {
           2: DEFAULT_GAME_TUNING.enemies.troll[2].hitBox,
           3: DEFAULT_GAME_TUNING.enemies.troll[3].hitBox,
         },
+        dmcaAgent: DEFAULT_GAME_TUNING.enemies.dmcaAgent.hitBox,
       },
     },
     floaterBaselines: {

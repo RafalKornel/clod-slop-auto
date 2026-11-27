@@ -137,6 +137,49 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     cooldownSeconds: 0.2,
     voices: [voice('sine', 1000, 300, 0, 0.2, 0.25)],
   },
+  'dmca-arrived': {
+    id: 'dmca-arrived',
+    cooldownSeconds: 0.3,
+    voices: [
+      // Official rubber-stamp thud: a low body, a sharp impact, then a small clack.
+      voice('triangle', 140, 70, 0, 0.12, 0.3),
+      voice('noise', 1800, 900, 0, 0.05, 0.22),
+      voice('square', 700, 700, 0.12, 0.04, 0.08),
+    ],
+  },
+  'dmca-hit': {
+    id: 'dmca-hit',
+    cooldownSeconds: 0.1,
+    voices: [
+      // Low paper-like rustle, unlike the troll's squeak.
+      voice('noise', 800, 400, 0, 0.09, 0.2),
+    ],
+  },
+  'dmca-defeat': {
+    id: 'dmca-defeat',
+    cooldownSeconds: 0.2,
+    voices: [
+      // Descending buzzer, like a disallowed answer.
+      voice('square', 300, 90, 0, 0.35, 0.16),
+    ],
+  },
+  'dmca-removed': {
+    id: 'dmca-removed',
+    cooldownSeconds: 0.2,
+    voices: [
+      // Papers swept off a desk, fading out.
+      voice('noise', 2000, 500, 0, 0.25, 0.14),
+    ],
+  },
+  'dmca-repel': {
+    id: 'dmca-repel',
+    cooldownSeconds: 0.3,
+    voices: [
+      // Two stern low stamps on the player.
+      voice('square', 260, 200, 0, 0.06, 0.12),
+      voice('square', 260, 200, 0.1, 0.06, 0.12),
+    ],
+  },
   'frenzy-start': {
     id: 'frenzy-start',
     cooldownSeconds: 0.3,

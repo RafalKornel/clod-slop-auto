@@ -1,4 +1,5 @@
 import { CLOD_PALETTE } from './clod-palette'
+import { DMCA_AGENT_SPRITE_DATA } from './dmca-agent-sprite-data'
 import type { PixelSprite } from './pixel-sprite'
 import type { SpriteId } from './sprite-ids'
 
@@ -124,6 +125,7 @@ export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
       '............',
     ],
   },
+  ...DMCA_AGENT_SPRITE_DATA,
   ...SUBAGENT_SPRITE_DATA,
   troll: {
     palette: TROLL_PALETTE,

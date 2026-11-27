@@ -15,6 +15,7 @@ Fun, and recognizable at a glance, using only original or properly licensed mate
 | The Maestro | Shiny bald head, tight black T-shirt, heavy brows, red angry face | Stops dead, raises a closed fist, then explodes; points in your face | Jazz drum fill, cymbal crash, sudden silence, original gruff barks ("Off tempo!") |
 | Clods | Small boxy orange helper, dot eyes, stubby legs | Frantic typing, sweating, eager nodding | Keyboard clatter in drum rhythm, cheerful blips |
 | Publisher agents | Dark suits, sunglasses, briefcase of paperwork, original star-like badge that is clearly not the real logo | March in formation, stamp "TAKEDOWN" | Siren, rubber stamp thud |
+| DMCA agent (built, placeholder) | Navy suit and fedora with an amber band, dark glasses, a sheet of paper | Walks to the TV, stands there with a "TAKEDOWN" label | Stamp thud, paper rustle, descending buzzer |
 | The city game | Sunset pink and orange, palm trees, neon | Fake screenshots on the monitor | Synthwave sting at milestones |
 | Trolls | Hoodie, avatar-style heads, chat bubbles | Wander between desks, spam | Notification pings |
 | The Vow Guy | Anonymous avatar, napkin, fork | Watches the FPS counter nervously | Gulp, drumroll |

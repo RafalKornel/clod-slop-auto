@@ -5,7 +5,7 @@ import type { ClodId, EnemyId } from './ids'
 import type { Clod } from './clod'
 
 /** Every kind of enemy. A new enemy type adds its name here and a subclass of `Enemy`. */
-export type EnemyKind = 'troll'
+export type EnemyKind = 'troll' | 'dmca-agent'
 
 export type EnemyActivity =
   | {
@@ -31,6 +31,13 @@ export type EnemyActivity =
       /** Seconds until a roaming enemy picks a new heading. At 0 or below, `physics` picks one. */
       readonly secondsUntilTurn: number
     }
+  /** Walking to its spot beside the TV (the DMCA agent's job). */
+  | {
+      readonly kind: 'walking-to-tv'
+      readonly target: Vec2
+    }
+  /** Standing beside the TV, removing progress. */
+  | { readonly kind: 'at-tv' }
 
 /** The data every enemy has. A subclass adds its own fields to this. */
 export type EnemyData = {
@@ -47,10 +54,11 @@ export type EnemyData = {
 }
 
 /**
- * An enemy that targets and follows Clods. Generic: a subclass sets its `kind`,
- * adds its own data and overrides the behaviour methods it needs (for example
- * `engagePoint`). Visuals and sounds live outside `core`, keyed by `kind` (for
- * a subclass, use `instanceof`).
+ * An enemy. Generic: a subclass sets its `kind`, adds its own data and overrides
+ * the behaviour methods it needs (for example `engagePoint`). By default an enemy
+ * targets and follows Clods; a kind that targets something else (the DMCA agent
+ * targets the TV) overrides that. Visuals and sounds live outside `core`, keyed by
+ * `kind` (for a subclass, use `instanceof`).
  *
  * Immutable: every change returns a new enemy of the same subclass, built by
  * `rebuild`. Never spread an enemy (`{...enemy}` loses its methods).
@@ -88,9 +96,12 @@ export abstract class Enemy {
     return this.health <= 0
   }
 
-  /** The Clod this enemy is walking to or spamming, or null while roaming. */
+  /** The Clod this enemy is walking to or spamming, or null while roaming or going for the TV. */
   get clodId(): ClodId | null {
-    return this.activity.kind === 'roaming' ? null : this.activity.clodId
+    if (this.activity.kind === 'walking' || this.activity.kind === 'spamming') {
+      return this.activity.clodId
+    }
+    return null
   }
 
   /**
@@ -140,6 +151,16 @@ export abstract class Enemy {
     return this.with({ activity: { kind: 'spamming', clodId, secondsUntilHit: 0 } })
   }
 
+  /** This enemy walking to `target`, its spot beside the TV. */
+  walkToTv(target: Vec2): Enemy {
+    return this.with({ activity: { kind: 'walking-to-tv', target } })
+  }
+
+  /** This enemy standing beside the TV. */
+  standAtTv(): Enemy {
+    return this.with({ activity: { kind: 'at-tv' } })
+  }
+
   /** This spamming enemy with its next hit due in `seconds`. Other enemies are unchanged. */
   withSecondsUntilHit(seconds: number): Enemy {
     if (this.activity.kind !== 'spamming') return this
@@ -163,9 +184,9 @@ export abstract class Enemy {
   /** A new enemy of the same subclass with `data`, keeping the subclass's own fields. */
   protected abstract rebuild(data: EnemyData): Enemy
 
-  /** The base fields of this enemy, with `changes` applied. */
-  protected with(changes: Partial<EnemyData>): Enemy {
-    return this.rebuild({
+  /** The base fields of this enemy, as plain data. */
+  protected baseData(): EnemyData {
+    return {
       id: this.id,
       position: this.position,
       radius: this.radius,
@@ -173,7 +194,11 @@ export abstract class Enemy {
       maxHealth: this.maxHealth,
       activity: this.activity,
       secondsUntilAttack: this.secondsUntilAttack,
-      ...changes,
-    })
+    }
+  }
+
+  /** The base fields of this enemy, with `changes` applied. */
+  protected with(changes: Partial<EnemyData>): Enemy {
+    return this.rebuild({ ...this.baseData(), ...changes })
   }
 }

@@ -156,6 +156,15 @@ Planned or open:
 - 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
+### 6.2a DMCA agent
+A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
+- From office level 2, while at least one Clod works, one agent at a time walks in from the entrance and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses otherwise.
+- While an agent is near the TV (the range at which the player can use it), Clod progress adds nothing. Tokens and motivation are unaffected.
+- A near agent also removes progress: half (`stealShare`) of what the working Clods would add, never below the start of the current stage. Fleeing, returning and idle Clods count for nothing, so with no working Clod nothing is removed.
+- Every 0.5 s of stealing shows an amber `-N.N%` pop-up at the TV.
+- It has 200 health. Whipping it out pays no tokens. Like a troll, it pushes the player out of its reach.
+- All values are in `tuning.dmca` and `tuning.enemies.dmcaAgent`; its walking speed is in the physics tuning.
+
 ### 6.3 Takedown notice
 Planned (section 13c, TODO #22 and #23).
 
@@ -224,7 +233,7 @@ Built:
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
 - One interaction panel, in the top-right corner under that box
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
 
 Planned:
 - Tutorial (TODO #13)

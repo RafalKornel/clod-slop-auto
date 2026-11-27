@@ -32,6 +32,7 @@ export type HitBoxes = {
   readonly subagent: Readonly<Record<ModelKind, HitBoxSize>>
   readonly enemy: {
     readonly troll: Readonly<Record<TrollLevel, HitBoxSize>>
+    readonly dmcaAgent: HitBoxSize
   }
 }
 

@@ -3,7 +3,7 @@ import type { BaselineTracker } from './baseline-tracker'
 import { LOOK } from './palette'
 
 /** What a floating number reports. Each kind has its own colour. */
-export type FloaterKind = 'damage' | 'tokens' | 'progress'
+export type FloaterKind = 'damage' | 'tokens' | 'progress' | 'stolen'
 
 /** A floating number that flies off and fades. Positions are world units. */
 export type Floater = {

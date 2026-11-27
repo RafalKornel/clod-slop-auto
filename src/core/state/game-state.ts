@@ -11,6 +11,10 @@ export type TrollSchedule = {
   readonly secondsUntilNext: number
 }
 
+export type DmcaSchedule = {
+  readonly secondsUntilNext: number
+}
+
 /** The data of the game state. Build a `GameState` from it with `new GameState(data)`. */
 export type GameStateData = {
   readonly office: Office
@@ -19,6 +23,8 @@ export type GameStateData = {
   readonly enemies: readonly Enemy[]
   /** When the next troll is due to spawn. Only trolls are spawned on a timer for now. */
   readonly trollSchedule: TrollSchedule
+  /** When the next DMCA agent is due to spawn. */
+  readonly dmcaSchedule: DmcaSchedule
   /** Whole number, never negative. */
   readonly tokens: number
   /** Tokens earned but not yet paid out, from 0 up to (not including) 1. Steady income is paid in whole tokens as it completes. */
@@ -45,6 +51,8 @@ export class GameState {
   readonly enemies: readonly Enemy[]
   /** When the next troll is due to spawn. Only trolls are spawned on a timer for now. */
   readonly trollSchedule: TrollSchedule
+  /** When the next DMCA agent is due to spawn. */
+  readonly dmcaSchedule: DmcaSchedule
   /** Whole number, never negative. */
   readonly tokens: number
   /** Tokens earned but not yet paid out, from 0 up to (not including) 1. Steady income is paid in whole tokens as it completes. */
@@ -64,6 +72,7 @@ export class GameState {
     this.clods = data.clods
     this.enemies = data.enemies
     this.trollSchedule = data.trollSchedule
+    this.dmcaSchedule = data.dmcaSchedule
     this.tokens = data.tokens
     this.tokenRemainder = data.tokenRemainder
     this.shop = data.shop
@@ -211,6 +220,11 @@ export class GameState {
     return this.with({ trollSchedule: schedule })
   }
 
+  /** This state with the DMCA schedule set to `schedule`. */
+  withDmcaSchedule(schedule: DmcaSchedule): GameState {
+    return this.with({ dmcaSchedule: schedule })
+  }
+
   private with(changes: Partial<GameStateData>): GameState {
     return new GameState({
       office: this.office,
@@ -218,6 +232,7 @@ export class GameState {
       clods: this.clods,
       enemies: this.enemies,
       trollSchedule: this.trollSchedule,
+      dmcaSchedule: this.dmcaSchedule,
       tokens: this.tokens,
       tokenRemainder: this.tokenRemainder,
       shop: this.shop,

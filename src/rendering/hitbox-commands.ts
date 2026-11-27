@@ -1,11 +1,20 @@
-import { Troll, rectAround } from '../core'
-import type { GameState, HitBoxSize, Vec2 } from '../core'
+import { DmcaAgent, Troll, rectAround } from '../core'
+import type { Enemy, GameState, HitBoxSize, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { HITBOX } from './palette'
 import type { HitBoxes } from './render-config'
 
 function rectCommand(center: Vec2, size: HitBoxSize, color: string): DrawCommand {
   return { kind: 'rect', bounds: rectAround(center, size.width, size.height), color }
+}
+
+/** An enemy's hit rectangle, by kind. A kind without a hit box here draws nothing. */
+function enemyCommands(enemy: Enemy, boxes: HitBoxes['enemy']): readonly DrawCommand[] {
+  if (enemy instanceof Troll) {
+    return [rectCommand(enemy.position, boxes.troll[enemy.level], HITBOX.enemy)]
+  }
+  if (enemy instanceof DmcaAgent) return [rectCommand(enemy.position, boxes.dmcaAgent, HITBOX.enemy)]
+  return []
 }
 
 /** The sector of a swing in progress, from the player's body out to its reach. */
@@ -38,10 +47,7 @@ export function hitboxCommands(state: GameState, boxes: HitBoxes): readonly Draw
     if (seat === undefined) return []
     return [rectCommand(clod.positionAt(seat), boxes.clod, HITBOX.clod)]
   })
-  const enemies = state.enemies.flatMap((enemy): DrawCommand[] => {
-    if (!(enemy instanceof Troll)) return []
-    return [rectCommand(enemy.position, boxes.enemy.troll[enemy.level], HITBOX.enemy)]
-  })
+  const enemies = state.enemies.flatMap((enemy) => enemyCommands(enemy, boxes.enemy))
   const subagents = state.subagents.map((subagent) =>
     rectCommand(subagent.position, boxes.subagent[subagent.model], HITBOX.subagent),
   )

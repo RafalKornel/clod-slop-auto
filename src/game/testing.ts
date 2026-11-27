@@ -1,8 +1,9 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop, Subagent } from '../core'
+import { Clod, DmcaAgent, GameState, Office, PortProgress, Player, Shop, Subagent } from '../core'
 import type { GameEvent } from '../core'
 import type {
   ClodData,
   DeskId,
+  DmcaAgentData,
   GameStateData,
   PlayerData,
   ShopData,
@@ -34,6 +35,21 @@ export function makeSubagent(overrides: Partial<SubagentData> = {}): Subagent {
     position: { x: 100, y: 100 },
     target: { x: 100, y: 100 },
     remainingSeconds: 3,
+    ...overrides,
+  })
+}
+
+/** A DMCA agent standing on the left of `makeState`'s TV. */
+export function makeDmcaAgent(overrides: Partial<DmcaAgentData> = {}): DmcaAgent {
+  return new DmcaAgent({
+    id: 'enemy-1',
+    position: { x: 285, y: 40 },
+    radius: 11,
+    health: 200,
+    maxHealth: 200,
+    activity: { kind: 'at-tv' },
+    secondsUntilAttack: 0,
+    stealTick: { seconds: 0, share: 0 },
     ...overrides,
   })
 }
@@ -91,6 +107,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     clods: [makeClod()],
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
+    dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     recursiveSubagents: false,
     tokens: 0,
