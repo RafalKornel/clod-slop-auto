@@ -50,7 +50,10 @@ function apart(a: Rect, b: Rect): boolean {
   )
 }
 
-/** Everything the player cannot walk through (the TV is not solid). */
+/**
+ * Furniture the layout keeps walkable space around. Only the Maestro desk and the
+ * drum kit block movement; counting desks and spots too keeps the layout open.
+ */
 function solids(state: GameState): readonly Rect[] {
   return [
     ...state.office.desks.map((desk) => desk.bounds),

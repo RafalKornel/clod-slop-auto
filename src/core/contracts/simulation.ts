@@ -23,7 +23,7 @@ export type StepResult = {
  * Field ownership, so that systems do not overwrite each other:
  * - `physics` writes `player.position`, `player.facing`, `player.motion` and clears `player.repel` when a push ends,
  *   `enemies[].position` and the position and heading of fleeing Clods and the
- *   position of returning Clods (`clods[].activity`). It reads `office.bounds`, `office.desks[].bounds`,
+ *   position of returning Clods (`clods[].activity`). It reads `office.bounds`, `office.desks[].seat`,
  *   `office.maestroDesk.bounds` and `office.drumKit.bounds` (solid for the player only) and never changes
  *   `office`. It reads `player.speedBoost` for the walking speed.
  * - `game` writes every other field: `player.whip`, `player.repel` (only to start a push), `player.speedBoost`, `clods` (except fleeing

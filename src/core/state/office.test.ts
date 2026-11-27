@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { Clod, type ClodActivity } from './clod'
 import type { DeskId } from './ids'
 import type { Desk, DeskSpot, OfficeData } from './office'
-import { Office } from './office'
+import { Office, isDeskSpotOpen } from './office'
+import { PortProgress } from './progress'
 
 const desk1: Desk = {
   id: 'desk-1',
@@ -18,6 +19,7 @@ const spot: DeskSpot = {
   id: 'spot-3',
   bounds: { x: 200, y: 0, width: 32, height: 32 },
   seat: { x: 216, y: 16 },
+  gate: { kind: 'none' },
 }
 
 const data: OfficeData = {
@@ -110,17 +112,17 @@ describe('Office', () => {
   })
 
   describe('solidRects', () => {
-    it('is every desk in order, then the Maestro desk and the drum kit', () => {
+    it('is the Maestro desk and the drum kit', () => {
       expect(new Office(data).solidRects()).toEqual([
-        desk1.bounds,
-        desk2.bounds,
         { x: 300, y: 0, width: 48, height: 32 },
         { x: 500, y: 0, width: 48, height: 32 },
       ])
     })
 
-    it('does not include desk spots or the TV', () => {
+    it('does not include desks, desk spots or the TV', () => {
       const rects = new Office(data).solidRects()
+      expect(rects).not.toContainEqual(desk1.bounds)
+      expect(rects).not.toContainEqual(desk2.bounds)
       expect(rects).not.toContainEqual(spot.bounds)
       expect(rects).not.toContainEqual({ x: 400, y: 0, width: 32, height: 32 })
     })
@@ -166,5 +168,29 @@ describe('Office', () => {
       expect(office.maestroDesk).toEqual(data.maestroDesk)
       expect(office.drumKit).toEqual(data.drumKit)
     })
+  })
+})
+
+describe('isDeskSpotOpen', () => {
+  // Four milestones from the first stage and one from the second: five reached.
+  const progress = new PortProgress({
+    stage: 'it-runs',
+    completion: 0.25,
+    completedStages: ['it-boots'],
+  })
+  const gatedAt = (number: number): DeskSpot => ({ ...spot, gate: { kind: 'milestone', number } })
+
+  it('is true for a spot with no gate', () => {
+    const start = new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] })
+    expect(isDeskSpotOpen(spot, start)).toBe(true)
+  })
+
+  it('is true once the gating milestone is reached', () => {
+    expect(isDeskSpotOpen(gatedAt(4), progress)).toBe(true)
+    expect(isDeskSpotOpen(gatedAt(5), progress)).toBe(true)
+  })
+
+  it('is false before the gating milestone is reached', () => {
+    expect(isDeskSpotOpen(gatedAt(6), progress)).toBe(false)
   })
 })

@@ -27,6 +27,7 @@ function soundForRejection(reason: PurchaseRejection): SoundId {
     case 'desk-occupied':
     case 'unknown-desk':
     case 'unknown-desk-spot':
+    case 'desk-spot-locked':
     case 'unknown-clod':
     case 'tier-maxed':
     case 'tier-locked':

@@ -128,33 +128,16 @@ describe('player movement', () => {
     expect(next.player.position.x).toBe(10)
   })
 
-  it('is blocked by a desk', () => {
-    const next = run(makeState(130, 50), [move(0, 1)], 120)
-    expect(next.player.position.y).toBeCloseTo(90)
+  it('walks through a desk', () => {
+    // Heading down along x=130, across the desk spanning y 100..132.
+    const next = run(makeState(130, 50), [move(0, 1)], 60)
+    expect(next.player.position.x).toBeCloseTo(130)
+    expect(next.player.position.y).toBeCloseTo(50 + DEFAULT_PHYSICS_TUNING.playerSpeed)
   })
 
-  it('slides along a desk', () => {
-    const next = run(makeState(100, 70), [move(1, 1)], 30)
-    expect(next.player.position.y).toBeCloseTo(90)
-    expect(next.player.position.x).toBeGreaterThan(110)
-  })
-
-  it('cannot tunnel through a desk at high speed', () => {
-    const system = createPhysicsSystem({
-      ...DEFAULT_PHYSICS_TUNING,
-      playerSpeed: 6000,
-    })
-    const { state } = system(makeState(130, 50), {
-      actions: [move(0, 1)],
-      stepSeconds: 0.1,
-      random: () => 0,
-    })
-    expect(state.player.position.y).toBeLessThanOrEqual(90 + 1e-6)
-  })
-
-  it('pushes a player that starts inside a desk out', () => {
+  it('is not pushed out of a desk it starts inside', () => {
     const next = run(makeState(130, 110), [], 1)
-    expect(next.player.position.y).toBeCloseTo(90)
+    expect(next.player.position).toEqual({ x: 130, y: 110 })
   })
 
   it('does not change other state or emit events', () => {
@@ -177,13 +160,38 @@ describe('drum kit', () => {
     const next = run(makeState(250, 56), [move(1, 0)], 120)
     expect(next.player.position.x).toBeCloseTo(340 - next.player.radius)
   })
+
+  it('lets the player slide along it', () => {
+    // Heading down and right into the top of the drum kit at y=40.
+    const next = run(makeState(340, 25), [move(1, 1)], 15)
+    expect(next.player.position.y).toBeCloseTo(40 - next.player.radius)
+    expect(next.player.position.x).toBeGreaterThan(350)
+  })
+
+  it('cannot be tunnelled through at high speed', () => {
+    const system = createPhysicsSystem({
+      ...DEFAULT_PHYSICS_TUNING,
+      playerSpeed: 6000,
+    })
+    const { state } = system(makeState(300, 56), {
+      actions: [move(1, 0)],
+      stepSeconds: 0.1,
+      random: () => 0,
+    })
+    expect(state.player.position.x).toBeLessThanOrEqual(340 - 10 + 1e-6)
+  })
+
+  it('pushes a player that starts inside it out', () => {
+    const next = run(makeState(364, 45), [], 1)
+    expect(next.player.position.y).toBeCloseTo(40 - next.player.radius)
+  })
 })
 
 describe('Maestro desk', () => {
-  it('is solid like other desks', () => {
+  it('blocks the player', () => {
     // Heading right along y=216 from x=250 into the desk at x=340.
     const next = run(makeState(250, 216), [move(1, 0)], 120)
-    expect(next.player.position.x).toBeLessThanOrEqual(340 - 10)
+    expect(next.player.position.x).toBeCloseTo(340 - next.player.radius)
   })
 })
 

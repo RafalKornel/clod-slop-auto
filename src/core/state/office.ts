@@ -1,15 +1,23 @@
 import type { Rect } from '../math/rect'
+import { reachedMilestoneCount } from '../milestones'
 import type { Vec2 } from '../math/vec2'
 import type { Clod } from './clod'
 import type { DeskId, DeskSpotId } from './ids'
+import type { PortProgress } from './progress'
 
 export type Desk = {
   readonly id: DeskId
-  /** Solid area that blocks movement. */
+  /** Area the desk covers. It does not block movement. */
   readonly bounds: Rect
   /** Where the Clod assigned to this desk sits. */
   readonly seat: Vec2
 }
+
+/** What keeps a desk spot locked. */
+export type DeskSpotGate =
+  | { readonly kind: 'none' }
+  /** Locked until `number` milestones (1 to 20, counted across stages in order) are reached. */
+  | { readonly kind: 'milestone'; readonly number: number }
 
 /**
  * An empty place where a desk can be bought. Not solid. Buying it removes the
@@ -19,6 +27,17 @@ export type DeskSpot = {
   readonly id: DeskSpotId
   readonly bounds: Rect
   readonly seat: Vec2
+  readonly gate: DeskSpotGate
+}
+
+/** Whether the spot is unlocked at this progress. A locked spot cannot be used. */
+export function isDeskSpotOpen(spot: DeskSpot, progress: PortProgress): boolean {
+  switch (spot.gate.kind) {
+    case 'none':
+      return true
+    case 'milestone':
+      return reachedMilestoneCount(progress) >= spot.gate.number
+  }
 }
 
 /** The TV that shows the port progress. Players view it from nearby. */
@@ -26,15 +45,12 @@ export type Tv = {
   readonly bounds: Rect
 }
 
-/**
- * The Maestro's own desk. It is solid like other desks. The office is upgraded
- * here.
- */
+/** The Maestro's own desk. It is solid. The office is upgraded here. */
 export type MaestroDesk = {
   readonly bounds: Rect
 }
 
-/** The drum kit. It is solid like other desks. The whip is upgraded here. */
+/** The drum kit. It is solid. The whip is upgraded here. */
 export type DrumKit = {
   readonly bounds: Rect
 }
@@ -112,13 +128,9 @@ export class Office {
     return seat === null ? null : clod.positionAt(seat)
   }
 
-  /** Solid rectangles of the office: every desk, the Maestro's desk and the drum kit. */
+  /** Solid rectangles of the office: the Maestro's desk and the drum kit. Desks do not block. */
   solidRects(): readonly Rect[] {
-    return [
-      ...this.desks.map((desk) => desk.bounds),
-      this.maestroDesk.bounds,
-      this.drumKit.bounds,
-    ]
+    return [this.maestroDesk.bounds, this.drumKit.bounds]
   }
 
   /**
