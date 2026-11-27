@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DmcaAgent, PortProgress } from '../core'
 import type { GameEvent, GameState } from '../core'
-import { progressFlow } from './clod-progress-rate'
+import { officeProgressRate } from './clod-progress-rate'
 import { createProgressStealRule } from './progress-steal'
 import { makeClod, makeDmcaAgent, makeInput, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -25,21 +25,21 @@ function tickOf(state: GameState) {
 }
 
 describe('progress steal rule', () => {
-  it('removes the level 1 share times the flow', () => {
+  it('removes the level 1 share times the office rate', () => {
     const state = robbed({
       clods: [makeClod({ tier: 'max' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
     })
-    const flow = progressFlow(state, DEFAULT_GAME_TUNING)
+    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: 2 }))
-    expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShare * flow * 2, 12)
+    expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShare * rate * 2, 12)
     expect(result.state.progress.completedStages).toEqual(['it-boots'])
   })
 
-  it('takes more on a higher level: its own share of the flow', () => {
+  it('takes more on a higher level: its own share of the office rate', () => {
     const state = robbed({ enemies: [makeDmcaAgent({ level: 4 })] })
-    const flow = progressFlow(state, DEFAULT_GAME_TUNING)
+    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: 2 }))
-    expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShareByLevel[4] * flow * 2, 12)
+    expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShareByLevel[4] * rate * 2, 12)
     expect(stealShareByLevel[4]).toBeGreaterThan(stealShareByLevel[3])
     expect(stealShareByLevel[3]).toBeGreaterThan(stealShareByLevel[2])
     expect(stealShareByLevel[2]).toBeGreaterThan(stealShareByLevel[1])
@@ -47,7 +47,7 @@ describe('progress steal rule', () => {
 
   it('reports the removed share once per pop-up tick', () => {
     let state = robbed()
-    const flow = progressFlow(state, DEFAULT_GAME_TUNING)
+    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
     const events: GameEvent[] = []
     for (let step = 0; step < 5; step += 1) {
       const result = rule(state, makeInput({ stepSeconds: popSeconds / 5 }))
@@ -60,7 +60,7 @@ describe('progress steal rule', () => {
         kind: 'progress-stolen',
         enemyId: 'enemy-1',
         enemyKind: 'dmca-agent',
-        share: expect.closeTo(stealShare * flow * popSeconds, 12),
+        share: expect.closeTo(stealShare * rate * popSeconds, 12),
       },
     ])
     expect(tickOf(state)).toEqual({ seconds: 0, share: 0 })
@@ -75,9 +75,20 @@ describe('progress steal rule', () => {
     expect(rule(result.state, makeInput({ stepSeconds: popSeconds })).events).toEqual([])
   })
 
-  it('steals nothing with no working Clods and drops the tick', () => {
-    const state = robbed({
+  it('steals the same whether or not the Clods are working', () => {
+    const idle = robbed({
       clods: [makeClod({ activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })],
+    })
+    const working = robbed({ clods: [makeClod()] })
+    const input = makeInput({ stepSeconds: 1 })
+    const completion = rule(idle, input).state.progress.completion
+    expect(completion).toBeLessThan(0.5)
+    expect(completion).toBeCloseTo(rule(working, input).state.progress.completion, 12)
+  })
+
+  it('steals nothing from an office with no Clods and drops the tick', () => {
+    const state = robbed({
+      clods: [],
       enemies: [makeDmcaAgent({ stealTick: { seconds: 0.4, share: 0.001 } })],
     })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
@@ -103,9 +114,9 @@ describe('progress steal rule', () => {
 
   it('lets every near agent steal its own share', () => {
     const state = robbed({ enemies: [makeDmcaAgent(), makeDmcaAgent({ id: 'enemy-9' })] })
-    const flow = progressFlow(state, DEFAULT_GAME_TUNING)
+    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: popSeconds }))
-    expect(result.state.progress.completion).toBeCloseTo(0.5 - 2 * stealShare * flow * popSeconds, 12)
+    expect(result.state.progress.completion).toBeCloseTo(0.5 - 2 * stealShare * rate * popSeconds, 12)
     expect(result.events).toHaveLength(2)
   })
 })

@@ -61,9 +61,13 @@ describe('DMCA spawn rule', () => {
     expect(result.state.enemies).toEqual([])
   })
 
+  it('spawns whether or not any Clod is working', () => {
+    const idle = due({ clods: [makeClod({ activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })] })
+    expect(rule(idle, makeInput()).state.enemies).toHaveLength(1)
+  })
+
   it.each([
     ['below the minimum office level', makeState({ dmcaSchedule: { secondsUntilNext: 0 } })],
-    ['with no working Clod', due({ clods: [makeClod({ activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })] })],
     ['once the stage is done', due({ progress: new PortProgress({ stage: 'master-race', completion: 1, completedStages: ['master-race'] }) })],
     ['with the most agents already in', due({ enemies: [makeDmcaAgent()] })],
   ])('neither counts down nor spawns %s', (_name, state) => {

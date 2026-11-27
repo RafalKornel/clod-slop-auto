@@ -158,10 +158,10 @@ Planned or open:
 
 ### 6.2a DMCA agent
 A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
-- From office level 2, while at least one Clod works, one agent at a time walks in from the entrance and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses otherwise.
+- From office level 2, one agent at a time walks in from the entrance and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
 - Agents come in four levels, set by the office level when they spawn and fixed after: level 1 at office level 2, level 2 at 3, level 3 at 4, level 4 at 5 and above. A higher level is bigger (body radius 11, 13, 15 or 17 world units) and drains more.
 - While an agent is near the TV (the range at which the player can use it), Clod progress adds nothing. Tokens and motivation are unaffected.
-- A near agent also removes progress: its level's share of what the working Clods would add, never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`). Fleeing, returning and idle Clods count for nothing, so with no working Clod nothing is removed.
+- A near agent also removes progress, whether or not the Clods are working. The rate is a rough estimate from the Clods in the office: its level's share of what they would all add by their tiers (subagents and criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
 - Every 0.5 s of stealing shows an amber `-N.N%` pop-up at the TV.
 - It has 200 health on every level. Whipping it out pays no tokens. Like a troll, it pushes the player out of its reach.
 - All values are in `tuning.dmca` and `tuning.enemies.dmcaAgent` (one entry per level); its walking speed is in the physics tuning.

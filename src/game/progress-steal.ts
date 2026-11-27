@@ -1,6 +1,6 @@
 import { DmcaAgent } from '../core'
 import type { GameEvent, GameState, ProgressTick } from '../core'
-import { progressFlow } from './clod-progress-rate'
+import { officeProgressRate } from './clod-progress-rate'
 import { isAgentNearTv } from './near-tv'
 import { NO_TICK, TICK_EPSILON } from './progress'
 import type { Rule } from './step-result'
@@ -33,14 +33,14 @@ function steal(
 }
 
 function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
-  const flow = state.progress.isCurrentStageDone ? 0 : progressFlow(state, tuning)
+  const rate = state.progress.isCurrentStageDone ? 0 : officeProgressRate(state, tuning)
   const events: GameEvent[] = []
   let completion = state.progress.completion
   const enemies = state.enemies.map((enemy) => {
     if (!(enemy instanceof DmcaAgent)) return enemy
     // Nothing to steal from here: a tick in progress is dropped, so it never pops early later.
-    if (flow <= 0 || !isAgentNearTv(state, enemy, tuning)) return enemy.withStealTick(NO_TICK)
-    const amount = tuning.dmca.stealShareByLevel[enemy.level] * flow * stepSeconds
+    if (rate <= 0 || !isAgentNearTv(state, enemy, tuning)) return enemy.withStealTick(NO_TICK)
+    const amount = tuning.dmca.stealShareByLevel[enemy.level] * rate * stepSeconds
     const step = steal(completion, enemy.stealTick, amount, stepSeconds, tuning.dmca.popSeconds)
     completion = step.completion
     if (step.reported > 0) {
@@ -64,9 +64,10 @@ function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
 }
 
 /**
- * Every DMCA agent near the TV removes its level's `stealShareByLevel` of the progress flow (what the working Clods
- * add per second) from the current stage, never below its start; completed stages are never
- * touched. What an agent removed is reported as `progress-stolen` once per `popSeconds`.
+ * Every DMCA agent near the TV removes its level's `stealShareByLevel` of the office's progress
+ * rate (see `officeProgressRate`: by the number and tiers of the Clods, whether or not they work)
+ * from the current stage, never below its start; completed stages are never touched. What an agent
+ * removed is reported as `progress-stolen` once per `popSeconds`.
  */
 export function createProgressStealRule(tuning: GameTuning): Rule {
   return (state, input) => runSteal(state, input.stepSeconds, tuning)

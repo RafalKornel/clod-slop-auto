@@ -11,7 +11,6 @@ function canSpawn(state: GameState, tuning: GameTuning): boolean {
   const agents = state.enemies.filter((enemy) => enemy.kind === 'dmca-agent').length
   return (
     state.office.level >= tuning.dmca.minOfficeLevel &&
-    state.clods.some((clod) => clod.isWorking) &&
     !state.progress.isCurrentStageDone &&
     agents < tuning.dmca.maxSimultaneous
   )

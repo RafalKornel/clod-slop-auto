@@ -81,8 +81,8 @@ export type DmcaTuning = {
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
   /**
-   * What an agent at the TV removes, as a fraction of the progress the working Clods add, by the
-   * agent's level.
+   * What an agent at the TV removes, as a fraction of what all the office's Clods would add by
+   * their tiers (working or not), by the agent's level.
    */
   readonly stealShareByLevel: Readonly<Record<DmcaLevel, number>>
   /**
