@@ -45,9 +45,11 @@ describe('speed boost rule', () => {
   })
 
   it('grows the multiplier with stacks, and with the whip level', () => {
-    const level4 = fresh(4)
-    const three = [1, 2, 3].reduce((state) => swing(state).state, level4)
-    expect(three.player.speedMultiplier).toBeCloseTo(1.33)
+    const full = [1.3, 1.39, 1.48, 1.57, 1.66]
+    full.forEach((multiplier, level) => {
+      const three = [1, 2, 3].reduce((state) => swing(state).state, fresh(level))
+      expect(three.player.speedMultiplier).toBeCloseTo(multiplier)
+    })
   })
 
   it('treats whip levels above the maximum as the maximum', () => {
@@ -63,6 +65,24 @@ describe('speed boost rule', () => {
       makeInput({ actions: [whipAction, { ...whipAction }, whipAction] }),
     )
     expect(boostedOf(many.state).stacks).toBe(1)
+  })
+
+  it('gives no stack for a press mid-swing, and keeps counting down', () => {
+    const boosted = swing(fresh()).state
+    const swinging = boosted.withPlayer(
+      boosted.player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 40 }),
+    )
+    const stepSeconds = boost.durationSeconds / 2
+    const pressed = rule(swinging, makeInput({ actions: [whipAction], stepSeconds })).state
+    expect(boostedOf(pressed).stacks).toBe(1)
+    expect(boostedOf(pressed).secondsLeft).toBeCloseTo(boost.durationSeconds / 2)
+  })
+
+  it('gives no boost for a press mid-swing without one', () => {
+    const swinging = makeState({
+      player: makePlayer().startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 40 }),
+    })
+    expect(swing(swinging).state.player.speedBoost).toEqual({ kind: 'none' })
   })
 
   it('counts down without a swing and ends with all stacks together', () => {

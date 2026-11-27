@@ -221,9 +221,9 @@ describe('sweep', () => {
   })
 
   it('an upgraded whip reaches further and takes more off a troll', () => {
-    // Seat 80 units ahead. A Clod's box reaches range + half its size (20):
-    // 76 at the starting whip, 84 after one upgrade (56 + 8 + 20).
-    const seat = { x: 100, y: 140 - 80 }
+    // Seat 70 units ahead. A Clod's box reaches range + half its size (20):
+    // 64 at the starting whip, 76 after one upgrade (44 + 12 + 20).
+    const seat = { x: 100, y: 140 - 70 }
     const base = makeState({ clods: [makeClod({ motivation: 0.2 })] })
     const desk = base.office.desks[0]
     if (desk === undefined) throw new Error('no desk')
@@ -268,19 +268,45 @@ describe('sweep', () => {
 })
 
 describe('swing timing', () => {
-  it('a new whip press mid-swing cancels the old swing and starts a new one', () => {
-    const swung = rule(makeState({ clods: [] }), whipInput).state
-    const mid = rule(swung, makeInput({ stepSeconds: tuning.swingSeconds / 2 })).state
-    const again = rule(mid, whipInput)
-    expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
-    expect(again.state.player.whip).toEqual({
-      kind: 'swinging',
-      aimAngle: -Math.PI / 2,
-      startAngle: -Math.PI / 2 - tuning.arcWidth / 2,
-      arcWidth: tuning.arcWidth,
-      range: tuning.range,
-      progress: 0,
+  it("swings with the whip level's arc, reach and duration", () => {
+    const level = DEFAULT_GAME_TUNING.whip.upgrade.maxLevel
+    const stats = whipStats(DEFAULT_GAME_TUNING, level)
+    const state = makeState({ clods: [], player: makePlayer({ whipLevel: level }) })
+    const swung = rule(state, whipInput).state
+    expect(swung.player.whip).toMatchObject({
+      startAngle: -Math.PI / 2 - stats.arcWidth / 2,
+      arcWidth: stats.arcWidth,
+      range: stats.range,
     })
+    const almost = rule(swung, makeInput({ stepSeconds: stats.swingSeconds * 0.9 })).state
+    expect(almost.player.whip.kind).toBe('swinging')
+    const done = rule(almost, makeInput({ stepSeconds: stats.swingSeconds * 0.2 })).state
+    expect(done.player.whip).toEqual({ kind: 'ready' })
+  })
+
+  it('ignores a whip press mid-swing: no restart and no events, and the swing moves on', () => {
+    const swung = rule(makeState({ clods: [] }), whipInput).state
+    const stepSeconds = tuning.swingSeconds / 2
+    const pressed = rule(swung, makeInput({ actions: whipInput.actions, stepSeconds }))
+    expect(pressed.events).toEqual([])
+    expect(pressed.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0.5 })
+    expect(pressed.state).toEqual(rule(swung, makeInput({ stepSeconds })).state)
+  })
+
+  it('does not queue a press made on the step that ends the swing', () => {
+    const swung = rule(makeState({ clods: [] }), whipInput).state
+    const last = makeInput({ actions: whipInput.actions, stepSeconds: tuning.swingSeconds })
+    const done = rule(swung, last)
+    expect(done.events).toEqual([])
+    expect(done.state.player.whip).toEqual({ kind: 'ready' })
+    expect(rule(done.state, makeInput()).state.player.whip).toEqual({ kind: 'ready' })
+  })
+
+  it('accepts a new press once the swing has ended', () => {
+    const swung = swingOut(makeState({ clods: [] })).state
+    const again = rule(swung, whipInput)
+    expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
+    expect(again.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0 })
   })
 
   it('hits a target once, when the leading edge passes it', () => {

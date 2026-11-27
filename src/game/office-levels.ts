@@ -1,9 +1,10 @@
-import type { DeskSpot, GameState, Rect, Vec2 } from '../core'
+import type { DeskSpot, DeskSpotGate, GameState, Rect, Vec2 } from '../core'
 
 /** Where one new desk spot goes. */
 export type SpotPlace = {
   readonly bounds: Rect
   readonly seat: Vec2
+  readonly gate: DeskSpotGate
 }
 
 /**
@@ -37,6 +38,7 @@ export function applyOfficeLevel(
     id: `spot-${state.nextEntityNumber + index}`,
     bounds: place.bounds,
     seat: place.seat,
+    gate: place.gate,
   }))
   return state
     .withOffice(state.office.withLevel(level, layout.bounds, layout.entrance, spots))

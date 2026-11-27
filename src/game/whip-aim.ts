@@ -108,10 +108,14 @@ function largerSide(size: HitBoxSize): number {
  * about the player's facing. A target on the player's own centre has no direction,
  * so it takes the facing too.
  */
-export function planSwing(state: GameState, tuning: GameTuning, range: number): SwingPlan {
+export function planSwing(
+  state: GameState,
+  tuning: GameTuning,
+  range: number,
+  arcWidth: number,
+): SwingPlan {
   const origin = state.player.position
   const facing = FACING_ANGLES[state.player.facing]
-  const arcWidth = tuning.whip.arcWidth
   const target = findWhipTarget(state, tuning, range)
   if (target === null) {
     return { aimAngle: facing, startAngle: facing - arcWidth / 2 }

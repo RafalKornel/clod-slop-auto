@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { GameState, Office, Player, PortProgress, Shop } from '../core'
+import { GameState, Office, Player, PortProgress, Shop, type OfficeData } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
-// An open office with no desks, so the only things in the way are the walls.
-function stateWithPlayer(player: Player): GameState {
+// An office with the Maestro desk and drum kit tucked into the right corners, so
+// by default only the walls are in the way.
+function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): GameState {
   return new GameState({
     office: new Office({
       level: 1,
@@ -15,6 +16,7 @@ function stateWithPlayer(player: Player): GameState {
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
       maestroDesk: { bounds: { x: 380, y: 290, width: 10, height: 10 } },
       drumKit: { bounds: { x: 380, y: 0, width: 10, height: 10 } },
+      ...office,
     }),
     player,
     clods: [],
@@ -93,6 +95,31 @@ describe('player repel (physics)', () => {
     )
     const settled = stepUntilSettled(state)
     expect(settled.player.position.x).toBe(10)
+    expect(settled.player.repel).toEqual({ kind: 'none' })
+  })
+
+  it('slides through a desk', () => {
+    const desk = {
+      id: 'desk-1',
+      bounds: { x: 120, y: 80, width: 10, height: 40 },
+      seat: { x: 125, y: 130 },
+    } as const
+    const state = stateWithPlayer(
+      playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
+      { desks: [desk] },
+    )
+    const settled = stepUntilSettled(state)
+    expect(settled.player.position.x).toBeCloseTo(140, 6)
+    expect(settled.player.repel).toEqual({ kind: 'none' })
+  })
+
+  it.each(['maestroDesk', 'drumKit'] as const)('stops at the %s and ends the push there', (solid) => {
+    const state = stateWithPlayer(
+      playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
+      { [solid]: { bounds: { x: 130, y: 80, width: 40, height: 40 } } },
+    )
+    const settled = stepUntilSettled(state)
+    expect(settled.player.position.x).toBeCloseTo(120, 6)
     expect(settled.player.repel).toEqual({ kind: 'none' })
   })
 

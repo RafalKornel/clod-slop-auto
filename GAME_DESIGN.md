@@ -62,16 +62,16 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 Built:
 
-- The whip is a melee sweep: an arc of about 126° that hits each target in it once, as the leading edge passes over it.
+- The whip is a melee sweep: an arc (about 92° at the start, 149° at the last level) that hits each target in it once, as the leading edge passes over it.
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
-- **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
+- **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.25 s at the last level.
 - Tokens follow the whip level, not motivation (#31). Every paying hit gives at least 1 token.
 - 💡 **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time: more passive tokens and more tokens per whip hit, both by a static multiplier. Frenzy is shown visually (section 13g).
 - *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
-- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
-- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 0.8 s after the last swing. A stack is +5% at whip level 0 and +1.5% more per level, so full stacks give +15% to +33%.
+- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +66%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
 - **Critical hits:** see section 13d.
 
 Planned or open:
@@ -187,6 +187,8 @@ The player keeps a channel open and clean so progress can be communicated.
 
 Tier upgrades cost 40 (Free → Pro), 120 (Pro → Max) and 360 (Max → Ultra).
 
+**Desk spots:** each office level has 4, 20 in total, and all start locked: the game begins with 2 desks and 4 locked spots. One spot opens per reached milestone (section 5), so every 25% of a stage, in layout order. Level 1 spots open during stage 1, the 4th as stage 2 starts, together with the offer of the level 2 office upgrade; each later level's 4 spots open during the matching stage, and the very last one when the port is finished. A locked spot shows on the floor as a dim placeholder with a padlock: no prompt, not solid, not buyable. A spot whose milestone is already reached when its level is bought is open at once.
+
 **Direction for balancing:** the current doubling per level is a first pass. The curve should be **more exponential**: each upgrade gets clearly harder to reach, and also clearly more rewarding.
 
 | Upgrade | Effect | Status |
@@ -219,9 +221,9 @@ Rule: reference the joke, never name or picture the real person.
 
 Built:
 - Motivation bars over Clods, health bars over enemies, tooltips on both
-- Port progress on the TV (detail view when near)
-- GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner, with the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5)
-- One interaction panel, in the top-right corner under the token counter
+- Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
+- GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
+- One interaction panel, in the top-right corner under that box
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!".
 
 Planned:
@@ -274,7 +276,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Desks are bought one by one within the current level.
   - Work needed grows exponentially and prices rise with the office level, so to progress well the player must invest in more Clods and better subscriptions.
 - **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e).*
-- **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
+- **Progress is on a TV in the office:** its screen shows the percent, the current sub-stage and a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13b. Feedback from the second playtest (2026-11-26)
 
@@ -282,8 +284,8 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 
 - **Interaction panel in a fixed corner:** only one interaction is active at a time, so its panel sits in the top-right corner instead of floating over the world, where it overlapped health bars and tooltips.
 - **Whip feel:**
-  - The whip can be spammed, and the sweep hits progressively (section 3).
-  - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
+  - A press during a swing is ignored, so the swing is also the cooldown. The sweep hits progressively (section 3).
+  - An arc of about 92° at the start and 149° at the last level, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
   - *Not built (#17):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls. Bought at the drum kit.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.

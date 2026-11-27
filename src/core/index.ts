@@ -24,7 +24,7 @@ export {
   subtract,
 } from './math/vec2'
 export type { Vec2 } from './math/vec2'
-export { STAGE_MILESTONES, nextMilestone } from './milestones'
+export { STAGE_MILESTONES, nextMilestone, reachedMilestoneCount } from './milestones'
 export type { Milestone, MilestoneId, NextMilestone } from './milestones'
 export { STAGE_NAMES, STAGE_ORDER, nextStage } from './stages'
 export { Clod } from './state/clod'
@@ -34,8 +34,16 @@ export type { GameStateData, TrollSchedule } from './state/game-state'
 export type * from './state/ids'
 export { Enemy } from './state/enemy'
 export type { EnemyActivity, EnemyData, EnemyKind } from './state/enemy'
-export { Office } from './state/office'
-export type { Desk, DeskSpot, DrumKit, MaestroDesk, OfficeData, Tv } from './state/office'
+export { Office, isDeskSpotOpen } from './state/office'
+export type {
+  Desk,
+  DeskSpot,
+  DeskSpotGate,
+  DrumKit,
+  MaestroDesk,
+  OfficeData,
+  Tv,
+} from './state/office'
 export { Player } from './state/player'
 export type { Direction, Motion, PlayerData, SpeedBoost, SwingStart, Whip } from './state/player'
 export { PortProgress } from './state/progress'

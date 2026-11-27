@@ -36,7 +36,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
         { id: deskId(0), bounds: box(0), seat: { x: 0, y: 0 } },
         { id: deskId(1), bounds: box(100), seat: { x: 0, y: 0 } },
       ],
-      deskSpots: [{ id: spotId, bounds: box(200), seat: { x: 0, y: 0 } }],
+      deskSpots: [{ id: spotId, bounds: box(200), seat: { x: 0, y: 0 }, gate: { kind: 'none' } }],
       tv: { bounds: box(400) },
       maestroDesk: { bounds: box(300) },
       drumKit: { bounds: box(500) },

@@ -19,7 +19,7 @@ export const hudStyles = {
     fontSize: 13,
     whiteSpace: 'nowrap',
   },
-  /** Top-right column holding the token counter and the interaction panel. */
+  /** Top-right column holding the status box and the interaction panel. */
   corner: {
     position: 'absolute',
     right: 12,
@@ -29,23 +29,31 @@ export const hudStyles = {
     alignItems: 'flex-end',
     gap: 8,
   },
-  /** Money-counter look. Inherits `pointer-events: none` from the root. */
-  tokenCounter: {
+  /**
+   * Top-right status box. Same box look as `progressHud`. Inherits
+   * `pointer-events: none` from the root.
+   */
+  statusHud: {
+    minWidth: 200,
+    boxSizing: 'border-box',
     background: 'rgba(20, 20, 30, 0.9)',
     border: '2px solid #f4f1e8',
     padding: '4px 8px',
+    fontSize: 13,
+    whiteSpace: 'nowrap',
+  },
+  /** Money-counter look. */
+  tokens: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#ffe14d',
-    whiteSpace: 'nowrap',
+    textAlign: 'right',
+    marginBottom: 6,
   },
   /** The income line under the token count: smaller, same colour. */
-  tokenRate: {
-    fontSize: 13,
-    fontWeight: 'normal',
-    textAlign: 'right',
-  },
-  /** Top-left port progress box. Same box look as `tokenCounter`, fixed width. */
+  tokenRate: { fontSize: 13, fontWeight: 'normal' },
+  statusSubStage: { textAlign: 'right', color: '#f2c14e' },
+  /** Top-left port progress box. Same box look as `statusHud`, fixed width. */
   progressHud: {
     position: 'absolute',
     left: 12,
@@ -61,7 +69,9 @@ export const hudStyles = {
   progressHeader: { display: 'flex', justifyContent: 'space-between', gap: 8 },
   progressStage: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   progressPercent: { flexShrink: 0, fontWeight: 'bold' },
-  tvPanel: { minWidth: 220 },
+  tvPanel: { minWidth: 300 },
+  tvPercent: { fontSize: 48, fontWeight: 'bold', textAlign: 'center', lineHeight: 1.1 },
+  tvSubStage: { fontSize: 20, fontWeight: 'bold', textAlign: 'center', color: '#f2c14e' },
   /** Bottom-left, clear of the progress box and the top-right column. */
   debugMenu: { position: 'absolute', left: 12, bottom: 12, maxWidth: 360, whiteSpace: 'normal' },
   debugRow: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 },

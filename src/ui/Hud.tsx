@@ -1,15 +1,15 @@
 import type { ActionSink, StateReader, TierRates } from '../core'
-import { tokensPerSecond } from './token-counter-model'
 import { ActionButton } from './ActionButton'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
 import { ProgressHud } from './ProgressHud'
-import { TokenCounter } from './TokenCounter'
+import { StatusHud } from './StatusHud'
 import { TvPanel } from './TvPanel'
 import { hudStyles } from './hud-styles'
 import { derivePrompt } from './prompt-model'
 import type { OfficeRow, PromptView } from './prompt-model'
 import { deriveTv } from './tv-model'
+import { deriveStatus } from './status-model'
 import { useDebugMenu } from './use-debug-menu'
 import { useGameState } from './use-game-state'
 import type { GameState } from '../core'
@@ -69,8 +69,8 @@ function PromptContent({
 
 /**
  * Overlay HUD. The top-left box shows port progress (always shown). A top-right
- * column holds the token counter (always shown) and, below it, the panel for
- * the nearest interactable. The panel is not drawn over the object. The O key shows
+ * column holds the status box (tokens and progress, always shown) and, below it,
+ * the panel for the nearest interactable. The panel is not drawn over the object. The O key shows
  * the debug menu bottom-left. Mount inside a `position: relative` container over
  * the canvas.
  */
@@ -83,7 +83,7 @@ export function Hud({ reader, dispatch, interactionRange, tokenRates }: HudProps
       <ProgressHud state={state} />
       {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
       <div style={hudStyles.corner}>
-        <TokenCounter tokens={state.tokens} perSecond={tokensPerSecond(state.clods, tokenRates)} />
+        <StatusHud view={deriveStatus(state, tokenRates)} />
         {prompt === null ? null : (
           <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />

@@ -5,6 +5,7 @@ import { distance } from './math/vec2'
 import type { Vec2 } from './math/vec2'
 import type { GameState } from './state/game-state'
 import type { ClodId, DeskId, DeskSpotId } from './state/ids'
+import { isDeskSpotOpen } from './state/office'
 
 /** Something in the office the player can use when standing close enough. */
 export type Interactable =
@@ -38,7 +39,7 @@ export type InteractOffer =
 /**
  * Every interactable in the office, in tie-break order: Clods, empty desks,
  * desk spots, the Maestro's desk, the drum kit, the TV. A desk with a Clod is
- * only a `clod`, never also an `empty-desk`.
+ * only a `clod`, never also an `empty-desk`. Locked desk spots are left out.
  */
 export function listInteractables(state: GameState): readonly Interactable[] {
   const occupied = new Set(state.clods.map((clod) => clod.deskId))
@@ -64,13 +65,15 @@ export function listInteractables(state: GameState): readonly Interactable[] {
         bounds: desk.bounds,
       }),
     )
-  const spots = state.office.deskSpots.map(
-    (spot): Interactable => ({
-      kind: 'desk-spot',
-      spotId: spot.id,
-      bounds: spot.bounds,
-    }),
-  )
+  const spots = state.office.deskSpots
+    .filter((spot) => isDeskSpotOpen(spot, state.progress))
+    .map(
+      (spot): Interactable => ({
+        kind: 'desk-spot',
+        spotId: spot.id,
+        bounds: spot.bounds,
+      }),
+    )
   return [
     ...clods,
     ...emptyDesks,

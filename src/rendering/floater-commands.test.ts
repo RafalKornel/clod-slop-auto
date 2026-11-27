@@ -14,6 +14,15 @@ const floater: Floater = {
   velocity: { x: 20, y: -40 },
 }
 
+/** The coloured text of each number in draw order: each number is a shadow then its text. */
+function drawnTexts(floaters: readonly Floater[]): string[] {
+  const texts: string[] = []
+  for (const command of floaterCommands(floaters, 5)) {
+    if (command.kind === 'text') texts.push(command.text)
+  }
+  return texts.filter((_, index) => index % 2 === 1)
+}
+
 describe('floaterOffset', () => {
   it('starts above the anchor and follows the launch velocity, bent by gravity', () => {
     expect(floaterOffset(floater.velocity, 0)).toEqual({ x: 0, y: -LOOK.floaterStart })
@@ -68,12 +77,10 @@ describe('floaterCommands', () => {
   it('keeps the colour of its kind for a critical number', () => {
     const colours: Record<FloaterKind, string> = {
       damage: 'rgba(255, 77, 77, 1.000)',
-      'motivation-gain': 'rgba(76, 217, 100, 1.000)',
-      'motivation-loss': 'rgba(255, 77, 77, 1.000)',
       tokens: 'rgba(255, 225, 77, 1.000)',
       progress: 'rgba(94, 200, 255, 1.000)',
     }
-    const kinds: readonly FloaterKind[] = ['damage', 'motivation-gain', 'motivation-loss', 'tokens', 'progress']
+    const kinds: readonly FloaterKind[] = ['damage', 'tokens', 'progress']
     for (const kind of kinds) {
       const [, text] = floaterCommands([{ ...floater, kind, critical: true }], 5)
       if (text?.kind !== 'text') throw new Error('expected text')
@@ -95,6 +102,20 @@ describe('floaterCommands', () => {
     if (text?.kind !== 'text') throw new Error('expected text')
     expect(text.text).toBe('+3 T')
     expect(text.size).toBe(LOOK.floaterSize)
+  })
+
+  it('draws progress under tokens, and tokens under damage, whatever the creation order', () => {
+    const damage: Floater = { ...floater, kind: 'damage', text: '-1' }
+    const tokens: Floater = { ...floater, kind: 'tokens', text: '+3 T' }
+    const progress: Floater = { ...floater, kind: 'progress', text: '+0.1%' }
+    const created = [damage, tokens, progress, { ...tokens, text: '+4 T' }, { ...damage, text: '-2' }, { ...progress, text: '+0.2%' }]
+    expect(drawnTexts(created)).toEqual(['+0.1%', '+0.2%', '+3 T', '+4 T', '-1', '-2'])
+  })
+
+  it('keeps the creation order within each kind', () => {
+    const first: Floater = { ...floater, kind: 'tokens', text: '+1 T' }
+    const second: Floater = { ...floater, kind: 'tokens', text: '+2 T' }
+    expect(drawnTexts([second, first])).toEqual(['+2 T', '+1 T'])
   })
 
   it('draws nothing while waiting out its delay or after the lifetime', () => {

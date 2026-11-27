@@ -21,14 +21,15 @@ function pushDirection(from: Vec2, at: Vec2): Vec2 {
 /** Where the player is after one step of its push, and whether the push goes on. */
 export type RepelStep = {
   readonly position: Vec2
-  /** The push still in progress, or `none` once the player has arrived or hit a wall. */
+  /** The push still in progress, or `none` once the player has arrived or been stopped. */
   readonly repel: Player['repel']
 }
 
 /**
  * One step of the slide a push gives the player (see `Player.repel`): it moves
- * towards the push's goal at `repelSpeed`, stopped by walls and desks. The push
- * ends (`none`) when the player reaches the goal or cannot move any further.
+ * towards the push's goal at `repelSpeed`, stopped by walls, the Maestro's
+ * desk and the drum kit. The push ends (`none`) when the player reaches the goal
+ * or cannot move any further.
  */
 export function repelStep(
   player: Player,

@@ -4,13 +4,18 @@ import { FLOATER_LIFETIME_SECONDS } from './floater-store'
 import type { Floater, FloaterKind } from './floater'
 import { LOOK } from './palette'
 
-/** Colours per kind, as rgb so alpha can fade. Green, red, yellow and blue as the playtest asked; damage is red too. */
+/** Colours per kind, as rgb so alpha can fade. Yellow, red and blue as the playtest asked. */
 const FLOATER_RGB: Readonly<Record<FloaterKind, readonly [number, number, number]>> = {
   damage: [255, 77, 77],
-  'motivation-gain': [76, 217, 100],
-  'motivation-loss': [255, 77, 77],
   tokens: [255, 225, 77],
   progress: [94, 200, 255],
+}
+
+/** Draw order, bottom to top: progress, then tokens, then damage. Damage covers tokens where they overlap. */
+const DRAW_ORDER: Readonly<Record<FloaterKind, number>> = {
+  progress: 0,
+  tokens: 1,
+  damage: 2,
 }
 
 /** Share of the lifetime during which a floater is fully opaque. */
@@ -41,14 +46,16 @@ function rgba(rgb: readonly [number, number, number], alpha: number): string {
 /**
  * Text commands for the floating numbers at `timeSeconds`. Each number gets a dark
  * shadow under it so it reads on the floor and on the walls. A number still waiting
- * out its delay, or past its lifetime, draws nothing.
+ * out its delay, or past its lifetime, draws nothing. Numbers are drawn in `DRAW_ORDER`
+ * (a stable sort, so creation order holds within a kind).
  */
 export function floaterCommands(
   floaters: readonly Floater[],
   timeSeconds: number,
 ): readonly DrawCommand[] {
   const commands: DrawCommand[] = []
-  for (const floater of floaters) {
+  const ordered = [...floaters].sort((a, b) => DRAW_ORDER[a.kind] - DRAW_ORDER[b.kind])
+  for (const floater of ordered) {
     const age = timeSeconds - floater.bornAt
     if (age < 0 || age >= FLOATER_LIFETIME_SECONDS) continue
     const offset = floaterOffset(floater.velocity, age)

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { GameState, PortProgress, Player, circleOverlapsRect, distance } from '../core'
+import {
+  GameState,
+  PortProgress,
+  Player,
+  circleOverlapsRect,
+  distance,
+  isDeskSpotOpen,
+} from '../core'
 import type { GameEvent, System } from '../core'
 import { DEFAULT_GAME_TUNING } from '../game'
 import { withoutTickEvents } from '../game/testing'
@@ -12,9 +19,10 @@ const baseInput = { actions: [], stepSeconds: 1 / 60, random: () => 0.5 } as con
 describe('createOfficeState', () => {
   const state = createOfficeState()
 
-  it('starts with 2 desks, 4 desk spots, one Clod and no tokens', () => {
+  it('starts with 2 desks, 4 locked desk spots, one Clod and no tokens', () => {
     expect(state.office.desks).toHaveLength(2)
     expect(state.office.deskSpots).toHaveLength(4)
+    expect(state.office.deskSpots.some((spot) => isDeskSpotOpen(spot, state.progress))).toBe(false)
     expect(state.clods).toHaveLength(1)
     expect(state.tokens).toBe(0)
   })
@@ -180,6 +188,8 @@ describe('createOfficeScene', () => {
     const start = new GameState({
       ...scene.initialState,
       tokens: 1000,
+      // The first spot opens at the first milestone.
+      progress: scene.initialState.progress.withCompletion(0.25),
       player: new Player({ ...scene.initialState.player, position: below }),
     })
     const bought = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
@@ -233,12 +243,15 @@ describe('createOfficeScene', () => {
     const events: string[] = []
     // Enough swings to take the troll's health: 100 at 20 damage per hit.
     for (let swing = 0; swing < 5; swing += 1) {
-      // Crack, then let the swing run out (0.4 s covers it), collecting events from both steps.
+      // Crack, then let the swing run out, collecting events from both steps.
       const cracked = scene.step(current, {
         ...baseInput,
         actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
       })
-      const ran = scene.step(cracked.state, { ...baseInput, stepSeconds: 0.4 })
+      const ran = scene.step(cracked.state, {
+        ...baseInput,
+        stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds,
+      })
       current = ran.state
       events.push(...cracked.events.map((event) => event.kind))
       events.push(...ran.events.map((event) => event.kind))
@@ -274,5 +287,67 @@ describe('createOfficeScene', () => {
     expect(withoutTickEvents(result.events)).toEqual([{ kind: 'office-upgraded', level: 2 }])
     expect(result.state.office.bounds.width).toBe(800)
     expect(result.state.office.deskSpots).toHaveLength(8)
+  })
+
+  it('opens a desk spot per quarter of a stage, the 4th with the level 2 upgrade', () => {
+    const scene = createOfficeScene()
+    const { maestroDesk } = scene.initialState.office
+    const open = (state: GameState): readonly boolean[] =>
+      state.office.deskSpots.map((spot) => isDeskSpotOpen(spot, state.progress))
+    const at = (state: GameState, completion: number): GameState =>
+      state.withProgress(state.progress.withCompletion(completion))
+    const almostDone = new GameState({
+      ...scene.initialState,
+      tokens: 1000,
+      progress: new PortProgress({ stage: 'it-boots', completion: 0.9999, completedStages: [] }),
+      player: new Player({
+        ...scene.initialState.player,
+        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
+      }),
+    })
+    expect(open(almostDone)).toEqual([true, true, true, false])
+    expect(almostDone.shop.officeUpgrade.kind).toBe('locked')
+
+    const done = scene.step(almostDone, { ...baseInput, stepSeconds: 2 }).state
+    expect(done.progress.stage).toBe('it-runs')
+    expect(open(done)).toEqual([true, true, true, true])
+    expect(done.shop.officeUpgrade.kind).toBe('available')
+
+    const upgraded = scene.step(done, { ...baseInput, actions: [{ kind: 'upgrade-office' }] }).state
+    expect(upgraded.office.level).toBe(2)
+    const first = [true, true, true, true]
+    expect(open(at(upgraded, 0.24))).toEqual([...first, false, false, false, false])
+    expect(open(at(upgraded, 0.25))).toEqual([...first, true, false, false, false])
+    expect(open(at(upgraded, 0.5))).toEqual([...first, true, true, false, false])
+    expect(open(at(upgraded, 0.75))).toEqual([...first, true, true, true, false])
+    const next = scene.step(at(upgraded, 0.9999), { ...baseInput, stepSeconds: 5 }).state
+    expect(next.progress.stage).toBe('it-renders')
+    expect(open(next)).toEqual([...first, true, true, true, true])
+  })
+
+  it('opens the spots of a level bought late at once, as far as their milestones are reached', () => {
+    const scene = createOfficeScene()
+    const { maestroDesk } = scene.initialState.office
+    const late = new GameState({
+      ...scene.initialState,
+      tokens: 1000,
+      progress: new PortProgress({
+        stage: 'it-renders',
+        completion: 0,
+        completedStages: ['it-boots', 'it-runs'],
+      }),
+      shop: scene.initialState.shop
+        .withUnlockedOfficeLevel(2)
+        .withOfficeUpgrade({ kind: 'available', price: 150 }),
+      player: new Player({
+        ...scene.initialState.player,
+        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
+      }),
+    })
+    const upgraded = scene.step(late, { ...baseInput, actions: [{ kind: 'upgrade-office' }] }).state
+    expect(upgraded.office.deskSpots).toHaveLength(8)
+    expect(
+      upgraded.office.deskSpots.every((spot) => isDeskSpotOpen(spot, upgraded.progress)),
+    ).toBe(true)
   })
 })

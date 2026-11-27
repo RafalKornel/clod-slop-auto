@@ -15,8 +15,8 @@ function stopMouseDown(event: {
 }
 
 /**
- * The interaction panel. Hud places it in the top-right column under the token
- * counter, so it never covers the Clods' tooltips and health bars. It takes
+ * The interaction panel. Hud places it in the top-right column under the status
+ * box, so it never covers the Clods' tooltips and health bars. It takes
  * pointer events and stops them here, so a click never reaches the canvas
  * (where a mousedown is a whip).
  */

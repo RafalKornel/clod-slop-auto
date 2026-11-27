@@ -19,6 +19,7 @@ import type { HitEffect } from './hit-effect'
 import { clodTooltip, drumKitTooltip, tooltipCommands } from './tooltip'
 import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
+import { windLineCommands } from './wind-lines'
 
 function bob(timeSeconds: number, phase: number): number {
   return Math.sin((timeSeconds * LOOK.bobHertz + phase) * Math.PI) * LOOK.bobHeight
@@ -183,6 +184,7 @@ function playerFigure(player: Player, timeSeconds: number): Figure {
   return {
     sortY: player.position.y + player.radius,
     body: [
+      ...windLineCommands(player, timeSeconds),
       shadow(player.position, player.radius),
       { kind: 'sprite', ...playerSprite(player.facing), bounds: centeredRect(center, size, size) },
     ],
@@ -237,7 +239,7 @@ export function buildDrawList(
 
   return [
     ...floorCommands(state),
-    ...state.office.deskSpots.flatMap(deskSpotCommands),
+    ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvCommands(state.office.tv, state.progress),
     ...maestroDeskCommands(state.office.maestroDesk),
     ...drumKitCommands(state.office.drumKit),
