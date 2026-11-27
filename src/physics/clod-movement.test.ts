@@ -21,7 +21,7 @@ function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
 function troll(position: Vec2): Troll {
   return new Troll({
     id: 'enemy-1',
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position,
     radius: 10,
     health: 3,

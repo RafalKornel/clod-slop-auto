@@ -45,7 +45,7 @@ export function makeState(): GameState {
     enemies: [
       new Troll({
         id: 'enemy-1',
-        variant: 'eta-guy',
+        variant: 'eta-guy', level: 1,
         position: { x: 200, y: 100 },
         radius: 12,
         health: 3,

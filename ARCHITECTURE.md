@@ -55,15 +55,15 @@ src/
 Enemies (`Enemy` in `core/state/enemy.ts`) are generic. Anything that targets and follows Clods is an enemy. Trolls are the first kind.
 
 - **Core:** `Enemy` is an abstract base class with the data every enemy has and the transitions (`damaged`, `movedTo`, `walkTo`, `startSpamming`, `withSecondsUntilHit`, `startRoaming`, `roamedTo`). Its overridable behaviour is `engagePoint` (where to stand beside a Clod) and `hitClod` (what a hit does to a Clod: lowers its motivation by the given loss, down to 0).
-- **Subclass:** `Troll extends Enemy` adds `variant`. A subclass sets `kind` (its name is added to `EnemyKind`), adds its own data, and implements `rebuild` so that transitions keep its fields. Use `instanceof` to reach a subclass's fields.
+- **Subclass:** `Troll extends Enemy` adds `variant` and `level`. A subclass sets `kind` (its name is added to `EnemyKind`), adds its own data, and implements `rebuild` so that transitions keep its fields. Use `instanceof` to reach a subclass's fields.
 - **Game:** `game/enemies.ts` holds the generic rules: follow Clods, hit them on a timer while spamming, remove and damage enemies. Spawning is per kind: `game/troll-spawner.ts` spawns trolls on a timer.
-- **Tuning:** body values (radius, hit box, health, engage and arrival distances) are per kind in `tuning.enemies`. Spawn timing is in `tuning.troll`.
+- **Tuning:** body values (radius, hit box, health, engage and arrival distances) are per kind in `tuning.enemies` (per level for trolls), read through `game/enemy-tuning.ts`. Spawn limits, timing and level weights per office level are in `tuning.troll`.
 - **Rendering and audio:** visuals are per kind (`rendering/enemy-figure.ts` dispatches with `instanceof`, a kind without its own figure gets a placeholder). The name and tooltip are in `rendering/names.ts` and `rendering/tooltip.ts`. The hit box is per kind in the render config. Sounds are per kind in `ENEMY_SOUNDS` (`audio/event-sounds.ts`).
 - **Events:** enemy events carry `enemyId` and `enemyKind`, so audio and UI can react per kind.
 
 To add an enemy type:
 1. Add the kind to `EnemyKind` and write a subclass of `Enemy` in `core/state`, with its `rebuild`.
-2. Add its body values to `tuning.enemies`, and a spawn rule if it should spawn (like `troll-spawner.ts`).
+2. Add its body values to `tuning.enemies`, a case in `enemyTuning`, and a spawn rule if it should spawn (like `troll-spawner.ts`).
 3. Add its figure (`rendering/`), its name and tooltip, its hit box and its sounds. The compiler lists each place that needs an entry.
 4. Override `engagePoint` or `hitClod` only where the type behaves differently. Test overrides in `game/enemies.test.ts`.
 

@@ -36,13 +36,19 @@ export function createOfficeScene(): Scene {
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
-      enemy: { troll: DEFAULT_GAME_TUNING.enemies.troll.hitBox },
+      enemy: {
+        troll: {
+          1: DEFAULT_GAME_TUNING.enemies.troll[1].hitBox,
+          2: DEFAULT_GAME_TUNING.enemies.troll[2].hitBox,
+          3: DEFAULT_GAME_TUNING.enemies.troll[3].hitBox,
+        },
+      },
     },
     floaterBaselines: {
       // A free Clod's refill per hit, the troll's drain per hit (both in points), tokens at
       // half motivation, the whip's damage at level 0, and 1% of a stage.
       motivationGain: DEFAULT_GAME_TUNING.tiers.free.refillPerHit * POINTS_PER_UNIT,
-      motivationLoss: DEFAULT_GAME_TUNING.enemies.troll.hitMotivationLoss * POINTS_PER_UNIT,
+      motivationLoss: DEFAULT_GAME_TUNING.enemies.troll[1].hitMotivationLoss * POINTS_PER_UNIT,
       tokens: DEFAULT_GAME_TUNING.whip.maxTokens / 2,
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,

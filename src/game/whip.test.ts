@@ -7,7 +7,7 @@ import { whipStats } from './whip-stats'
 
 const rule = createWhipRule(DEFAULT_GAME_TUNING)
 const { whip: tuning } = DEFAULT_GAME_TUNING
-const TROLL_HEALTH = DEFAULT_GAME_TUNING.enemies.troll.maxHealth
+const TROLL_HEALTH = DEFAULT_GAME_TUNING.enemies.troll[1].maxHealth
 const damageAt = (level: number): number => whipStats(DEFAULT_GAME_TUNING, level).enemyDamage
 const whipInput = makeInput({
   actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
@@ -37,7 +37,7 @@ function swingOut(
 function makeTroll(id: Troll['id'], x: number, y: number, health = TROLL_HEALTH): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position: { x, y },
     radius: 10,
     health,
@@ -202,12 +202,12 @@ describe('sweep', () => {
       enemies: [makeTroll('enemy-7', 100, 90, 1)],
     })
     const result = swingOut(state)
-    expect(result.state.tokens).toBe(8 + DEFAULT_GAME_TUNING.enemies.troll.defeatTokens)
+    expect(result.state.tokens).toBe(8 + DEFAULT_GAME_TUNING.enemies.troll[1].defeatTokens)
     expect(result.events.at(-1)).toEqual({
       kind: 'enemy-defeated',
       enemyId: 'enemy-7',
       enemyKind: 'troll',
-      tokensEarned: DEFAULT_GAME_TUNING.enemies.troll.defeatTokens,
+      tokensEarned: DEFAULT_GAME_TUNING.enemies.troll[1].defeatTokens,
     })
   })
 
@@ -333,9 +333,45 @@ describe('whip randomness', () => {
       const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
       return done.state.enemies[0]?.health ?? NaN
     }
-    const spread = DEFAULT_GAME_TUNING.enemies.troll.randomness.damageTaken
+    const spread = DEFAULT_GAME_TUNING.enemies.troll[1].randomness.damageTaken
     const base = damageAt(0)
     expect(healthAt(0)).toBe(TROLL_HEALTH - Math.round(base * (1 - spread)))
     expect(healthAt(0.999999)).toBe(TROLL_HEALTH - Math.round(base * (1 + spread)))
+  })
+})
+
+describe('whip against troll levels', () => {
+  /** A troll of `level` at (100, 90), in reach of the swing, at its level's max health (or `health`). */
+  function levelTroll(level: 1 | 2 | 3, health?: number): Troll {
+    const body = DEFAULT_GAME_TUNING.enemies.troll[level]
+    return new Troll({
+      id: 'enemy-7',
+      variant: 'eta-guy',
+      level,
+      position: { x: 100, y: 90 },
+      radius: body.radius,
+      health: health ?? body.maxHealth,
+      maxHealth: body.maxHealth,
+      secondsUntilAttack: 0,
+      activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
+    })
+  }
+
+  it('takes the same damage from a swing whatever the level, out of that level health', () => {
+    const state = makeState({ clods: [], enemies: [levelTroll(3)] })
+    const result = swingOut(state)
+    expect(result.state.enemies[0]?.health).toBe(DEFAULT_GAME_TUNING.enemies.troll[3].maxHealth - damageAt(0))
+  })
+
+  it('pays the defeat tokens of the troll level it kills', () => {
+    const state = makeState({ clods: [], enemies: [levelTroll(2, 1)] })
+    const result = swingOut(state)
+    expect(result.state.tokens).toBe(DEFAULT_GAME_TUNING.enemies.troll[2].defeatTokens)
+    expect(result.events.at(-1)).toEqual({
+      kind: 'enemy-defeated',
+      enemyId: 'enemy-7',
+      enemyKind: 'troll',
+      tokensEarned: DEFAULT_GAME_TUNING.enemies.troll[2].defeatTokens,
+    })
   })
 })

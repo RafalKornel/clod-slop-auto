@@ -25,7 +25,7 @@ const clod2 = new Clod({
 function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position: { x: 0, y: 0 },
     radius: 10,
     health: 3,

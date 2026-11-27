@@ -6,7 +6,7 @@ import type { HitEffect } from './hit-effect'
 import { COLORS, LOOK } from './palette'
 import { TEST_CAPACITY, makeState } from './test-fixtures'
 
-const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY }
+const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }
 const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
   buildDrawList(state, time, CONFIG, { showHitboxes: false }, hits)
 

@@ -1,5 +1,6 @@
 import { distance, swingStartAngle } from '../core'
 import type { Direction, GameState, HitBoxSize, Vec2 } from '../core'
+import { enemyTuning } from './enemy-tuning'
 import type { GameTuning } from './tuning'
 
 /** Radians for each facing, 0 points right (+x), growing towards down (+y). */
@@ -54,7 +55,7 @@ export function findWhipTarget(state: GameState, tuning: GameTuning, range: numb
   const origin = state.player.position
   const enemies: Candidate[] = state.enemies.map((enemy) => ({
     center: enemy.position,
-    halfSize: largerSide(tuning.enemies[enemy.kind].hitBox) / 2,
+    halfSize: largerSide(enemyTuning(tuning, enemy).hitBox) / 2,
   }))
   const enemy = nearestInReach(enemies, origin, range)
   if (enemy !== null) return enemy

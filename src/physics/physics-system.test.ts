@@ -182,7 +182,7 @@ describe('troll movement', () => {
   const makeTroll = (activity: Troll['activity']): Troll =>
     new Troll({
       id: 'enemy-1',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: { x: 300, y: 250 },
       radius: 10,
       health: 3,
@@ -230,7 +230,7 @@ describe('troll movement', () => {
     const spamming = makeTroll({ kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 })
     const roaming = new Troll({
       id: 'enemy-2',
-      variant: 'eta-guy',
+      variant: 'eta-guy', level: 1,
       position: { x: 100, y: 200 },
       radius: 10,
       health: 3,

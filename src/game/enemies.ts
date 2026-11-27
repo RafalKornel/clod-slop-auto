@@ -10,6 +10,7 @@ import type {
   StepResult,
 } from '../core'
 import { capacityUnits } from './capacity'
+import { enemyTuning } from './enemy-tuning'
 import { spreadBy } from './randomness'
 import type { Rule } from './step-result'
 import type { EnemyTuning, GameTuning } from './tuning'
@@ -120,7 +121,7 @@ function runPursuit(state: GameState, tuning: GameTuning): StepResult {
   const enemies: Enemy[] = []
   state.enemies.forEach((enemy, index) => {
     const others = [...enemies, ...state.enemies.slice(index + 1)]
-    const next = pursue(enemy, others, state, tuning.enemies[enemy.kind], events)
+    const next = pursue(enemy, others, state, enemyTuning(tuning, enemy), events)
     if (next !== null) enemies.push(next)
   })
   return { state: state.withEnemies(enemies), events }
@@ -141,7 +142,7 @@ function landHits(
   const events: GameEvent[] = []
   for (const enemy of state.enemies) {
     if (enemy.activity.kind !== 'spamming') continue
-    const body = tuning.enemies[enemy.kind]
+    const body = enemyTuning(tuning, enemy)
     const remaining = enemy.activity.secondsUntilHit - stepSeconds
     if (remaining > 0) {
       next = next.withEnemy(enemy.withSecondsUntilHit(remaining))

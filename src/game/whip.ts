@@ -10,6 +10,7 @@ import { planSwing } from './whip-aim'
 import { whipStats } from './whip-stats'
 import type { WhipStats } from './whip-stats'
 import { damageEnemy } from './enemies'
+import { enemyTuning } from './enemy-tuning'
 import { spreadBy } from './randomness'
 import type { GameTuning } from './tuning'
 
@@ -57,10 +58,11 @@ function sweep(
   })
   current = current.withClods(clods).earn(tokens)
   for (const enemy of state.enemies) {
-    if (!reachedBox(enemy.position, fullTuning.enemies[enemy.kind].hitBox)) continue
-    const spread = fullTuning.enemies[enemy.kind].randomness.damageTaken
+    const body = enemyTuning(fullTuning, enemy)
+    if (!reachedBox(enemy.position, body.hitBox)) continue
+    const spread = body.randomness.damageTaken
     const damage = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
-    const defeatTokens = fullTuning.enemies[enemy.kind].defeatTokens
+    const defeatTokens = body.defeatTokens
     const damaged = damageEnemy(current, enemy.id, damage, defeatTokens)
     current = damaged.state
     events.push(...damaged.events)

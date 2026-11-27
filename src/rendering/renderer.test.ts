@@ -33,7 +33,7 @@ describe('createRenderer', () => {
   it('clears, then draws through the surface', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
+    createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }).render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
     expect(surface.calls[0]?.method).toBe('clear')
     expect(surface.calls.some((call) => call.method === 'fillRect')).toBe(true)
   })
@@ -41,7 +41,7 @@ describe('createRenderer', () => {
   it('exposes screenToWorld and worldToScreen that invert the drawn camera', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY })
+    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY })
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
     // 512 px tall: zoom 2 (round(512 / 320)).
     const { scale, offset } = renderer.camera()
@@ -57,7 +57,7 @@ describe('createRenderer', () => {
 
   it('follows the player and re-reads the office bounds', () => {
     const surface = makeRecordingSurface({ width: 200, height: 150, clientOrigin: { x: 0, y: 0 } })
-    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY })
+    const renderer = createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY })
     const state = makeState()
     renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
     const before = renderer.worldToScreen({ x: 0, y: 0 })
@@ -73,7 +73,7 @@ describe('hitbox debug view', () => {
     const state = makeState()
     vi.stubGlobal('window', flag === undefined ? {} : { showHitboxes: flag })
     try {
-      createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY }).render({
+      createRenderer(surface, { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }).render({
         previous: state,
         current: state,
         alpha: 1,

@@ -1,4 +1,4 @@
-import { rectAround } from '../core'
+import { Troll, rectAround } from '../core'
 import type { GameState, HitBoxSize, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { HITBOX } from './palette'
@@ -38,9 +38,10 @@ export function hitboxCommands(state: GameState, boxes: HitBoxes): readonly Draw
     if (seat === undefined) return []
     return [rectCommand(clod.positionAt(seat), boxes.clod, HITBOX.clod)]
   })
-  const enemies = state.enemies.map((enemy) =>
-    rectCommand(enemy.position, boxes.enemy[enemy.kind], HITBOX.enemy),
-  )
+  const enemies = state.enemies.flatMap((enemy): DrawCommand[] => {
+    if (!(enemy instanceof Troll)) return []
+    return [rectCommand(enemy.position, boxes.enemy.troll[enemy.level], HITBOX.enemy)]
+  })
   const player: DrawCommand = {
     kind: 'circle',
     center: state.player.position,

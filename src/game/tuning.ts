@@ -1,4 +1,4 @@
-import type { EnemyKind, HitBoxSize, StageId, SubscriptionTier, UpgradableTier } from '../core'
+import type { HitBoxSize, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -59,6 +59,17 @@ export type EnemyTuning = {
   }
 }
 
+/** When one troll spawn entry applies: a spawn picks the entry of the office's level. */
+export type TrollSpawn = {
+  /** No new troll spawns while this many trolls are in the office. */
+  readonly maxSimultaneous: number
+  /** Seconds between spawns are drawn from this range. */
+  readonly minIntervalSeconds: number
+  readonly maxIntervalSeconds: number
+  /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
+  readonly levelWeights: Readonly<Record<TrollLevel, number>>
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
   readonly interaction: {
@@ -79,15 +90,17 @@ export type GameTuning = {
     /** A Clod walking back to its seat works again once this close to it. */
     readonly returnArrivalDistance: number
   }
-  /** Body stats of every enemy kind. Generic enemy rules read the entry for the enemy's kind. */
-  readonly enemies: Readonly<Record<EnemyKind, EnemyTuning>>
+  /**
+   * Body stats of every enemy kind. Generic enemy rules read them through
+   * `enemyTuning` (in `enemy-tuning.ts`), which picks the troll's level.
+   */
+  readonly enemies: {
+    readonly troll: Readonly<Record<TrollLevel, EnemyTuning>>
+  }
   /** When new trolls spawn. */
   readonly troll: {
-    /** Seconds between spawns are drawn from this range. */
-    readonly minIntervalSeconds: number
-    readonly maxIntervalSeconds: number
-    /** No new troll spawns while this many trolls are in the office. */
-    readonly maxSimultaneous: number
+    /** Spawn rules per office level. Index 0 is office level 1. A higher level uses the last entry. */
+    readonly byOfficeLevel: readonly [TrollSpawn, ...TrollSpawn[]]
   }
   readonly whip: {
     /** How far from the player the whip reaches. */
@@ -173,6 +186,14 @@ export type GameTuning = {
  */
 export const POINTS_PER_UNIT = 100
 
+/** Troll values that are the same on every level. Each level spreads these into its own entry. */
+const TROLL_SHARED = {
+  arrivalDistance: 3,
+  hitIntervalSeconds: 1,
+  attackIntervalSeconds: 0.5,
+  randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
+} as const
+
 export const DEFAULT_GAME_TUNING: GameTuning = {
   interaction: { range: 48 },
   tiers: {
@@ -224,24 +245,74 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   enemies: {
     troll: {
-      radius: 10,
-      maxHealth: 100,
-      defeatTokens: 25,
-      arrivalDistance: 3,
-      spamDistance: 20,
-      hitIntervalSeconds: 1,
-      hitMotivationLoss: 0.1,
-      attackReach: 26,
-      attackIntervalSeconds: 0.5,
-      repelDistance: 64,
-      hitBox: { width: 36, height: 36 },
-      randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
+      1: {
+        ...TROLL_SHARED,
+        radius: 10,
+        maxHealth: 100,
+        defeatTokens: 25,
+        spamDistance: 20,
+        hitMotivationLoss: 0.1,
+        attackReach: 26,
+        repelDistance: 64,
+        hitBox: { width: 36, height: 36 },
+      },
+      2: {
+        ...TROLL_SHARED,
+        radius: 13,
+        maxHealth: 200,
+        defeatTokens: 50,
+        spamDistance: 23,
+        hitMotivationLoss: 0.15,
+        attackReach: 29,
+        repelDistance: 67,
+        hitBox: { width: 42, height: 42 },
+      },
+      3: {
+        ...TROLL_SHARED,
+        radius: 16,
+        maxHealth: 350,
+        defeatTokens: 90,
+        spamDistance: 26,
+        hitMotivationLoss: 0.2,
+        attackReach: 32,
+        repelDistance: 70,
+        hitBox: { width: 48, height: 48 },
+      },
     },
   },
   troll: {
-    minIntervalSeconds: 25,
-    maxIntervalSeconds: 45,
-    maxSimultaneous: 2,
+    byOfficeLevel: [
+      {
+        maxSimultaneous: 2,
+        minIntervalSeconds: 25,
+        maxIntervalSeconds: 45,
+        levelWeights: { 1: 1, 2: 0, 3: 0 },
+      },
+      {
+        maxSimultaneous: 3,
+        minIntervalSeconds: 22,
+        maxIntervalSeconds: 40,
+        levelWeights: { 1: 1, 2: 2, 3: 0 },
+      },
+      {
+        maxSimultaneous: 4,
+        minIntervalSeconds: 18,
+        maxIntervalSeconds: 33,
+        levelWeights: { 1: 1, 2: 2, 3: 3 },
+      },
+      {
+        maxSimultaneous: 5,
+        minIntervalSeconds: 14,
+        maxIntervalSeconds: 26,
+        levelWeights: { 1: 1, 2: 2, 3: 3 },
+      },
+      {
+        maxSimultaneous: 6,
+        minIntervalSeconds: 10,
+        maxIntervalSeconds: 20,
+        levelWeights: { 1: 1, 2: 2, 3: 3 },
+      },
+    ],
   },
   whip: {
     range: 56,

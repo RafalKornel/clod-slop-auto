@@ -1,4 +1,4 @@
-import type { EnemyKind, HitBoxSize, SubscriptionTier } from '../core'
+import type { HitBoxSize, SubscriptionTier, TrollLevel } from '../core'
 
 /** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
 export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
@@ -13,10 +13,15 @@ export type RenderConfig = {
   readonly motivationCapacity: MotivationCapacity
 }
 
-/** Whip hit rectangles of the entities that have one: a Clod (on its seat) and each enemy kind (on its body). */
+/**
+ * Whip hit rectangles of the entities that have one: a Clod (on its seat) and each enemy
+ * (on its body). A troll's rectangle depends on its level.
+ */
 export type HitBoxes = {
   readonly clod: HitBoxSize
-  readonly enemy: Readonly<Record<EnemyKind, HitBoxSize>>
+  readonly enemy: {
+    readonly troll: Readonly<Record<TrollLevel, HitBoxSize>>
+  }
 }
 
 /** Debug overlays, decided per frame by the renderer (see `hitbox-flag.ts`). */

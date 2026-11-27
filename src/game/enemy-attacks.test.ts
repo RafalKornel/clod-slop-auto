@@ -4,13 +4,13 @@ import { createEnemyAttackRule } from './enemy-attacks'
 import { makeInput, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
-const body = DEFAULT_GAME_TUNING.enemies.troll
+const body = DEFAULT_GAME_TUNING.enemies.troll[1]
 const STEP = 1 / 60
 
 function troll(id: Enemy['id'], position: { x: number; y: number }, secondsUntilAttack = 0): Troll {
   return new Troll({
     id,
-    variant: 'eta-guy',
+    variant: 'eta-guy', level: 1,
     position,
     radius: body.radius,
     health: body.maxHealth,
