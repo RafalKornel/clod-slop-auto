@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PortProgress } from '../core'
 import { createProgressRule } from './progress'
-import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS, withoutProgressEvents } from './testing'
+import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS, withoutTickEvents } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
@@ -18,7 +18,7 @@ describe('progress rule', () => {
 
   it('reports each working Clod\'s own share of the stage', () => {
     const state = makeState({
-      clods: [makeClod({ tier: 'plus' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
+      clods: [makeClod({ tier: 'pro' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
     })
     const { events } = rule(state, makeInput({ stepSeconds: 1 }))
     expect(events).toEqual([
@@ -44,10 +44,10 @@ describe('progress rule', () => {
   it('reports a milestone when it is crossed, once', () => {
     const state = makeState({ progress: new PortProgress({ stage: 'it-boots', completion: 0.249, completedStages: [] }) })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
-    expect(withoutProgressEvents(result.events)).toEqual([
+    expect(withoutTickEvents(result.events)).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },
     ])
-    expect(withoutProgressEvents(rule(result.state, makeInput({ stepSeconds: 1 })).events)).toEqual([])
+    expect(withoutTickEvents(rule(result.state, makeInput({ stepSeconds: 1 })).events)).toEqual([])
   })
 
   it('completes the stage at 1 and starts the next (see stages.test.ts)', () => {
@@ -58,7 +58,7 @@ describe('progress rule', () => {
       completion: 0,
       completedStages: ['it-boots'],
     })
-    expect(withoutProgressEvents(result.events).map((event) => event.kind)).toEqual([
+    expect(withoutTickEvents(result.events).map((event) => event.kind)).toEqual([
       'milestone-reached',
       'stage-completed',
       'stage-started',
@@ -68,22 +68,22 @@ describe('progress rule', () => {
   it('reports several milestones crossed in one step', () => {
     const state = makeState({ progress: new PortProgress({ stage: 'it-boots', completion: 0.2, completedStages: [] }) })
     const result = rule(state, makeInput({ stepSeconds: 100 }))
-    expect(withoutProgressEvents(result.events)).toEqual([
+    expect(withoutTickEvents(result.events)).toEqual([
       { kind: 'milestone-reached', milestoneId: 'recompile-runtime' },
       { kind: 'milestone-reached', milestoneId: 'black-screen' },
     ])
   })
 
   it('advances faster for better tiers, adding up each working Clod', () => {
-    const progressFor = (tier: 'free' | 'plus' | 'pro' | 'ultra'): number =>
+    const progressFor = (tier: 'free' | 'pro' | 'max' | 'ultra'): number =>
       rule(makeState({ clods: [makeClod({ tier })] }), makeInput({ stepSeconds: 1 })).state.progress
         .completion
     expect(progressFor('free')).toBeCloseTo(perSecond)
-    expect(progressFor('plus')).toBeCloseTo(1.5 * perSecond)
-    expect(progressFor('pro')).toBeCloseTo(2.25 * perSecond)
+    expect(progressFor('pro')).toBeCloseTo(1.5 * perSecond)
+    expect(progressFor('max')).toBeCloseTo(2.25 * perSecond)
     expect(progressFor('ultra')).toBeCloseTo(3.5 * perSecond)
     const mixed = makeState({
-      clods: [makeClod({ tier: 'plus' }), makeClod({ id: 'clod-2', deskId: 'desk-2', tier: 'pro' })],
+      clods: [makeClod({ tier: 'pro' }), makeClod({ id: 'clod-2', deskId: 'desk-2', tier: 'max' })],
     })
     expect(rule(mixed, makeInput({ stepSeconds: 1 })).state.progress.completion).toBeCloseTo(
       3.75 * perSecond,

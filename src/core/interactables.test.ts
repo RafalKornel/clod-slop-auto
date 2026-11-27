@@ -57,10 +57,11 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 50,
-      tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,

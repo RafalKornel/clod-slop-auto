@@ -1,4 +1,5 @@
-import type { ActionSink, StateReader } from '../core'
+import type { ActionSink, StateReader, TierRates } from '../core'
+import { tokensPerSecond } from './token-counter-model'
 import { ActionButton } from './ActionButton'
 import { CornerPanel } from './CornerPanel'
 import { ProgressHud } from './ProgressHud'
@@ -16,6 +17,8 @@ export type HudProps = {
   readonly dispatch: ActionSink
   /** How close the player must be to use something. Same value `game` uses. */
   readonly interactionRange: number
+  /** Tokens per second of a working Clod, per tier. Same values `game` pays with. */
+  readonly tokenRates: TierRates
 }
 
 const NO_STYLE = {} as const
@@ -66,14 +69,14 @@ function PromptContent({
  * the nearest interactable. The panel is not drawn over the object. Mount inside
  * a `position: relative` container over the canvas.
  */
-export function Hud({ reader, dispatch, interactionRange }: HudProps) {
+export function Hud({ reader, dispatch, interactionRange, tokenRates }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   return (
     <div style={hudStyles.root}>
       <ProgressHud state={state} />
       <div style={hudStyles.corner}>
-        <TokenCounter tokens={state.tokens} />
+        <TokenCounter tokens={state.tokens} perSecond={tokensPerSecond(state.clods, tokenRates)} />
         {prompt === null ? null : (
           <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />

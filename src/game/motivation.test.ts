@@ -66,12 +66,23 @@ describe('motivation rule', () => {
     expect(done.state.clods[0]?.motivation).toBe(0.5)
   })
 
-  it('drains slower on better tiers', () => {
-    const remaining = (['free', 'plus', 'pro', 'ultra'] as const).map((tier) => {
+  it('drains slower on better tiers, as a share of their bigger bar', () => {
+    const remaining = (['free', 'pro', 'max', 'ultra'] as const).map((tier) => {
       const state = makeState({ clods: [makeClod({ tier })] })
-      return rule(state, makeInput({ stepSeconds: 1 })).state.clods[0]?.motivation
+      return rule(state, makeInput({ stepSeconds: 1 })).state.clods[0]?.motivation ?? -1
     })
-    const expected = [0.92, 0.936, 0.952, 0.968]
-    remaining.forEach((value, index) => expect(value).toBeCloseTo(expected[index] ?? -1))
+    const expected = [0.92, 0.9488, 0.968, 0.984]
+    remaining.forEach((value, index) => expect(value).toBeCloseTo(expected[index] ?? -1, 4))
+    remaining.slice(1).forEach((value, index) => expect(value).toBeGreaterThan(remaining[index] ?? -1))
+  })
+
+  it('empties a full bar in 12.5, 19.53125, 31.25 and 62.5 seconds', () => {
+    const seconds = (['free', 'pro', 'max', 'ultra'] as const).map((tier) => {
+      const state = makeState({ clods: [makeClod({ tier })] })
+      const drop = 1 - (rule(state, makeInput({ stepSeconds: 1 })).state.clods[0]?.motivation ?? 1)
+      return 1 / drop
+    })
+    const expected = [12.5, 19.53125, 31.25, 62.5]
+    seconds.forEach((value, index) => expect(value).toBeCloseTo(expected[index] ?? -1, 1))
   })
 })

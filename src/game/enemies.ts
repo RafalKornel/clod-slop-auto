@@ -9,6 +9,7 @@ import type {
   RandomSource,
   StepResult,
 } from '../core'
+import { capacityUnits } from './capacity'
 import { spreadBy } from './randomness'
 import type { Rule } from './step-result'
 import type { EnemyTuning, GameTuning } from './tuning'
@@ -25,17 +26,25 @@ export function removeEnemy(state: GameState, enemyId: EnemyId): StepResult {
 
 /**
  * Deals `damage` to an enemy and emits `enemy-hit`. At 0 health or below the
- * enemy is removed and `enemy-defeated` follows.
+ * enemy is removed, the player earns `defeatTokens`, and `enemy-defeated` follows.
  */
-export function damageEnemy(state: GameState, enemyId: EnemyId, damage: number): StepResult {
+export function damageEnemy(
+  state: GameState,
+  enemyId: EnemyId,
+  damage: number,
+  defeatTokens: number,
+): StepResult {
   const enemy = state.enemyById(enemyId)
   if (enemy === null) return { state, events: [] }
   const hit: GameEvent = { kind: 'enemy-hit', enemyId, enemyKind: enemy.kind, damage }
   const hurt = enemy.damaged(damage)
   if (hurt.isDefeated) {
     return {
-      state: state.withoutEnemy(enemyId),
-      events: [hit, { kind: 'enemy-defeated', enemyId, enemyKind: enemy.kind }],
+      state: state.withoutEnemy(enemyId).earn(defeatTokens),
+      events: [
+        hit,
+        { kind: 'enemy-defeated', enemyId, enemyKind: enemy.kind, tokensEarned: defeatTokens },
+      ],
     }
   }
   return {
@@ -140,7 +149,8 @@ function landHits(
     }
     const clod = next.clodById(enemy.activity.clodId)
     if (clod === null) continue
-    const loss = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, random)
+    const capacity = capacityUnits(tuning.tiers[clod.tier].motivationCapacity)
+    const loss = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, random) / capacity
     const drained = enemy.hitClod(clod, loss)
     events.push({
       kind: 'clod-drained',

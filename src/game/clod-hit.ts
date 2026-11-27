@@ -1,5 +1,6 @@
 import { clamp } from '../core'
 import type { Clod, GameEvent, RandomSource } from '../core'
+import { capacityUnits } from './capacity'
 import { spreadBy } from './randomness'
 import type { GameTuning, TierEffects } from './tuning'
 
@@ -30,7 +31,8 @@ export function tokensForHit(
  * - Rate-limited: ignored.
  * - Motivation at or above the tier's `rateLimitFrom` before the hit: rate-limited, no pay.
  * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), tokens are paid
- *   from the motivation before the hit. Both get a random spread (`tuning.randomness`).
+ *   from the motivation before the hit. The refill is in points, so it is divided by the
+ *   Clod's capacity. Both get a random spread (`tuning.randomness`).
  *   A fleeing Clod starts walking back to its seat (a returning Clod keeps walking).
  */
 export function hitClod(
@@ -54,7 +56,9 @@ export function hitClod(
     tuning.minTokensPerHit,
     Math.round(spreadBy(payout, tuning.randomness.tokens, random)),
   )
-  const refill = spreadBy(effects.refillPerHit, tuning.randomness.motivationGain, random)
+  const refill =
+    spreadBy(effects.refillPerHit, tuning.randomness.motivationGain, random) /
+    capacityUnits(effects.motivationCapacity)
   const motivation = clamp(clod.motivation + refill, 0, 1)
   return {
     clod: clod.withMotivation(motivation).startWalkingBack(),

@@ -4,9 +4,11 @@ import type { EnemyKind, HitBoxSize, StageId, SubscriptionTier } from '../core'
 export type TierEffects = {
   /** Multiplier on the stage progress a working Clod contributes. */
   readonly workSpeed: number
-  /** Multiplier on motivation drain (below 1 is slower). */
+  /** Motivation a full bar holds, in points (100 is the Free bar). */
+  readonly motivationCapacity: number
+  /** Multiplier on motivation drain (1 is the base drain; below 1 drains slower). */
   readonly drainMultiplier: number
-  /** Motivation a whip hit raises (up to 1). */
+  /** Motivation a whip hit raises, in units of 100 points (0.2 is 20 points), before the Clod's capacity. */
   readonly refillPerHit: number
   /** A hit on a Clod at or above this motivation rate-limits it. */
   readonly rateLimitFrom: number
@@ -14,6 +16,11 @@ export type TierEffects = {
   readonly rateLimitSeconds: number
   /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). */
   readonly tokenMultiplier: number
+  /**
+   * Steady token income of a working Clod, in whole tokens per second (must be a whole number, so
+   * the income pop-ups and the HUD rate show whole numbers). Fleeing, returning or rate-limited Clods pay nothing.
+   */
+  readonly tokensPerSecond: number
 }
 
 /** Body and pursuit values of one enemy kind. */
@@ -24,6 +31,8 @@ export type EnemyTuning = {
   readonly hitBox: HitBoxSize
   /** Health of a new enemy, which is also its max health. */
   readonly maxHealth: number
+  /** Tokens the player earns for whipping this enemy to zero health. Flat: not scaled by stage or whip level. */
+  readonly defeatTokens: number
   /** A walking enemy this close to the spot beside its Clod starts spamming. */
   readonly arrivalDistance: number
   /**
@@ -33,7 +42,7 @@ export type EnemyTuning = {
   readonly spamDistance: number
   /** Seconds between an enemy's hits on the Clod it spams. The first hit lands on arrival. */
   readonly hitIntervalSeconds: number
-  /** Motivation a hit takes off the Clod it spams (down to 0). */
+  /** Motivation a hit takes off the Clod it spams, in units of 100 points (0.1 is 10 points on every tier), before the Clod's capacity. */
   readonly hitMotivationLoss: number
   /** Centre-to-centre distance at which the enemy can repel the player. */
   readonly attackReach: number
@@ -63,7 +72,7 @@ export type GameTuning = {
   /** Per-tier effects, worst to best. */
   readonly tiers: Readonly<Record<SubscriptionTier, TierEffects>>
   readonly motivation: {
-    /** Motivation lost per second by a working Clod. */
+    /** Motivation lost per second by a working Clod on Free, in units of 100 points (0.08 is 8 points). Tiers scale it and divide by their capacity. */
     readonly drainPerSecond: number
     /** Motivation a Clod has after a rate-limit cooldown ends. */
     readonly recoveredMotivation: number
@@ -139,7 +148,7 @@ export type GameTuning = {
     readonly deskPriceGrowth: number
     /**
      * Multiplier applied to a tier's upgrade price after each upgrade out of
-     * that tier (so the second Free to Plus upgrade costs more than the first).
+     * that tier (so the second Free to Pro upgrade costs more than the first).
      */
     readonly tierUpgradePriceGrowth: number
     /** Motivation of a freshly bought Clod. */
@@ -147,7 +156,10 @@ export type GameTuning = {
   }
 }
 
-/** Motivation and enemy health are both out of this many points (a full bar is 100). */
+/**
+ * Motivation and enemy health are both out of this many points (a full Free bar is 100).
+ * Tuning values in motivation units (drain, refill, hit loss) are in units of this many points.
+ */
 export const POINTS_PER_UNIT = 100
 
 export const DEFAULT_GAME_TUNING: GameTuning = {
@@ -155,35 +167,43 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   tiers: {
     free: {
       workSpeed: 1,
+      motivationCapacity: 100,
       drainMultiplier: 1,
       refillPerHit: 0.2,
       rateLimitFrom: 0.98,
       rateLimitSeconds: 1,
       tokenMultiplier: 1,
+      tokensPerSecond: 1,
     },
-    plus: {
+    pro: {
       workSpeed: 1.5,
+      motivationCapacity: 125,
       drainMultiplier: 0.8,
       refillPerHit: 0.25,
       rateLimitFrom: 0.985,
       rateLimitSeconds: 0.7,
       tokenMultiplier: 1.5,
+      tokensPerSecond: 2,
     },
-    pro: {
+    max: {
       workSpeed: 2.25,
+      motivationCapacity: 150,
       drainMultiplier: 0.6,
       refillPerHit: 0.3,
       rateLimitFrom: 0.99,
       rateLimitSeconds: 0.4,
       tokenMultiplier: 2.25,
+      tokensPerSecond: 4,
     },
     ultra: {
       workSpeed: 3.5,
+      motivationCapacity: 200,
       drainMultiplier: 0.4,
       refillPerHit: 0.4,
       rateLimitFrom: 1,
       rateLimitSeconds: 0.1,
       tokenMultiplier: 3.5,
+      tokensPerSecond: 8,
     },
   },
   motivation: {
@@ -195,6 +215,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     troll: {
       radius: 10,
       maxHealth: 100,
+      defeatTokens: 25,
       arrivalDistance: 3,
       spamDistance: 20,
       hitIntervalSeconds: 1,

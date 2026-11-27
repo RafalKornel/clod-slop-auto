@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Office, PortProgress, STAGE_ORDER } from '../core'
 import type { GameState, GameStateData, StageId } from '../core'
 import { createProgressRule } from './progress'
-import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS, withoutProgressEvents } from './testing'
+import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS, withoutTickEvents } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
@@ -19,7 +19,7 @@ function at(stage: StageId, completion: number, overrides: Partial<GameStateData
 describe('stage transitions', () => {
   it('starts the next stage at once, emitting events in order', () => {
     const result = rule(at('it-boots', 0.999), big)
-    expect(withoutProgressEvents(result.events)).toEqual([
+    expect(withoutTickEvents(result.events)).toEqual([
       { kind: 'milestone-reached', milestoneId: 'boot-menu' },
       { kind: 'stage-completed', stage: 'it-boots' },
       { kind: 'stage-started', stage: 'it-runs' },
@@ -69,7 +69,7 @@ describe('stage transitions', () => {
       }),
     })
     const result = rule(last, big)
-    expect(withoutProgressEvents(result.events).map((event) => event.kind)).toEqual([
+    expect(withoutTickEvents(result.events).map((event) => event.kind)).toEqual([
       'milestone-reached',
       'stage-completed',
     ])

@@ -4,9 +4,9 @@ import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
 import { COLORS, LOOK } from './palette'
-import { makeState } from './test-fixtures'
+import { TEST_CAPACITY, makeState } from './test-fixtures'
 
-const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }
+const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } }, motivationCapacity: TEST_CAPACITY }
 const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
   buildDrawList(state, time, CONFIG, { showHitboxes: false }, hits)
 
@@ -128,6 +128,16 @@ describe('buildDrawList', () => {
     expect(bars).toEqual([14])
   })
 
+  it('widens the motivation bar with the tier capacity, Ultra twice Free, and keeps it centred', () => {
+    const base = makeState()
+    const ultra = base.withClods(base.clods.map((clod) => clod.upgradedTo('ultra')))
+    const backs = build(ultra, 0).flatMap((c) =>
+      c.kind === 'rect' && c.color === COLORS.barBack ? [c.bounds] : [],
+    )
+    const bar = backs.find((bounds) => bounds.x + bounds.width / 2 === 96)
+    expect(bar?.width).toBe(LOOK.barWidth * 2)
+  })
+
   it('marks spamming enemies', () => {
     const base = makeState()
     const state = base.withEnemies(base.enemies.map((troll) => troll.startSpamming('clod-1')))
@@ -146,7 +156,7 @@ describe('buildDrawList', () => {
   it('shows tooltips only near the player, never for the player', () => {
     const base = makeState()
     const near = texts(build(base, 0))
-    expect(near).toEqual(expect.arrayContaining(['Clod (Free)', 'working']))
+    expect(near).toEqual(expect.arrayContaining(['Clod (Free)', 'working, 50/100']))
     const farPlayer = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
     expect(texts(build(farPlayer, 0))).not.toContain('Clod (Free)')
     expect(texts(build(farPlayer, 0))).not.toContain('ETA?? guy')

@@ -10,8 +10,8 @@ export function clodName(id: string): string {
 
 const TIER_NAMES: Readonly<Record<SubscriptionTier, string>> = {
   free: 'Free',
-  plus: 'Plus',
   pro: 'Pro',
+  max: 'Max',
   ultra: 'Ultra',
 }
 

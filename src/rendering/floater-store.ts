@@ -1,6 +1,9 @@
 import type { ClodId, GameEvent, GameState, RandomSource } from '../core'
 import { floatersForEvents, launchFloater, sizeScale } from './floater'
 import type { Floater, FloaterBaselines, NewFloater } from './floater'
+import { incomePops } from './income-pops'
+import type { IncomeTally } from './income-pops'
+import type { MotivationCapacity } from './render-config'
 
 /** How long a floating number stays on screen, in seconds, counted from when it appears. */
 export const FLOATER_LIFETIME_SECONDS = 1.2
@@ -30,17 +33,24 @@ type ClodTally = {
 /**
  * Holds the floating numbers between steps and frames. Not part of the game state.
  * `random` gives each number its delay and launch direction (the engine passes
- * `Math.random`); `baselines` set the size of a regular number.
+ * `Math.random`); `baselines` set the size of a regular number, and `motivationCapacity`
+ * turns motivation fractions into the points shown.
  */
-export function createFloaterStore(random: RandomSource, baselines: FloaterBaselines): FloaterStore {
+export function createFloaterStore(
+  random: RandomSource,
+  baselines: FloaterBaselines,
+  motivationCapacity: MotivationCapacity,
+): FloaterStore {
   let floaters: readonly Floater[] = []
   const tallies = new Map<ClodId, ClodTally>()
+  const incomeTallies = new Map<ClodId, IncomeTally>()
 
   return {
     record(events, previous, current, nowSeconds) {
-      const created = floatersForEvents(events, previous, current, baselines)
+      const created = floatersForEvents(events, previous, current, baselines, motivationCapacity)
       const pops = progressPops(events, current, tallies, nowSeconds, baselines)
-      const all = [...created, ...pops]
+      const income = incomePops(events, current, incomeTallies, baselines)
+      const all = [...created, ...pops, ...income]
       floaters = [...floaters, ...all.map((floater) => launchFloater(floater, nowSeconds, random))]
     },
     live(nowSeconds) {

@@ -28,7 +28,7 @@ export function makeShop(overrides: Partial<ShopData> = {}): Shop {
   return new Shop({
     clodPrice: 20,
     deskPrice: 50,
-    tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
+    tierUpgradePrices: { free: 40, pro: 80, max: 160 },
     officeUpgrade: { kind: 'locked' },
     whipUpgrade: { kind: 'available', price: 40 },
     unlockedOfficeLevel: 1,
@@ -67,6 +67,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
+    tokenRemainder: 0,
     shop: makeShop(),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
     nextEntityNumber: 2,
@@ -104,7 +105,10 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
   },
 ]
 
-/** The events without the per-step progress events, for tests that check the other events. */
-export function withoutProgressEvents(events: readonly GameEvent[]): GameEvent[] {
-  return events.filter((event) => event.kind !== 'clod-progressed')
+/**
+ * The events without the per-step, per-Clod tick events (progress and steady income), for tests
+ * that check the other events. Those two are checked on their own in their rules' tests.
+ */
+export function withoutTickEvents(events: readonly GameEvent[]): GameEvent[] {
+  return events.filter((event) => event.kind !== 'clod-progressed' && event.kind !== 'clod-income')
 }

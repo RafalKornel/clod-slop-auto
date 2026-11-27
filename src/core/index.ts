@@ -45,5 +45,5 @@ export type { OfficeUpgradeOffer, ShopData, WhipUpgradeOffer } from './state/sho
 export type * from './state/tier'
 export { Troll } from './state/troll'
 export type { TrollData, TrollVariant } from './state/troll'
-export { TIER_ORDER, nextTier } from './tiers'
+export { TIER_ORDER, TIER_UNLOCK_STAGE, isTierUnlocked, nextTier } from './tiers'
 export type { NextTier } from './tiers'

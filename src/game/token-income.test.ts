@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import type { GameState } from '../core'
+import { createTokenIncomeRule, splitTokenIncome } from './token-income'
+import { makeClod, makeInput, makeState } from './testing'
+import { DEFAULT_GAME_TUNING } from './tuning'
+
+const rule = createTokenIncomeRule(DEFAULT_GAME_TUNING)
+const STEP = 1 / 60
+
+/** Runs `steps` simulation steps of the income rule alone. */
+function run(state: GameState, steps: number, stepSeconds = STEP): GameState {
+  let current = state
+  for (let i = 0; i < steps; i += 1) {
+    current = rule(current, makeInput({ stepSeconds })).state
+  }
+  return current
+}
+
+describe('splitTokenIncome', () => {
+  it('keeps a fraction below one token and pays nothing yet', () => {
+    expect(splitTokenIncome(0, 0.5)).toEqual({ whole: 0, remainder: 0.5 })
+  })
+
+  it('pays whole tokens and carries the rest', () => {
+    expect(splitTokenIncome(0.75, 0.5)).toEqual({ whole: 1, remainder: 0.25 })
+    expect(splitTokenIncome(0, 2.5)).toEqual({ whole: 2, remainder: 0.5 })
+  })
+
+  it('pays a whole token despite float error just below it', () => {
+    const { whole, remainder } = splitTokenIncome(0, 1 - 1e-12)
+    expect(whole).toBe(1)
+    expect(remainder).toBe(0)
+  })
+})
+
+describe('createTokenIncomeRule', () => {
+  it('pays one free Clod one token after exactly 1 second of steps', () => {
+    const steps = 1 / STEP
+    expect(steps).toBe(60)
+    expect(run(makeState({ clods: [makeClod()] }), steps - 1).tokens).toBe(0)
+    expect(run(makeState({ clods: [makeClod()] }), steps).tokens).toBe(1)
+  })
+
+  it('keeps paying whole tokens over a long run without drift', () => {
+    const state = run(makeState({ clods: [makeClod()] }), 60 * 60)
+    expect(state.tokens).toBe(60)
+    expect(Number.isInteger(state.tokens)).toBe(true)
+  })
+
+  it('pays each tier at its own rate', () => {
+    const clods = [
+      makeClod({ id: 'clod-1', tier: 'free' }),
+      makeClod({ id: 'clod-2', tier: 'pro' }),
+      makeClod({ id: 'clod-3', tier: 'max' }),
+      makeClod({ id: 'clod-4', tier: 'ultra' }),
+    ]
+    // 1 + 2 + 4 + 8 tokens per second, for 1 second.
+    expect(run(makeState({ clods }), 60).tokens).toBe(15)
+  })
+
+  it('pays only working Clods', () => {
+    const clods = [
+      makeClod({ id: 'clod-1', activity: { kind: 'fleeing', position: { x: 0, y: 0 }, heading: 0, secondsUntilTurn: 0 } }),
+      makeClod({ id: 'clod-2', activity: { kind: 'returning', position: { x: 0, y: 0 } } }),
+      makeClod({ id: 'clod-3', activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } }),
+    ]
+    const state = run(makeState({ clods }), 60 * 10)
+    expect(state.tokens).toBe(0)
+    expect(state.tokenRemainder).toBe(0)
+  })
+
+  it('carries the fraction between steps and keeps it when a step earns nothing', () => {
+    const working = makeState({ clods: [makeClod()] })
+    const half = run(working, 30)
+    expect(half.tokens).toBe(0)
+    expect(half.tokenRemainder).toBeCloseTo(0.5, 9)
+    const idle = rule(half.withClods([makeClod({ activity: { kind: 'returning', position: { x: 0, y: 0 } } })]), makeInput())
+    expect(idle.state.tokenRemainder).toBeCloseTo(0.5, 9)
+    expect(idle.state.tokens).toBe(0)
+  })
+
+  it('emits one clod-income event per working Clod with its own fractional share', () => {
+    const clods = [
+      makeClod({ id: 'clod-1', tier: 'free' }),
+      makeClod({ id: 'clod-2', tier: 'ultra' }),
+      makeClod({ id: 'clod-3', activity: { kind: 'returning', position: { x: 0, y: 0 } } }),
+    ]
+    const result = rule(makeState({ clods }), makeInput({ stepSeconds: 0.5 }))
+    expect(result.events).toEqual([
+      { kind: 'clod-income', clodId: 'clod-1', tokens: 0.5, seconds: 0.5 },
+      { kind: 'clod-income', clodId: 'clod-2', tokens: 4, seconds: 0.5 },
+    ])
+  })
+
+  it('emits no income events when no Clod works', () => {
+    const idle = makeClod({ activity: { kind: 'returning', position: { x: 0, y: 0 } } })
+    expect(rule(makeState({ clods: [idle] }), makeInput()).events).toEqual([])
+  })
+
+  it('keeps the income event share out of the payment', () => {
+    const state = makeState({ clods: [makeClod()] })
+    const result = rule(state, makeInput({ stepSeconds: 0.5 }))
+    expect(result.events).toEqual([{ kind: 'clod-income', clodId: 'clod-1', tokens: 0.5, seconds: 0.5 }])
+    expect(result.state.tokens).toBe(0)
+    expect(result.state.tokenRemainder).toBeCloseTo(0.5, 9)
+  })
+
+  it('does not mutate its input', () => {
+    const state = makeState({ clods: [makeClod()] })
+    run(state, 10)
+    expect(state.tokens).toBe(0)
+    expect(state.tokenRemainder).toBe(0)
+  })
+})

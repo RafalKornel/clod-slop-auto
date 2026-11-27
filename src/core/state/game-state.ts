@@ -20,6 +20,8 @@ export type GameStateData = {
   readonly trollSchedule: TrollSchedule
   /** Whole number, never negative. */
   readonly tokens: number
+  /** Tokens earned but not yet paid out, from 0 up to (not including) 1. Steady income is paid in whole tokens as it completes. */
+  readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
   /** Number for the next new entity id. Increment when used. */
@@ -40,6 +42,8 @@ export class GameState {
   readonly trollSchedule: TrollSchedule
   /** Whole number, never negative. */
   readonly tokens: number
+  /** Tokens earned but not yet paid out, from 0 up to (not including) 1. Steady income is paid in whole tokens as it completes. */
+  readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
   /** Number for the next new entity id. Increment when used. */
@@ -52,6 +56,7 @@ export class GameState {
     this.enemies = data.enemies
     this.trollSchedule = data.trollSchedule
     this.tokens = data.tokens
+    this.tokenRemainder = data.tokenRemainder
     this.shop = data.shop
     this.progress = data.progress
     this.nextEntityNumber = data.nextEntityNumber
@@ -137,6 +142,11 @@ export class GameState {
     return this.with({ tokens: this.tokens + amount })
   }
 
+  /** This state with its token remainder set to `tokenRemainder`. The caller keeps it in range. */
+  withTokenRemainder(tokenRemainder: number): GameState {
+    return this.with({ tokenRemainder })
+  }
+
   /** This state with `count` entity numbers used up by new entities (desks, spots). */
   consumeEntityNumbers(count: number): GameState {
     return this.with({ nextEntityNumber: this.nextEntityNumber + count })
@@ -175,6 +185,7 @@ export class GameState {
       enemies: this.enemies,
       trollSchedule: this.trollSchedule,
       tokens: this.tokens,
+      tokenRemainder: this.tokenRemainder,
       shop: this.shop,
       progress: this.progress,
       nextEntityNumber: this.nextEntityNumber,

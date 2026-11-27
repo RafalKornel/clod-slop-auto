@@ -29,6 +29,7 @@ function soundForRejection(reason: PurchaseRejection): SoundId {
     case 'unknown-desk-spot':
     case 'unknown-clod':
     case 'tier-maxed':
+    case 'tier-locked':
     case 'office-upgrade-locked':
     case 'office-max-level':
     case 'whip-max-level':
@@ -103,8 +104,9 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
       return cue('stage-complete')
     case 'stage-started':
       return cue('stage-start')
-    // Silent: progress is shown as floating numbers, and an enemy's hit on a Clod as one too.
+    // Silent: progress and steady income are shown as floating numbers, and an enemy's hit on a Clod as one too.
     case 'clod-progressed':
+    case 'clod-income':
     case 'clod-drained':
       return null
   }

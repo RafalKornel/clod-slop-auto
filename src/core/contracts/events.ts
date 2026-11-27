@@ -14,6 +14,8 @@ export type PurchaseRejection =
   | 'unknown-desk-spot'
   | 'unknown-clod'
   | 'tier-maxed'
+  /** The Clod's next tier is not unlocked at the current stage yet. */
+  | 'tier-locked'
   /** The current stage is not finished yet. */
   | 'office-upgrade-locked'
   | 'office-max-level'
@@ -32,6 +34,11 @@ export type GameEvent =
     }
   /** A working Clod advanced its stage by `share` (a fraction of the stage, 0..1) this step. */
   | { readonly kind: 'clod-progressed'; readonly clodId: ClodId; readonly share: number }
+  /**
+   * A working Clod earned its steady income of `tokens` (a fraction of a token) over `seconds` of
+   * simulated time this step. Paid in whole tokens elsewhere.
+   */
+  | { readonly kind: 'clod-income'; readonly clodId: ClodId; readonly tokens: number; readonly seconds: number }
   | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }
   | { readonly kind: 'clod-rate-limited'; readonly clodId: ClodId }
   | { readonly kind: 'clod-purchased'; readonly clodId: ClodId }
@@ -64,7 +71,13 @@ export type GameEvent =
       readonly enemyKind: EnemyKind
       readonly motivationLost: number
     }
-  | { readonly kind: 'enemy-defeated'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
+  /** The player's whip took an enemy to zero health. `tokensEarned` is the payout (paid by the whip, not by removal). */
+  | {
+      readonly kind: 'enemy-defeated'
+      readonly enemyId: EnemyId
+      readonly enemyKind: EnemyKind
+      readonly tokensEarned: number
+    }
   /** An enemy left without being defeated (for example, no Clod to spam). */
   | { readonly kind: 'enemy-removed'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   /** An enemy repelled the player out of its reach. */

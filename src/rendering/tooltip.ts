@@ -1,6 +1,7 @@
 import { Troll } from '../core'
 import type { Clod, Enemy, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
+import { motivationPoints } from './motivation-points'
 import { activityName, enemyName, tierName, trollName } from './names'
 import { COLORS, LOOK } from './palette'
 import { textWidth } from './text-metrics'
@@ -11,10 +12,12 @@ export type TooltipLines = {
   readonly subtitle: string
 }
 
-export function clodTooltip(clod: Clod): TooltipLines {
+/** The Clod's tier and state, with its motivation in points out of `capacity` (for example "working, 90/150"). */
+export function clodTooltip(clod: Clod, capacity: number): TooltipLines {
+  const points = motivationPoints(clod.motivation, capacity)
   return {
     title: `Clod (${tierName(clod.tier)})`,
-    subtitle: activityName(clod.activity),
+    subtitle: `${activityName(clod.activity)}, ${points}/${capacity}`,
   }
 }
 

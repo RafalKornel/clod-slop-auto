@@ -48,6 +48,14 @@ describe('game system', () => {
     expect(swung.state.tokens).toBe(12 + 9)
   })
 
+  it('does not pay a Clod that runs out of motivation this step', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.05 })] })
+    const result = system(state, makeInput({ stepSeconds: 1 }))
+    expect(result.state.clods[0]?.activity.kind).toBe('fleeing')
+    expect(result.state.tokens).toBe(0)
+    expect(result.state.tokenRemainder).toBe(0)
+  })
+
   it('does not mutate its input', () => {
     const state = makeState()
     const copy = structuredClone(state)

@@ -1,5 +1,9 @@
 import { Clod, GameState, Office, PortProgress, Player, Shop, Troll } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
+import type { MotivationCapacity } from './render-config'
+
+/** Motivation capacity per tier, in points, as the game tunes it. */
+export const TEST_CAPACITY: MotivationCapacity = { free: 100, pro: 125, max: 150, ultra: 200 }
 
 /** Small office with one desk, one Clod, one troll. Test data only. */
 export function makeState(): GameState {
@@ -51,10 +55,11 @@ export function makeState(): GameState {
     ],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 0,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,

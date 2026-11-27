@@ -60,7 +60,8 @@ function sweep(
     if (!reachedBox(enemy.position, fullTuning.enemies[enemy.kind].hitBox)) continue
     const spread = fullTuning.enemies[enemy.kind].randomness.damageTaken
     const damage = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
-    const damaged = damageEnemy(current, enemy.id, damage)
+    const defeatTokens = fullTuning.enemies[enemy.kind].defeatTokens
+    const damaged = damageEnemy(current, enemy.id, damage, defeatTokens)
     current = damaged.state
     events.push(...damaged.events)
   }

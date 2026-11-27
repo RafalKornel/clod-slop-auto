@@ -1,4 +1,4 @@
-import type { ActionSink, StateReader, WorldToScreen } from '../core'
+import type { ActionSink, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -21,6 +21,8 @@ export type Engine = {
   readonly worldToScreen: WorldToScreen
   /** For HUD prompts: the range the game uses to resolve `interact`. */
   readonly interactionRange: number
+  /** For the HUD's token income line: tokens per second of a working Clod, per tier. */
+  readonly tokenRates: TierRates
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */
   readonly teardown: () => void
@@ -35,6 +37,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   const renderer = createRenderer(createCanvasSurface(canvas), {
     interactionRange: scene.config.interactionRange,
     hitBoxes: scene.config.hitBoxes,
+    motivationCapacity: scene.config.motivationCapacity,
   })
   const input = createInputState(renderer.screenToWorld)
   const simulation = createSimulation({
@@ -43,7 +46,11 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     actionSource: input,
     random: Math.random,
   })
-  const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
+  const floaters = createFloaterStore(
+    Math.random,
+    scene.config.floaterBaselines,
+    scene.config.motivationCapacity,
+  )
   const hitEffects = createHitEffectStore()
   const sfx = createSfxPlayer({
     output: createWebAudioOutput(() => new AudioContext()),
@@ -88,6 +95,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     dispatch: simulation.dispatch,
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
+    tokenRates: scene.config.tokenRates,
     start: () => {
       if (!tornDown) loop.start()
     },

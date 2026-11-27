@@ -86,8 +86,8 @@ describe('Clod', () => {
   describe('upgradedTo', () => {
     it('returns a Clod on the new tier and leaves the original alone', () => {
       const clod = new Clod(data)
-      const upgraded = clod.upgradedTo('plus')
-      expect(upgraded.tier).toBe('plus')
+      const upgraded = clod.upgradedTo('pro')
+      expect(upgraded.tier).toBe('pro')
       expect(upgraded.motivation).toBe(0.5)
       expect(clod.tier).toBe('free')
     })

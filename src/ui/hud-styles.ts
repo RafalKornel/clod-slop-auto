@@ -39,6 +39,12 @@ export const hudStyles = {
     color: '#ffe14d',
     whiteSpace: 'nowrap',
   },
+  /** The income line under the token count: smaller, same colour. */
+  tokenRate: {
+    fontSize: 13,
+    fontWeight: 'normal',
+    textAlign: 'right',
+  },
   /** Top-left port progress box. Same box look as `tokenCounter`, fixed width. */
   progressHud: {
     position: 'absolute',

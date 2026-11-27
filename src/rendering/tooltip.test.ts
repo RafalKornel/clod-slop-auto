@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { clodTooltip, enemyTooltip, tooltipCommands } from './tooltip'
-import { makeState } from './test-fixtures'
+import { TEST_CAPACITY, makeState } from './test-fixtures'
 
 describe('tooltips', () => {
   const state = makeState()
   const clod = state.clods[0]
   const troll = state.enemies[0]
 
-  it('shows the Clod tier in the header and its state in the subheader', () => {
+  it('shows the Clod tier in the header and its state and motivation in points in the subheader', () => {
     if (clod === undefined) throw new Error('fixture')
-    expect(clodTooltip(clod)).toEqual({ title: 'Clod (Free)', subtitle: 'working' })
+    expect(clodTooltip(clod, TEST_CAPACITY.free)).toEqual({ title: 'Clod (Free)', subtitle: 'working, 50/100' })
+    const max = clod.upgradedTo('max')
+    expect(clodTooltip(max, TEST_CAPACITY.max)).toEqual({ title: 'Clod (Max)', subtitle: 'working, 75/150' })
   })
 
   it('shows the troll variant name only', () => {

@@ -1,6 +1,7 @@
 import { clamp, distance } from '../core'
 import type { Clod, GameEvent, Vec2 } from '../core'
 import type { Rule } from './step-result'
+import { capacityUnits } from './capacity'
 import type { GameTuning } from './tuning'
 
 type Advanced = { readonly clod: Clod; readonly events: readonly GameEvent[] }
@@ -14,7 +15,8 @@ function advanceClod(
   const activity = clod.activity
   switch (activity.kind) {
     case 'working': {
-      const rate = tuning.motivation.drainPerSecond * tuning.tiers[clod.tier].drainMultiplier
+      const tier = tuning.tiers[clod.tier]
+      const rate = (tuning.motivation.drainPerSecond * tier.drainMultiplier) / capacityUnits(tier.motivationCapacity)
       const motivation = clamp(clod.motivation - rate * seconds, 0, 1)
       if (motivation <= 0 && seat !== null) {
         return {
@@ -44,7 +46,7 @@ function advanceClod(
 }
 
 /**
- * Drains motivation (slower on better tiers), sends
+ * Drains motivation (slower on better tiers, as a fraction of each tier's capacity), sends
  * empty Clods fleeing, ends rate-limit cooldowns and puts a returning Clod back to
  * work once it reaches its seat. A Clod at zero flees from its seat.
  */

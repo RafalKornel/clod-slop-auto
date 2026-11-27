@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, GameState, Office, Player } from '../core'
-import type { GameAction, GameStateData, Vec2 } from '../core'
+import { Clod, GameState, Office, PortProgress, Player } from '../core'
+import type { GameAction, GameStateData, StageId, Vec2 } from '../core'
 import { createShopRule } from './shop'
 import { makeClod, makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -34,12 +34,16 @@ function rejection(reason: string) {
   return [{ kind: 'purchase-rejected', reason }]
 }
 
+function stageAt(stage: StageId): PortProgress {
+  return new PortProgress({ stage, completion: 0, completedStages: [] })
+}
+
 describe('interact', () => {
   it('upgrades the nearest Clod', () => {
-    const state = stateWith({ tokens: 100 })
+    const state = stateWith({ tokens: 100, progress: stageAt('it-runs') })
     const result = act(state, { kind: 'interact' })
-    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
-    expect(result.state.clods[0]?.tier).toBe('plus')
+    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
+    expect(result.state.clods[0]?.tier).toBe('pro')
   })
 
   it('buys a Clod at the nearest empty desk', () => {
@@ -59,7 +63,7 @@ describe('interact', () => {
 
   it('picks the nearer of two interactables in range', () => {
     // Both desk-1 (a Clod) and the near spot are in range from both places.
-    const nearClod = playerAt(stateWith({ tokens: 100 }), { x: 100, y: 140 })
+    const nearClod = playerAt(stateWith({ tokens: 100, progress: stageAt('it-runs') }), { x: 100, y: 140 })
     expect(act(nearClod, { kind: 'interact' }).events[0]?.kind).toBe('clod-upgraded')
     const nearSpot = playerAt(stateWith({ tokens: 100 }), { x: 76, y: 150 })
     expect(act(nearSpot, { kind: 'interact' }).events[0]?.kind).toBe('desk-purchased')
@@ -78,14 +82,15 @@ describe('interact', () => {
   it('reaches the range limit inclusively, not beyond', () => {
     const range = tuning.interaction.range
     // Desk-1 bottom edge is y = 112; stand `range` below it.
-    const atLimit = playerAt(makeState({ tokens: 100 }), { x: 100, y: 112 + range })
+    const running = stageAt('it-runs')
+    const atLimit = playerAt(makeState({ tokens: 100, progress: running }), { x: 100, y: 112 + range })
     expect(act(atLimit, { kind: 'interact' }).events[0]?.kind).toBe('clod-upgraded')
-    const beyond = playerAt(makeState({ tokens: 100 }), { x: 100, y: 112 + range + 0.5 })
+    const beyond = playerAt(makeState({ tokens: 100, progress: running }), { x: 100, y: 112 + range + 0.5 })
     expect(act(beyond, { kind: 'interact' }).events).toEqual([])
   })
 
   it('reports the rejection the offer runs into', () => {
-    const state = stateWith({ tokens: 0 })
+    const state = stateWith({ tokens: 0, progress: stageAt('it-runs') })
     expect(act(state, { kind: 'interact' }).events).toEqual(rejection('not-enough-tokens'))
   })
 
@@ -236,23 +241,23 @@ describe('upgrade-clod', () => {
   const upgrade: GameAction = { kind: 'upgrade-clod', clodId: 'clod-1' }
 
   it('moves the Clod up a tier, pays and raises that tier price', () => {
-    const state = stateWith({ tokens: 50 })
+    const state = stateWith({ tokens: 50, progress: stageAt('it-runs') })
     const result = act(state, upgrade)
     expect(result.state.tokens).toBe(10)
-    expect(result.state.clods[0]?.tier).toBe('plus')
-    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 56, plus: 80, pro: 160 })
-    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'plus' }])
+    expect(result.state.clods[0]?.tier).toBe('pro')
+    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 56, pro: 80, max: 160 })
+    expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
   })
 
   it('walks every tier with its own price, then reports tier-maxed', () => {
-    let state = stateWith({ tokens: 1000 })
+    let state = stateWith({ tokens: 1000, progress: stageAt('master-race') })
     const tiers: string[] = []
     for (let i = 0; i < 3; i += 1) {
       const result = act(state, upgrade)
       state = result.state
       tiers.push(state.clods[0]?.tier ?? '')
     }
-    expect(tiers).toEqual(['plus', 'pro', 'ultra'])
+    expect(tiers).toEqual(['pro', 'max', 'ultra'])
     expect(state.tokens).toBe(1000 - 40 - 80 - 160)
     const maxed = act(state, upgrade)
     expect(maxed).toEqual({ state, events: rejection('tier-maxed') })
@@ -261,6 +266,7 @@ describe('upgrade-clod', () => {
   it('makes the same upgrade dearer for the next Clod', () => {
     const base = stateWith({
       tokens: 1000,
+      progress: stageAt('it-runs'),
       clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
     })
     const near2 = { x: 150, y: 140 }
@@ -272,8 +278,26 @@ describe('upgrade-clod', () => {
   })
 
   it('rejects when tokens are short', () => {
-    const state = stateWith({ tokens: 39 })
+    const state = stateWith({ tokens: 39, progress: stageAt('it-runs') })
     expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('keeps Free Clods on Free during the first stage', () => {
+    const state = stateWith({ tokens: 1000 })
+    expect(act(state, upgrade)).toEqual({ state, events: rejection('tier-locked') })
+  })
+
+  it('stops at the tier unlocked by the current stage', () => {
+    let state = stateWith({ tokens: 1000, progress: stageAt('it-runs') })
+    state = act(state, upgrade).state
+    expect(state.clods[0]?.tier).toBe('pro')
+    const locked = act(state, upgrade)
+    expect(locked).toEqual({ state, events: rejection('tier-locked') })
+  })
+
+  it('reports tier-locked before tokens are checked', () => {
+    const state = stateWith({ tokens: 0 })
+    expect(act(state, upgrade).events).toEqual(rejection('tier-locked'))
   })
 
   it('rejects an unknown Clod', () => {

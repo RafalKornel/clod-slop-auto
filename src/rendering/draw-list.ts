@@ -8,7 +8,7 @@ import { hitboxCommands } from './hitbox-commands'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
-import type { DebugView, RenderConfig } from './render-config'
+import type { DebugView, MotivationCapacity, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
 import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
 import type { Figure } from './figure'
@@ -16,6 +16,7 @@ import { enemyFigure } from './enemy-figure'
 import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { clodTooltip, tooltipCommands } from './tooltip'
+import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
 
 function bob(timeSeconds: number, phase: number): number {
@@ -57,9 +58,9 @@ function motivationColor(motivation: number): string {
   return COLORS.barLow
 }
 
-function motivationBar(center: Vec2, motivation: number): readonly DrawCommand[] {
+function motivationBar(center: Vec2, motivation: number, width: number): readonly DrawCommand[] {
   const fraction = Math.min(1, Math.max(0, motivation))
-  const bounds = centeredRect(center, LOOK.barWidth, LOOK.barHeight)
+  const bounds = centeredRect(center, width, LOOK.barHeight)
   return [
     { kind: 'rect', bounds, color: COLORS.barBack },
     {
@@ -130,7 +131,10 @@ function clodFigure(
   timeSeconds: number,
   near: boolean,
   hit: ClodHitMotion,
+  capacities: MotivationCapacity,
 ): Figure {
+  const capacity = capacities[clod.tier]
+  const barWidth = LOOK.barWidth * (capacity / capacities.free)
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
@@ -145,13 +149,14 @@ function clodFigure(
         bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
         flipX: false,
       },
+      ...tierBadgeCommands(clod.tier, center),
     ],
     overlay: [
       ...hitFlashCommands(center, hit.flash),
-      ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation),
+      ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
-    tooltip: near ? tooltipCommands(clodTooltip(clod), { x: position.x, y: tagBottom }) : [],
+    tooltip: near ? tooltipCommands(clodTooltip(clod, capacity), { x: position.x, y: tagBottom }) : [],
   }
 }
 
@@ -210,7 +215,9 @@ export function buildDrawList(
       shake: shakeOffset(hits, clod.id, timeSeconds),
       flash: flashAlpha(hits, clod.id, timeSeconds),
     }
-    figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position), hit))
+    figures.push(
+      clodFigure(clod, position, timeSeconds, isNear(state, position), hit, config.motivationCapacity),
+    )
   }
   for (const enemy of state.enemies) {
     const lunge = lungeOffset(hits, enemy.id, timeSeconds)

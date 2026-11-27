@@ -20,6 +20,14 @@ describe('tokensForHit', () => {
 
 const middle = () => 0.5
 
+describe('hitClod on bigger bars', () => {
+  it('takes the whip upgrade bonus in points, so it is a smaller share of a bigger bar', () => {
+    const ultra = { ...tiers.ultra, refillPerHit: tiers.ultra.refillPerHit + 0.05 }
+    const result = hitClod(makeClod({ motivation: 0.2, tier: 'ultra' }), tuning, ultra, middle)
+    expect(result.clod.motivation).toBeCloseTo(0.2 + 0.45 / 2)
+  })
+})
+
 describe('hitClod', () => {
   it('refills only part of the bar and pays tokens', () => {
     const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free, middle)
@@ -102,7 +110,7 @@ describe('hitClod', () => {
   })
 })
 
-const ALL_TIERS = ['free', 'plus', 'pro', 'ultra'] as const
+const ALL_TIERS = ['free', 'pro', 'max', 'ultra'] as const
 
 describe('tier effects on a hit', () => {
   it('pays more on better tiers', () => {
@@ -112,18 +120,18 @@ describe('tier effects on a hit', () => {
     expect(paid).toEqual([10, 15, 23, 35])
   })
 
-  it('refills more on better tiers', () => {
+  it('refills the same share of the bar on every tier: 20 of 100, 125, 150 or 200 points', () => {
     const refilled = ALL_TIERS.map(
       (tier) => hitClod(makeClod({ tier, motivation: 0 }), tuning, tiers[tier], middle).clod.motivation,
     )
-    expect(refilled).toEqual([0.2, 0.25, 0.3, 0.4])
+    refilled.forEach((value) => expect(value).toBeCloseTo(0.2))
   })
 
   it('rate-limits later and for less time on better tiers', () => {
     const almostFull = makeClod({ motivation: 0.985 })
     expect(hitClod(almostFull, tuning, tiers.free, middle).clod.activity.kind).toBe('rate-limited')
-    expect(hitClod(almostFull, tuning, tiers.plus, middle).clod.activity.kind).toBe('rate-limited')
-    expect(hitClod(almostFull, tuning, tiers.pro, middle).clod.activity.kind).toBe('working')
+    expect(hitClod(almostFull, tuning, tiers.pro, middle).clod.activity.kind).toBe('rate-limited')
+    expect(hitClod(almostFull, tuning, tiers.max, middle).clod.activity.kind).toBe('working')
     const nearly = makeClod({ motivation: 0.99 })
     expect(hitClod(nearly, tuning, tiers.ultra, middle).clod.activity.kind).toBe('working')
     const full = makeClod({ motivation: 1 })

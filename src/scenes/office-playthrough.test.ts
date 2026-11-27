@@ -132,9 +132,6 @@ describe('scripted office playthrough', () => {
     expect(run.state().office.desks).toHaveLength(3)
 
     earn(run, desk1, 40)
-    run.teleport(below(desk1))
-    run.step([{ kind: 'upgrade-clod', clodId: 'clod-1' }])
-    expect(run.state().clods[0]?.tier).toBe('plus')
 
     // Idle until a troll shows up, then beat it.
     for (let i = 0; run.state().enemies.length === 0; i++) {
@@ -144,8 +141,10 @@ describe('scripted office playthrough', () => {
     defeatTrolls(run)
     expect(run.events().some((event) => event.kind === 'enemy-defeated')).toBe(true)
 
-    // A few more minutes of whipping, handling enemies as they come.
-    for (let i = 0; i < 60 * 120; i++) {
+    // A few more minutes of whipping, handling enemies as they come. Runs until 150 s, as
+    // faster steady income reaches the token targets sooner.
+    for (let i = 0; run.elapsed() <= 150; i++) {
+      if (i > 60 * 300) throw new Error('whipping did not reach 150 s')
       if (run.state().enemies.length > 0) defeatTrolls(run)
       run.teleport(below(desk1))
       run.step(i % WHIP_EVERY_STEPS === 0 ? [whipAt(desk1.seat)] : [])
@@ -172,7 +171,12 @@ describe('scripted office playthrough', () => {
     expect(kinds).toContain('stage-started')
     expect(run.state().shop.officeUpgrade.kind).toBe('available')
 
+    // Stage 2 has started, so Pro is unlocked for the Clod.
     run.patch((state) => new GameState({ ...state, tokens: 1000 }))
+    run.teleport(below(desk1))
+    run.step([{ kind: 'upgrade-clod', clodId: 'clod-1' }])
+    expect(run.state().clods[0]?.tier).toBe('pro')
+
     const maestro = run.state().office.maestroDesk
     run.teleport({
       x: maestro.bounds.x + maestro.bounds.width / 2,

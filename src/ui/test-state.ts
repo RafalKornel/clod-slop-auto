@@ -54,10 +54,11 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 50,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,

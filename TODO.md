@@ -31,11 +31,7 @@ Details: [`tasks/phase-2.md`](tasks/phase-2.md)
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| J4 | Killing a troll yields tokens | `core`, `game`, `rendering`, `audio` | none | needs design | |
-| J5 | Steady token income per Clod tier | `core`, `game` | none | needs design | |
 | J6 | Flat prices per level for desks, Clods and tier upgrades | `game` (tuning, buy and upgrade rules), `ui` | none | needs design | |
-| G1 | Tier visuals, unlocked by stage progress | `game`, `rendering`, `ui` | none | needs design | |
-| I2 | Higher tiers hold more motivation, drain faster | `game`, `core`, `ui` | G1 | needs design | |
 
 ## Phase 3: game feel and onboarding (needs design)
 
@@ -84,6 +80,10 @@ Details and handoff notes: [`tasks/done.md`](tasks/done.md). Earlier phases are 
 
 | ID | Task | Owner |
 |---|---|---|
+| J4 | Killing a troll yields tokens | haiku agent (J4) |
+| J5 | Steady token income per Clod tier | haiku agent (J5) |
+| G1 | Tier visuals, unlocked by stage progress | haiku agent (G1) |
+| I2 | Higher tiers hold more motivation, drain slower | haiku agent (I2) |
 | J1 | Yellow tokens in a UI element | haiku agent (J1) |
 | F6 | Progress in the HUD, top left | haiku agent (F6) |
 | J2 | More compact desk layout | haiku agent (J2) |

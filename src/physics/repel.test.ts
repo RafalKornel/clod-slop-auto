@@ -20,10 +20,11 @@ function stateWithPlayer(player: Player): GameState {
     enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
     tokens: 0,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, plus: 40, pro: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,

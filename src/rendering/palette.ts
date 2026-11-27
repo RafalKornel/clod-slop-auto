@@ -1,3 +1,5 @@
+import type { SubscriptionTier } from '../core'
+
 /** Placeholder colors and drawing sizes (world units). Tuning for looks only. */
 export const COLORS = {
   wall: '#2b2b36',
@@ -44,6 +46,14 @@ export const LEVEL_FLOORS: readonly string[] = [
   '#72806a',
 ]
 
+/** Tier badge under a Clod. Free is grey; each tier up is a different hue. */
+export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
+  free: '#9aa3b2',
+  pro: '#4da3ff',
+  max: '#b36bff',
+  ultra: '#ff8c1a',
+}
+
 /** Sweep colour as rgb, so alpha can vary per slice. */
 export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 
@@ -63,6 +73,10 @@ export const LOOK = {
   /** Extra wall shown around the floor. */
   wallMargin: 32,
   clodSize: 36,
+  /** The tier badge sits this far below a Clod's sprite, and is this big. */
+  tierBadgeGap: 1,
+  tierBadgeWidth: 16,
+  tierBadgeHeight: 4,
   /** Sprite height as a multiple of a body radius times two. */
   bodySpriteFactor: 1.6,
   barWidth: 28,

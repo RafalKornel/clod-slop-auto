@@ -67,6 +67,28 @@ See the handoff note.
 - Show each hit: a short swing or lunge on the troll, and a flash or shake on the Clod. Tie it to the hit timer so the animation matches the motivation drop.
 - Placeholder art only.
 
+### J4: Tokens for killing a troll
+- Defeating a troll pays tokens, with a token pop-up.
+- Open: the amount, and whether it rises with stage or whip level. Make it configurable per enemy kind.
+- Criticals on tokens (H1) should apply to this payout too.
+
+### J5: Steady token income
+- Tokens flow constantly. Each Clod yields a steady number of tokens per second, set by its subscription tier.
+- The rate per tier is configurable (`tiers` in `game/tuning.ts`). No values given yet.
+- Open: whether a Clod pays while fleeing, walking back or rate-limited (guess: only while working); whether whip payouts and prices are rebalanced; how the flow is shown without flooding the screen with pop-ups.
+- Criticals (H1) may apply to this income.
+
+### G1: Clod tiers tied to progress
+- Each tier looks different on the Clod (placeholder art: a colour, badge or outline per tier is enough). The tooltip and prompt already show the tier name.
+- Tier order is Free → Plus → Pro → Ultra. The request calls the third tier "Max", but `GAME_DESIGN.md` section 13a and the code (`SubscriptionTier` `'pro'`) say "Pro". Confirm the name before renaming anything.
+- Unlock by progress: stage 1 offers only Free. Each later stage unlocks the next tier (stage 2 Plus, stage 3 Pro, stage 4 Ultra). This mapping is a guess; confirm it and whether a tier unlocks at the start of its stage or when it completes.
+- Upgrade offers (`game/upgrade-clod.ts`, `core/tiers.ts`) must stop at the highest unlocked tier. Show the locked tier as not yet available, not as maxed.
+- Tuning and prices stay in `game/tuning.ts` (C3).
+
+### I2: Tier motivation capacity and depletion
+- Higher Clod plans should start with a higher motivation level, but drain it faster. Today the tiers only lower drain (`drainMultiplier`), and every Clod starts at the same level (`shop.newClodMotivation`).
+- Decide: the starting or maximum motivation per tier, and the drain multiplier per tier so the trade-off feels right. Tuning lives in `game/tuning.ts`; the tooltip and tier names in `rendering` and `ui` show the new values.
+
 ## Handoff notes
 
 - **Phase 1 (J1, F6, J2, J3, A9), 2026-11-27.** Worktree `.claude/worktrees/phase-1`, branch `phase-1-hud-and-playtest`, one commit per task, not merged. Haiku agents implemented; the coordinator reviewed.
@@ -163,3 +185,12 @@ See the handoff note.
   - Tests: exact-event assertions in `progress`, `stages` and `office-scene` tests use the new `withoutProgressEvents` helper (`game/testing.ts`). `event-sounds.ts` treats the new event as silent.
   - Choice to check by playing: all Clods start their tick together, so they pop at the same moment. The 0.5 s interval is untuned.
   - Checks: `tsc -b`, oxlint, vitest (609 passing) and `vite build` pass. Not committed.
+- **Phase 2 (tokens and tiers), 2026-11-27.** Tier rename, then G1, I2, J4 and J5, one Haiku agent each, in that order. The values and rules were decided by the user.
+  - Tiers are now Free, Pro, Max, Ultra (ids `free`, `pro`, `max`, `ultra`). The old Plus values are on Pro, the old Pro values on Max. The phase 2 tickets use the old names.
+  - **G1:** a tier unlocks when its stage starts (Pro at It runs, Max at It renders, Ultra at It performs). The mapping is `TIER_UNLOCK_STAGE` in `core/tiers.ts`, not in tuning, because `ui` needs it. New rejection `tier-locked`. Each tier has a coloured bar under the Clod. The top tier prompt reads "Top tier".
+  - **I2:** capacity 100/125/150/200, drain x1/0.8/0.6/0.4 (changed on 2026-11-27 at the user's request from x1/1.4/1.8/2.6, so higher tiers drain slower; 8/6.4/4.8/3.2 points a second). `Clod.motivation` stays a fraction of capacity; refill, drain and troll loss are in points and divided by capacity. A whip hit therefore refills 20% of the bar on every tier. The Clod bar widens with capacity and the tooltip shows points.
+  - **J4:** flat 25 tokens (`defeatTokens` per enemy kind), with a token pop-up and the existing defeat sound. `enemy-defeated` carries `tokensEarned`.
+  - **J5:** 1/2/4/8 tokens per second (whole numbers, changed on 2026-11-27 at the user's request from 0.5/1/2/4 and a 2 s pop interval), working Clods only, no whip or price rebalance. Fractions carry over in `GameState.tokenRemainder`. The HUD shows the total rate as whole numbers; each working Clod pops its income as `+N T` every 1 s (`INCOME_TICK_SECONDS` in `rendering/income-pops.ts`), whole tokens only, no sound.
+  - Criticals (H1) are not built.
+  - Not checked in a browser: tier bar, wider motivation bar, two-line token counter, kill pop-up. Balance is untuned (C3).
+  - Checks: `tsc -b`, oxlint, vitest (693 passing, `--configLoader runner` in the sandbox) and `vite build` pass.

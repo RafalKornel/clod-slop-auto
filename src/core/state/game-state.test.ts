@@ -17,7 +17,7 @@ const clod1 = new Clod({
 const clod2 = new Clod({
   id: 'clod-2',
   deskId: 'desk-2',
-  tier: 'plus',
+  tier: 'pro',
   motivation: 0.8,
   activity: { kind: 'working' },
 })
@@ -62,10 +62,11 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
     tokens: 10,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
-      tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40 },
       unlockedOfficeLevel: 1,
@@ -175,6 +176,19 @@ describe('GameState tokens and entity numbers', () => {
 
   it('uses up entity numbers', () => {
     expect(makeState().consumeEntityNumbers(2).nextEntityNumber).toBe(5)
+  })
+
+  it('starts with no token remainder and keeps the one it is given', () => {
+    expect(makeState().tokenRemainder).toBe(0)
+    expect(makeState().withTokenRemainder(0.25).tokenRemainder).toBe(0.25)
+  })
+
+  it('keeps the token remainder through other changes', () => {
+    const state = makeState().withTokenRemainder(0.25)
+    expect(state.pay(1).tokenRemainder).toBe(0.25)
+    expect(state.earn(1).tokenRemainder).toBe(0.25)
+    expect(state.withClods([]).tokenRemainder).toBe(0.25)
+    expect(state.consumeEntityNumbers(1).tokenRemainder).toBe(0.25)
   })
 })
 

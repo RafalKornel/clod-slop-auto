@@ -16,8 +16,8 @@ const STARTING_MOTIVATION = 0.6
 const SECONDS_UNTIL_FIRST_TROLL = 20
 /** Starting prices in tokens. Growth per purchase is in the game tuning. */
 const STARTING_DESK_PRICE = 30
-/** Price to upgrade out of each tier: Free to Plus 40, Plus to Pro 120, Pro to Ultra 360. */
-const STARTING_TIER_UPGRADE_PRICES = { free: 40, plus: 120, pro: 360 } as const
+/** Price to upgrade out of each tier: Free to Pro 40, Pro to Max 120, Max to Ultra 360. */
+const STARTING_TIER_UPGRADE_PRICES = { free: 40, pro: 120, max: 360 } as const
 
 function makeDesk(number: number, place: DeskPlace): Desk {
   const id: DeskId = `desk-${number}`
@@ -63,6 +63,7 @@ export function createOfficeState(): GameState {
     enemies: [],
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     tokens: 0,
+    tokenRemainder: 0,
     shop: new Shop({
       clodPrice: STARTING_CLOD_PRICE,
       deskPrice: STARTING_DESK_PRICE,

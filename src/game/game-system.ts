@@ -2,6 +2,7 @@ import type { System } from '../core'
 import type { OfficeLevels } from './office-levels'
 import { createMotivationRule } from './motivation'
 import { createProgressRule } from './progress'
+import { createTokenIncomeRule } from './token-income'
 import { createEnemyRule } from './enemies'
 import { createEnemyAttackRule } from './enemy-attacks'
 import { createTrollSpawnRule } from './troll-spawner'
@@ -12,7 +13,8 @@ import { createWhipRule } from './whip'
 
 /**
  * The `game` system. Order: purchases, whip, trolls (spawn, enemies, then their attacks on the player), motivation,
- * progress, so a whip lands before this step's drain and a revived Clod works this step.
+ * token income, progress, so a whip lands before this step's drain and a revived Clod works this step, and a Clod
+ * that runs out this step does not pay for it.
  * `levels` is the office level layouts, plain data supplied by `scenes`.
  */
 export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): System {
@@ -23,6 +25,7 @@ export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): Syst
     createEnemyRule(tuning),
     createEnemyAttackRule(tuning),
     createMotivationRule(tuning),
+    createTokenIncomeRule(tuning),
     createProgressRule(tuning, levels),
   ])
 }

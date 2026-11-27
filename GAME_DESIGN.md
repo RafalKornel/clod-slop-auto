@@ -68,7 +68,7 @@ Built:
 - **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
 - Tokens scale with how low motivation was. Every paying hit gives at least 1 token.
 - Whipping a full (or almost full) Clod triggers **"Rate limited"**: it freezes where it is for a cooldown and pays nothing.
-- **Rate limit by tier:** 1 s on Free, 0.7 s on Plus, 0.4 s on Pro and 0.1 s on Ultra, configurable.
+- **Rate limit by tier:** 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the Maestro's desk: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 
@@ -129,6 +129,7 @@ Built:
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - A troll with the player in reach pushes them back out of it.
 - Trolls have health. Whip them to remove them (about five hits with the starting whip).
+- Whipping a troll to zero health pays 25 tokens, shown as a `+25 T` pop-up at the troll. The amount is flat: it does not scale with stage or whip level. It is set per enemy kind in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
 - Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO K1).
@@ -155,14 +156,14 @@ The player keeps a channel open and clean so progress can be communicated.
 
 ## 7. Economy and upgrades
 
-**Currency:** tokens, earned by whipping Clods that need it. Planned: killing a troll pays tokens too (TODO J4), and each Clod yields a steady flow of tokens by its tier (TODO J5).
+**Currency:** tokens, earned by whipping Clods that need it, by defeating trolls (25 tokens each, section 6.2), and by steady income. Steady income (J5): each working Clod pays whole tokens per second by its tier: Free 1, Pro 2, Max 4, Ultra 8. Only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up, so a Clod working steadily shows its rate (`+1 T` on Free, `+8 T` on Ultra); no sound. The rates are per tier in `tuning.tiers` and must be whole numbers. Whip payouts and prices are not rebalanced by this.
 
 **Start:** one Clod on a free subscription, one computer.
 
 | Upgrade | Effect | Status |
 |---|---|---|
 | More Clods | More parallel work | Built |
-| Better subscription (Free → Plus → Pro → Ultra) | Faster work, slower motivation drain, fewer rate limits, bigger whip payout | Built. Changes planned (section 13d) |
+| Better subscription (Free → Pro → Max → Ultra) | Faster work, bigger motivation bar that drains slower, fewer rate limits, bigger whip payout | Built |
 | More computers / desks | Room for more Clods | Built |
 | Office upgrade | Bigger room with more desk spots, unlocked by stages | Built |
 | Whip upgrade | More range, refill and damage | Built |
@@ -188,9 +189,9 @@ Rule: reference the joke, never name or picture the real person.
 Built:
 - Motivation bars over Clods, health bars over enemies, tooltips on both
 - Port progress on the TV (detail view when near)
-- GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner
+- GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner, with the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5)
 - One interaction panel, in the top-right corner under the token counter
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, and each working Clod's progress share at the TV. Bigger values show bigger numbers.
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV, and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers.
 
 Planned:
 - Tutorial (TODO A5)
@@ -233,7 +234,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - At an empty desk: buy a Clod.
   - At an empty desk spot: buy a desk.
   - At the Maestro's desk: see the tokens and upgrade the office.
-- **Subscription tiers per Clod:** Free → Plus → Pro → Ultra. Each tier gives faster work, slower motivation drain, fewer rate limits and a bigger whip payout.
+- **Subscription tiers per Clod:** Free → Pro → Max → Ultra. Each tier gives faster work, a bigger motivation bar that drains slower, fewer rate limits and a bigger whip payout.
 - **Stages and office levels:**
   - All five stages from section 5 are in.
   - Completing a stage starts the next one at once.
@@ -271,7 +272,7 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
   - Troll hits should no longer pull Clods away (F3).
   - Open: a replacement for the escape at zero motivation (not yet chosen).
 - **Visible feedback for tokens and progress (partly built):**
-  - Built: floating pop-ups for tokens and per-Clod progress, such as `+3 T` and `+0.2%` (section 9).
+  - Built: floating pop-ups for tokens, per-Clod progress and per-Clod steady income, such as `+3 T`, `+0.2%` and `+1 T` (section 9).
   - Not built: `+1 FPS` for the FPS vow.
   - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
   - Built: the progress bar on the TV moves continuously as the coding progresses.
@@ -293,11 +294,11 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
 
 ## 13d. Tiers, critical hits and numbers (2026-11-27)
 
-Recorded only, nothing built. Tasks are listed in `TODO.md`. All need design.
+Tasks are listed in `TODO.md`. G1 and I2 are built; the rest is recorded only and needs design.
 
-- **Tiers look different (G1):** each Clod tier has its own look (colour, badge or outline for now).
-- **Tiers unlock with progress (G1):** stage 1 offers only Free, and each later stage unlocks the next tier. A locked tier shows as not yet available, not as maxed. The stage mapping is a guess. Open: does a tier unlock when its stage starts or completes?
-- **Higher tiers hold more, drain faster (I2):** a higher plan starts with more motivation but depletes it faster. This changes the current tiers, which only drain slower. Open: the capacity and drain per tier.
+- **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra.
+- **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra. Stage 5 and a finished game keep all four. Upgrades stop at the highest unlocked tier. A locked next tier shows as "Max unlocks at It renders", not as maxed, and the top tier is labelled "Top tier".
+- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150 and Ultra 200. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max and 0.4 on Ultra, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30 and 40 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
 - **Critical hits (H1):** basically every action can be critical: Clod whip, tokens, motivation, enemy hit and progress tick. A critical shows a distinct floating number and may want its own sound.
   - Chance and value are configurable per event type.
   - Each is `base * mod`: `base` comes from config, `mod` from game state. For example, a better whip yields more criticals and higher values.
@@ -306,18 +307,18 @@ Recorded only, nothing built. Tasks are listed in `TODO.md`. All need design.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
-Tasks are listed in `TODO.md`. Built except J4.
+Tasks are listed in `TODO.md`. Built.
 
 - **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count.
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
-- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Plus is 0.7 s and Pro 0.4 s.
-- **Troll kills pay (J4):** killing a troll yields tokens. Open: the amount and whether it scales.
+- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Pro is 0.7 s and Max 0.4 s.
+- **Troll kills pay (J4):** whipping a troll to zero health pays 25 tokens, a flat amount that does not scale with stage or whip level. It is configurable per enemy kind. Shown as a `+25 T` pop-up at the troll. Critical hits (H1) do not apply yet.
 
 ## 13f. Token flow, enemy levels and errands (2026-11-27)
 
-Recorded only, nothing built. Tasks are listed in `TODO.md`.
+Recorded only, except the steady token flow (J5), which is built. Tasks are listed in `TODO.md`.
 
-- **Steady token flow (J5):** each Clod yields tokens per second based on its subscription tier. The rates are configurable. Open: whether only working Clods pay.
+- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier (Free 1, Pro 2, Max 4, Ultra 8 per second, whole numbers), configurable in `tuning.tiers`. Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits (H1) do not apply yet.
 - **Enemies scale with the game level (K1):** the higher the level, the more enemies spawn and the stronger they are. For now these are trolls of different levels, told apart by stats and visually by size.
 - **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
 - **Direction: two halves (K2):**
@@ -332,4 +333,3 @@ Recorded only, nothing built. Tasks are listed in `TODO.md`.
 4. Do Clods have specialties (shader, runtime, performance) that you assign per stage?
 5. Desktop only, or touch controls too?
 6. Are the parody names and the final title right?
-7. Is the third tier called "Pro" (this document and the code) or "Max" (a later request)?

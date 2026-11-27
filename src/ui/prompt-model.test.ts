@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { Player } from '../core'
+import { PortProgress, Player } from '../core'
+import type { StageId } from '../core'
 import { derivePrompt } from './prompt-model'
 import { makeState } from './test-state'
 
 const RANGE = 10
+
+function stageAt(stage: StageId): PortProgress {
+  return new PortProgress({ stage, completion: 0, completedStages: [] })
+}
 
 describe('derivePrompt', () => {
   it('shows nothing away from every interactable', () => {
@@ -15,31 +20,48 @@ describe('derivePrompt', () => {
   })
 
   it('offers the next tier of a Clod with its price', () => {
-    const prompt = derivePrompt(makeState('clod', {}), RANGE)
+    const prompt = derivePrompt(makeState('clod', { progress: stageAt('it-runs') }), RANGE)
     expect(prompt).toEqual({
       kind: 'action',
       row: {
-        label: 'Upgrade to Plus (20)',
+        label: 'Upgrade to Pro (20)',
         action: { kind: 'upgrade-clod', clodId: 'clod-0' },
         affordable: true,
       },
     })
   })
 
+  it('shows a locked next tier as not yet available, with the stage that unlocks it', () => {
+    const prompt = derivePrompt(makeState('clod', {}), RANGE)
+    expect(prompt).toEqual({ kind: 'info', text: 'Pro unlocks at It runs' })
+  })
+
+  it('names the stage for a Max tier that is still locked', () => {
+    const base = makeState('clod', {})
+    const prompt = derivePrompt(
+      makeState('clod', {
+        progress: stageAt('it-runs'),
+        clods: base.clods.map((c) => c.upgradedTo('pro')),
+      }),
+      RANGE,
+    )
+    expect(prompt).toEqual({ kind: 'info', text: 'Max unlocks at It renders' })
+  })
+
   it('marks an unaffordable upgrade but keeps the action', () => {
-    const prompt = derivePrompt(makeState('clod', { tokens: 5 }), RANGE)
+    const prompt = derivePrompt(makeState('clod', { tokens: 5, progress: stageAt('it-runs') }), RANGE)
     expect(prompt?.kind).toBe('action')
     expect(prompt?.kind === 'action' && prompt.row.affordable).toBe(false)
   })
 
-  it('says max tier for an Ultra Clod', () => {
+  it('says top tier for an Ultra Clod', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
       clods: base.clods.map((c) => c.upgradedTo('ultra')),
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',
-      text: 'Max tier',
+      text: 'Top tier',
     })
   })
 

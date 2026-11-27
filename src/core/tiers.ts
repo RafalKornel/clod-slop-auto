@@ -1,12 +1,27 @@
+import { STAGE_ORDER } from './stages'
+import type { StageId } from './state/progress'
 import type { SubscriptionTier } from './state/tier'
 
 /** Tiers from worst to best. */
 export const TIER_ORDER: readonly SubscriptionTier[] = [
   'free',
-  'plus',
   'pro',
+  'max',
   'ultra',
 ]
+
+/** The stage that starts when a tier unlocks. Free is open from the first stage. */
+export const TIER_UNLOCK_STAGE: Readonly<Record<SubscriptionTier, StageId>> = {
+  free: 'it-boots',
+  pro: 'it-runs',
+  max: 'it-renders',
+  ultra: 'it-performs',
+}
+
+/** Whether `tier` is open at `stage`. A tier unlocks as soon as its stage starts. */
+export function isTierUnlocked(tier: SubscriptionTier, stage: StageId): boolean {
+  return STAGE_ORDER.indexOf(TIER_UNLOCK_STAGE[tier]) <= STAGE_ORDER.indexOf(stage)
+}
 
 export type NextTier =
   | { readonly kind: 'upgrade'; readonly tier: SubscriptionTier }

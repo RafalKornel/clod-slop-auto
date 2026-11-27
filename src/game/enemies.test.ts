@@ -303,27 +303,33 @@ describe('damageEnemy', () => {
 
   it('lowers health and emits enemy-hit', () => {
     const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')] })
-    const result = damageEnemy(state, 'enemy-7', 1)
+    const result = damageEnemy(state, 'enemy-7', 1, 25)
     expect(result.state.enemies[0]?.health).toBe(2)
     expect(result.state.clods[0]?.activity.kind).toBe('working')
     expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 }])
   })
 
-  it('defeats the troll at zero health and leaves its Clod at work', () => {
+  it('defeats the troll at zero health, pays the defeat tokens and leaves its Clod at work', () => {
     const weak = spammingTroll('clod-1').damaged(2)
-    const state = makeState({ clods: [working], enemies: [weak] })
-    const result = damageEnemy(state, 'enemy-7', 1)
+    const state = makeState({ clods: [working], enemies: [weak], tokens: 3 })
+    const result = damageEnemy(state, 'enemy-7', 1, 25)
     expect(result.state.enemies).toHaveLength(0)
+    expect(result.state.tokens).toBe(28)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.events).toEqual([
       { kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 },
-      { kind: 'enemy-defeated', enemyId: 'enemy-7', enemyKind: 'troll' },
+      { kind: 'enemy-defeated', enemyId: 'enemy-7', enemyKind: 'troll', tokensEarned: 25 },
     ])
+  })
+
+  it('pays nothing for a hit that does not defeat the troll', () => {
+    const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')], tokens: 3 })
+    expect(damageEnemy(state, 'enemy-7', 1, 25).state.tokens).toBe(3)
   })
 
   it('ignores an unknown troll', () => {
     const state = makeState()
-    expect(damageEnemy(state, 'enemy-9', 1)).toEqual({ state, events: [] })
+    expect(damageEnemy(state, 'enemy-9', 1, 25)).toEqual({ state, events: [] })
   })
 })
 
@@ -364,5 +370,16 @@ describe('enemy randomness', () => {
     const { hitMotivationLoss, randomness } = DEFAULT_GAME_TUNING.enemies.troll
     expect(lossAt(0)).toBeCloseTo(hitMotivationLoss * (1 - randomness.motivationLoss))
     expect(lossAt(0.999999)).toBeGreaterThan(lossAt(0))
+  })
+
+  it('takes the same 10 points off every tier, so a bigger bar loses a smaller share', () => {
+    const lossOn = (tier: 'free' | 'ultra'): number => {
+      const state = makeState({ clods: [makeClod({ motivation: 0.5, tier })], enemies: [walkingTroll()] })
+      const result = rule(state, makeInput({ random: () => 0.5 }))
+      const drained = result.events.find((event) => event.kind === 'clod-drained')
+      return drained?.kind === 'clod-drained' ? drained.motivationLost : NaN
+    }
+    expect(lossOn('free')).toBeCloseTo(0.1)
+    expect(lossOn('ultra')).toBeCloseTo(0.05)
   })
 })

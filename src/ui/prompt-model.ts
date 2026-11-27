@@ -1,5 +1,7 @@
 import {
   STAGE_NAMES,
+  TIER_UNLOCK_STAGE,
+  isTierUnlocked,
   nearestInteractable,
   nextTier,
   offerFor,
@@ -13,8 +15,8 @@ import type {
 
 export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
   free: 'Free',
-  plus: 'Plus',
   pro: 'Pro',
+  max: 'Max',
   ultra: 'Ultra',
 }
 
@@ -62,9 +64,13 @@ function clodPrompt(
 ): PromptView | null {
   const clod = state.clods.find((c) => c.id === interactable.clodId)
   if (clod === undefined) return null
-  if (clod.tier === 'ultra') return { kind: 'info', text: 'Max tier' }
+  if (clod.tier === 'ultra') return { kind: 'info', text: 'Top tier' }
   const next = nextTier(clod.tier)
-  if (next.kind === 'maxed') return { kind: 'info', text: 'Max tier' }
+  if (next.kind === 'maxed') return { kind: 'info', text: 'Top tier' }
+  if (!isTierUnlocked(next.tier, state.progress.stage)) {
+    const stage = STAGE_NAMES[TIER_UNLOCK_STAGE[next.tier]]
+    return { kind: 'info', text: `${TIER_LABELS[next.tier]} unlocks at ${stage}` }
+  }
   const offer = offerFor(interactable)
   if (offer.kind !== 'action') return null
   return {

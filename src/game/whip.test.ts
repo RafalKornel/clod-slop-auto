@@ -196,6 +196,29 @@ describe('sweep', () => {
     ])
   })
 
+  it('pays the defeat tokens for a troll the whip kills, on top of the Clod hit', () => {
+    const state = makeState({
+      clods: [makeClod({ motivation: 0.2 })],
+      enemies: [makeTroll('enemy-7', 100, 90, 1)],
+    })
+    const result = swingOut(state)
+    expect(result.state.tokens).toBe(8 + DEFAULT_GAME_TUNING.enemies.troll.defeatTokens)
+    expect(result.events.at(-1)).toEqual({
+      kind: 'enemy-defeated',
+      enemyId: 'enemy-7',
+      enemyKind: 'troll',
+      tokensEarned: DEFAULT_GAME_TUNING.enemies.troll.defeatTokens,
+    })
+  })
+
+  it('pays no defeat tokens for a troll that survives the hit', () => {
+    const state = makeState({
+      clods: [makeClod({ motivation: 0.2 })],
+      enemies: [makeTroll('enemy-7', 100, 90)],
+    })
+    expect(swingOut(state).state.tokens).toBe(8)
+  })
+
   it('an upgraded whip reaches further and takes more off a troll', () => {
     // Seat 80 units ahead. A Clod's box reaches range + half its size (20):
     // 76 at the starting whip, 84 after one upgrade (56 + 8 + 20).

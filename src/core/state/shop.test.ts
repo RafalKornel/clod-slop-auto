@@ -4,7 +4,7 @@ import { Shop, type ShopData } from './shop'
 const data: ShopData = {
   clodPrice: 20,
   deskPrice: 50,
-  tierUpgradePrices: { free: 40, plus: 80, pro: 160 },
+  tierUpgradePrices: { free: 40, pro: 80, max: 160 },
   officeUpgrade: { kind: 'locked' },
   whipUpgrade: { kind: 'available', price: 40 },
   unlockedOfficeLevel: 1,
@@ -27,8 +27,8 @@ describe('Shop', () => {
   })
 
   it('sets the price of one tier and keeps the other tiers', () => {
-    const shop = new Shop(data).withTierUpgradePrice('plus', 99)
-    expect(shop.tierUpgradePrices).toEqual({ free: 40, plus: 99, pro: 160 })
+    const shop = new Shop(data).withTierUpgradePrice('pro', 99)
+    expect(shop.tierUpgradePrices).toEqual({ free: 40, pro: 99, max: 160 })
     expect(shop.clodPrice).toBe(20)
   })
 

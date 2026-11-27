@@ -31,6 +31,7 @@ export function GameView() {
           reader={engine.reader}
           dispatch={engine.dispatch}
           interactionRange={engine.interactionRange}
+          tokenRates={engine.tokenRates}
         />
       )}
     </div>
