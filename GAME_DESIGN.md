@@ -79,7 +79,7 @@ Planned or open:
 - 💡 **Whip progression** (TODO #17): the start whip has small reach, a small cone, a slow swing and a 0.5 s cooldown. Each upgrade level improves reach, cone and swing speed and cuts the cooldown. At the last level the cooldown is minimal and the player can spam. Inspired by God of War (PSP version).
 - 💡 **Whip charge attack** (TODO #14, later): unlocked by later whip levels; spins the whip several times with a larger radius for more damage.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
-- Open: the token curve and all other numbers (tune by playtest, TODO #29). The main question is still whether whipping and juggling is fun.
+- Open: the token curve and all other numbers (tuned by testing). The main question is still whether whipping and juggling is fun.
 
 ## 4. Characters
 
@@ -134,7 +134,6 @@ Built:
 Planned or open:
 - Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO #15).
 - Each troll hit is visible: the troll lunges, and the Clod shakes and flashes.
-- The escape cascade is to be removed: troll hits should no longer pull Clods away (section 13c, TODO #19).
 - 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
@@ -176,6 +175,8 @@ The player keeps a channel open and clean so progress can be communicated.
 
 ## 8. Easter eggs
 
+Source: every entry in [`INSIDE_JOKES.md`](INSIDE_JOKES.md) is an Easter egg. The user is still gathering them; they are built together in TODO #27 once the user says the list is ready.
+
 Rule: reference the joke, never name or picture the real person.
 
 ### 8.1 The 30 FPS vow
@@ -211,7 +212,7 @@ Built, and since extended to all five stages:
 - One shop upgrade: buy another Clod
 - One event: troll
 
-Not yet answered: is it fun (TODO #29). Not built: takedown, announcement channel, raids.
+Not yet answered: is it fun. Not built: takedown, announcement channel, raids.
 
 ## 11. Tech 💡
 
@@ -267,10 +268,6 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 
 Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO #18) before the unbuilt items are built.
 
-- **Escape cascade (problem):**
-  - A troll's hits drain a Clod until it flees, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
-  - Troll hits should no longer pull Clods away (#19).
-  - Open: a replacement for the escape at zero motivation (not yet chosen).
 - **Visible feedback for tokens and progress (partly built):**
   - Built: floating pop-ups for tokens, per-Clod progress and per-Clod steady income, such as `+3 T`, `+0.2%` and `+1 T` (section 9).
   - Not built: `+1 FPS` for the FPS vow.

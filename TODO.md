@@ -26,8 +26,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [15](tasks/15-troll-levels.md) | Troll levels | needs info | — | Level count, stats, spawn rules | `core`, `game`, `physics`, `rendering` |  |
 | [16](tasks/16-movement-speed.md) | Movement speed | needs info | 18 | Choose: speed, progression, upgrade or power-ups | `game`, `core` |  |
 | [17](tasks/17-whip-look-feel-and-progression.md) | Whip look, feel and progression | needs brainstorm | — | The look; how stats combine with upgrades | `rendering`, `audio`; stats TBD |  |
-| [18](tasks/18-brainstorm-direction-and-escape-replacement.md) | Brainstorm: direction and escape replacement | needs brainstorm | 13, 17 | How the game plays; what replaces the escape | design |  |
-| [19](tasks/19-stop-the-escape-cascade.md) | Stop the escape cascade | needs brainstorm | 18 | Replacement for the escape | `game`, `core` |  |
+| [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13, 17 | How the game plays | design |  |
 | [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
 | [21](tasks/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | needs brainstorm | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
 | [22](tasks/22-stars-heat.md) | Stars (heat) | needs brainstorm | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |
@@ -35,9 +34,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [24](tasks/24-adaptive-drumming-audio.md) | Adaptive drumming audio | needs brainstorm | — | Layer design, beat combo | `audio` |  |
 | [25](tasks/25-police-raids.md) | Police raids | needs brainstorm | — | Whole design | TBD |  |
 | [26](tasks/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | needs brainstorm | 21, 23 | Scope left after #21 and #23 | TBD |  |
-| [27](tasks/27-vow-guy-easter-egg-and-fps-pop-ups.md) | Vow Guy Easter egg and `+1 FPS` pop-ups | needs brainstorm | — | Beats and ending | TBD |  |
+| [27](tasks/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | needs info | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
-| [29](tasks/29-playtest-and-tune.md) | Playtest and tune: is whipping and juggling fun? | blocked | — | A human playtest | tuning files |  |
 
 ## Handoff protocol
 
