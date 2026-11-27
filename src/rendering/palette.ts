@@ -102,7 +102,7 @@ export const LOOK = {
   tooltipPadding: 2,
   enemyBarWidth: 24,
   enemyBarHeight: 3,
-  /** Floating numbers (damage, motivation, tokens, progress). Base size; scaled by the value shown. */
+  /** Floating numbers (damage, tokens, progress). Base size; scaled by the value shown. */
   floaterSize: 12,
   /** Gap above the anchor where a floating number starts. */
   floaterStart: 18,

@@ -46,11 +46,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     actionSource: input,
     random: Math.random,
   })
-  const floaters = createFloaterStore(
-    Math.random,
-    scene.config.floaterBaselines,
-    scene.config.motivationCapacity,
-  )
+  const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const hitEffects = createHitEffectStore()
   const sfx = createSfxPlayer({
     output: createWebAudioOutput(() => new AudioContext()),
