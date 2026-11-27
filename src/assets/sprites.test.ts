@@ -31,7 +31,7 @@ describe('placeholder sprites', () => {
     'clod-working': 12,
     'clod-slacking': 12,
     'clod-rate-limited': 12,
-    troll: 12,
+    troll: 24,
     'subagent-haiku': 8,
     'subagent-sonnet': 11,
     'subagent-fable': 24,

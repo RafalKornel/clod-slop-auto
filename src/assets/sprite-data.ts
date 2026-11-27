@@ -3,21 +3,15 @@ import type { PixelSprite } from './pixel-sprite'
 import type { SpriteId } from './sprite-ids'
 
 import { SUBAGENT_SPRITE_DATA } from './subagent-sprite-data'
+import { TROLL_SPRITE_DATA } from './troll-sprite-data'
 
-/** Placeholder pixel grids, 12x12 apart from the subagents. `.` is transparent. */
+/** Placeholder pixel grids, 12x12 apart from the subagents and the troll. `.` is transparent. */
 const PLAYER_PALETTE = {
   H: '#e8b98a',
   E: '#3a2418',
   K: '#7a2020',
   B: '#1c1c24',
   P: '#2d3550',
-}
-
-const TROLL_PALETTE = {
-  U: '#6a3fa0',
-  F: '#2a2a32',
-  W: '#9dff9d',
-  M: '#ff5e5e',
 }
 
 export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
@@ -125,21 +119,5 @@ export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
     ],
   },
   ...SUBAGENT_SPRITE_DATA,
-  troll: {
-    palette: TROLL_PALETTE,
-    rows: [
-      '...UUUUUU...',
-      '..UUUUUUUU..',
-      '.UUFFFFFFUU.',
-      '.UUFWFFWFUU.',
-      '.UUFFFFFFUU.',
-      '.UUFFMMFFUU.',
-      '..UUUUUUUU..',
-      '.UUUUUUUUUU.',
-      '.UUUUUUUUUU.',
-      '.UUUUUUUUUU.',
-      '..UUU..UUU..',
-      '..UUU..UUU..',
-    ],
-  },
+  troll: TROLL_SPRITE_DATA,
 }
