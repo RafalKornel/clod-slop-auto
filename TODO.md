@@ -34,6 +34,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [41](tasks/41-enemy-pushback.md) | Enemy pushback on hit | needs info | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [43](tasks/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | needs brainstorm | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
 | [44](tasks/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | needs info | 43, 13 | Level count and boundaries, level 1 costs, tutorial length, number display | `core`, `game`, `ui`, design |  |
+| [45](tasks/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
 
 ## Handoff protocol
 
