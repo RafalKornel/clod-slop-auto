@@ -26,10 +26,17 @@ describe('DEFAULT_GAME_TUNING', () => {
     }
   })
 
-  it('gives each office level a troll spawn entry, with the last entry for higher levels', () => {
+  it('gives each office level its troll spawn values', () => {
     const entries = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     expect(entries).toHaveLength(5)
-    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 25, maxIntervalSeconds: 45, levelWeights: { 1: 1, 2: 0, 3: 0 } })
-    expect(entries[4]).toEqual({ maxSimultaneous: 6, minIntervalSeconds: 10, maxIntervalSeconds: 20, levelWeights: { 1: 1, 2: 2, 3: 3 } })
+    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 25, maxIntervalSeconds: 45, groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0 } })
+    expect(entries[1]).toEqual({ maxSimultaneous: 4, minIntervalSeconds: 20, maxIntervalSeconds: 34, groupSizeWeights: [3, 1], levelWeights: { 1: 1, 2: 2, 3: 0 } })
+    expect(entries[2]).toEqual({ maxSimultaneous: 6, minIntervalSeconds: 15, maxIntervalSeconds: 26, groupSizeWeights: [2, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 3 } })
+    expect(entries[3]).toEqual({ maxSimultaneous: 9, minIntervalSeconds: 11, maxIntervalSeconds: 19, groupSizeWeights: [1, 2, 2], levelWeights: { 1: 1, 2: 2, 3: 3 } })
+    expect(entries[4]).toEqual({ maxSimultaneous: 12, minIntervalSeconds: 8, maxIntervalSeconds: 14, groupSizeWeights: [1, 2, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 3 } })
+  })
+
+  it('places a group at the entrance with a 24 unit spacing', () => {
+    expect(DEFAULT_GAME_TUNING.troll.groupSpacing).toBe(36)
   })
 })

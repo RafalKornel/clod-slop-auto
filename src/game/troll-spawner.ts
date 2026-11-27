@@ -1,7 +1,9 @@
 import { Troll } from '../core'
-import type { GameState, StepInput } from '../core'
+import type { Clod, GameState, RandomSource, StepInput, Vec2 } from '../core'
+import { pickGroupSize } from './group-size'
 import type { Rule } from './step-result'
 import { pickTrollLevel } from './troll-level'
+import { groupPosition } from './troll-group'
 import { pickVariant } from './troll-variants'
 import type { GameTuning, TrollSpawn } from './tuning'
 
@@ -22,11 +24,55 @@ function nextInterval(input: StepInput, spawn: TrollSpawn): number {
   return spawn.minIntervalSeconds + input.random() * span
 }
 
+/** The three rolls of one troll in a group: which Clod it takes, its variant and its level. */
+type TrollRolls = {
+  readonly clod: number
+  readonly variant: number
+  readonly level: number
+}
+
+/** A Clod that is free to take, with its seat's position in the office. */
+type FreeClod = {
+  readonly clod: Clod
+  readonly at: Vec2
+}
+
+/** Draws the three rolls of each of `count` trolls, in order: Clod, variant, level. */
+function drawRolls(count: number, random: RandomSource): readonly TrollRolls[] {
+  const rolls: TrollRolls[] = []
+  for (let index = 0; index < count; index++) {
+    const clod = random()
+    const variant = random()
+    const level = random()
+    rolls.push({ clod, variant, level })
+  }
+  return rolls
+}
+
 /**
- * Counts the schedule down and sends a troll towards a random unclaimed Clod.
- * The spawn entry is the one for the office's level. When the timer fires it
- * always draws `random` exactly four times, in this order: next interval, Clod
- * choice, troll variant, troll level (even if no troll spawns).
+ * Takes the Clod for a roll out of `free` (the list is changed: a taken Clod is
+ * removed). Null if no Clod is free.
+ */
+function takeFreeClod(roll: number, free: FreeClod[]): FreeClod | null {
+  if (free.length === 0) return null
+  const index = Math.max(0, Math.min(free.length - 1, Math.floor(roll * free.length)))
+  const [taken] = free.splice(index, 1)
+  return taken ?? null
+}
+
+/**
+ * Counts the schedule down and, when the timer fires, sends a group of trolls
+ * from the entrance. The spawn entry is the one for the office's level.
+ *
+ * When the timer fires it always draws `random` in this order, even if fewer trolls
+ * spawn or none does: next interval, group size, then for each troll of the rolled
+ * group size (3 draws each) Clod choice, variant, level. That is 2 + 3 * group size draws.
+ *
+ * The number that spawns is the group size, clipped to `maxSimultaneous` minus the
+ * trolls already in the office (never below 0). Nothing spawns when no Clod is
+ * unclaimed. Each spawned troll takes a different unclaimed Clod; a troll left over
+ * roams (see `enemies.ts`, it picks up a free Clod later). Trolls of the group stand
+ * side by side at the entrance (see `groupPosition`).
  */
 function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): GameState {
   const remaining = state.trollSchedule.secondsUntilNext - input.stepSeconds
@@ -35,35 +81,55 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
   }
   const spawn = spawnForOfficeLevel(tuning.troll.byOfficeLevel, state.office.level)
   const reset = { secondsUntilNext: nextInterval(input, spawn) }
-  const claimed = state.claimedClodIds()
-  const candidates = state.clods.filter((clod) => !claimed.has(clod.id))
-  const chosen = candidates[Math.floor(input.random() * candidates.length)]
-  const variantRoll = input.random()
-  const levelRoll = input.random()
-  const at = chosen === undefined ? null : state.office.positionOf(chosen)
+  const groupSize = pickGroupSize(input.random(), spawn.groupSizeWeights)
+  const rolls = drawRolls(groupSize, input.random)
   const trollCount = state.enemies.filter((enemy) => enemy.kind === 'troll').length
-  if (trollCount >= spawn.maxSimultaneous || chosen === undefined || at === null) {
+  const count = Math.max(0, Math.min(groupSize, spawn.maxSimultaneous - trollCount))
+  const claimed = state.claimedClodIds()
+  const free: FreeClod[] = []
+  for (const clod of state.clods) {
+    if (claimed.has(clod.id)) continue
+    const at = state.office.positionOf(clod)
+    if (at !== null) free.push({ clod, at })
+  }
+  if (count === 0 || free.length === 0) {
     return state.withTrollSchedule(reset)
   }
-  const level = pickTrollLevel(levelRoll, spawn.levelWeights)
-  const body = tuning.enemies.troll[level]
-  const entrance = state.office.entrance
-  const spawned = new Troll({
-    id: `enemy-${state.nextEntityNumber}`,
-    variant: pickVariant(variantRoll),
-    level,
-    position: entrance,
-    radius: body.radius,
-    health: body.maxHealth,
-    maxHealth: body.maxHealth,
-    secondsUntilAttack: 0,
-    activity: { kind: 'walking', target: entrance, clodId: chosen.id },
-  })
-  const troll = spawned.walkTo(spawned.engagePoint(at, body.spamDistance), chosen.id)
-  return state.addEnemy(troll).withTrollSchedule(reset)
+  let next = state
+  for (const [index, roll] of rolls.slice(0, count).entries()) {
+    const level = pickTrollLevel(roll.level, spawn.levelWeights)
+    const body = tuning.enemies.troll[level]
+    const position = groupPosition(
+      state.office.entrance,
+      index,
+      count,
+      tuning.troll.groupSpacing,
+      body.radius,
+      state.office.bounds,
+    )
+    // Same as `Enemy.startRoaming`: heading 0, turn due at once.
+    const fresh = new Troll({
+      id: `enemy-${next.nextEntityNumber}`,
+      variant: pickVariant(roll.variant),
+      level,
+      position,
+      radius: body.radius,
+      health: body.maxHealth,
+      maxHealth: body.maxHealth,
+      secondsUntilAttack: 0,
+      activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 },
+    })
+    const taken = takeFreeClod(roll.clod, free)
+    const troll =
+      taken === null
+        ? fresh
+        : fresh.walkTo(fresh.engagePoint(taken.at, body.spamDistance), taken.clod.id)
+    next = next.addEnemy(troll)
+  }
+  return next.withTrollSchedule(reset)
 }
 
-/** The spawn rule for trolls: spawns one on a timer, at the entrance, walking to a Clod. */
+/** The spawn rule for trolls: spawns a group on a timer, at the entrance, each walking to a Clod. */
 export function createTrollSpawnRule(tuning: GameTuning): Rule {
   return (state, input) => ({
     state: runSchedule(state, input, tuning),

@@ -45,7 +45,7 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 - **Whip (#17):** the look and feel need work. It is "not really whipping" yet. Later: a charge spin (#14) needs its own look and sound.
 - **Troll attack (A9):** a short swing or lunge on each hit, and a flash or shake on the Clod, timed to the motivation drop. The push on the player uses the same animation.
 - **Clod tiers (G1):** each tier looks different. A colour, badge or outline is enough for now.
-- **Critical hits:** a magenta, larger floating number ending with "!". No separate smack.
+- **Critical hits:** a larger floating number in its kind's colour, ending with "!". No separate smack.
 - **Frenzy (#31):** a Clod in frenzy vibrates and glows. For now a basic effect is enough: a small shake plus a tint or outline. It must read clearly as "boosted" at a glance. Final look is decided with #28.
 - **Floating numbers:** values grow with progression without the text growing on screen.
 

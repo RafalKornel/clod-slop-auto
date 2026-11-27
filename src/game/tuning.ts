@@ -66,6 +66,11 @@ export type TrollSpawn = {
   /** Seconds between spawns are drawn from this range. */
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
+  /**
+   * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll, index 1
+   * of 2 trolls, and so on. A size with weight 0 is never picked.
+   */
+  readonly groupSizeWeights: readonly [number, ...number[]]
   /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
   readonly levelWeights: Readonly<Record<TrollLevel, number>>
 }
@@ -121,6 +126,11 @@ export type GameTuning = {
   readonly troll: {
     /** Spawn rules per office level. Index 0 is office level 1. A higher level uses the last entry. */
     readonly byOfficeLevel: readonly [TrollSpawn, ...TrollSpawn[]]
+    /**
+     * World units between trolls of one group, side by side at the entrance. A single troll stands
+     * exactly at the entrance.
+     */
+    readonly groupSpacing: number
   }
   readonly whip: {
     /** How far from the player the whip reaches. */
@@ -328,33 +338,39 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         maxSimultaneous: 2,
         minIntervalSeconds: 25,
         maxIntervalSeconds: 45,
+        groupSizeWeights: [1],
         levelWeights: { 1: 1, 2: 0, 3: 0 },
       },
       {
-        maxSimultaneous: 3,
-        minIntervalSeconds: 22,
-        maxIntervalSeconds: 40,
+        maxSimultaneous: 4,
+        minIntervalSeconds: 20,
+        maxIntervalSeconds: 34,
+        groupSizeWeights: [3, 1],
         levelWeights: { 1: 1, 2: 2, 3: 0 },
       },
       {
-        maxSimultaneous: 4,
-        minIntervalSeconds: 18,
-        maxIntervalSeconds: 33,
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
-      },
-      {
-        maxSimultaneous: 5,
-        minIntervalSeconds: 14,
-        maxIntervalSeconds: 26,
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
-      },
-      {
         maxSimultaneous: 6,
-        minIntervalSeconds: 10,
-        maxIntervalSeconds: 20,
+        minIntervalSeconds: 15,
+        maxIntervalSeconds: 26,
+        groupSizeWeights: [2, 2, 1],
+        levelWeights: { 1: 1, 2: 2, 3: 3 },
+      },
+      {
+        maxSimultaneous: 9,
+        minIntervalSeconds: 11,
+        maxIntervalSeconds: 19,
+        groupSizeWeights: [1, 2, 2],
+        levelWeights: { 1: 1, 2: 2, 3: 3 },
+      },
+      {
+        maxSimultaneous: 12,
+        minIntervalSeconds: 8,
+        maxIntervalSeconds: 14,
+        groupSizeWeights: [1, 2, 2, 1],
         levelWeights: { 1: 1, 2: 2, 3: 3 },
       },
     ],
+    groupSpacing: 36,
   },
   whip: {
     range: 56,

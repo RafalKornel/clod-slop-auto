@@ -138,7 +138,17 @@ Built:
   | 2 | 13 | 200 | 15 | 50 |
   | 3 | 16 | 350 | 20 | 90 |
 
-- **Trolls follow the office level:** at office levels 1 to 5, at most 2, 3, 4, 5 and 6 trolls are in the office, and one spawns every 25-45, 22-40, 18-33, 14-26 and 10-20 s. Office level 1 spawns only level 1 trolls, level 2 adds level 2, and level 3 and up mix all three, with higher levels more likely.
+- **Trolls follow the office level:** higher levels allow more trolls, spawn them more often and send groups. Office level 1 spawns only level 1 trolls, level 2 adds level 2, and level 3 and up mix all three, with higher levels more likely. All values are in `tuning.troll`.
+
+  | Office level | Most at once | Seconds between spawns | Group size weights (1, 2, 3, 4 trolls) |
+  |---|---|---|---|
+  | 1 | 2 | 25-45 | 1 |
+  | 2 | 4 | 20-34 | 3, 1 |
+  | 3 | 6 | 15-26 | 2, 2, 1 |
+  | 4 | 9 | 11-19 | 1, 2, 2 |
+  | 5 | 12 | 8-14 | 1, 2, 2, 1 |
+
+- A group is cut to the room left under the limit. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free.
 - Whipping a troll to zero health pays tokens by its level (table above), shown as a `+N T` pop-up at the troll. The amount does not scale with stage or whip level and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
@@ -212,7 +222,7 @@ Built:
 - Port progress on the TV (detail view when near)
 - GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner, with the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5)
 - One interaction panel, in the top-right corner under the token counter
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals are magenta, larger and end with "!".
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!".
 
 Planned:
 - Tutorial (TODO #13)
@@ -316,7 +326,7 @@ Tasks are listed in `TODO.md`. Built.
 - **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra.
 - **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra. Stage 5 and a finished game keep all four. Upgrades stop at the highest unlocked tier. A locked next tier shows as "Max unlocks at It renders", not as maxed, and the top tier is labelled "Top tier".
 - **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150 and Ultra 200. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max and 0.4 on Ultra, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30 and 40 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
-- **Critical hits (built):** a critical multiplies the result and shows its own floating number. There is no separate sound. All values are in `tuning.critical`.
+- **Critical hits (built):** a critical multiplies the result and shows a larger floating number in the same colour, ending with "!". There is no separate sound. All values are in `tuning.critical`.
 
   | Event | Chance | Multiplier | Scales with |
   |---|---|---|---|
