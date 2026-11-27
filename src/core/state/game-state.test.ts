@@ -67,6 +67,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     clods: [clod1, clod2],
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
+    dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     recursiveSubagents: false,
     tokens: 10,
@@ -146,6 +147,16 @@ describe('GameState Clod changes', () => {
     const next = makeState().addClod(added)
     expect(next.clods).toEqual([clod1, clod2, added])
     expect(next.nextEntityNumber).toBe(4)
+  })
+})
+
+describe('GameState DMCA schedule', () => {
+  it('sets the DMCA schedule and keeps the troll schedule', () => {
+    const state = makeState()
+    const next = state.withDmcaSchedule({ secondsUntilNext: 5 })
+    expect(next.dmcaSchedule).toEqual({ secondsUntilNext: 5 })
+    expect(next.trollSchedule).toBe(state.trollSchedule)
+    expect(state.dmcaSchedule).toEqual({ secondsUntilNext: 30 })
   })
 })
 

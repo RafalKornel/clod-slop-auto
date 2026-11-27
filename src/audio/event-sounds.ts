@@ -56,6 +56,13 @@ const ENEMY_SOUNDS: Readonly<Record<EnemyKind, EnemySounds>> = {
     removed: 'troll-removed',
     repelled: 'troll-hit',
   },
+  'dmca-agent': {
+    arrived: 'dmca-arrived',
+    hit: 'dmca-hit',
+    defeated: 'dmca-defeat',
+    removed: 'dmca-removed',
+    repelled: 'dmca-repel',
+  },
 }
 
 function cue(id: SoundId, pitch = 1): SoundCue {
@@ -104,10 +111,12 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
       return cue('stage-complete')
     case 'stage-started':
       return cue('stage-start')
-    // Silent: progress and steady income are shown as floating numbers, and an enemy's hit on a Clod as one too.
+    // Silent: progress, steady income, an enemy's hit on a Clod and progress stolen from the TV
+    // are shown as floating numbers. Progress stolen repeats every 0.5 s while it is happening.
     case 'clod-progressed':
     case 'clod-income':
     case 'clod-drained':
+    case 'progress-stolen':
       return null
     case 'clod-frenzy-started':
       return cue('frenzy-start')

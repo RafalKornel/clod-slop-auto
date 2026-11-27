@@ -77,6 +77,7 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
     clods,
     enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
+    dmcaSchedule: { secondsUntilNext: 30 },
     subagents,
     recursiveSubagents: false,
     tokens: 0,

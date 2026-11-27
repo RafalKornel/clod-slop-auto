@@ -60,6 +60,12 @@ export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
   ultra: '#ff8c1a',
 }
 
+/**
+ * The DMCA agent's amber, as rgb so its floating numbers can fade. Orange enough to differ
+ * from the yellow of token numbers and the red of damage numbers.
+ */
+export const DMCA_AGENT_RGB = [255, 150, 30] as const
+
 /** Drawn width and height of a subagent's sprite per model, in world units. */
 export const SUBAGENT_SIZES: Readonly<Record<ModelKind, number>> = {
   haiku: 16,

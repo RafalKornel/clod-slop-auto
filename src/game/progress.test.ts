@@ -4,6 +4,7 @@ import type { GameEvent, GameState } from '../core'
 import { createProgressRule } from './progress'
 import {
   makeClod,
+  makeDmcaAgent,
   makeInput,
   makeState,
   makeSubagent,
@@ -33,6 +34,22 @@ describe('progress rule', () => {
       { kind: 'clod-progressed', clodId: 'clod-1', share: 1.5 * perSecond, critical: false },
       { kind: 'clod-progressed', clodId: 'clod-2', share: perSecond, critical: false },
     ])
+  })
+
+  it('adds nothing and freezes ticks while a DMCA agent is near the TV', () => {
+    const state = makeState({
+      clods: [makeClod({ progressTick: { seconds: 0.4, share: 0.001 } })],
+      enemies: [makeDmcaAgent()],
+    })
+    const result = rule(state, makeInput({ stepSeconds: 1 }))
+    expect(result.state).toBe(state)
+    expect(result.events).toEqual([])
+  })
+
+  it('advances while every DMCA agent is far from the TV', () => {
+    const state = makeState({ enemies: [makeDmcaAgent({ position: { x: 200, y: 290 } })] })
+    const result = rule(state, makeInput({ stepSeconds: 1 }))
+    expect(result.state.progress.completion).toBeCloseTo(perSecond)
   })
 
   it('does not advance for fleeing or rate-limited Clods', () => {

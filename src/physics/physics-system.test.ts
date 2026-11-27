@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GameState, Office, PortProgress, Player, Shop, Troll, type Enemy, type GameAction } from '../core'
+import { DmcaAgent, GameState, Office, PortProgress, Player, Shop, Troll, type Enemy, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -40,6 +40,7 @@ function makeState(
     clods: [],
     enemies,
     trollSchedule: { secondsUntilNext: 10 },
+    dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     recursiveSubagents: false,
     tokens: 0,
@@ -266,5 +267,34 @@ describe('troll movement', () => {
     const troll = walkingTo(132, 116).movedTo({ x: 132, y: 60 })
     const next = run(makeState(300, 250, [troll]), [], 120)
     expect(next.enemies[0]?.position.y).toBeGreaterThan(113)
+  })
+})
+
+describe('DMCA agent movement', () => {
+  function stepAgent(activity: DmcaAgent['activity']) {
+    const agent = new DmcaAgent({
+      id: 'enemy-1',
+      position: { x: 100, y: 200 },
+      radius: 11,
+      level: 1,
+      health: 200,
+      maxHealth: 200,
+      activity,
+      secondsUntilAttack: 0,
+      stealTick: { seconds: 0, share: 0 },
+    })
+    const system = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)
+    return system(makeState(20, 280, [agent]), { actions: [], stepSeconds: 1, random: () => 0 })
+      .state.enemies[0]
+  }
+
+  it('walks to its TV spot at its own speed', () => {
+    const moved = stepAgent({ kind: 'walking-to-tv', target: { x: 300, y: 200 } })
+    expect(moved?.position.x).toBeCloseTo(100 + DEFAULT_PHYSICS_TUNING.dmcaAgentSpeed)
+    expect(moved?.position.y).toBe(200)
+  })
+
+  it('stands still at the TV', () => {
+    expect(stepAgent({ kind: 'at-tv' })?.position).toEqual({ x: 100, y: 200 })
   })
 })

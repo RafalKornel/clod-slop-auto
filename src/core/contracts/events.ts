@@ -121,6 +121,16 @@ export type GameEvent =
   | { readonly kind: 'enemy-removed'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
   /** An enemy repelled the player out of its reach. */
   | { readonly kind: 'player-repelled'; readonly enemyId: EnemyId; readonly enemyKind: EnemyKind }
+  /**
+   * An enemy at the TV removed `share` (a fraction of the current stage, 0..1) over the last
+   * pop-up tick. Emitted once per tick, only when `share` is above 0.
+   */
+  | {
+      readonly kind: 'progress-stolen'
+      readonly enemyId: EnemyId
+      readonly enemyKind: EnemyKind
+      readonly share: number
+    }
   | { readonly kind: 'milestone-reached'; readonly milestoneId: MilestoneId }
   | { readonly kind: 'stage-completed'; readonly stage: StageId }
   | { readonly kind: 'stage-started'; readonly stage: StageId }

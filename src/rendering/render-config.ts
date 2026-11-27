@@ -1,4 +1,4 @@
-import type { HitBoxSize, ModelKind, SubscriptionTier, TrollLevel, Vec2 } from '../core'
+import type { DmcaLevel, HitBoxSize, ModelKind, SubscriptionTier, TrollLevel, Vec2 } from '../core'
 
 /** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
 export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
@@ -25,13 +25,14 @@ export type RenderConfig = {
 
 /**
  * Whip hit rectangles of the entities that have one: a Clod (on its seat), and each enemy
- * and subagent (on its body). A troll's rectangle depends on its level, a subagent's on its model.
+ * and subagent (on its body). A troll's and a DMCA agent's rectangle depends on its level, a subagent's on its model.
  */
 export type HitBoxes = {
   readonly clod: HitBoxSize
   readonly subagent: Readonly<Record<ModelKind, HitBoxSize>>
   readonly enemy: {
     readonly troll: Readonly<Record<TrollLevel, HitBoxSize>>
+    readonly dmcaAgent: Readonly<Record<DmcaLevel, HitBoxSize>>
   }
 }
 

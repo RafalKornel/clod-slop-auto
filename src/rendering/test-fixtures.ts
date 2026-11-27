@@ -1,5 +1,5 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop, Subagent, Troll } from '../core'
-import type { SubagentData } from '../core'
+import { Clod, DmcaAgent, GameState, Office, PortProgress, Player, Shop, Subagent, Troll } from '../core'
+import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
 import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
 
@@ -14,6 +14,7 @@ export const TEST_SUBAGENT_LIMITS: SubagentLimits = {
 }
 
 const TROLL_BOX = { width: 36, height: 36 }
+const DMCA_BOX = { width: 38, height: 38 }
 
 export const TEST_CONFIG: RenderConfig = {
   interactionRange: 48,
@@ -25,7 +26,10 @@ export const TEST_CONFIG: RenderConfig = {
       opus: { width: 20, height: 20 },
       fable: { width: 24, height: 24 },
     },
-    enemy: { troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX } },
+    enemy: {
+      troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX },
+      dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
+    },
   },
   motivationCapacity: TEST_CAPACITY,
   subagentLimits: TEST_SUBAGENT_LIMITS,
@@ -41,6 +45,22 @@ export function makeSubagent(changes: Partial<SubagentData> = {}): Subagent {
     position: { x: 150, y: 100 },
     target: { x: 150, y: 100 },
     remainingSeconds: 3,
+    ...changes,
+  })
+}
+
+/** A DMCA agent standing at the TV of `makeState`. */
+export function makeDmcaAgent(changes: Partial<DmcaAgentData> = {}): DmcaAgent {
+  return new DmcaAgent({
+    id: 'enemy-2',
+    position: { x: 260, y: 40 },
+    radius: 11,
+    level: 1,
+    health: 3,
+    maxHealth: 3,
+    secondsUntilAttack: 0,
+    activity: { kind: 'at-tv' },
+    stealTick: { seconds: 0, share: 0 },
     ...changes,
   })
 }
@@ -98,6 +118,7 @@ export function makeState(): GameState {
       }),
     ],
     trollSchedule: { secondsUntilNext: 30 },
+    dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     recursiveSubagents: false,
     tokens: 0,

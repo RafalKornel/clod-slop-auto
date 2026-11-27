@@ -261,7 +261,7 @@ export function buildDrawList(
   for (const subagent of state.subagents) figures.push(subagentFigure(subagent, timeSeconds))
   for (const enemy of state.enemies) {
     const lunge = lungeOffset(hits, enemy.id, timeSeconds)
-    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position)), lunge))
+    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position), state.office.tv), lunge))
   }
   figures.push(playerFigure(state.player, timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)

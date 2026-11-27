@@ -27,7 +27,7 @@ export type StepResult = {
  *   `office.maestroDesk.bounds` and `office.drumKit.bounds` (solid for the player only) and never changes
  *   `office`. It reads `player.speedBoost` for the walking speed.
  * - `game` writes every other field: `player.whip`, `player.repel` (only to start a push), `player.speedBoost`, `clods` (except fleeing
- *   positions), `enemies` (except positions), `trollSchedule`, `tokens`, `shop` (all prices and the office
+ *   positions), `enemies` (except positions), `trollSchedule`, `dmcaSchedule`, `tokens`, `shop` (all prices and the office
  *   upgrade offer), `progress` (including `completedStages`), `office` (level,
  *   bounds, desks, desk spots, TV, Maestro's desk, drum kit, entrance: changed by desk
  *   purchases and office upgrades) and `nextEntityNumber`. It also adds and

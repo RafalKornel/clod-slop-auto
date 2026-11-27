@@ -3,12 +3,15 @@ import { Player, Troll, type GameState } from '../core'
 import { hitboxCommands } from './hitbox-commands'
 import { HITBOX } from './palette'
 import type { HitBoxes } from './render-config'
-import { TEST_CONFIG, makeState, makeSubagent } from './test-fixtures'
+import { TEST_CONFIG, makeDmcaAgent, makeState, makeSubagent } from './test-fixtures'
 
 const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
   subagent: TEST_CONFIG.hitBoxes.subagent,
-  enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } },
+  enemy: {
+    troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } },
+    dmcaAgent: { 1: { width: 30, height: 34 }, 2: { width: 30, height: 34 }, 3: { width: 30, height: 34 }, 4: { width: 30, height: 34 } },
+  },
 }
 
 function withSwing(state: GameState): GameState {
@@ -56,7 +59,10 @@ describe('hitboxCommands', () => {
     const boxes: HitBoxes = {
       clod: { width: 40, height: 40 },
       subagent: TEST_CONFIG.hitBoxes.subagent,
-      enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } } },
+      enemy: {
+        troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } },
+        dmcaAgent: BOXES.enemy.dmcaAgent,
+      },
     }
     const troll = new Troll({
       id: 'enemy-1',
@@ -72,6 +78,23 @@ describe('hitboxCommands', () => {
     expect(hitboxCommands(makeState().withEnemies([troll]), boxes)).toContainEqual({
       kind: 'rect',
       bounds: { x: 26, y: 36, width: 48, height: 48 },
+      color: HITBOX.enemy,
+    })
+  })
+
+  it('draws each DMCA agent hit rectangle centred on its body, at the size of its level', () => {
+    const boxes: HitBoxes = {
+      clod: { width: 40, height: 40 },
+      subagent: TEST_CONFIG.hitBoxes.subagent,
+      enemy: {
+        troll: BOXES.enemy.troll,
+        dmcaAgent: { 1: { width: 38, height: 38 }, 2: { width: 42, height: 42 }, 3: { width: 46, height: 46 }, 4: { width: 50, height: 50 } },
+      },
+    }
+    const agent = makeDmcaAgent({ position: { x: 50, y: 60 }, level: 3, radius: 15 })
+    expect(hitboxCommands(makeState().withEnemies([agent]), boxes)).toContainEqual({
+      kind: 'rect',
+      bounds: { x: 27, y: 37, width: 46, height: 46 },
       color: HITBOX.enemy,
     })
   })

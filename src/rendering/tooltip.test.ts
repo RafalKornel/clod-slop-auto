@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clodTooltip, enemyTooltip, tooltipCommands } from './tooltip'
-import { TEST_CAPACITY, makeState } from './test-fixtures'
+import { TEST_CAPACITY, makeDmcaAgent, makeState } from './test-fixtures'
 
 describe('tooltips', () => {
   const state = makeState()
@@ -17,6 +17,13 @@ describe('tooltips', () => {
   it('shows the troll variant name, and its level on the second line', () => {
     if (troll === undefined) throw new Error('fixture')
     expect(enemyTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitles: ['Lv 1'] })
+  })
+
+  it('shows the DMCA agent name, and what it does on the second line', () => {
+    expect(enemyTooltip(makeDmcaAgent())).toEqual({
+      title: 'DMCA agent',
+      subtitles: ['Steals progress of decomp'],
+    })
   })
 
   it('shows the frenzy time left, rounded up, while frenzied', () => {

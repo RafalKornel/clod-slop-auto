@@ -35,11 +35,12 @@ function moveEnemy(
     )
     return enemy.roamedTo(roamed.position, roamed.heading, roamed.secondsUntilTurn)
   }
-  if (enemy.activity.kind !== 'walking') return enemy
+  if (enemy.activity.kind !== 'walking' && enemy.activity.kind !== 'walking-to-tv') return enemy
   const { target } = enemy.activity
   const remaining = distance(target, enemy.position)
   if (remaining <= tuning.arrivalDistance) return enemy
-  const travel = Math.min(tuning.enemySpeed * stepSeconds, remaining)
+  const speed = enemy.kind === 'dmca-agent' ? tuning.dmcaAgentSpeed : tuning.enemySpeed
+  const travel = Math.min(speed * stepSeconds, remaining)
   const delta = scale(normalize(subtract(target, enemy.position)), travel)
   // No solids: enemies pass through furniture and only stay inside the office.
   const position = moveCircle(

@@ -79,8 +79,9 @@ describe('floaterCommands', () => {
       damage: 'rgba(255, 77, 77, 0.700)',
       tokens: 'rgba(255, 225, 77, 0.700)',
       progress: 'rgba(94, 200, 255, 0.700)',
+      stolen: 'rgba(255, 150, 30, 0.700)',
     }
-    const kinds: readonly FloaterKind[] = ['damage', 'tokens', 'progress']
+    const kinds: readonly FloaterKind[] = ['damage', 'tokens', 'progress', 'stolen']
     for (const kind of kinds) {
       const [, text] = floaterCommands([{ ...floater, kind, critical: true }], 5)
       if (text?.kind !== 'text') throw new Error('expected text')
@@ -110,6 +111,13 @@ describe('floaterCommands', () => {
     const progress: Floater = { ...floater, kind: 'progress', text: '+0.1%' }
     const created = [damage, tokens, progress, { ...tokens, text: '+4 T' }, { ...damage, text: '-2' }, { ...progress, text: '+0.2%' }]
     expect(drawnTexts(created)).toEqual(['+0.1%', '+0.2%', '+3 T', '+4 T', '-1', '-2'])
+  })
+
+  it('draws stolen progress over progress and under tokens', () => {
+    const tokens: Floater = { ...floater, kind: 'tokens', text: '+3 T' }
+    const stolen: Floater = { ...floater, kind: 'stolen', text: '-0.1%' }
+    const progress: Floater = { ...floater, kind: 'progress', text: '+0.2%' }
+    expect(drawnTexts([tokens, stolen, progress])).toEqual(['+0.2%', '-0.1%', '+3 T'])
   })
 
   it('keeps the creation order within each kind', () => {

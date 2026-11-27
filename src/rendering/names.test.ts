@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { activityName, clodName, tierName, trollName } from './names'
+import { activityName, clodName, enemyName, tierName, trollName } from './names'
+import { makeDmcaAgent } from './test-fixtures'
 
 describe('names', () => {
   it('derives a Clod name from its id', () => {
@@ -14,5 +15,9 @@ describe('names', () => {
     expect(trollName('eta-guy')).toBe('ETA?? guy')
     expect(trollName('old-gpu-guy')).toBe('Old GPU guy')
     expect(trollName('fake-download-guy')).toBe('Fake download guy')
+  })
+
+  it('names a DMCA agent', () => {
+    expect(enemyName(makeDmcaAgent())).toBe('DMCA agent')
   })
 })
