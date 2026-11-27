@@ -1,22 +1,16 @@
+import { CLOD_PALETTE } from './clod-palette'
 import type { PixelSprite } from './pixel-sprite'
 import type { SpriteId } from './sprite-ids'
 
-/** All sprites are 12x12 placeholder pixel grids. `.` is transparent. */
+import { SUBAGENT_SPRITE_DATA } from './subagent-sprite-data'
+
+/** Placeholder pixel grids, 12x12 apart from the subagents. `.` is transparent. */
 const PLAYER_PALETTE = {
   H: '#e8b98a',
   E: '#3a2418',
   K: '#7a2020',
   B: '#1c1c24',
   P: '#2d3550',
-}
-
-const CLOD_PALETTE = {
-  O: '#f08a24',
-  D: '#a85010',
-  K: '#201008',
-  W: '#ffffff',
-  G: '#9a9a9a',
-  C: '#5ec8ff',
 }
 
 const TROLL_PALETTE = {
@@ -130,6 +124,7 @@ export const SPRITE_DATA: Readonly<Record<SpriteId, PixelSprite>> = {
       '............',
     ],
   },
+  ...SUBAGENT_SPRITE_DATA,
   troll: {
     palette: TROLL_PALETTE,
     rows: [

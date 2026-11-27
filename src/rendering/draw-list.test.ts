@@ -359,12 +359,9 @@ describe('subagents', () => {
   it('draws them among the other figures, back to front', () => {
     const state = makeState().withSubagents([makeSubagent({ model: 'fable', position: { x: 150, y: 100 } })])
     const commands = build(state, 0)
-    const order = commands.flatMap((command) => {
-      if (command.kind === 'sprite') return [command.sprite]
-      return command.kind === 'text' && command.text === 'F' ? ['fable'] : []
-    })
-    // Clod feet at y=98, fable at 112 (level with the troll, listed first), player at 132.
-    expect(order).toEqual(['clod-working', 'fable', 'troll', 'player-down'])
+    const order = commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
+    // Clod feet at y=98, troll at 112, Fable at 120, player at 132.
+    expect(order).toEqual(['clod-working', 'troll', 'subagent-fable', 'player-down'])
   })
 
   it('lists them in the tooltip of a nearby Clod', () => {

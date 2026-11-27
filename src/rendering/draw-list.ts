@@ -154,6 +154,7 @@ function clodFigure(
         sprite: clodSprite(clod),
         bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
         flipX: false,
+        alpha: 1,
       },
       ...tierBadgeCommands(clod.tier, center),
     ],
@@ -190,7 +191,12 @@ function playerFigure(player: Player, timeSeconds: number): Figure {
     body: [
       ...windLineCommands(player, timeSeconds),
       shadow(player.position, player.radius),
-      { kind: 'sprite', ...playerSprite(player.facing), bounds: centeredRect(center, size, size) },
+      {
+        kind: 'sprite',
+        ...playerSprite(player.facing),
+        bounds: centeredRect(center, size, size),
+        alpha: 1,
+      },
     ],
     overlay: whip,
     tooltip: [],

@@ -25,9 +25,9 @@ export type PhysicsTuning = {
   /** A roaming Clod picks a new heading after a time drawn from this range. */
   readonly roamMinSeconds: number
   readonly roamMaxSeconds: number
-  /** A subagent picks a new target this far from its owner's seat at least (about one desk). */
+  /** A subagent picks a new target this far from its owner's seat at least (about half a desk). */
   readonly subagentWanderMinDistance: number
-  /** ...and at most this far (about three desks). */
+  /** ...and at most this far (about one and a half desks). */
   readonly subagentWanderMaxDistance: number
   /** Speed of a subagent walking while its owner Clod works. */
   readonly subagentSpeed: number
@@ -52,8 +52,8 @@ export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
   returnSpeed: 60,
   roamMinSeconds: 1,
   roamMaxSeconds: 3,
-  subagentWanderMinDistance: 80,
-  subagentWanderMaxDistance: 240,
+  subagentWanderMinDistance: 40,
+  subagentWanderMaxDistance: 120,
   subagentSpeed: 80,
   subagentHurrySpeed: 140,
   subagentRadius: 6,

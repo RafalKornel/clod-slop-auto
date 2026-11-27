@@ -17,6 +17,8 @@ export type DrawingSurface = {
   readonly viewport: () => Viewport
   readonly clear: (color: string) => void
   readonly fillRect: (x: number, y: number, width: number, height: number, color: string) => void
+  /** Opacity, 0 to 1, of everything filled or stroked from now until it is set again. */
+  readonly setAlpha: (alpha: number) => void
   readonly fillCircle: (x: number, y: number, radius: number, color: string) => void
   readonly strokeLine: (from: Vec2, to: Vec2, lineWidth: number, color: string) => void
   /** Pie slice; angles in radians, 0 points right, positive turns down. */

@@ -11,8 +11,9 @@ import type { GameTuning } from './tuning'
  * a Clod's tokens, scaled by the whip level `whipSteps`). Fractions are kept in the state's token
  * remainder until they complete a whole token. The subagent itself is unchanged.
  *
- * With recursive spawning on, a critical hit while the owner is frenzied also spawns another
- * subagent for that owner, where this one is.
+ * With recursive spawning on, a hit while the owner is frenzied also spawns another subagent for
+ * that owner with `subagents.recursiveSpawnChance`, where this one is. Criticals do not affect
+ * spawning, only the payout.
  */
 export function hitSubagent(
   state: GameState,
@@ -37,7 +38,9 @@ export function hitSubagent(
     tokensEarned,
     critical: roll.critical,
   }
-  if (!state.recursiveSubagents || !roll.critical || !owner.isFrenzied) {
+  const spawns =
+    state.recursiveSubagents && owner.isFrenzied && random() < subagents.recursiveSpawnChance
+  if (!spawns) {
     return { state: paid, events: [whipped], spawnedIds: [] }
   }
   const spawn = spawnSubagent(paid, owner, subagent.position, tuning, random)

@@ -1,11 +1,20 @@
-import type { Subagent, Vec2 } from '../core'
+import type { SpriteId } from '../assets'
+import type { ModelKind, Subagent, Vec2 } from '../core'
+import { centeredRect } from './figure'
 import type { Figure } from './figure'
 import { phaseOfId } from './frenzy-effect'
-import { modelLetter } from './names'
-import { LOOK, SUBAGENT_LABEL_RGB, SUBAGENT_LOOK, SUBAGENT_RGB, SUBAGENT_SIZES } from './palette'
+import { LOOK, SUBAGENT_LOOK, SUBAGENT_SIZES } from './palette'
 
 /** Spreads the phases of consecutive ids, which `phaseOfId` places close together. */
 const PHASE_SPREAD = 997
+
+/** Opus looks like the seated Clod; the other models have their own sprite. */
+const SUBAGENT_SPRITES: Readonly<Record<ModelKind, SpriteId>> = {
+  haiku: 'subagent-haiku',
+  sonnet: 'subagent-sonnet',
+  opus: 'clod-working',
+  fable: 'subagent-fable',
+}
 
 /** Opacity of a subagent: 1 until its last second, then fading down to the lowest opacity. */
 export function subagentAlpha(remainingSeconds: number): number {
@@ -19,29 +28,23 @@ function bobLift(id: string, timeSeconds: number): number {
   return Math.sin((timeSeconds * LOOK.bobHertz + phase * 2) * Math.PI) * LOOK.bobHeight
 }
 
-function rgba(rgb: { readonly r: number; readonly g: number; readonly b: number }, alpha: number): string {
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha.toFixed(3)})`
-}
-
 /**
- * Placeholder figure of a subagent: a coloured blob with its model's letter. Kept to two draw
- * commands, as hundreds can be on screen. No bar and no tooltip.
+ * Placeholder figure of a subagent: its model's sprite. Kept to one draw command, as hundreds can
+ * be on screen. No bar and no tooltip.
  */
 export function subagentFigure(subagent: Subagent, timeSeconds: number): Figure {
   const { position, model } = subagent
   const size = SUBAGENT_SIZES[model]
   const center: Vec2 = { x: position.x, y: position.y + bobLift(subagent.id, timeSeconds) }
-  const alpha = subagentAlpha(subagent.remainingSeconds)
   return {
     sortY: position.y + size / 2,
     body: [
-      { kind: 'circle', center, radius: size / 2, color: rgba(SUBAGENT_RGB[model], alpha) },
       {
-        kind: 'text',
-        text: modelLetter(model),
-        position: center,
-        size: size * SUBAGENT_LOOK.labelShare,
-        color: rgba(SUBAGENT_LABEL_RGB, alpha),
+        kind: 'sprite',
+        sprite: SUBAGENT_SPRITES[model],
+        bounds: centeredRect(center, size, size),
+        flipX: false,
+        alpha: subagentAlpha(subagent.remainingSeconds),
       },
     ],
     overlay: [],

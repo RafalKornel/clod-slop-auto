@@ -60,23 +60,12 @@ export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
   ultra: '#ff8c1a',
 }
 
-/** Body colour per subagent model, as rgb so alpha can fade. */
-export const SUBAGENT_RGB: Readonly<Record<ModelKind, { readonly r: number; readonly g: number; readonly b: number }>> = {
-  haiku: { r: 130, g: 224, b: 150 },
-  sonnet: { r: 90, g: 190, b: 255 },
-  opus: { r: 200, g: 140, b: 255 },
-  fable: { r: 255, g: 130, b: 180 },
-}
-
-/** Letter on a subagent's body, as rgb so it fades with the body. */
-export const SUBAGENT_LABEL_RGB = { r: 20, g: 20, b: 30 } as const
-
-/** Drawn diameter of a subagent per model, in world units. */
+/** Drawn width and height of a subagent's sprite per model, in world units. */
 export const SUBAGENT_SIZES: Readonly<Record<ModelKind, number>> = {
-  haiku: 12,
-  sonnet: 16,
-  opus: 20,
-  fable: 24,
+  haiku: 16,
+  sonnet: 22,
+  opus: 28,
+  fable: 40,
 }
 
 export const SUBAGENT_LOOK = {
@@ -84,8 +73,6 @@ export const SUBAGENT_LOOK = {
   fadeSeconds: 1,
   /** Opacity it fades down to, so it stays visible until it is gone. */
   fadeAlphaLow: 0.15,
-  /** Letter height as a share of the body diameter. */
-  labelShare: 0.7,
 } as const
 
 /** Sweep colour as rgb, so alpha can vary per slice. */

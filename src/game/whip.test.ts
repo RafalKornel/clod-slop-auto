@@ -485,7 +485,7 @@ describe('whip and subagents', () => {
   /** A subagent in reach of the default player's swing, away from the Clod's seat. */
   const inReach = makeSubagent({ id: 'subagent-1', model: 'sonnet', position: { x: 100, y: 112 } })
 
-  it('spawns one subagent at the Clod on a critical hit while frenzied, which that swing cannot hit', () => {
+  it('spawns one subagent at the Clod on a frenzied hit, which that swing cannot hit', () => {
     const state = makeState({ clods: [makeClod({ tier: 'ultra', frenzy: frenzied })], nextEntityNumber: 5 })
     const result = swing(state)
     expect(result.state.subagents).toHaveLength(1)
@@ -513,7 +513,15 @@ describe('whip and subagents', () => {
     expect(result.state.subagents).toEqual([])
   })
 
-  it('spawns nothing without a critical', () => {
+  it('spawns on a non-critical hit when the spawn roll is under the chance', () => {
+    // Every draw is 0.3: no critical (the chance is below it), and the spawn roll is under 0.5.
+    const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
+    const result = swing(state, () => 0.3)
+    expect(result.state.subagents).toHaveLength(1)
+    expect(kinds(result)).toContain('subagent-spawned')
+  })
+
+  it('spawns nothing when the spawn roll misses, even on a critical hit', () => {
     const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
     const result = swing(state, () => 0.99)
     expect(result.state.subagents).toEqual([])

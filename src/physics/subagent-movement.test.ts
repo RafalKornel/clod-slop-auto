@@ -98,19 +98,19 @@ const working = clod('clod-1', 'desk-1', 'working')
 
 describe('moveSubagents', () => {
   it('picks a new target at a random angle and distance from the seat on arrival', () => {
-    // Angle 0 (+x), radius = 80 + 0.5 * 160 = 160.
+    // Angle 0 (+x), radius = 40 + 0.5 * 80 = 80.
     const state = makeState([working], [subagent('subagent-1', SEAT, SEAT)])
     const [moved] = moveSubagents(state, STEP, sequence([0, 0.5]), tuning)
-    expect(moved?.target.x).toBeCloseTo(SEAT.x + 160)
+    expect(moved?.target.x).toBeCloseTo(SEAT.x + 80)
     expect(moved?.target.y).toBeCloseTo(SEAT.y)
   })
 
   it('draws the angle before the radius', () => {
-    // Angle 0.25 * 2PI = PI/2 (+y), radius = 80 + 0 = 80.
+    // Angle 0.25 * 2PI = PI/2 (+y), radius = 40 + 0 = 40.
     const state = makeState([working], [subagent('subagent-1', SEAT, SEAT)])
     const [moved] = moveSubagents(state, STEP, sequence([0.25, 0]), tuning)
     expect(moved?.target.x).toBeCloseTo(SEAT.x)
-    expect(moved?.target.y).toBeCloseTo(SEAT.y + 80)
+    expect(moved?.target.y).toBeCloseTo(SEAT.y + 40)
   })
 
   it('keeps its target while it is still far from it', () => {
@@ -135,9 +135,12 @@ describe('moveSubagents', () => {
   })
 
   it('clamps a picked target inside the office bounds, minus its radius', () => {
-    // Seat at x 200: angle 0 (+x) and radius ~240 would reach x 440, past the right wall.
+    // Seat at x 200: angle 0 (+x) and a radius of ~240 would reach x 440, past the right wall.
     const state = makeState([working], [subagent('subagent-1', SEAT, SEAT)])
-    const [moved] = moveSubagents(state, STEP, sequence([0, 1 - 1e-9]), tuning)
+    const [moved] = moveSubagents(state, STEP, sequence([0, 1 - 1e-9]), {
+      ...tuning,
+      subagentWanderMaxDistance: 240,
+    })
     expect(moved?.target.x).toBeCloseTo(BOUNDS.x + BOUNDS.width - tuning.subagentRadius)
     expect(moved?.target.y).toBeCloseTo(SEAT.y)
   })

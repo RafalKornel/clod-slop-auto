@@ -121,13 +121,17 @@ export type GameTuning = {
     readonly range: number
   }
   /**
-   * Subagents: spawned by a critical token hit on a frenzied Clod (and, when recursion is on, on
+   * Subagents: spawned by chance on a whip hit on a frenzied Clod (and, when recursion is on, on
    * one of its subagents).
    */
   readonly subagents: {
     readonly models: Readonly<Record<ModelKind, ModelTuning>>
     /** Most subagents of each model a Clod of a tier can have alive at once. */
     readonly maxPerTier: Readonly<Record<SubscriptionTier, Readonly<Record<ModelKind, number>>>>
+    /** Chance that a whip hit on a frenzied Clod spawns a subagent. Independent of criticals. */
+    readonly spawnChance: number
+    /** The same for a whip hit on a subagent, when recursive spawning is on. */
+    readonly recursiveSpawnChance: number
     /** Whether recursive spawning is on in a new game. */
     readonly recursiveByDefault: boolean
   }
@@ -452,10 +456,10 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   },
   subagents: {
     models: {
-      haiku: { tokensPerSecond: 0.25, hitTokens: 0.25, lifetimeSeconds: 3, hitBox: { width: 12, height: 12 } },
-      sonnet: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 5, hitBox: { width: 16, height: 16 } },
-      opus: { tokensPerSecond: 3, hitTokens: 3, lifetimeSeconds: 8, hitBox: { width: 20, height: 20 } },
-      fable: { tokensPerSecond: 10, hitTokens: 10, lifetimeSeconds: 12, hitBox: { width: 24, height: 24 } },
+      haiku: { tokensPerSecond: 0.25, hitTokens: 0.25, lifetimeSeconds: 3, hitBox: { width: 16, height: 16 } },
+      sonnet: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 5, hitBox: { width: 22, height: 22 } },
+      opus: { tokensPerSecond: 3, hitTokens: 3, lifetimeSeconds: 8, hitBox: { width: 28, height: 28 } },
+      fable: { tokensPerSecond: 10, hitTokens: 10, lifetimeSeconds: 12, hitBox: { width: 40, height: 40 } },
     },
     maxPerTier: {
       free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
@@ -463,6 +467,8 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
       ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
     },
+    spawnChance: 0.5,
+    recursiveSpawnChance: 0.25,
     recursiveByDefault: false,
   },
   frenzy: {

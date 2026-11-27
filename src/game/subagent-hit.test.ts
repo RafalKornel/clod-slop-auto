@@ -8,6 +8,16 @@ const FRENZIED = { kind: 'frenzied', remainingSeconds: 6 } as const
 const CRITICAL: RandomSource = () => 0
 const PLAIN: RandomSource = () => 0.99
 
+/** A random source that returns `values` in turn, then 0.99. */
+function draws(...values: readonly number[]): RandomSource {
+  let next = 0
+  return () => {
+    const value = values[next] ?? 0.99
+    next += 1
+    return value
+  }
+}
+
 const sonnet = makeSubagent({ model: 'sonnet', position: { x: 12, y: 34 } })
 
 function hit(
@@ -74,7 +84,7 @@ describe('hitSubagent', () => {
     const recursive = (owner: Clod) =>
       makeState({ clods: [owner], subagents: [sonnet], recursiveSubagents: true, nextEntityNumber: 9 })
 
-    it('spawns one for the same Clod where the hit one is, on a critical while frenzied', () => {
+    it('spawns one for the same Clod where the hit one is, while frenzied, under the chance', () => {
       const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
       const result = hit(owner, CRITICAL, recursive(owner))
       expect(result.spawnedIds).toEqual(['subagent-9'])
@@ -82,9 +92,40 @@ describe('hitSubagent', () => {
       expect(result.events.map((event) => event.kind)).toEqual(['subagent-whipped', 'subagent-spawned'])
     })
 
-    it('needs a critical', () => {
+    it('a non-critical hit can spawn: the critical roll misses, then the spawn roll hits', () => {
       const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
-      expect(hit(owner, PLAIN, recursive(owner)).spawnedIds).toEqual([])
+      // Critical roll (0.99, no), spawn roll (0.1, under 0.25), model pick (0.5).
+      const result = hit(owner, draws(0.99, 0.1, 0.5), recursive(owner))
+      expect(result.spawnedIds).toEqual(['subagent-9'])
+      expect(result.events[0]).toMatchObject({ critical: false })
+    })
+
+    it('a critical hit can fail to spawn: it still pays the critical, and the spawn roll misses', () => {
+      const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
+      // Critical roll (0, yes), spawn roll (0.99, no).
+      const result = hit(owner, draws(0, 0.99), recursive(owner))
+      expect(result.spawnedIds).toEqual([])
+      expect(result.events[0]).toMatchObject({ critical: true })
+      expect(result.events[0]).toMatchObject({
+        tokensEarned: tuning.frenzy.whipMultiplier * tuning.critical.clodTokens.multiplier,
+      })
+    })
+
+    it('reads the spawn roll after the critical roll, and only while frenzied and recursive', () => {
+      const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
+      let calls = 0
+      const count = () => {
+        calls += 1
+        return 0.99
+      }
+      hit(owner, count, recursive(owner))
+      expect(calls).toBe(2)
+      calls = 0
+      hit(makeClod({ tier: 'ultra' }), count, recursive(owner))
+      expect(calls).toBe(1)
+      calls = 0
+      hit(owner, count)
+      expect(calls).toBe(1)
     })
 
     it('needs the Clod to be frenzied', () => {

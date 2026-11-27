@@ -15,7 +15,7 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 
 Built on branch `model-swarm`, awaiting playtest. These replace all earlier proposals, including the crew that appeared with frenzy, the sprite cap and the spawn rules A and B.
 
-- **Spawn:** a critical token hit on a Clod already in frenzy spawns one subagent. The hit that starts the frenzy spawns none.
+- **Spawn:** each whip hit on a Clod already in frenzy has a 50% chance to spawn one subagent, independent of criticals. The hit that starts the frenzy spawns none.
 - **Maximum alive per Clod:**
 
   | Tier | Fable | Opus | Sonnet | Haiku | Total |
@@ -31,9 +31,9 @@ Built on branch `model-swarm`, awaiting playtest. These replace all earlier prop
   - Tokens per second while the Clod works, added to its income, tripled while it is in frenzy.
   - The same number per whip hit, once per swing, tripled in frenzy, doubled or more on a critical. Fractions add up to whole tokens.
   - Progress rises in proportion to the added tokens per second, without the frenzy tripling.
-- **Recursion (switch, off by default):** a critical hit on a subagent, while its Clod is in frenzy, spawns another one for that Clod, within the same maximum. Switched in `tuning.subagents.recursiveByDefault` or in the debug menu (O).
+- **Recursion (switch, off by default):** each hit on a subagent, while its Clod is in frenzy, has a 25% chance to spawn another one for that Clod, within the same maximum. Switched in `tuning.subagents.recursiveByDefault` or in the debug menu (O).
 - **Trolls** ignore subagents. They have no motivation or health.
-- **Movement:** wander 1 to 3 desks from the Clod's desk without stacking; hurry while the Clod is not working.
+- **Movement:** wander 40 to 120 units (about half a desk to one and a half) from the Clod's desk without stacking; hurry while the Clod is not working.
 - **No sprite cap** in this experiment.
 - **Information:** the Clod tooltip lists alive subagents against the maximum; the debug menu shows live counts.
 
