@@ -45,6 +45,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     }),
     clods: [
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: clodId,
         deskId: deskId(0),
         tier: 'free',

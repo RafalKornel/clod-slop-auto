@@ -4,6 +4,7 @@ import type { GameEvent, GameState, RandomSource, StepResult, Vec2 } from '../co
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
+import { rollCritical, whipLevelSteps } from './critical'
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
 import { planSwing } from './whip-aim'
@@ -38,6 +39,7 @@ function sweep(
   random: RandomSource,
 ): StepResult {
   const tuning = fullTuning.whip
+  const whipSteps = whipLevelSteps(state.player.whipLevel, tuning.upgrade.maxLevel)
   const inSweep = (entry: number | null): boolean =>
     entry !== null && entry > swept.from && entry <= swept.to
   const reachedBox = (center: Vec2, size: HitBoxSize): boolean =>
@@ -51,7 +53,7 @@ function sweep(
     if (!reachedBox(at, tuning.clodHitBox)) return clod
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
-    const hit = hitClod(clod, tuning, effects, random)
+    const hit = hitClod(clod, tuning, effects, fullTuning.critical, whipSteps, random)
     events.push(...hit.events)
     tokens += hit.tokens
     return hit.clod
@@ -61,9 +63,11 @@ function sweep(
     const body = enemyTuning(fullTuning, enemy)
     if (!reachedBox(enemy.position, body.hitBox)) continue
     const spread = body.randomness.damageTaken
-    const damage = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
+    const scattered = Math.max(1, Math.round(spreadBy(stats.enemyDamage, spread, random)))
+    const roll = rollCritical(fullTuning.critical.enemyDamage, fullTuning.critical.whipLevelMod, whipSteps, random)
+    const damage = Math.round(scattered * roll.multiplier)
     const defeatTokens = body.defeatTokens
-    const damaged = damageEnemy(current, enemy.id, damage, defeatTokens)
+    const damaged = damageEnemy(current, enemy.id, damage, roll.critical, defeatTokens)
     current = damaged.state
     events.push(...damaged.events)
   }

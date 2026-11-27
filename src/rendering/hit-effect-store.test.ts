@@ -7,7 +7,7 @@ import { makeState } from './test-fixtures'
 describe('createHitEffectStore', () => {
   const state = makeState()
   const drained = [
-    { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 },
+    { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 , critical: false},
   ] as const
   const repelled = [{ kind: 'player-repelled', enemyId: 'enemy-1', enemyKind: 'troll' }] as const
 
@@ -32,6 +32,7 @@ describe('createHitEffectStore', () => {
   it('records a hit on a Clod that has just started fleeing', () => {
     const fleeing = state.withClods([
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -75,7 +76,7 @@ describe('createHitEffectStore', () => {
 
   it('ignores events that are not hits', () => {
     const store = createHitEffectStore()
-    store.record([{ kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 }], state, state, 5)
+    store.record([{ kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}], state, state, 5)
     expect(store.live(5)).toEqual([])
   })
 })

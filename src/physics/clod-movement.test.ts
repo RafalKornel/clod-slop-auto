@@ -10,6 +10,7 @@ const BOUNDS = { x: 0, y: 0, width: 400, height: 300 }
 
 function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
   return new Clod({
+    progressTick: { seconds: 0, share: 0 },
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',

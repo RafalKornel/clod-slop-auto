@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Troll, distance, type ClodId, type GameState, type GameStateData, type Vec2 } from '../core'
-import { makeClod, makeInput, makeState } from './testing'
+import { makeClod, makeInput, makeState, withoutCriticals } from './testing'
 import { createEnemyRule, damageEnemy, removeEnemy } from './enemies'
+import { spreadBy } from './randomness'
 import { chainRules } from './step-result'
 import { createTrollSpawnRule } from './troll-spawner'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -307,33 +308,33 @@ describe('damageEnemy', () => {
 
   it('lowers health and emits enemy-hit', () => {
     const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')] })
-    const result = damageEnemy(state, 'enemy-7', 1, 25)
+    const result = damageEnemy(state, 'enemy-7', 1, false, 25)
     expect(result.state.enemies[0]?.health).toBe(2)
     expect(result.state.clods[0]?.activity.kind).toBe('working')
-    expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 }])
+    expect(result.events).toEqual([{ kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1, critical: false }])
   })
 
   it('defeats the troll at zero health, pays the defeat tokens and leaves its Clod at work', () => {
     const weak = spammingTroll('clod-1').damaged(2)
     const state = makeState({ clods: [working], enemies: [weak], tokens: 3 })
-    const result = damageEnemy(state, 'enemy-7', 1, 25)
+    const result = damageEnemy(state, 'enemy-7', 1, false, 25)
     expect(result.state.enemies).toHaveLength(0)
     expect(result.state.tokens).toBe(28)
     expect(result.state.clods[0]?.activity).toEqual({ kind: 'working' })
     expect(result.events).toEqual([
-      { kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1 },
+      { kind: 'enemy-hit', enemyId: 'enemy-7', enemyKind: 'troll', damage: 1, critical: false },
       { kind: 'enemy-defeated', enemyId: 'enemy-7', enemyKind: 'troll', tokensEarned: 25 },
     ])
   })
 
   it('pays nothing for a hit that does not defeat the troll', () => {
     const state = makeState({ clods: [working], enemies: [spammingTroll('clod-1')], tokens: 3 })
-    expect(damageEnemy(state, 'enemy-7', 1, 25).state.tokens).toBe(3)
+    expect(damageEnemy(state, 'enemy-7', 1, false, 25).state.tokens).toBe(3)
   })
 
   it('ignores an unknown troll', () => {
     const state = makeState()
-    expect(damageEnemy(state, 'enemy-9', 1, 25)).toEqual({ state, events: [] })
+    expect(damageEnemy(state, 'enemy-9', 1, false, 25)).toEqual({ state, events: [] })
   })
 })
 
@@ -366,14 +367,43 @@ describe('enemy behaviour override', () => {
 describe('enemy randomness', () => {
   it('spreads the motivation a hit takes off a Clod by the troll randomness', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const plainRule = createEnemyRule(withoutCriticals(DEFAULT_GAME_TUNING))
     const lossAt = (roll: number): number => {
-      const result = rule(state, makeInput({ random: () => roll }))
+      const result = plainRule(state, makeInput({ random: () => roll }))
       const drained = result.events.find((event) => event.kind === 'clod-drained')
       return drained?.kind === 'clod-drained' ? drained.motivationLost : NaN
     }
     const { hitMotivationLoss, randomness } = DEFAULT_GAME_TUNING.enemies.troll[1]
     expect(lossAt(0)).toBeCloseTo(hitMotivationLoss * (1 - randomness.motivationLoss))
     expect(lossAt(0.999999)).toBeGreaterThan(lossAt(0))
+  })
+
+  it('a critical drain multiplies the motivation lost, after the spread', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.05 }))
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    const body = DEFAULT_GAME_TUNING.enemies.troll[1]
+    const scattered = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, () => 0.05)
+    expect(drained).toMatchObject({
+      kind: 'clod-drained',
+      critical: true,
+      motivationLost: scattered * DEFAULT_GAME_TUNING.critical.trollDrain.multiplier,
+    })
+  })
+
+  it('a critical drain is still floored at 0 motivation', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.05 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.05 }))
+    expect(result.state.clods[0]?.motivation).toBe(0)
+    const drained = result.events.find((event) => event.kind === 'clod-drained')
+    expect(drained).toMatchObject({ kind: 'clod-drained', critical: true })
+    expect(drained?.kind === 'clod-drained' ? drained.motivationLost : NaN).toBeCloseTo(0.05)
+  })
+
+  it('a drain that is not critical says so', () => {
+    const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
+    const result = rule(state, makeInput({ random: () => 0.5 }))
+    expect(result.events.find((event) => event.kind === 'clod-drained')).toMatchObject({ critical: false })
   })
 
   it('takes the same 10 points off every tier, so a bigger bar loses a smaller share', () => {

@@ -6,7 +6,7 @@ import { SOUND_RECIPES } from './sound-recipes'
 
 const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] = [
   { event: { kind: 'whip-cracked', aimAngle: 0 }, sound: 'whip-swish' },
-  { event: { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5, motivationGained: 0 }, sound: 'clod-smack' },
+  { event: { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5, motivationGained: 0 , tokensCritical: false, motivationCritical: false}, sound: 'clod-smack' },
   { event: { kind: 'clod-started-fleeing', clodId: 'clod-1' }, sound: 'slack' },
   { event: { kind: 'clod-rate-limited', clodId: 'clod-1' }, sound: 'rate-limit' },
   { event: { kind: 'clod-purchased', clodId: 'clod-1' }, sound: 'clod-purchase' },
@@ -17,7 +17,7 @@ const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] 
   { event: { kind: 'purchase-rejected', reason: 'out-of-range' }, sound: 'denied-blocked' },
   { event: { kind: 'purchase-rejected', reason: 'tier-locked' }, sound: 'denied-blocked' },
   { event: { kind: 'enemy-arrived', enemyId: 'enemy-1', enemyKind: 'troll' }, sound: 'troll-ping' },
-  { event: { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 }, sound: 'troll-hit' },
+  { event: { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}, sound: 'troll-hit' },
   { event: { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 }, sound: 'troll-defeat' },
   { event: { kind: 'enemy-removed', enemyId: 'enemy-1', enemyKind: 'troll' }, sound: 'troll-removed' },
   { event: { kind: 'milestone-reached', milestoneId: 'black-screen' }, sound: 'milestone' },
@@ -59,15 +59,15 @@ describe('smackPitch', () => {
   })
 
   it('is carried by the clod-whipped cue and not by other events', () => {
-    const low = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2, motivationGained: 0 })
-    const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 9, motivationGained: 0 })
+    const low = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2, motivationGained: 0 , tokensCritical: false, motivationCritical: false})
+    const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 9, motivationGained: 0 , tokensCritical: false, motivationCritical: false})
     expect(high?.pitch ?? 0).toBeGreaterThan(low?.pitch ?? 0)
     expect(cueForEvent({ kind: 'whip-cracked', aimAngle: 0 })?.pitch).toBe(1)
   })
 
   it('is silent for a Clod drained by an enemy', () => {
     expect(
-      cueForEvent({ kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 }),
+      cueForEvent({ kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 , critical: false}),
     ).toBeNull()
   })
 })

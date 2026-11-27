@@ -29,6 +29,7 @@ export function buyClod(
     tier: 'free',
     motivation: tuning.shop.newClodMotivation,
     activity: { kind: 'working' },
+    progressTick: { seconds: 0, share: 0 },
   })
   return {
     state: state.pay(state.shop.clodPrice).addClod(clod),

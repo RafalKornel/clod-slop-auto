@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Office, Player, Troll, type GameState, type StepInput, type StepResult } from '../core'
-import { makeClod, makeInput, makePlayer, makeState } from './testing'
+import { makeClod, makeInput, makePlayer, makeState, withoutCriticals } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
+import { spreadBy } from './randomness'
 import { createWhipRule } from './whip'
 import { whipStats } from './whip-stats'
 
@@ -325,12 +326,40 @@ describe('swing timing', () => {
 })
 
 describe('whip randomness', () => {
+  it('a critical whip hit deals the scattered damage times the critical multiplier', () => {
+    const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
+    const low = () => 0.05
+    const cracked = rule(state, makeInput({ actions: whipInput.actions, random: low }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random: low }))
+    const hit = [...cracked.events, ...done.events].find((event) => event.kind === 'enemy-hit')
+    const spread = DEFAULT_GAME_TUNING.enemies.troll[1].randomness.damageTaken
+    const scattered = Math.max(1, Math.round(spreadBy(damageAt(0), spread, low)))
+    expect(hit).toEqual({
+      kind: 'enemy-hit',
+      enemyId: 'enemy-7',
+      enemyKind: 'troll',
+      damage: Math.round(scattered * DEFAULT_GAME_TUNING.critical.enemyDamage.multiplier),
+      critical: true,
+    })
+    expect(done.state.enemies[0]?.health).toBe(TROLL_HEALTH - (hit?.kind === 'enemy-hit' ? hit.damage : 0))
+  })
+
+  it('a whip hit that is not critical deals the plain damage and says so', () => {
+    const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
+    const middle = () => 0.5
+    const cracked = rule(state, makeInput({ actions: whipInput.actions, random: middle }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random: middle }))
+    const hit = [...cracked.events, ...done.events].find((event) => event.kind === 'enemy-hit')
+    expect(hit).toMatchObject({ kind: 'enemy-hit', damage: damageAt(0), critical: false })
+  })
+
   it('spreads the damage a troll takes, by the troll randomness', () => {
     const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
+    const plainRule = createWhipRule(withoutCriticals(DEFAULT_GAME_TUNING))
     const healthAt = (roll: number): number => {
       const random = () => roll
-      const cracked = rule(state, makeInput({ actions: whipInput.actions, random }))
-      const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
+      const cracked = plainRule(state, makeInput({ actions: whipInput.actions, random }))
+      const done = plainRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
       return done.state.enemies[0]?.health ?? NaN
     }
     const spread = DEFAULT_GAME_TUNING.enemies.troll[1].randomness.damageTaken

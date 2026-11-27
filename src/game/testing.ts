@@ -2,6 +2,7 @@ import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
 import type { GameEvent } from '../core'
 import type { ClodData, DeskId, GameStateData, PlayerData, ShopData, StepInput } from '../core'
 import type { OfficeLevels, SpotPlace } from './office-levels'
+import type { CriticalChance, GameTuning } from './tuning'
 
 /** Builders for tests only. */
 export function makeClod(overrides: Partial<ClodData> = {}): Clod {
@@ -11,6 +12,7 @@ export function makeClod(overrides: Partial<ClodData> = {}): Clod {
     tier: 'free',
     motivation: 1,
     activity: { kind: 'working' },
+    progressTick: { seconds: 0, share: 0 },
     ...overrides,
   })
 }
@@ -74,6 +76,26 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     nextEntityNumber: 2,
     ...overrides,
   })
+}
+
+/**
+ * `tuning` with every critical chance at 0, so a fixed random draw never makes a critical.
+ * For tests that check the plain values (the spread) under a fixed roll.
+ */
+export function withoutCriticals(tuning: GameTuning): GameTuning {
+  const { critical } = tuning
+  const never = (rule: CriticalChance): CriticalChance => ({ ...rule, chance: 0 })
+  return {
+    ...tuning,
+    critical: {
+      ...critical,
+      clodTokens: never(critical.clodTokens),
+      clodMotivation: never(critical.clodMotivation),
+      enemyDamage: never(critical.enemyDamage),
+      progress: never(critical.progress),
+      trollDrain: never(critical.trollDrain),
+    },
+  }
 }
 
 export function makeInput(overrides: Partial<StepInput> = {}): StepInput {

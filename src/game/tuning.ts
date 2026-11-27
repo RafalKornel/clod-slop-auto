@@ -70,6 +70,26 @@ export type TrollSpawn = {
   readonly levelWeights: Readonly<Record<TrollLevel, number>>
 }
 
+/** One critical rule: how often a roll is critical, and how much bigger the critical result is. */
+export type CriticalChance = {
+  /** Chance of a critical roll, as a fraction (0.1 is 10%). Capped at 1 once scaled by a mod. */
+  readonly chance: number
+  /** Multiplier on the result when the roll is critical (2 doubles it). */
+  readonly multiplier: number
+}
+
+/**
+ * How a level-like step (the whip level, or a Clod's tier) raises a critical rule. Each step
+ * scales the chance and the multiplier of the base rule: chance * (1 + chancePerStep * steps),
+ * multiplier * (1 + multiplierPerStep * steps).
+ */
+export type CriticalMod = {
+  /** Extra chance per step, as a fraction of the base chance (0.25 is +25% of the base per step). */
+  readonly chancePerStep: number
+  /** Extra multiplier per step, as a fraction of the base multiplier (0.1 is +10% per step). */
+  readonly multiplierPerStep: number
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
   readonly interaction: {
@@ -150,9 +170,31 @@ export type GameTuning = {
       readonly bonusPerStackPerLevel: number
     }
   }
+  /** Critical hits. Each rule rolls once per event it applies to. See `critical.ts` for how mods scale them. */
+  readonly critical: {
+    /** Whip hit on a Clod: the tokens it pays. Scaled by the whip level. */
+    readonly clodTokens: CriticalChance
+    /** Whip hit on a Clod: the motivation it refills. Scaled by the whip level. */
+    readonly clodMotivation: CriticalChance
+    /** Whip hit on an enemy: the damage it deals. Scaled by the whip level. */
+    readonly enemyDamage: CriticalChance
+    /** A progress tick of a working Clod. Scaled by the Clod's tier. */
+    readonly progress: CriticalChance
+    /** An enemy's hit on a Clod: the motivation it takes. No mod. */
+    readonly trollDrain: CriticalChance
+    /** How the whip level scales the Clod-hit and enemy-hit rules above. */
+    readonly whipLevelMod: CriticalMod
+    /** How the Clod's tier scales the progress rule. */
+    readonly tierMod: CriticalMod
+  }
   readonly progress: {
     /** Stage completion gained per second by each working Clod. */
     readonly perWorkingClodPerSecond: number
+    /**
+     * Seconds of work between a working Clod's progress ticks. Each tick is one `clod-progressed`
+     * event, and its critical roll (see `critical.progress`) is made once per tick.
+     */
+    readonly tickSeconds: number
     /**
      * Work a stage needs, relative to stage 1 (which is 1: one Free Clod takes
      * 1 / perWorkingClodPerSecond = 250 s). Grows exponentially.
@@ -336,8 +378,18 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       bonusPerStackPerLevel: 0.015,
     },
   },
+  critical: {
+    clodTokens: { chance: 0.1, multiplier: 2 },
+    clodMotivation: { chance: 0.1, multiplier: 1.5 },
+    enemyDamage: { chance: 0.1, multiplier: 2 },
+    progress: { chance: 0.05, multiplier: 3 },
+    trollDrain: { chance: 0.1, multiplier: 1.5 },
+    whipLevelMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
+    tierMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
+  },
   progress: {
     perWorkingClodPerSecond: 0.004,
+    tickSeconds: 0.5,
     stageWork: {
       'it-boots': 1,
       'it-runs': 2.5,

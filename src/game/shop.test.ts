@@ -117,6 +117,7 @@ describe('buy-clod', () => {
     expect(result.state.nextEntityNumber).toBe(11)
     expect(result.state.clods[1]).toEqual(
       new Clod({
+        progressTick: { seconds: 0, share: 0 },
         id: 'clod-10',
         deskId: 'desk-2',
         tier: 'free',

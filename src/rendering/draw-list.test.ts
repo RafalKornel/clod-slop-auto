@@ -48,6 +48,7 @@ describe('buildDrawList', () => {
       ...makeState(),
       clods: [
         new Clod({
+          progressTick: { seconds: 0, share: 0 },
           id: 'clod-1',
           deskId: 'desk-1',
           tier: 'free',
@@ -68,6 +69,7 @@ describe('buildDrawList', () => {
         ...base,
         clods: [
           new Clod({
+            progressTick: { seconds: 0, share: 0 },
             id: 'clod-1',
             deskId: 'desk-1',
             tier: 'free',

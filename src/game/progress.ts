@@ -1,9 +1,16 @@
 import { STAGE_MILESTONES, STAGE_ORDER, clamp, nextStage } from '../core'
-import type { GameEvent, GameState } from '../core'
+import type { Clod, ClodId, GameEvent, GameState, ProgressTick, RandomSource } from '../core'
+import { rollCritical, tierSteps } from './critical'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
+
+/** A tick this close to its length still counts as complete, so float error never drops a tick. */
+const TICK_EPSILON = 1e-9
+
+/** The tick of a Clod that has none in progress. */
+const NO_TICK: ProgressTick = { seconds: 0, share: 0 }
 
 /** Completing a stage unlocks the next office level (capped at the last one). */
 function unlockOfficeLevel(
@@ -25,10 +32,51 @@ function unlockOfficeLevel(
   )
 }
 
+/** What one working Clod's step did to its progress tick. */
+type TickStep = {
+  readonly clod: Clod
+  /** The completed tick (share including any bonus), or null while the tick is still running. */
+  readonly completed: { readonly share: number; readonly critical: boolean } | null
+  /** The critical bonus added to the stage this step, as a share of the stage (0 if none). */
+  readonly bonus: number
+}
+
 /**
- * Working Clods advance the stage; emits milestone and stage events when
- * crossed. Completing a stage starts the next one at once (events: milestones,
- * `stage-completed`, `stage-started`) and unlocks the next office level. After
+ * One working Clod's step: its tick gains `stepSeconds` and its step share. When the tick is
+ * full, it rolls for a critical (scaled by its tier) once. A critical adds the bonus, which
+ * is the tick's share times (multiplier - 1), and the tick completes and starts again at zero.
+ */
+function advanceTick(
+  clod: Clod,
+  stepShare: number,
+  stepSeconds: number,
+  tuning: GameTuning,
+  random: RandomSource,
+): TickStep {
+  const seconds = clod.progressTick.seconds + stepSeconds
+  const share = clod.progressTick.share + stepShare
+  if (seconds < tuning.progress.tickSeconds - TICK_EPSILON) {
+    return { clod: clod.withProgressTick({ seconds, share }), completed: null, bonus: 0 }
+  }
+  const roll = rollCritical(
+    tuning.critical.progress,
+    tuning.critical.tierMod,
+    tierSteps(clod.tier),
+    random,
+  )
+  const bonus = share * (roll.multiplier - 1)
+  return {
+    clod: clod.withProgressTick(NO_TICK),
+    completed: { share: share + bonus, critical: roll.critical },
+    bonus,
+  }
+}
+
+/**
+ * Working Clods advance the stage every step, and report it once per progress tick (see
+ * `advanceTick`) as `clod-progressed`. Milestones and stage events fire when crossed.
+ * Completing a stage starts the next one at once (events: milestones, `stage-completed`,
+ * `stage-started`), resets every Clod's tick, and unlocks the next office level. After
  * the last stage the game is won: completion stays at 1 and nothing more fires.
  */
 export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
@@ -36,24 +84,32 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     const { progress } = state
     const { stage, completion: before } = progress
     if (progress.isCurrentStageDone) return { state, events: [] }
-    // Each working Clod contributes its tier's work speed, reported as its own share.
-    const shares = state.clods
-      .filter((clod) => clod.isWorking)
-      .map((clod) => ({
-        clodId: clod.id,
-        share:
-          (tuning.tiers[clod.tier].workSpeed *
-            tuning.progress.perWorkingClodPerSecond *
-            input.stepSeconds) /
-          tuning.progress.stageWork[stage],
-      }))
-    if (shares.length === 0) return { state, events: [] }
-    const gain = shares.reduce((sum, { share }) => sum + share, 0)
-    const after = clamp(before + gain, 0, 1)
-    const events: GameEvent[] = shares.map(({ clodId, share }) => ({
+    if (!state.clods.some((clod) => clod.isWorking)) return { state, events: [] }
+    let gain = 0
+    let bonus = 0
+    const ticks: { readonly clodId: ClodId; readonly share: number; readonly critical: boolean }[] = []
+    const clods = state.clods.map((clod) => {
+      if (!clod.isWorking) return clod
+      // Each working Clod contributes its tier's work speed to the stage this step.
+      const stepShare =
+        (tuning.tiers[clod.tier].workSpeed *
+          tuning.progress.perWorkingClodPerSecond *
+          input.stepSeconds) /
+        tuning.progress.stageWork[stage]
+      gain += stepShare
+      const step = advanceTick(clod, stepShare, input.stepSeconds, tuning, input.random)
+      bonus += step.bonus
+      if (step.completed !== null) {
+        ticks.push({ clodId: clod.id, ...step.completed })
+      }
+      return step.clod
+    })
+    const after = clamp(before + gain + bonus, 0, 1)
+    const events: GameEvent[] = ticks.map(({ clodId, share, critical }) => ({
       kind: 'clod-progressed',
       clodId,
       share,
+      critical,
     }))
     for (const milestone of STAGE_MILESTONES[stage]) {
       if (before < milestone.reachedAt && after >= milestone.reachedAt) {
@@ -62,7 +118,7 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     }
     if (after < 1) {
       return {
-        state: state.withProgress(progress.withCompletion(after)),
+        state: state.withClods(clods).withProgress(progress.withCompletion(after)),
         events,
       }
     }
@@ -70,8 +126,9 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     const next = nextStage(stage)
     const completed = progress.completeStage(next)
     if (next.kind === 'next') events.push({ kind: 'stage-started', stage: next.stage })
-    // Unlock from the completed stage's index, then move on.
-    const unlocked = unlockOfficeLevel(state, tuning, levels)
+    // Every tick starts again with the new stage. Unlock from the completed stage's index, then move on.
+    const reset = state.withClods(state.clods.map((clod) => clod.withProgressTick(NO_TICK)))
+    const unlocked = unlockOfficeLevel(reset, tuning, levels)
     return { state: unlocked.withProgress(completed), events }
   }
 }

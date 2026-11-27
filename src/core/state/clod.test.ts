@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Clod, type ClodActivity, type ClodData } from './clod'
 
 const data: ClodData = {
+  progressTick: { seconds: 0, share: 0 },
   id: 'clod-1',
   deskId: 'desk-1',
   tier: 'free',
@@ -23,6 +24,12 @@ describe('Clod', () => {
   it('keeps the data it is built from', () => {
     const clod = new Clod(data)
     expect(clod).toMatchObject(data)
+  })
+
+  it('sets its progress tick, and other changes keep it', () => {
+    const ticking = clodWith({}).withProgressTick({ seconds: 0.25, share: 0.01 })
+    expect(ticking.progressTick).toEqual({ seconds: 0.25, share: 0.01 })
+    expect(ticking.withMotivation(0.3).progressTick).toEqual({ seconds: 0.25, share: 0.01 })
   })
 
   describe('isWorking', () => {

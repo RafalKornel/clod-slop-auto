@@ -8,6 +8,7 @@ import { Shop } from './shop'
 import { Troll } from './troll'
 
 const clod1 = new Clod({
+  progressTick: { seconds: 0, share: 0 },
   id: 'clod-1',
   deskId: 'desk-1',
   tier: 'free',
@@ -15,6 +16,7 @@ const clod1 = new Clod({
   activity: { kind: 'working' },
 })
 const clod2 = new Clod({
+  progressTick: { seconds: 0, share: 0 },
   id: 'clod-2',
   deskId: 'desk-2',
   tier: 'pro',
@@ -110,6 +112,7 @@ describe('GameState Clod changes', () => {
 
   it('leaves the Clods alone when no Clod has that id', () => {
     const stranger = new Clod({
+      progressTick: { seconds: 0, share: 0 },
       id: 'clod-9',
       deskId: 'desk-1',
       tier: 'free',
@@ -126,6 +129,7 @@ describe('GameState Clod changes', () => {
 
   it('adds a Clod after the others and consumes one entity number', () => {
     const added = new Clod({
+      progressTick: { seconds: 0, share: 0 },
       id: 'clod-3',
       deskId: 'desk-1',
       tier: 'free',

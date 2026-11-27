@@ -20,6 +20,7 @@ function rect(x: number, y: number) {
 
 function makeClod(overrides: Partial<ClodData> = {}): Clod {
   return new Clod({
+    progressTick: { seconds: 0, share: 0 },
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',

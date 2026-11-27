@@ -43,7 +43,7 @@ describe('floatersForEvents', () => {
 
   it('shows tokens and the motivation gain of a whipped Clod, motivation as plain points', () => {
     const events: GameEvent[] = [
-      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 3, motivationGained: 0.2 },
+      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 3, motivationGained: 0.2 , tokensCritical: false, motivationCritical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
       { kind: 'tokens', text: '+3 T', anchor: clodSeat, scale: sizeScale(3, 5) },
@@ -53,14 +53,14 @@ describe('floatersForEvents', () => {
 
   it('skips a zero token payout and a gain that rounds to nothing', () => {
     const events: GameEvent[] = [
-      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 0, motivationGained: 0.001 },
+      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 0, motivationGained: 0.001 , tokensCritical: false, motivationCritical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([])
   })
 
   it('shows the motivation a troll takes off a Clod, in red', () => {
     const events: GameEvent[] = [
-      { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 },
+      { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 , critical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
       { kind: 'motivation-loss', text: '-10', anchor: clodSeat, scale: 1 },
@@ -70,8 +70,8 @@ describe('floatersForEvents', () => {
   it('shows motivation in points out of the tier capacity of the Clod it belongs to', () => {
     const ultra = state.withClods(state.clods.map((clod) => clod.upgradedTo('ultra')))
     const events: GameEvent[] = [
-      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 0, motivationGained: 0.2 },
-      { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.05 },
+      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 0, motivationGained: 0.2 , tokensCritical: false, motivationCritical: false},
+      { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.05 , critical: false},
     ]
     expect(floatersForEvents(events, ultra, ultra, BASELINES, TEST_CAPACITY)).toEqual([
       { kind: 'motivation-gain', text: '+40', anchor: clodSeat, scale: sizeScale(40, 20) },
@@ -81,7 +81,7 @@ describe('floatersForEvents', () => {
 
   it('shows damage at the enemy', () => {
     const events: GameEvent[] = [
-      { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 2 },
+      { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 2 , critical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
       { kind: 'damage', text: '-2', anchor: trollAt, scale: sizeScale(2, 1) },
@@ -91,7 +91,7 @@ describe('floatersForEvents', () => {
   it('still shows damage for an enemy defeated in the same step', () => {
     const gone = state.withEnemies([])
     const events: GameEvent[] = [
-      { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 },
+      { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false},
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
     ]
     expect(floatersForEvents(events, state, gone, BASELINES, TEST_CAPACITY)).toEqual([
@@ -116,8 +116,8 @@ describe('floatersForEvents', () => {
 
   it('ignores events for entities it cannot find and events with no number', () => {
     const events: GameEvent[] = [
-      { kind: 'clod-whipped', clodId: 'clod-9', tokensEarned: 4, motivationGained: 0.2 },
-      { kind: 'enemy-hit', enemyId: 'enemy-9', enemyKind: 'troll', damage: 1 },
+      { kind: 'clod-whipped', clodId: 'clod-9', tokensEarned: 4, motivationGained: 0.2 , tokensCritical: false, motivationCritical: false},
+      { kind: 'enemy-hit', enemyId: 'enemy-9', enemyKind: 'troll', damage: 1 , critical: false},
       { kind: 'whip-cracked', aimAngle: 0 },
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([])
