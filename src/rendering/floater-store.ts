@@ -1,5 +1,7 @@
 import type { ClodId, GameEvent, GameState, RandomSource } from '../core'
-import { floatersForEvents, launchFloater, sizeScale } from './floater'
+import { createBaselineTracker } from './baseline-tracker'
+import type { BaselineTracker } from './baseline-tracker'
+import { floatersForEvents, launchFloater } from './floater'
 import type { Floater, FloaterBaselines, NewFloater } from './floater'
 import { incomePops } from './income-pops'
 import type { IncomeTally } from './income-pops'
@@ -23,7 +25,8 @@ export type FloaterStore = {
 /**
  * Holds the floating numbers between steps and frames. Not part of the game state.
  * `random` gives each number its delay and launch direction (the engine passes
- * `Math.random`); `baselines` set the size of a regular number, and `motivationCapacity`
+ * `Math.random`); `baselines` are the fixed sizes a regular number starts from (the store
+ * tracks rolling averages above them, see `baseline-tracker.ts`), and `motivationCapacity`
  * turns motivation fractions into the points shown.
  */
 export function createFloaterStore(
@@ -33,12 +36,13 @@ export function createFloaterStore(
 ): FloaterStore {
   let floaters: readonly Floater[] = []
   const incomeTallies = new Map<ClodId, IncomeTally>()
+  const tracker = createBaselineTracker(baselines)
 
   return {
     record(events, previous, current, nowSeconds) {
-      const created = floatersForEvents(events, previous, current, baselines, motivationCapacity)
-      const pops = progressPops(events, current, baselines)
-      const income = incomePops(events, current, incomeTallies, baselines)
+      const created = floatersForEvents(events, previous, current, tracker, motivationCapacity)
+      const pops = progressPops(events, current, tracker)
+      const income = incomePops(events, current, incomeTallies, tracker)
       const all = [...created, ...pops, ...income]
       floaters = [...floaters, ...all.map((floater) => launchFloater(floater, nowSeconds, random))]
     },
@@ -58,7 +62,7 @@ export function createFloaterStore(
 function progressPops(
   events: readonly GameEvent[],
   current: GameState,
-  baselines: FloaterBaselines,
+  tracker: BaselineTracker,
 ): NewFloater[] {
   const pops: NewFloater[] = []
   const { bounds } = current.office.tv
@@ -69,7 +73,7 @@ function progressPops(
       kind: 'progress',
       text: `+${(event.share * 100).toFixed(1)}%`,
       anchor,
-      scale: sizeScale(event.share, baselines.progress),
+      scale: tracker.scale('progress', event.share),
       critical: event.critical,
     })
   }

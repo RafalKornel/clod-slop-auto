@@ -108,6 +108,11 @@ export const LOOK = {
   floaterScaleStep: 0.4,
   floaterScaleMin: 0.5,
   floaterScaleMax: 2.2,
+  /**
+   * How far each shown value moves the rolling average that sets a number's baseline
+   * (see `baseline-tracker.ts`). The average never drops below the fixed baseline.
+   */
+  floaterBaselineWeight: 0.1,
   /** A critical floating number is this much larger again, on top of its size (see `sizeScale`). */
   floaterCriticalScale: 1.35,
   /** Random delay before a floating number appears, in seconds. */

@@ -1,4 +1,5 @@
 import type { ClodId, EnemyId, GameEvent, GameState, RandomSource, Vec2 } from '../core'
+import type { BaselineTracker } from './baseline-tracker'
 import { motivationPoints } from './motivation-points'
 import { LOOK } from './palette'
 import type { MotivationCapacity } from './render-config'
@@ -26,9 +27,12 @@ export type Floater = {
 export type NewFloater = Omit<Floater, 'bornAt' | 'velocity'>
 
 /**
- * The value that gets a regular size for each kind, in the units of the number shown
+ * The fixed value that gets a regular size for each kind, in the units of the number shown
  * (points for motivation, tokens and damage; a fraction of a stage for progress).
  * Sizes are ratios to these, so values above the baseline grow and values below shrink.
+ * The baseline in use is never below this: it is the floor under a rolling average of the
+ * values recently shown (see `baseline-tracker.ts`), so numbers that grow over the game
+ * do not grow on screen.
  */
 export type FloaterBaselines = {
   readonly motivationGain: number
@@ -83,7 +87,7 @@ export function floatersForEvents(
   events: readonly GameEvent[],
   previous: GameState,
   current: GameState,
-  baselines: FloaterBaselines,
+  tracker: BaselineTracker,
   motivationCapacity: MotivationCapacity,
 ): readonly NewFloater[] {
   const floaters: NewFloater[] = []
@@ -111,7 +115,7 @@ export function floatersForEvents(
             kind: 'tokens',
             text: `+${event.tokensEarned} T`,
             anchor,
-            scale: sizeScale(event.tokensEarned, baselines.tokens),
+            scale: tracker.scale('tokens', event.tokensEarned),
             critical: event.tokensCritical,
           })
         }
@@ -121,7 +125,7 @@ export function floatersForEvents(
             kind: 'motivation-gain',
             text: `+${gained}`,
             anchor,
-            scale: sizeScale(gained, baselines.motivationGain),
+            scale: tracker.scale('motivationGain', gained),
             critical: event.motivationCritical,
           })
         }
@@ -137,7 +141,7 @@ export function floatersForEvents(
           kind: 'motivation-loss',
           text: `-${lost}`,
           anchor,
-          scale: sizeScale(lost, baselines.motivationLoss),
+          scale: tracker.scale('motivationLoss', lost),
           critical: event.critical,
         })
         break
@@ -149,7 +153,7 @@ export function floatersForEvents(
           kind: 'damage',
           text: `-${event.damage}`,
           anchor,
-          scale: sizeScale(event.damage, baselines.damage),
+          scale: tracker.scale('damage', event.damage),
           critical: event.critical,
         })
         break
@@ -161,7 +165,7 @@ export function floatersForEvents(
           kind: 'tokens',
           text: `+${event.tokensEarned} T`,
           anchor,
-          scale: sizeScale(event.tokensEarned, baselines.tokens),
+          scale: tracker.scale('tokens', event.tokensEarned),
           critical: false,
         })
         break
