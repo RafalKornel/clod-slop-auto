@@ -175,7 +175,9 @@ export const LOOK = {
   enemyBarWidth: 24,
   enemyBarHeight: 3,
   /** Floating numbers (damage, tokens, progress). Base size; scaled by the value shown. */
-  floaterSize: 12,
+  floaterSize: 9,
+  /** Opacity of a floating number before it starts to fade, so what is under it shows through. */
+  floaterOpacity: 0.7,
   /** Gap above the anchor where a floating number starts. */
   floaterStart: 18,
   floaterShadow: 1,

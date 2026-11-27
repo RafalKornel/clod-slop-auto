@@ -6,6 +6,8 @@ import { makeClod, makeState, makeSubagent } from './testing'
 import { DEFAULT_GAME_TUNING as tuning } from './tuning'
 
 const ORIGIN = { x: 30, y: 40 }
+const limited = { ...tuning, subagents: { ...tuning.subagents, limitAlive: true } }
+const unlimited = { ...tuning, subagents: { ...tuning.subagents, limitAlive: false } }
 
 /** `count` alive subagents of `model`, numbered from `from`. */
 function crew(model: ModelKind, count: number, from: number, ownerId: SubagentData['ownerId'] = 'clod-1') {
@@ -65,21 +67,21 @@ describe('spawnSubagent', () => {
     // Pro: 3 haiku, 1 sonnet. With the haiku full, only the sonnet slot is left.
     const owner = makeClod({ tier: 'pro' })
     const state = makeState({ clods: [owner], subagents: crew('haiku', 3, 10) })
-    const result = spawnSubagent(state, owner, ORIGIN, tuning, () => 0)
+    const result = spawnSubagent(state, owner, ORIGIN, limited, () => 0)
     expect(result.state.subagents.at(-1)?.model).toBe('sonnet')
   })
 
   it('does not count another Clod\'s subagents', () => {
     const owner = makeClod()
     const state = makeState({ subagents: crew('haiku', 1, 10, 'clod-2') })
-    expect(spawnSubagent(state, owner, ORIGIN, tuning, () => 0).spawnedIds).toHaveLength(1)
+    expect(spawnSubagent(state, owner, ORIGIN, limited, () => 0).spawnedIds).toHaveLength(1)
   })
 
   it('spawns nothing and draws nothing without a free slot', () => {
     const owner = makeClod()
     const state = makeState({ subagents: crew('haiku', 1, 10) })
     const source = counted(0)
-    const result = spawnSubagent(state, owner, ORIGIN, tuning, source.random)
+    const result = spawnSubagent(state, owner, ORIGIN, limited, source.random)
     expect(result).toEqual({ state, events: [], spawnedIds: [] })
     expect(source.draws()).toBe(0)
   })
@@ -88,7 +90,7 @@ describe('spawnSubagent', () => {
     // A free Clod holding two sonnets (it has no sonnet slot) still has its haiku slot.
     const owner = makeClod()
     const state = makeState({ subagents: crew('sonnet', 2, 10) })
-    const result = spawnSubagent(state, owner, ORIGIN, tuning, () => 0.99)
+    const result = spawnSubagent(state, owner, ORIGIN, limited, () => 0.99)
     expect(result.state.subagents.at(-1)?.model).toBe('haiku')
   })
 
@@ -96,5 +98,13 @@ describe('spawnSubagent', () => {
     const owner = makeClod({ tier: 'ultra' })
     const result = spawnSubagent(makeState({ clods: [owner] }), owner, ORIGIN, tuning, () => 1)
     expect(result.state.subagents[0]?.model).toBe('fable')
+  })
+
+  it('with no limit, spawns past the tier numbers, still only models the tier has', () => {
+    const owner = makeClod()
+    const state = makeState({ subagents: crew('haiku', 30, 10) })
+    const result = spawnSubagent(state, owner, ORIGIN, unlimited, () => 0.99)
+    expect(result.state.subagents).toHaveLength(31)
+    expect(result.state.subagents.at(-1)?.model).toBe('haiku')
   })
 })

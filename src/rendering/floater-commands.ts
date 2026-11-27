@@ -32,7 +32,7 @@ export function floaterOffset(velocity: Vec2, ageSeconds: number): Vec2 {
   }
 }
 
-/** Opacity from 1 down to 0: full until `HOLD_FRACTION` of the lifetime, then fades out. */
+/** Share of full opacity, from 1 down to 0: full until `HOLD_FRACTION` of the lifetime, then fades out. */
 export function floaterAlpha(progress: number): number {
   if (progress <= HOLD_FRACTION) return 1
   return Math.max(0, 1 - (progress - HOLD_FRACTION) / (1 - HOLD_FRACTION))
@@ -60,7 +60,7 @@ export function floaterCommands(
     if (age < 0 || age >= FLOATER_LIFETIME_SECONDS) continue
     const offset = floaterOffset(floater.velocity, age)
     const position = { x: floater.anchor.x + offset.x, y: floater.anchor.y + offset.y }
-    const alpha = floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
+    const alpha = LOOK.floaterOpacity * floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
     const text = floater.critical ? `${floater.text}!` : floater.text
     const size = LOOK.floaterSize * floater.scale * (floater.critical ? LOOK.floaterCriticalScale : 1)
     const rgb = FLOATER_RGB[floater.kind]

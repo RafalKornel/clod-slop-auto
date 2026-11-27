@@ -488,13 +488,12 @@ describe('whip and subagents', () => {
   it('spawns subagents at the Clod on a frenzied hit, which that swing cannot hit', () => {
     const state = makeState({ clods: [makeClod({ tier: 'ultra', frenzy: frenzied })], nextEntityNumber: 5 })
     const result = swing(state)
-    // Ultra at whip level 0 averages 1.5, so the lowest roll spawns two.
-    expect(ids(result)).toEqual(['subagent-5', 'subagent-6'])
+    // Ultra at whip level 0 averages 0.75, so the lowest roll spawns one.
+    expect(ids(result)).toEqual(['subagent-5'])
     expect(result.state.subagents[0]).toMatchObject({ id: 'subagent-5', ownerId: 'clod-1', position: { x: 100, y: 100 } })
     expect(kinds(result)).toEqual([
       'whip-cracked',
       'clod-whipped',
-      'subagent-spawned',
       'subagent-spawned',
     ])
   })
@@ -520,7 +519,7 @@ describe('whip and subagents', () => {
   })
 
   it('spawns on a non-critical hit when the spawn roll is under the chance', () => {
-    // Every draw is 0.3: no critical (the chance is below it), and the spawn roll is under 0.75.
+    // Every draw is 0.3: no critical (the chance is below it), and the spawn roll is under 0.375.
     const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
     const result = swing(state, () => 0.3)
     expect(result.state.subagents).toHaveLength(1)

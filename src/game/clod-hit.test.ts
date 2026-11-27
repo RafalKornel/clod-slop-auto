@@ -271,21 +271,22 @@ describe('hitClod subagent spawning', () => {
     hitClod(clod, tuning, free, critical, frenzy, subagents, whipSteps, random)
 
   it('asks for one more when the roll is under the fraction of the average', () => {
-    // Free tier at whip level 0: 0.75 on average.
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.5).subagentsToSpawn).toBe(1)
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.8).subagentsToSpawn).toBe(0)
+    // Free tier at whip level 0: 0.375 on average.
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.2).subagentsToSpawn).toBe(1)
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.5).subagentsToSpawn).toBe(0)
   })
 
   it('asks for more at a higher whip level', () => {
-    // Free tier at whip level 4: 2.5 on average.
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.4, 4).subagentsToSpawn).toBe(3)
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.6, 4).subagentsToSpawn).toBe(2)
+    // Free tier at whip level 4: 1.25 on average.
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.2, 4).subagentsToSpawn).toBe(2)
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.3, 4).subagentsToSpawn).toBe(1)
   })
 
   it('asks for more on a higher tier', () => {
-    // Ultra at whip level 4: 2.5 x 2 = 5, whatever the roll.
+    // Ultra at whip level 4: 1.25 x 2 = 2.5.
     const ultra = makeClod({ tier: 'ultra', frenzy: frenzied })
-    expect(hitWith(ultra, () => 0.99, 4).subagentsToSpawn).toBe(5)
+    expect(hitWith(ultra, () => 0.4, 4).subagentsToSpawn).toBe(3)
+    expect(hitWith(ultra, () => 0.6, 4).subagentsToSpawn).toBe(2)
   })
 
   it('does not depend on criticals', () => {

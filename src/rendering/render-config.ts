@@ -19,6 +19,8 @@ export type RenderConfig = {
   readonly motivationCapacity: MotivationCapacity
   /** Subagent limits per tier, for the Clod tooltip. */
   readonly subagentLimits: SubagentLimits
+  /** Whether `subagentLimits` caps the alive subagents; the tooltip then shows the maximum. */
+  readonly subagentsLimited: boolean
 }
 
 /**

@@ -217,7 +217,11 @@ function isHovered(hover: Hover, center: Vec2, size: HitBoxSize): boolean {
 
 /** A Clod's tooltip, with its alive subagents against the limits of its tier. */
 function clodTag(state: GameState, clod: Clod, config: RenderConfig, anchor: Vec2): readonly DrawCommand[] {
-  const subagents = subagentLine(state.subagentsOf(clod.id), config.subagentLimits[clod.tier])
+  const subagents = subagentLine(
+    state.subagentsOf(clod.id),
+    config.subagentLimits[clod.tier],
+    config.subagentsLimited,
+  )
   return tooltipCommands(clodTooltip(clod, config.motivationCapacity[clod.tier], subagents), anchor)
 }
 

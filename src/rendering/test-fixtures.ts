@@ -29,6 +29,7 @@ export const TEST_CONFIG: RenderConfig = {
   },
   motivationCapacity: TEST_CAPACITY,
   subagentLimits: TEST_SUBAGENT_LIMITS,
+  subagentsLimited: true,
 }
 
 /** A Haiku of `clod-1` with some life left. */

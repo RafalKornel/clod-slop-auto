@@ -41,6 +41,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     hitBoxes: scene.config.hitBoxes,
     motivationCapacity: scene.config.motivationCapacity,
     subagentLimits: scene.config.subagentLimits,
+    subagentsLimited: scene.config.subagentsLimited,
   })
   const input = createInputState(renderer.screenToWorld)
   const simulation = createSimulation({

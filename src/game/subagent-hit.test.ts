@@ -96,7 +96,7 @@ describe('hitSubagent', () => {
 
     it('a non-critical hit can spawn: the critical roll misses, then the spawn roll hits', () => {
       const owner = makeClod({ tier: 'ultra', frenzy: FRENZIED })
-      // Critical roll (0.99, no), spawn roll (0.1, under 0.4), model pick (0.5).
+      // Critical roll (0.99, no), spawn roll (0.1, under 0.2), model pick (0.5).
       const result = hit(owner, draws(0.99, 0.1, 0.5), recursive(owner))
       expect(result.spawnedIds).toEqual(['subagent-9'])
       expect(result.events[0]).toMatchObject({ critical: false })
@@ -143,7 +143,8 @@ describe('hitSubagent', () => {
       // A free Clod has no sonnet slot, and its one haiku slot is taken.
       const owner = makeClod({ frenzy: FRENZIED })
       const state = recursive(owner).addSubagent(makeSubagent({ id: 'subagent-5', model: 'haiku' }))
-      expect(hit(owner, CRITICAL, state).spawnedIds).toEqual([])
+      const limited = { ...tuning, subagents: { ...tuning.subagents, limitAlive: true } }
+      expect(hitSubagent(state, sonnet, owner, limited, 0, CRITICAL).spawnedIds).toEqual([])
     })
   })
 })

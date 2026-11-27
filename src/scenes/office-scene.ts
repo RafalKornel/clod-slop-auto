@@ -20,6 +20,8 @@ export type SceneConfig = {
   readonly motivationCapacity: MotivationCapacity
   /** Most subagents of each model a Clod of each tier can have; for the Clod tooltip. */
   readonly subagentLimits: SubagentLimits
+  /** Whether those limits are enforced. */
+  readonly subagentsLimited: boolean
   /** Steady token income per tier, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
@@ -67,6 +69,7 @@ export function createOfficeScene(): Scene {
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.motivationCapacity,
     },
     subagentLimits: DEFAULT_GAME_TUNING.subagents.maxPerTier,
+    subagentsLimited: DEFAULT_GAME_TUNING.subagents.limitAlive,
     tokenRates: {
       free: DEFAULT_GAME_TUNING.tiers.free.tokensPerSecond,
       pro: DEFAULT_GAME_TUNING.tiers.pro.tokensPerSecond,
