@@ -14,6 +14,7 @@ const clod1 = new Clod({
   tier: 'free',
   motivation: 0.5,
   activity: { kind: 'working' },
+  frenzy: { kind: 'calm' },
 })
 const clod2 = new Clod({
   progressTick: { seconds: 0, share: 0 },
@@ -22,6 +23,7 @@ const clod2 = new Clod({
   tier: 'pro',
   motivation: 0.8,
   activity: { kind: 'working' },
+  frenzy: { kind: 'calm' },
 })
 
 function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Troll {
@@ -119,6 +121,7 @@ describe('GameState Clod changes', () => {
       tier: 'free',
       motivation: 1,
       activity: { kind: 'working' },
+      frenzy: { kind: 'calm' },
     })
     expect(makeState().withClod(stranger).clods).toEqual([clod1, clod2])
   })
@@ -136,6 +139,7 @@ describe('GameState Clod changes', () => {
       tier: 'free',
       motivation: 0.6,
       activity: { kind: 'working' },
+      frenzy: { kind: 'calm' },
     })
     const next = makeState().addClod(added)
     expect(next.clods).toEqual([clod1, clod2, added])

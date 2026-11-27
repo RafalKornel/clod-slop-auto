@@ -32,7 +32,7 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 - **Visual size.** Haiku is drawn visually smaller than Sonnet, Sonnet smaller than Opus, and so on up to Fable. Placeholder art and shapes only (see `ART_AUDIO.md`).
 - **Spawn: two options to test.**
   - **A. Flat rate:** a Clod spawns its models at a steady rate up to its tier's cap.
-  - **B. Frenzy spawn (depends on #31):** during frenzy, a Clod spawns extra smaller models. They are timed and disappear after a set time, so the crowd grows with frenzy and fades afterwards.
+  - **B. Frenzy spawn (uses frenzy, built: `GAME_DESIGN.md` section 13g):** during frenzy, a Clod spawns extra smaller models. They are timed and disappear after a set time, so the crowd grows with frenzy and fades afterwards.
 - **Performance.** A hard cap on total sprites on screen, set in tuning. The headless and browser builds must both stay within it.
 
 ## Module

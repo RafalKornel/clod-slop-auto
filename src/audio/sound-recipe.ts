@@ -13,6 +13,7 @@ export type SoundId =
   | 'troll-hit'
   | 'troll-defeat'
   | 'troll-removed'
+  | 'frenzy-start'
   | 'milestone'
   | 'stage-start'
   | 'stage-complete'

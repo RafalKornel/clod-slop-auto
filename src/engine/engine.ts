@@ -23,6 +23,8 @@ export type Engine = {
   readonly interactionRange: number
   /** For the HUD's token income line: tokens per second of a working Clod, per tier. */
   readonly tokenRates: TierRates
+  /** For the HUD's token income line: multiplier on a frenzied Clod's tokens per second. */
+  readonly frenzyIncomeMultiplier: number
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */
   readonly teardown: () => void
@@ -92,6 +94,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
     tokenRates: scene.config.tokenRates,
+    frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,
     start: () => {
       if (!tornDown) loop.start()
     },

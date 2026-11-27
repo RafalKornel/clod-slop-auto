@@ -96,6 +96,27 @@ export const WIND = {
   fadeSeconds: 0.6,
 } as const
 
+/** Glow colour of a frenzied Clod (cyan-white, so it is not mistaken for the red hit flash), as rgb. */
+export const FRENZY_RGB = { r: 110, g: 230, b: 255 } as const
+
+/**
+ * Look of a frenzied Clod: a small fast shake and a pulsing halo. Distances are world units. Each
+ * Clod's shake and pulse start at their own phase, so a crowd does not move in step.
+ */
+export const FRENZY = {
+  /** Largest offset of the shake on each axis. */
+  shakeDistance: 1.5,
+  /** Full shake cycles per second. */
+  shakeHertz: 14,
+  /** Radius of the halo around the sprite centre. */
+  glowRadius: 24,
+  /** Halo opacity at its dimmest and brightest; it pulses between them. */
+  glowAlphaLow: 0.2,
+  glowAlphaHigh: 0.45,
+  /** Full pulses per second. */
+  glowHertz: 2,
+} as const
+
 /** Flash over a Clod that an enemy just hit, as rgb so alpha can fade. */
 export const HIT_FLASH_RGB = { r: 255, g: 40, b: 40 } as const
 

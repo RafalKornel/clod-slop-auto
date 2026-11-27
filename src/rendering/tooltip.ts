@@ -1,5 +1,5 @@
 import { Troll } from '../core'
-import type { Clod, Enemy, Vec2 } from '../core'
+import type { Clod, ClodFrenzy, Enemy, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
 import { motivationPoints } from './motivation-points'
 import { activityName, enemyName, tierName, trollName } from './names'
@@ -12,12 +12,22 @@ export type TooltipLines = {
   readonly subtitle: string
 }
 
-/** The Clod's tier and state, with its motivation in points out of `capacity` (for example "working, 90/150"). */
+/** "frenzy 4s" while frenzied, the seconds left rounded up. Empty while calm or cooling down. */
+function frenzyPart(frenzy: ClodFrenzy): string {
+  if (frenzy.kind !== 'frenzied') return ''
+  return `frenzy ${Math.ceil(frenzy.remainingSeconds)}s`
+}
+
+/**
+ * The Clod's tier on the first line. The second line has its activity, its motivation in points out of
+ * `capacity` (for example "working, 90/150") and, while frenzied, the frenzy time left (for example "frenzy 4s").
+ */
 export function clodTooltip(clod: Clod, capacity: number): TooltipLines {
   const points = motivationPoints(clod.motivation, capacity)
+  const parts = [activityName(clod.activity), `${points}/${capacity}`, frenzyPart(clod.frenzy)]
   return {
     title: `Clod (${tierName(clod.tier)})`,
-    subtitle: `${activityName(clod.activity)}, ${points}/${capacity}`,
+    subtitle: parts.filter((part) => part !== '').join(', '),
   }
 }
 

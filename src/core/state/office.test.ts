@@ -45,6 +45,7 @@ function clodAt(deskId: DeskId, activity: ClodActivity): Clod {
     tier: 'free',
     motivation: 0.5,
     activity,
+    frenzy: { kind: 'calm' },
   })
 }
 

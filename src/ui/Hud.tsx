@@ -21,6 +21,8 @@ export type HudProps = {
   readonly interactionRange: number
   /** Tokens per second of a working Clod, per tier. Same values `game` pays with. */
   readonly tokenRates: TierRates
+  /** Multiplier on a frenzied Clod's tokens per second. Same value `game` pays with. */
+  readonly frenzyIncomeMultiplier: number
 }
 
 const NO_STYLE = {} as const
@@ -74,7 +76,13 @@ function PromptContent({
  * the debug menu bottom-left. Mount inside a `position: relative` container over
  * the canvas.
  */
-export function Hud({ reader, dispatch, interactionRange, tokenRates }: HudProps) {
+export function Hud({
+  reader,
+  dispatch,
+  interactionRange,
+  tokenRates,
+  frenzyIncomeMultiplier,
+}: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   const debugOpen = useDebugMenu()
@@ -83,7 +91,7 @@ export function Hud({ reader, dispatch, interactionRange, tokenRates }: HudProps
       <ProgressHud state={state} />
       {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
       <div style={hudStyles.corner}>
-        <StatusHud view={deriveStatus(state, tokenRates)} />
+        <StatusHud view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier)} />
         {prompt === null ? null : (
           <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />

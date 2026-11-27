@@ -16,6 +16,7 @@ function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
     tier: 'free',
     motivation: 0,
     activity: { kind: 'fleeing', position, heading, secondsUntilTurn },
+    frenzy: { kind: 'calm' },
   })
 }
 

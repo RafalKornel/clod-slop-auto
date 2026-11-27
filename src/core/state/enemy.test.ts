@@ -64,6 +64,7 @@ describe('Enemy', () => {
       tier: 'free',
       motivation: 0.5,
       activity: { kind: 'working' },
+      frenzy: { kind: 'calm' },
     })
     const troll = new Troll({ ...data, variant: 'eta-guy', level: 1 })
     expect(troll.hitClod(clod, 0.1).motivation).toBeCloseTo(0.4)

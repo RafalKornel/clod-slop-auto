@@ -42,6 +42,7 @@ export function makeState(): GameState {
         tier: 'free',
         motivation: 0.5,
         activity: { kind: 'working' },
+        frenzy: { kind: 'calm' },
       }),
     ],
     enemies: [

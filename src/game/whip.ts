@@ -59,7 +59,8 @@ function sweep(
     hitIds.push(clod.id)
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
-    const hit = hitClod(clod, tuning, effects, fullTuning.critical, whipSteps, random)
+    const { critical, frenzy } = fullTuning
+    const hit = hitClod(clod, tuning, effects, critical, frenzy, whipSteps, random)
     events.push(...hit.events)
     tokens += hit.tokens
     return hit.clod

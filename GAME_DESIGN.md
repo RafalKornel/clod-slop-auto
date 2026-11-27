@@ -6,7 +6,7 @@
 ## Decisions so far
 
 - **2D top-down.**
-- **Whipping rewards low motivation:** whip the mascots that need it, not everyone nonstop.
+- **Whipping drives the office:** keep mascots motivated, and fill a bar to trigger frenzy (section 13g).
 - **No real names, no links, no leaked material.** Parody names and original art and audio only.
 - **Easter eggs** will be collected over time (see section 8).
 - **Adaptive drumming audio:** the office sounds like a band, and fleeing Clods break the rhythm (see section 3). A fun hook, not required for gameplay, so it is **not in the first playable**.
@@ -66,9 +66,9 @@ Built:
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
 - **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.25 s at the last level.
-- Tokens follow the whip level, not motivation (#31). Every paying hit gives at least 1 token.
-- 💡 **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time: more passive tokens and more tokens per whip hit, both by a static multiplier. Frenzy is shown visually (section 13g).
-- *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
+- Tokens follow the whip level, not motivation: 2, 4, 8, 16 and 32 at whip levels 0 to 4, times the tier's payout multiplier, with a random spread. Every paying hit gives at least 1 token. Configurable in tuning.
+- **Frenzy:** a whip hit that fills a Clod's bar puts it in frenzy for 6 s: passive tokens ×3 and whip tokens ×3 (section 13g).
+- *Not active:* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations are kept in tuning: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 - **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +66%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
@@ -92,7 +92,7 @@ Planned or open:
 
 ### Clods
 - Sit at desks, type, show a motivation bar.
-- States: working, fleeing, returning, rate limited.
+- States: working, fleeing, returning, rate limited (unused). Frenzy is a separate state that can overlap them.
 - 💡 Hallucinating, offline.
 - 💡 Speech bubbles with vibe-coding jokes ("Great catch!", "Compiling shaders… 3%").
 
@@ -174,7 +174,7 @@ The player keeps a channel open and clean so progress can be communicated.
 
 ## 7. Economy and upgrades
 
-**Currency:** tokens, earned by whipping Clods that need it, by defeating trolls (25 to 90 tokens by level, section 6.2), and by steady income. Steady income (J5): each working Clod pays whole tokens per second by its tier: Free 1, Pro 2, Max 4, Ultra 8. Only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up, so a Clod working steadily shows its rate (`+1 T` on Free, `+8 T` on Ultra); no sound. The rates are per tier in `tuning.tiers` and must be whole numbers. Whip payouts and prices are not rebalanced by this.
+**Currency:** tokens, earned by whipping Clods, by defeating trolls (25 to 90 tokens by level, section 6.2), and by steady income. Steady income (J5): each working Clod pays whole tokens per second by its tier: Free 1, Pro 2, Max 4, Ultra 8. Only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up, so a Clod working steadily shows its rate (`+1 T` on Free, `+8 T` on Ultra); no sound. The rates are per tier in `tuning.tiers` and must be whole numbers. Whip payouts and prices are not rebalanced by this.
 
 **Start:** one Clod on a free subscription, one computer.
 
@@ -194,7 +194,7 @@ Tier upgrades cost 40 (Free → Pro), 120 (Pro → Max) and 360 (Max → Ultra).
 | Upgrade | Effect | Status |
 |---|---|---|
 | More Clods | More parallel work | Built |
-| Better subscription (Free → Pro → Max → Ultra) | Faster work, bigger motivation bar that drains slower, fewer rate limits, bigger whip payout | Built |
+| Better subscription (Free → Pro → Max → Ultra) | Faster work, bigger motivation bar that drains slower, bigger whip payout | Built |
 | More computers / desks | Room for more Clods | Built |
 | Office upgrade | Bigger room with more desk spots, unlocked by stages | Built |
 | Whip upgrade | More range, refill and damage | Built |
@@ -268,7 +268,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - At an empty desk spot: buy a desk.
   - At the Maestro's desk: see the tokens and upgrade the office.
   - At the drum kit: upgrade the whip.
-- **Subscription tiers per Clod:** Free → Pro → Max → Ultra. Each tier gives faster work, a bigger motivation bar that drains slower, fewer rate limits and a bigger whip payout.
+- **Subscription tiers per Clod:** Free → Pro → Max → Ultra. Each tier gives faster work, a bigger motivation bar that drains slower and a bigger whip payout.
 - **Stages and office levels:**
   - All five stages from section 5 are in.
   - Completing a stage starts the next one at once.
@@ -346,13 +346,15 @@ Tasks are listed in `TODO.md`. Built.
 
 ## 13g. Motivation rework and frenzy (2026-11-27)
 
-Tasks are listed in `TODO.md`. Recorded only, needs info (#31).
+Built. This replaces the earlier rules that whip tokens grow as motivation falls and that a full Clod is rate-limited (sections 13a and 13e).
 
-- **Token yield follows whip level (#31):** tokens per paying whip hit come from the whip level, not from how low motivation was. Critical hits already apply to whip tokens (section 13d).
-- **Rate limit unplugged (#31):** a full Clod no longer freezes as "Rate limited". The rate-limit mechanic is kept in the code, unplugged from motivation, for a later use.
-- **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time. In frenzy it produces more passive tokens and pays more tokens per whip hit, both by a static multiplier. The multiplier and the duration are configurable in tuning.
-- **Frenzy look (#31):** the Clod vibrates and glows. Placeholder: a shake plus a tint or outline. See `ART_AUDIO.md`.
-- Open: the numbers, whether re-triggering refreshes the timer, and whether motivation still drains in frenzy. Full list in the ticket.
+- **Token yield follows whip level:** a whip hit pays 2, 4, 8, 16 or 32 tokens at whip levels 0 to 4, times the tier's multiplier (1, 1.5, 2.25, 3.5). The ±20% spread and critical hits (section 13d) still apply.
+- **Rate limit unplugged:** a full Clod no longer freezes as "Rate limited". The mechanic is kept in the code, unused, for later.
+- **Frenzy:** a whip hit that leaves a Clod's bar full starts a 6 s frenzy. That hit pays the normal amount. In frenzy, passive tokens are ×3 and whip tokens are ×3. Motivation drains and refills as before.
+- **No refresh:** hits during frenzy do not extend it. After it ends, 6 s pass before that Clod can enter frenzy again.
+- **Enemy hits:** the first enemy hit on a frenzied Clod cancels the frenzy and starts the 6 s pause.
+- **Feedback:** the Clod vibrates and glows (see `ART_AUDIO.md`), its tooltip shows the seconds left, a short sound plays at the start, and the HUD income rate includes the multiplier.
+- All frenzy values are in `tuning.frenzy`. Start values, to be playtested.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 

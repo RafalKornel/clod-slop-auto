@@ -25,13 +25,23 @@ export type ClodActivity =
   /**
    * Cooling down after a rate limit. `position` is where the Clod froze: null when it
    * is at its seat, or the spot it was at when a hit rate-limited it while walking back.
-   * It stays there until the cooldown ends.
+   * It stays there until the cooldown ends. Unused: nothing rate-limits a Clod now.
+   * Kept for a later mechanic.
    */
   | {
       readonly kind: 'rate-limited'
       readonly remainingSeconds: number
       readonly position: Vec2 | null
     }
+
+/**
+ * A Clod's frenzy, separate from its activity: its timer runs whatever the Clod is doing.
+ * Calm to frenzied, then cooling down (no new frenzy), then calm again.
+ */
+export type ClodFrenzy =
+  | { readonly kind: 'calm' }
+  | { readonly kind: 'frenzied'; readonly remainingSeconds: number }
+  | { readonly kind: 'cooling-down'; readonly remainingSeconds: number }
 
 /**
  * A working Clod's progress since its last progress tick (see `game/progress.ts`): the seconds
@@ -50,6 +60,7 @@ export type ClodData = {
   /** From 0 (none) to 1 (full). */
   readonly motivation: number
   readonly activity: ClodActivity
+  readonly frenzy: ClodFrenzy
   readonly progressTick: ProgressTick
 }
 
@@ -64,6 +75,7 @@ export class Clod {
   /** From 0 (none) to 1 (full). */
   readonly motivation: number
   readonly activity: ClodActivity
+  readonly frenzy: ClodFrenzy
   readonly progressTick: ProgressTick
 
   constructor(data: ClodData) {
@@ -72,6 +84,7 @@ export class Clod {
     this.tier = data.tier
     this.motivation = data.motivation
     this.activity = data.activity
+    this.frenzy = data.frenzy
     this.progressTick = data.progressTick
   }
 
@@ -83,6 +96,11 @@ export class Clod {
   /** True while the Clod is rate-limited after a hit and cannot be whipped for pay. */
   get isRateLimited(): boolean {
     return this.activity.kind === 'rate-limited'
+  }
+
+  /** True while the Clod is in frenzy. False while calm or cooling down. */
+  get isFrenzied(): boolean {
+    return this.frenzy.kind === 'frenzied'
   }
 
   /** True while the Clod is away from its seat: fleeing, walking back, or frozen away from its seat. */
@@ -110,6 +128,36 @@ export class Clod {
   /** This Clod with its progress tick set. Other fields are unchanged. */
   withProgressTick(progressTick: ProgressTick): Clod {
     return this.with({ progressTick })
+  }
+
+  /** A calm Clod in frenzy for `seconds`. A frenzied or cooling-down Clod is unchanged. */
+  startFrenzy(seconds: number): Clod {
+    if (this.frenzy.kind !== 'calm') return this
+    return this.with({ frenzy: { kind: 'frenzied', remainingSeconds: seconds } })
+  }
+
+  /**
+   * A frenzied Clod out of frenzy, cooling down for `cooldownSeconds`. A calm or
+   * cooling-down Clod is unchanged.
+   */
+  endFrenzy(cooldownSeconds: number): Clod {
+    if (this.frenzy.kind !== 'frenzied') return this
+    return this.with({ frenzy: { kind: 'cooling-down', remainingSeconds: cooldownSeconds } })
+  }
+
+  /**
+   * This Clod with its frenzy timer `seconds` further. A frenzy that runs out starts a
+   * cooldown of `cooldownSeconds`, and a cooldown that runs out leaves the Clod calm.
+   */
+  advanceFrenzy(seconds: number, cooldownSeconds: number): Clod {
+    const { frenzy } = this
+    if (frenzy.kind === 'calm') return this
+    const remainingSeconds = frenzy.remainingSeconds - seconds
+    if (remainingSeconds > 0) {
+      return this.with({ frenzy: { kind: frenzy.kind, remainingSeconds } })
+    }
+    if (frenzy.kind === 'frenzied') return this.endFrenzy(cooldownSeconds)
+    return this.with({ frenzy: { kind: 'calm' } })
   }
 
   /** This Clod on the given subscription tier. */
@@ -191,6 +239,7 @@ export class Clod {
       tier: this.tier,
       motivation: this.motivation,
       activity: this.activity,
+      frenzy: this.frenzy,
       progressTick: this.progressTick,
       ...changes,
     })

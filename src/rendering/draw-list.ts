@@ -1,11 +1,12 @@
 import type { SpriteId } from '../assets'
-import { closestPointInRect, distance } from '../core'
+import { add, closestPointInRect, distance } from '../core'
 import type { Clod, Desk, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
 import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
+import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
@@ -145,6 +146,7 @@ function clodFigure(
   return {
     sortY: position.y + LOOK.clodSize / 2,
     body: [
+      ...frenzyGlowCommands(clod, center, timeSeconds),
       {
         kind: 'sprite',
         sprite: clodSprite(clod),
@@ -223,7 +225,7 @@ export function buildDrawList(
     if (seat === undefined) continue
     const position = clod.positionAt(seat)
     const hit = {
-      shake: shakeOffset(hits, clod.id, timeSeconds),
+      shake: add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)),
       flash: flashAlpha(hits, clod.id, timeSeconds),
     }
     figures.push(

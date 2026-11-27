@@ -9,6 +9,18 @@ describe('DEFAULT_GAME_TUNING', () => {
     }
   })
 
+  it('gives the whip tokens for every whip level', () => {
+    const { whip } = DEFAULT_GAME_TUNING
+    expect(whip.tokensByLevel).toEqual([2, 4, 8, 16, 32])
+    expect(whip.tokensByLevel).toHaveLength(whip.upgrade.maxLevel + 1)
+  })
+
+  it('has the frenzy values, with a whole-number passive multiplier', () => {
+    const { frenzy } = DEFAULT_GAME_TUNING
+    expect(frenzy).toEqual({ durationSeconds: 6, cooldownSeconds: 6, passiveMultiplier: 3, whipMultiplier: 3 })
+    expect(Number.isInteger(frenzy.passiveMultiplier)).toBe(true)
+  })
+
   it('gives each troll level its own body values, with level 1 as the base', () => {
     const { troll } = DEFAULT_GAME_TUNING.enemies
     expect(troll[1]).toMatchObject({ radius: 10, maxHealth: 100, defeatTokens: 25, spamDistance: 20, hitMotivationLoss: 0.1, attackReach: 26, repelDistance: 64, hitBox: { width: 36, height: 36 } })

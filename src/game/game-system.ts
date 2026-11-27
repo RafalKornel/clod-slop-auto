@@ -5,6 +5,7 @@ import { createProgressRule } from './progress'
 import { createTokenIncomeRule } from './token-income'
 import { createEnemyRule } from './enemies'
 import { createEnemyAttackRule } from './enemy-attacks'
+import { createFrenzyRule } from './frenzy'
 import { createTrollSpawnRule } from './troll-spawner'
 import { createShopRule } from './shop'
 import { chainRules } from './step-result'
@@ -14,8 +15,8 @@ import { createWhipRule } from './whip'
 
 /**
  * The `game` system. Order: purchases, speed boost (it reads the whip before this step's swing), whip, trolls (spawn, enemies, then their attacks on the player), motivation,
- * token income, progress, so a whip lands before this step's drain and a revived Clod works this step, and a Clod
- * that runs out this step does not pay for it.
+ * token income, progress, frenzy timers, so a whip lands before this step's drain and a revived Clod works this step,
+ * a Clod that runs out this step does not pay for it, and a frenzy that starts this step already pays this step.
  * `levels` is the office level layouts, plain data supplied by `scenes`.
  */
 export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): System {
@@ -29,5 +30,6 @@ export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): Syst
     createMotivationRule(tuning),
     createTokenIncomeRule(tuning),
     createProgressRule(tuning, levels),
+    createFrenzyRule(tuning),
   ])
 }

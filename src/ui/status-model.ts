@@ -11,11 +11,15 @@ export type StatusView = {
 }
 
 /** The top-right box: tokens, income per second and where the port is. */
-export function deriveStatus(state: GameState, tokenRates: TierRates): StatusView {
+export function deriveStatus(
+  state: GameState,
+  tokenRates: TierRates,
+  frenzyIncomeMultiplier: number,
+): StatusView {
   const { currentLabel, percentLabel, subStageLabel } = deriveTv(state)
   return {
     tokensLabel: tokenCounterLabel(state.tokens),
-    rateLabel: tokenRateLabel(tokensPerSecond(state.clods, tokenRates)),
+    rateLabel: tokenRateLabel(tokensPerSecond(state.clods, tokenRates, frenzyIncomeMultiplier)),
     stageName: currentLabel,
     percentLabel,
     subStageLabel,

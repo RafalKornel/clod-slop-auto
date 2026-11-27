@@ -10,15 +10,19 @@ export type TierEffects = {
   readonly drainMultiplier: number
   /** Motivation a whip hit raises, in units of 100 points (0.2 is 20 points), before the Clod's capacity. */
   readonly refillPerHit: number
-  /** A hit on a Clod at or above this motivation rate-limits it. */
+  /**
+   * Motivation from which a hit would rate-limit a Clod. Unused: nothing rate-limits now.
+   * Kept for a later mechanic.
+   */
   readonly rateLimitFrom: number
-  /** Cooldown when rate-limited, in seconds. */
+  /** Cooldown when rate-limited, in seconds. Unused like `rateLimitFrom`, kept for a later mechanic. */
   readonly rateLimitSeconds: number
   /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). */
   readonly tokenMultiplier: number
   /**
    * Steady token income of a working Clod, in whole tokens per second (must be a whole number, so
    * the income pop-ups and the HUD rate show whole numbers). Fleeing, returning or rate-limited Clods pay nothing.
+   * Frenzy multiplies it by `frenzy.passiveMultiplier`.
    */
   readonly tokensPerSecond: number
 }
@@ -144,9 +148,13 @@ export type GameTuning = {
      * swing are ignored.
      */
     readonly swingSeconds: number
-    /** Tokens for a hit on a Clod with zero motivation. */
-    readonly maxTokens: number
-    /** Every hit that is not ignored or rate-limiting pays at least this. */
+    /**
+     * Tokens a hit on a Clod pays per whip level, before the tier and frenzy multipliers. Index 0
+     * is the starting whip. One entry per level up to `upgrade.maxLevel`; a level above the list
+     * uses the last entry.
+     */
+    readonly tokensByLevel: readonly [number, ...number[]]
+    /** Every hit that is not ignored pays at least this. */
     readonly minTokensPerHit: number
     /** Random spread (a fraction, 0.2 is ±20%) on the values of a whip hit on a Clod. */
     readonly randomness: {
@@ -186,6 +194,23 @@ export type GameTuning = {
       /** Extra speed bonus per stack for each whip level (0.03 is 3% more per stack per level). */
       readonly bonusPerStackPerLevel: number
     }
+  }
+  /**
+   * Frenzy: a whip hit that fills a calm Clod's motivation puts it in frenzy. An enemy hit ends
+   * the frenzy early. Either way a cooldown follows before it can start again.
+   */
+  readonly frenzy: {
+    /** Seconds a frenzy lasts. Hits during it do not extend it. */
+    readonly durationSeconds: number
+    /** Seconds after a frenzy before the Clod can enter one again. */
+    readonly cooldownSeconds: number
+    /**
+     * Multiplier on a frenzied working Clod's steady income. Must be a whole number, so the
+     * income pop-ups and the HUD rate show whole numbers.
+     */
+    readonly passiveMultiplier: number
+    /** Multiplier on the tokens a whip hit on a frenzied Clod pays. */
+    readonly whipMultiplier: number
   }
   /** Critical hits. Each rule rolls once per event it applies to. See `critical.ts` for how mods scale them. */
   readonly critical: {
@@ -384,7 +409,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     clodHitBox: { width: 40, height: 40 },
     arcWidth: 1.6,
     swingSeconds: 0.55,
-    maxTokens: 10,
+    tokensByLevel: [2, 4, 8, 16, 32],
     minTokensPerHit: 1,
     randomness: { tokens: 0.2, motivationGain: 0.15 },
     upgrade: {
@@ -402,6 +427,12 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       bonusPerStack: 0.1,
       bonusPerStackPerLevel: 0.03,
     },
+  },
+  frenzy: {
+    durationSeconds: 6,
+    cooldownSeconds: 6,
+    passiveMultiplier: 3,
+    whipMultiplier: 3,
   },
   critical: {
     clodTokens: { chance: 0.1, multiplier: 2 },

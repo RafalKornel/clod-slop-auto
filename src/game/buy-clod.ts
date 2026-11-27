@@ -29,6 +29,7 @@ export function buyClod(
     tier: 'free',
     motivation: tuning.shop.newClodMotivation,
     activity: { kind: 'working' },
+    frenzy: { kind: 'calm' },
     progressTick: { seconds: 0, share: 0 },
   })
   return {

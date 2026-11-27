@@ -12,51 +12,50 @@ export type ClodHit = {
 }
 
 /**
- * Tokens for one hit: grow linearly as motivation falls, scaled by the tier's
- * payout multiplier, at least `minTokensPerHit` so even a nearly full Clod
- * pays a little.
+ * Tokens for one hit before spread and criticals: the whip level's tokens, scaled by
+ * `multiplier` (the tier's payout, and frenzy), rounded, at least `minTokensPerHit`.
  */
 export function tokensForHit(
-  motivation: number,
+  whipLevel: number,
   tuning: GameTuning['whip'],
-  tokenMultiplier: number,
+  multiplier: number,
 ): number {
-  const scaled = Math.round(
-    tuning.maxTokens * tokenMultiplier * (1 - clamp(motivation, 0, 1)),
-  )
-  return Math.max(tuning.minTokensPerHit, scaled)
+  const { tokensByLevel } = tuning
+  // The level is clamped into the list, so the fallback only satisfies the type checker.
+  const base = tokensByLevel[clamp(whipLevel, 0, tokensByLevel.length - 1)] ?? tokensByLevel[0]
+  return Math.max(tuning.minTokensPerHit, Math.round(base * multiplier))
 }
 
 /**
  * One whip hit on a Clod.
  * - Rate-limited: ignored.
- * - Motivation at or above the tier's `rateLimitFrom` before the hit: rate-limited, no pay.
- * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), tokens are paid
- *   from the motivation before the hit. The refill is in points, so it is divided by the
- *   Clod's capacity. Both get a random spread (`tuning.randomness`).
+ * - Otherwise: motivation rises by the tier's `refillPerHit` (up to 1), and tokens are paid
+ *   for the whip level (`whipSteps`), times the tier's multiplier and, for a frenzied Clod,
+ *   the frenzy whip multiplier. Motivation does not change the pay. The refill is in points,
+ *   so it is divided by the Clod's capacity. Both get a random spread (`tuning.randomness`).
  *   Then tokens and motivation each roll for a critical hit (`tuning.critical`, scaled by the
- *   whip level `whipSteps`): a critical multiplies its result. Tokens roll before motivation.
+ *   whip level): a critical multiplies its result. Tokens roll before motivation.
  *   A fleeing Clod starts walking back to its seat (a returning Clod keeps walking).
+ * - A hit that leaves a calm Clod's motivation full starts its frenzy. That hit pays the
+ *   normal amount.
+ *
+ * Hits no longer rate-limit: the rate-limited state and the tier's `rateLimitFrom` and
+ * `rateLimitSeconds` are unused, kept for a later mechanic.
  */
 export function hitClod(
   clod: Clod,
   tuning: GameTuning['whip'],
   effects: TierEffects,
   critical: GameTuning['critical'],
+  frenzy: GameTuning['frenzy'],
   whipSteps: number,
   random: RandomSource,
 ): ClodHit {
   if (clod.isRateLimited) {
     return { clod, events: [], tokens: 0 }
   }
-  if (clod.motivation >= effects.rateLimitFrom) {
-    return {
-      clod: clod.rateLimitedFor(effects.rateLimitSeconds),
-      events: [{ kind: 'clod-rate-limited', clodId: clod.id }],
-      tokens: 0,
-    }
-  }
-  const payout = tokensForHit(clod.motivation, tuning, effects.tokenMultiplier)
+  const frenzyMultiplier = clod.isFrenzied ? frenzy.whipMultiplier : 1
+  const payout = tokensForHit(whipSteps, tuning, effects.tokenMultiplier * frenzyMultiplier)
   const spreadTokens = Math.max(
     tuning.minTokensPerHit,
     Math.round(spreadBy(payout, tuning.randomness.tokens, random)),
@@ -74,18 +73,21 @@ export function hitClod(
   const tokens = Math.round(spreadTokens * tokensRoll.multiplier)
   const refill = spreadRefill * motivationRoll.multiplier
   const motivation = clamp(clod.motivation + refill, 0, 1)
+  const hit = clod.withMotivation(motivation).startWalkingBack()
+  const whipped: GameEvent = {
+    kind: 'clod-whipped',
+    clodId: clod.id,
+    tokensEarned: tokens,
+    motivationGained: motivation - clod.motivation,
+    tokensCritical: tokensRoll.critical,
+    motivationCritical: motivationRoll.critical,
+  }
+  if (motivation < 1 || clod.frenzy.kind !== 'calm') {
+    return { clod: hit, events: [whipped], tokens }
+  }
   return {
-    clod: clod.withMotivation(motivation).startWalkingBack(),
-    events: [
-      {
-        kind: 'clod-whipped',
-        clodId: clod.id,
-        tokensEarned: tokens,
-        motivationGained: motivation - clod.motivation,
-        tokensCritical: tokensRoll.critical,
-        motivationCritical: motivationRoll.critical,
-      },
-    ],
+    clod: hit.startFrenzy(frenzy.durationSeconds),
+    events: [whipped, { kind: 'clod-frenzy-started', clodId: clod.id }],
     tokens,
   }
 }

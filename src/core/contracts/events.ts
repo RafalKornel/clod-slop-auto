@@ -54,7 +54,10 @@ export type GameEvent =
    */
   | { readonly kind: 'clod-income'; readonly clodId: ClodId; readonly tokens: number; readonly seconds: number }
   | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }
+  /** Unused: nothing rate-limits a Clod now. Kept for a later mechanic. */
   | { readonly kind: 'clod-rate-limited'; readonly clodId: ClodId }
+  /** A whip hit filled a calm Clod's motivation and started its frenzy. */
+  | { readonly kind: 'clod-frenzy-started'; readonly clodId: ClodId }
   | { readonly kind: 'clod-purchased'; readonly clodId: ClodId }
   | {
       readonly kind: 'desk-purchased'
