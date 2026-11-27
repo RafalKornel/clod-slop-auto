@@ -18,17 +18,17 @@ function swingToEnd(state: GameState): GameState {
 
 describe('whip and fleeing Clods', () => {
   it('hits a fleeing Clod where it is, not at its seat', () => {
-    // The seat is at (100, 100). The Clod has run to (100, 70): still in reach of
-    // the player at (100, 140) (range 56 plus half the 40 hit box), but not the seat's box.
+    // The seat is at (100, 100). The Clod has run to (100, 80), away from its seat: in reach of
+    // the player at (100, 140) (range 44 plus half the 40 hit box).
     const fleeing = makeClod({
       motivation: 0,
-      activity: { kind: 'fleeing', position: { x: 100, y: 70 }, heading: 0, secondsUntilTurn: 1 },
+      activity: { kind: 'fleeing', position: { x: 100, y: 80 }, heading: 0, secondsUntilTurn: 1 },
     })
     const state = makeState({ clods: [fleeing] })
     const after = swingToEnd(state)
     const clod = after.clods[0]
     // Hit where it ran: it now walks back to its seat (it is not put back at the desk).
-    expect(clod?.activity).toEqual({ kind: 'returning', position: { x: 100, y: 70 } })
+    expect(clod?.activity).toEqual({ kind: 'returning', position: { x: 100, y: 80 } })
     expect(after.tokens).toBeGreaterThan(0)
   })
 

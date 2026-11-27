@@ -31,7 +31,7 @@ function troll(id: Troll['id'], x: number, y: number): Troll {
 describe('planSwing with no target', () => {
   it('swings symmetrically about the facing', () => {
     const state = makeState({ clods: [] })
-    const plan = planSwing(state, tuning, range)
+    const plan = planSwing(state, tuning, range, arcWidth)
     expect(plan.aimAngle).toBeCloseTo(UP)
     expect(plan.startAngle).toBeCloseTo(UP - arcWidth / 2)
   })
@@ -39,35 +39,35 @@ describe('planSwing with no target', () => {
   it('follows the facing for each direction', () => {
     const state = (facing: 'right' | 'down' | 'left') =>
       withPlayer({ facing, position: { x: 100, y: 140 } })
-    expect(planSwing(state('right').withClods([]), tuning, range).aimAngle).toBeCloseTo(0)
-    expect(planSwing(state('down').withClods([]), tuning, range).aimAngle).toBeCloseTo(Math.PI / 2)
-    expect(planSwing(state('left').withClods([]), tuning, range).aimAngle).toBeCloseTo(Math.PI)
+    expect(planSwing(state('right').withClods([]), tuning, range, arcWidth).aimAngle).toBeCloseTo(0)
+    expect(planSwing(state('down').withClods([]), tuning, range, arcWidth).aimAngle).toBeCloseTo(Math.PI / 2)
+    expect(planSwing(state('left').withClods([]), tuning, range, arcWidth).aimAngle).toBeCloseTo(Math.PI)
   })
 
   it('ignores a Clod that is out of reach', () => {
     // Seat 80 away: the reach is the whip range plus half the Clod's box.
     const state = makeState({ player: makePlayer({ position: { x: 100, y: 180 } }) })
-    const plan = planSwing(state, tuning, range)
+    const plan = planSwing(state, tuning, range, arcWidth)
     expect(plan.aimAngle).toBeCloseTo(UP)
   })
 })
 
 describe('planSwing with a target', () => {
   it('points at a Clod in reach and starts a quarter arc behind the aim', () => {
-    const plan = planSwing(makeState(), tuning, range)
+    const plan = planSwing(makeState(), tuning, range, arcWidth)
     expect(plan.aimAngle).toBeCloseTo(UP)
     expect(plan.startAngle).toBeCloseTo(UP - arcWidth / 4)
   })
 
   it('turns to a Clod behind the player', () => {
     const state = withPlayer({ position: { x: 100, y: 60 } })
-    const plan = planSwing(state, tuning, range)
+    const plan = planSwing(state, tuning, range, arcWidth)
     expect(plan.aimAngle).toBeCloseTo(Math.PI / 2)
   })
 
   it('turns to a Clod off to the side', () => {
     const state = withPlayer({ position: { x: 120, y: 100 } })
-    const plan = planSwing(state, tuning, range)
+    const plan = planSwing(state, tuning, range, arcWidth)
     // The seat at (100, 100) is 20 to the left of the player at (120, 100).
     expect(plan.aimAngle).toBeCloseTo(Math.PI)
   })
@@ -76,14 +76,14 @@ describe('planSwing with a target', () => {
     const halfBox = Math.max(tuning.whip.clodHitBox.width, tuning.whip.clodHitBox.height) / 2
     const reach = range + halfBox
     const edge = withPlayer({ position: { x: 100, y: 100 + reach } })
-    expect(planSwing(edge, tuning, range).aimAngle).toBeCloseTo(UP)
+    expect(planSwing(edge, tuning, range, arcWidth).aimAngle).toBeCloseTo(UP)
     const beyond = withPlayer({ position: { x: 100, y: 100 + reach + 1 } })
-    expect(planSwing(beyond.withClods([]), tuning, range).aimAngle).toBeCloseTo(UP)
+    expect(planSwing(beyond.withClods([]), tuning, range, arcWidth).aimAngle).toBeCloseTo(UP)
   })
 
   it('takes the facing when the target is on the player', () => {
     const state = withPlayer({ position: { x: 100, y: 100 }, facing: 'right' })
-    expect(planSwing(state, tuning, range).aimAngle).toBeCloseTo(0)
+    expect(planSwing(state, tuning, range, arcWidth).aimAngle).toBeCloseTo(0)
   })
 })
 
@@ -116,13 +116,13 @@ describe('findWhipTarget precedence', () => {
   })
 
   it('picks the Clod with the lowest motivation when several are in reach', () => {
-    // Player at (150, 140): desk-1 seat (100, 100) is nearer than desk-2 (200, 100).
+    // Player at (150, 130): desk-1 seat (100, 100) and desk-2 (200, 100) are equally far.
     const state = makeState({
       clods: [
         makeClod({ id: 'clod-1', deskId: 'desk-1', motivation: 0.8 }),
         makeClod({ id: 'clod-2', deskId: 'desk-2', motivation: 0.3 }),
       ],
-      player: makePlayer({ position: { x: 150, y: 140 } }),
+      player: makePlayer({ position: { x: 150, y: 130 } }),
     })
     expect(findWhipTarget(state, tuning, range)).toEqual({ x: 200, y: 100 })
   })

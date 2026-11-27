@@ -39,6 +39,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [35](tasks/35-whip-start-small-and-level-tuning.md) | Whip starts small, longer cooldown, bigger by level 4 | in progress | — | — | `game` | orchestrated session (tickets-33-36) |
 | [36](tasks/36-substage-progress-tv-hud-and-gated-desk-slots.md) | Sub-stage progress on the TV and HUD, and desk slots gated by milestones | ready | 37 | — | `ui`, `rendering`, `game`, `scenes`, `core` (own ticket) ||
 | [37](tasks/37-core-pass-through-desks-and-locked-spots.md) | Core: desks not solid, locked desk spots | in progress | — | — | `core` | orchestrated session (tickets-33-36) |
+| [38](tasks/38-visible-speed-boost.md) | Stronger, visible speed boost with wind lines | ready | 35, 36 | — | `game`, `rendering` |  |
 ## Handoff protocol
 
 1. Take only a ticket that is `ready` and has no dependencies left.

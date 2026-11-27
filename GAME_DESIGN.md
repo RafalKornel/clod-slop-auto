@@ -62,15 +62,15 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 Built:
 
-- The whip is a melee sweep: an arc of about 126° that hits each target in it once, as the leading edge passes over it.
+- The whip is a melee sweep: an arc (about 92° at the start, 149° at the last level) that hits each target in it once, as the leading edge passes over it.
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
-- **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
+- **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.25 s at the last level.
 - Tokens follow the whip level, not motivation (#31). Every paying hit gives at least 1 token.
 - 💡 **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time: more passive tokens and more tokens per whip hit, both by a static multiplier. Frenzy is shown visually (section 13g).
 - *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
-- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 - **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 0.8 s after the last swing. A stack is +5% at whip level 0 and +1.5% more per level, so full stacks give +15% to +33%.
 - **Critical hits:** see section 13d.
 
@@ -284,8 +284,8 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 
 - **Interaction panel in a fixed corner:** only one interaction is active at a time, so its panel sits in the top-right corner instead of floating over the world, where it overlapped health bars and tooltips.
 - **Whip feel:**
-  - The whip can be spammed, and the sweep hits progressively (section 3).
-  - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
+  - A press during a swing is ignored, so the swing is also the cooldown. The sweep hits progressively (section 3).
+  - An arc of about 92° at the start and 149° at the last level, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
   - *Not built (#17):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls. Bought at the drum kit.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
