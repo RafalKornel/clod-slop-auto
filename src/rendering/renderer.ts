@@ -4,6 +4,7 @@ import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
 import { floaterCommands } from './floater-commands'
 import type { Floater } from './floater'
+import type { HitEffect } from './hit-effect'
 import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
@@ -22,6 +23,8 @@ export type RenderFrame = {
   readonly timeSeconds: number
   /** Floating numbers still on screen (see `floater-store.ts`). */
   readonly floaters: readonly Floater[]
+  /** Enemy hit effects still running (see `hit-effect-store.ts`). */
+  readonly hits: readonly HitEffect[]
 }
 
 export type Renderer = {
@@ -61,7 +64,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
       runDrawList(surface, camera, [
-        ...buildDrawList(state, frame.timeSeconds, config, debug),
+        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
       ])
     },

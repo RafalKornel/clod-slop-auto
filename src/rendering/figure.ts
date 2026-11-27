@@ -1,5 +1,6 @@
 import type { DrawCommand } from './draw-command'
 import { COLORS, LOOK } from './palette'
+import { add } from '../core'
 import type { Rect, Vec2 } from '../core'
 
 /** An entity drawn with a sprite, plus the overlays that must sit above every sprite. */
@@ -32,4 +33,30 @@ export function shadow(position: Vec2, radius: number): DrawCommand {
 export function labelCommands(text: string, above: Vec2): readonly DrawCommand[] {
   if (text === '') return []
   return [{ kind: 'text', text, position: above, size: LOOK.labelSize, color: COLORS.text }]
+}
+
+/** The same figure with its body moved by `offset`. Health bars, labels and tooltips stay put. */
+export function shiftBody(figure: Figure, offset: Vec2): Figure {
+  return { ...figure, body: figure.body.map((command) => shiftCommand(command, offset)) }
+}
+
+function shiftCommand(command: DrawCommand, offset: Vec2): DrawCommand {
+  switch (command.kind) {
+    case 'rect':
+      return { ...command, bounds: shiftRect(command.bounds, offset) }
+    case 'sprite':
+      return { ...command, bounds: shiftRect(command.bounds, offset) }
+    case 'circle':
+      return { ...command, center: add(command.center, offset) }
+    case 'wedge':
+      return { ...command, center: add(command.center, offset) }
+    case 'line':
+      return { ...command, from: add(command.from, offset), to: add(command.to, offset) }
+    case 'text':
+      return { ...command, position: add(command.position, offset) }
+  }
+}
+
+function shiftRect(bounds: Rect, offset: Vec2): Rect {
+  return { ...bounds, x: bounds.x + offset.x, y: bounds.y + offset.y }
 }

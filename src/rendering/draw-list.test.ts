@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { Clod, GameState, Office, Player } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
+import type { HitEffect } from './hit-effect'
+import { COLORS, LOOK } from './palette'
 import { makeState } from './test-fixtures'
 
 const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { width: 36, height: 36 } } } }
-const build = (state: GameState, time: number): readonly DrawCommand[] =>
-  buildDrawList(state, time, CONFIG, { showHitboxes: false })
+const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
+  buildDrawList(state, time, CONFIG, { showHitboxes: false }, hits)
 
 function sprites(commands: readonly DrawCommand[]): string[] {
   return commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
@@ -178,5 +180,80 @@ describe('buildDrawList', () => {
     const has = (state: GameState): boolean => build(state, 0).some((c) => c.kind === 'rect' && c.color === color)
     expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 96, y: 75 } })))).toBe(true)
     expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 10, y: 180 } })))).toBe(false)
+  })
+})
+
+describe('buildDrawList hit effects', () => {
+  const state = makeState()
+  const clodHit = (): HitEffect => ({
+    enemyId: 'enemy-1',
+    target: { kind: 'clod', clodId: 'clod-1' },
+    direction: { x: 1, y: 0 },
+    startedAt: 0,
+  })
+  const MID = LOOK.hitEffectSeconds / 2
+  const trollLunge = (): HitEffect => ({ ...clodHit(), enemyId: 'enemy-1' })
+  /** Troll sprite bounds, in draw order. */
+  const trollBounds = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'troll' ? [c.bounds] : []))
+  /** Clod sprite x values, rounded to thousandths, in draw order. */
+  const clodX = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'clod-working' ? [Math.round(c.bounds.x * 1000) / 1000] : []))
+  const flashes = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith('rgba(255, 40, 40,') ? [c.color] : []))
+
+  it('moves the troll body and its shadow during a lunge', () => {
+    const still = build(state, MID)
+    const lunged = build(state, MID, [trollLunge()])
+    expect(trollBounds(lunged)).toEqual(
+      trollBounds(still).map((bounds) => ({ ...bounds, x: bounds.x + LOOK.hitLungeDistance })),
+    )
+    const shadowCentres = (list: readonly DrawCommand[]) =>
+      list.flatMap((c) => (c.kind === 'circle' && c.color === COLORS.shadow && c.center.x > 190 ? [c.center.x] : []))
+    expect(shadowCentres(lunged)).toEqual(shadowCentres(still).map((x) => x + LOOK.hitLungeDistance))
+  })
+
+  it('leaves the troll where it is once the lunge is over', () => {
+    expect(trollBounds(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual(trollBounds(build(state, LOOK.hitEffectSeconds)))
+  })
+
+  it('does not move the troll label or health bar', () => {
+    const spamming = new GameState({
+      ...state,
+      enemies: state.enemies.map((troll) => troll.startSpamming('clod-1')),
+    })
+    const labelAt = (list: readonly DrawCommand[]) =>
+      list.flatMap((c) => (c.kind === 'text' && c.text === '@#!?' ? [c.position] : []))
+    const barsAt = (list: readonly DrawCommand[]) =>
+      list.flatMap((c) => (c.kind === 'rect' && c.color === COLORS.enemyBar ? [c.bounds] : []))
+    const hit = [trollLunge()]
+    expect(labelAt(build(spamming, MID, hit))).toEqual(labelAt(build(spamming, MID)))
+    expect(barsAt(build(spamming, MID, hit))).toEqual(barsAt(build(spamming, MID)))
+  })
+
+  it('shakes the hit Clod sprite during its effect', () => {
+    // Progress 0.25: the shake is at its trough, 2 * -1 * 0.75 = -1.5 units.
+    const still = build(state, 0.0625)
+    const shaken = build(state, 0.0625, [clodHit()])
+    expect(clodX(shaken)).toEqual(clodX(still).map((x) => Math.round((x - 1.5) * 1000) / 1000))
+  })
+
+  it('leaves the Clod still once the shake is over', () => {
+    expect(clodX(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual(clodX(build(state, LOOK.hitEffectSeconds)))
+  })
+
+  it('flashes the hit Clod during its effect and not after it', () => {
+    expect(flashes(build(state, MID, [clodHit()]))).toEqual(['rgba(255, 40, 40, 0.300)'])
+    expect(flashes(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual([])
+    expect(flashes(build(state, MID))).toEqual([])
+  })
+
+  it('draws the flash under the Clod motivation bar', () => {
+    const list = build(state, MID, [clodHit()])
+    const flashIndex = list.findIndex((c) => c.kind === 'circle' && c.color.startsWith('rgba(255, 40, 40,'))
+    // The Clod's motivation fill (0.5 is the middle tier).
+    const barIndex = list.findIndex((c) => c.kind === 'rect' && c.color === COLORS.barMid)
+    expect(flashIndex).toBeGreaterThanOrEqual(0)
+    expect(flashIndex).toBeLessThan(barIndex)
   })
 })

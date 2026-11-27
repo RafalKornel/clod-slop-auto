@@ -47,6 +47,9 @@ export const LEVEL_FLOORS: readonly string[] = [
 /** Sweep colour as rgb, so alpha can vary per slice. */
 export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 
+/** Flash over a Clod that an enemy just hit, as rgb so alpha can fade. */
+export const HIT_FLASH_RGB = { r: 255, g: 40, b: 40 } as const
+
 /** Translucent fills for the hitbox debug view (`window.showHitboxes`). */
 export const HITBOX = {
   clod: 'rgba(0, 220, 255, 0.35)',
@@ -101,6 +104,18 @@ export const LOOK = {
   floaterSpeedMax: 45,
   /** Pull towards the floor, world units per second squared. Makes the path an arc. */
   floaterGravity: 40,
+  /** Enemy hit effects (lunge, Clod shake and flash). Each lasts `hitEffectSeconds`. */
+  hitEffectSeconds: 0.25,
+  /** Peak lunge of an enemy towards its target, world units. */
+  hitLungeDistance: 6,
+  /** Peak sideways shake of a hit Clod, world units. */
+  hitShakeDistance: 2,
+  /** Full side-to-side swings of the shake within one hit effect. */
+  hitShakeCycles: 3,
+  /** Flash opacity at the moment of the hit; fades to 0 over the effect. */
+  hitFlashAlpha: 0.6,
+  /** Radius of the flash circle drawn over a hit Clod. */
+  hitFlashRadius: 20,
   dashLength: 4,
   dashGap: 3,
   outlineThickness: 1,

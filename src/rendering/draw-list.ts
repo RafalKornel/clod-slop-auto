@@ -7,12 +7,14 @@ import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
-import { COLORS, LOOK } from './palette'
+import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
 import type { DebugView, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
-import { bodySize, centeredRect, labelCommands, shadow } from './figure'
+import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
 import type { Figure } from './figure'
 import { enemyFigure } from './enemy-figure'
+import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
+import type { HitEffect } from './hit-effect'
 import { clodTooltip, tooltipCommands } from './tooltip'
 import { tvCommands } from './tv'
 
@@ -102,9 +104,35 @@ function clodLabel(clod: Clod): string {
   }
 }
 
-function clodFigure(clod: Clod, position: Vec2, timeSeconds: number, near: boolean): Figure {
+/** Hit reaction of a Clod at this frame: sprite shake and red flash opacity. */
+type ClodHitMotion = {
+  readonly shake: Vec2
+  readonly flash: number
+}
+
+/** The flash circle over a hit Clod. Nothing once the flash has faded out. */
+function hitFlashCommands(center: Vec2, alpha: number): readonly DrawCommand[] {
+  if (alpha <= 0) return []
+  const { r, g, b } = HIT_FLASH_RGB
+  return [
+    {
+      kind: 'circle',
+      center,
+      radius: LOOK.hitFlashRadius,
+      color: `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
+    },
+  ]
+}
+
+function clodFigure(
+  clod: Clod,
+  position: Vec2,
+  timeSeconds: number,
+  near: boolean,
+  hit: ClodHitMotion,
+): Figure {
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
-  const center = { x: position.x, y: position.y + lift }
+  const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
   const labelled = clodLabel(clod) !== ''
   const tagBottom = top - (labelled ? LOOK.clodTagGapLabelled : LOOK.clodTagGap)
@@ -119,6 +147,7 @@ function clodFigure(clod: Clod, position: Vec2, timeSeconds: number, near: boole
       },
     ],
     overlay: [
+      ...hitFlashCommands(center, hit.flash),
       ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
@@ -169,6 +198,7 @@ export function buildDrawList(
   timeSeconds: number,
   config: RenderConfig,
   debug: DebugView,
+  hits: readonly HitEffect[],
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -176,10 +206,15 @@ export function buildDrawList(
     const seat = seats.get(clod.deskId)
     if (seat === undefined) continue
     const position = clod.positionAt(seat)
-    figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position)))
+    const hit = {
+      shake: shakeOffset(hits, clod.id, timeSeconds),
+      flash: flashAlpha(hits, clod.id, timeSeconds),
+    }
+    figures.push(clodFigure(clod, position, timeSeconds, isNear(state, position), hit))
   }
   for (const enemy of state.enemies) {
-    figures.push(enemyFigure(enemy, isNear(state, enemy.position)))
+    const lunge = lungeOffset(hits, enemy.id, timeSeconds)
+    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position)), lunge))
   }
   figures.push(playerFigure(state.player, timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)
