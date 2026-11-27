@@ -61,7 +61,7 @@ describe('createFloaterStore', () => {
     it('shows a critical tick the same way, with the bonus already in its share', () => {
       const store = createFloaterStore(constant(0), BASELINES, TEST_CAPACITY)
       store.record([{ kind: 'clod-progressed', clodId: 'clod-1', share: 0.003, critical: true }], state, state, 0)
-      expect(store.live(0).map((floater) => floater.text)).toEqual(['+0.3%'])
+      expect(store.live(0).map((floater) => [floater.text, floater.critical])).toEqual([['+0.3%', true]])
     })
 
     it('does not add up ticks: each event is its own number, even for the same Clod', () => {
@@ -109,6 +109,7 @@ describe('createFloaterStore', () => {
       const floaters = store.live(INCOME_TICK_SECONDS / 2)
       expect(floaters.map((floater) => floater.text)).toEqual(['+1 T'])
       expect(floaters[0]?.kind).toBe('tokens')
+      expect(floaters[0]?.critical).toBe(false)
       const clod = state.clodById('clod-1')
       expect(floaters[0]?.anchor).toEqual(clod === null ? null : state.office.positionOf(clod))
     })

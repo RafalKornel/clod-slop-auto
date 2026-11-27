@@ -14,6 +14,8 @@ export type Floater = {
   readonly anchor: Vec2
   /** Size multiplier against the kind's baseline (see `sizeScale`). 1 is a regular size. */
   readonly scale: number
+  /** A critical hit or refill: drawn in its own colour, larger and with a trailing "!" (see `floater-commands.ts`). */
+  readonly critical: boolean
   /** Simulation clock seconds when it becomes visible: the spawn time plus a random delay. */
   readonly bornAt: number
   /** Launch velocity in world units per second, before gravity. */
@@ -110,6 +112,7 @@ export function floatersForEvents(
             text: `+${event.tokensEarned} T`,
             anchor,
             scale: sizeScale(event.tokensEarned, baselines.tokens),
+            critical: event.tokensCritical,
           })
         }
         const gained = motivationPoints(event.motivationGained, capacity)
@@ -119,6 +122,7 @@ export function floatersForEvents(
             text: `+${gained}`,
             anchor,
             scale: sizeScale(gained, baselines.motivationGain),
+            critical: event.motivationCritical,
           })
         }
         break
@@ -134,6 +138,7 @@ export function floatersForEvents(
           text: `-${lost}`,
           anchor,
           scale: sizeScale(lost, baselines.motivationLoss),
+          critical: event.critical,
         })
         break
       }
@@ -145,6 +150,7 @@ export function floatersForEvents(
           text: `-${event.damage}`,
           anchor,
           scale: sizeScale(event.damage, baselines.damage),
+          critical: event.critical,
         })
         break
       }
@@ -156,6 +162,7 @@ export function floatersForEvents(
           text: `+${event.tokensEarned} T`,
           anchor,
           scale: sizeScale(event.tokensEarned, baselines.tokens),
+          critical: false,
         })
         break
       }

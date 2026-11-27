@@ -53,6 +53,7 @@ export function incomePops(
       text: `+${whole} T`,
       anchor,
       scale: sizeScale(whole, baselines.tokens),
+      critical: false,
     })
   }
   return pops

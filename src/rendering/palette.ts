@@ -108,6 +108,8 @@ export const LOOK = {
   floaterScaleStep: 0.4,
   floaterScaleMin: 0.5,
   floaterScaleMax: 2.2,
+  /** A critical floating number is this much larger again, on top of its size (see `sizeScale`). */
+  floaterCriticalScale: 1.35,
   /** Random delay before a floating number appears, in seconds. */
   floaterDelayMin: 0.05,
   floaterDelayMax: 0.35,

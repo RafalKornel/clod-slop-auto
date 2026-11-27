@@ -70,6 +70,7 @@ function progressPops(
       text: `+${(event.share * 100).toFixed(1)}%`,
       anchor,
       scale: sizeScale(event.share, baselines.progress),
+      critical: event.critical,
     })
   }
   return pops

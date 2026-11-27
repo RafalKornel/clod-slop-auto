@@ -46,8 +46,8 @@ describe('floatersForEvents', () => {
       { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 3, motivationGained: 0.2 , tokensCritical: false, motivationCritical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'tokens', text: '+3 T', anchor: clodSeat, scale: sizeScale(3, 5) },
-      { kind: 'motivation-gain', text: '+20', anchor: clodSeat, scale: 1 },
+      { kind: 'tokens', text: '+3 T', anchor: clodSeat, scale: sizeScale(3, 5), critical: false },
+      { kind: 'motivation-gain', text: '+20', anchor: clodSeat, scale: 1, critical: false },
     ])
   })
 
@@ -63,7 +63,7 @@ describe('floatersForEvents', () => {
       { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1 , critical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'motivation-loss', text: '-10', anchor: clodSeat, scale: 1 },
+      { kind: 'motivation-loss', text: '-10', anchor: clodSeat, scale: 1, critical: false },
     ])
   })
 
@@ -74,8 +74,35 @@ describe('floatersForEvents', () => {
       { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.05 , critical: false},
     ]
     expect(floatersForEvents(events, ultra, ultra, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'motivation-gain', text: '+40', anchor: clodSeat, scale: sizeScale(40, 20) },
-      { kind: 'motivation-loss', text: '-10', anchor: clodSeat, scale: 1 },
+      { kind: 'motivation-gain', text: '+40', anchor: clodSeat, scale: sizeScale(40, 20), critical: false },
+      { kind: 'motivation-loss', text: '-10', anchor: clodSeat, scale: 1, critical: false },
+    ])
+  })
+
+  it('carries each critical flag onto the number it belongs to', () => {
+    const events: GameEvent[] = [
+      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 3, motivationGained: 0.2, tokensCritical: true, motivationCritical: false },
+      { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 0, motivationGained: 0.2, tokensCritical: false, motivationCritical: true },
+      { kind: 'clod-drained', clodId: 'clod-1', enemyId: 'enemy-1', enemyKind: 'troll', motivationLost: 0.1, critical: true },
+      { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 2, critical: true },
+    ]
+    const floaters = floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)
+    expect(floaters.map((floater) => [floater.kind, floater.critical])).toEqual([
+      ['tokens', true],
+      ['motivation-gain', false],
+      ['motivation-gain', true],
+      ['motivation-loss', true],
+      ['damage', true],
+    ])
+  })
+
+  it('never marks the tokens of a defeated enemy as critical', () => {
+    const gone = state.withEnemies([])
+    const events: GameEvent[] = [
+      { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
+    ]
+    expect(floatersForEvents(events, state, gone, BASELINES, TEST_CAPACITY)).toEqual([
+      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
   })
 
@@ -84,7 +111,7 @@ describe('floatersForEvents', () => {
       { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 2 , critical: false},
     ]
     expect(floatersForEvents(events, state, state, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'damage', text: '-2', anchor: trollAt, scale: sizeScale(2, 1) },
+      { kind: 'damage', text: '-2', anchor: trollAt, scale: sizeScale(2, 1), critical: false },
     ])
   })
 
@@ -95,8 +122,8 @@ describe('floatersForEvents', () => {
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
     ]
     expect(floatersForEvents(events, state, gone, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'damage', text: '-1', anchor: trollAt, scale: 1 },
-      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens) },
+      { kind: 'damage', text: '-1', anchor: trollAt, scale: 1, critical: false },
+      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
   })
 
@@ -106,7 +133,7 @@ describe('floatersForEvents', () => {
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 },
     ]
     expect(floatersForEvents(paid, state, gone, BASELINES, TEST_CAPACITY)).toEqual([
-      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens) },
+      { kind: 'tokens', text: '+25 T', anchor: trollAt, scale: sizeScale(25, BASELINES.tokens), critical: false },
     ])
     const unpaid: GameEvent[] = [
       { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 0 },
@@ -125,7 +152,7 @@ describe('floatersForEvents', () => {
 })
 
 describe('launchFloater', () => {
-  const base = { kind: 'tokens', text: '+3 T', anchor: { x: 0, y: 0 }, scale: 1 } as const
+  const base = { kind: 'tokens', text: '+3 T', anchor: { x: 0, y: 0 }, scale: 1, critical: false } as const
 
   it('delays the floater inside the configured range', () => {
     const floater = launchFloater(base, 10, () => 0.5)
