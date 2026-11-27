@@ -37,6 +37,8 @@ export const COLORS = {
   cymbal: '#e0b83c',
   spotFill: 'rgba(255, 255, 255, 0.06)',
   spotOutline: 'rgba(255, 255, 255, 0.45)',
+  lockedSpotFill: 'rgba(0, 0, 0, 0.18)',
+  lockedSpotMark: 'rgba(20, 20, 30, 0.55)',
   highlight: '#fff27a',
   wallTrim: '#3d3d4d',
 } as const

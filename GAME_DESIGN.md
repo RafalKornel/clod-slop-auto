@@ -187,7 +187,7 @@ The player keeps a channel open and clean so progress can be communicated.
 
 Tier upgrades cost 40 (Free → Pro), 120 (Pro → Max) and 360 (Max → Ultra).
 
-**Desk spots:** each office level has 4, 20 in total. The 4 of level 1 are open from the start. The 16 of levels 2 to 5 open one per reached milestone (section 5), in layout order; the last 4 milestones open nothing. A locked spot is not shown and cannot be bought. A spot whose milestone is already reached when its level is bought is open at once.
+**Desk spots:** each office level has 4, 20 in total, and all start locked: the game begins with 2 desks and 4 locked spots. One spot opens per reached milestone (section 5), so every 25% of a stage, in layout order. Level 1 spots open during stage 1, the 4th as stage 2 starts, together with the offer of the level 2 office upgrade; each later level's 4 spots open during the matching stage, and the very last one when the port is finished. A locked spot shows on the floor as a dim placeholder with a padlock: no prompt, not solid, not buyable. A spot whose milestone is already reached when its level is bought is open at once.
 
 **Direction for balancing:** the current doubling per level is a first pass. The curve should be **more exponential**: each upgrade gets clearly harder to reach, and also clearly more rewarding.
 

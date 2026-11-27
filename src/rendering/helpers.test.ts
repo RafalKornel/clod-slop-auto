@@ -32,10 +32,25 @@ describe('desk spots', () => {
   it('draws a ghost fill and dashed edges', () => {
     expect(deskSpotCommands(spot, start).length).toBeGreaterThan(8)
   })
-  it('draws nothing for a locked spot until its milestone is reached', () => {
+  it('draws a dim locked placeholder until the milestone is reached', () => {
     const gated = { ...spot, gate: { kind: 'milestone', number: 1 } } as const
-    expect(deskSpotCommands(gated, start)).toEqual([])
-    expect(deskSpotCommands(gated, start.withCompletion(0.25)).length).toBeGreaterThan(8)
+    const locked = deskSpotCommands(gated, start)
+    const buyable = deskSpotCommands(gated, start.withCompletion(0.25))
+    expect(buyable).toEqual(deskSpotCommands(spot, start))
+    expect(locked.length).toBeGreaterThan(1)
+    const rects = (commands: typeof locked) =>
+      commands.map((command) => {
+        if (command.kind !== 'rect') throw new Error('expected rects only')
+        return command
+      })
+    const colors = new Set(rects(buyable).map((command) => command.color))
+    for (const command of rects(locked)) {
+      expect(colors.has(command.color)).toBe(false)
+      expect(command.bounds.x).toBeGreaterThanOrEqual(spot.bounds.x)
+      expect(command.bounds.y).toBeGreaterThanOrEqual(spot.bounds.y)
+      expect(command.bounds.x + command.bounds.width).toBeLessThanOrEqual(spot.bounds.width)
+      expect(command.bounds.y + command.bounds.height).toBeLessThanOrEqual(spot.bounds.height)
+    }
   })
   it('leaves gaps along an edge', () => {
     const dashes = dashedOutlineCommands({ x: 0, y: 0, width: 28, height: 4 }, 4, 3, 1, '#fff')
