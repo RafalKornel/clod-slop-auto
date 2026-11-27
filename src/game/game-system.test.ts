@@ -26,7 +26,7 @@ describe('game system', () => {
     const whipped = system(cracked.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
     expect(whipped.state.clods[0]?.activity.kind).toBe('working')
     expect(whipped.events).toContainEqual(
-      expect.objectContaining({ kind: 'clod-whipped', tokensEarned: 10 }),
+      expect.objectContaining({ kind: 'clod-whipped', tokensEarned: 2 }),
     )
   })
 
@@ -93,7 +93,7 @@ describe('game system', () => {
     })
     // The sweep reaches desk 1's seat at the end of the swing.
     const swung = system(result.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
-    expect(swung.state.tokens).toBe(12 + 9)
+    expect(swung.state.tokens).toBe(12 + 2)
   })
 
   it('does not pay a Clod that runs out of motivation this step', () => {

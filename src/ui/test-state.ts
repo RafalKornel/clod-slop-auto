@@ -59,6 +59,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
         tier: 'free',
         motivation: 1,
         activity: { kind: 'working' },
+        frenzy: { kind: 'calm' },
       }),
     ],
     enemies: [],

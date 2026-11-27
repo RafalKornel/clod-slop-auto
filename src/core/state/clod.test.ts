@@ -8,6 +8,7 @@ const data: ClodData = {
   tier: 'free',
   motivation: 0.5,
   activity: { kind: 'working' },
+  frenzy: { kind: 'calm' },
 }
 
 const seat = { x: 50, y: 60 }
@@ -205,5 +206,53 @@ describe('Clod', () => {
     clod.backToWork()
     clod.startFleeing(seat)
     expect(clod.activity).toEqual({ kind: 'working' })
+  })
+
+  describe('frenzy', () => {
+    const frenzied = () => new Clod(data).startFrenzy(6)
+
+    it('starts for a calm Clod and keeps its activity', () => {
+      expect(frenzied().frenzy).toEqual({ kind: 'frenzied', remainingSeconds: 6 })
+      expect(frenzied().isFrenzied).toBe(true)
+      expect(frenzied().activity).toEqual(data.activity)
+    })
+
+    it('does not restart a frenzy or interrupt a cooldown', () => {
+      const running = frenzied()
+      expect(running.startFrenzy(9)).toBe(running)
+      const cooling = running.endFrenzy(4)
+      expect(cooling.startFrenzy(9)).toBe(cooling)
+    })
+
+    it('ends into a cooldown, only from a frenzy', () => {
+      const cooling = frenzied().endFrenzy(4)
+      expect(cooling.frenzy).toEqual({ kind: 'cooling-down', remainingSeconds: 4 })
+      expect(cooling.isFrenzied).toBe(false)
+      expect(cooling.endFrenzy(9)).toBe(cooling)
+      const calm = new Clod(data)
+      expect(calm.endFrenzy(4)).toBe(calm)
+    })
+
+    it('counts down the frenzy, then the cooldown, then is calm', () => {
+      const running = frenzied().advanceFrenzy(2, 4)
+      expect(running.frenzy).toEqual({ kind: 'frenzied', remainingSeconds: 4 })
+      const cooling = running.advanceFrenzy(4, 4)
+      expect(cooling.frenzy).toEqual({ kind: 'cooling-down', remainingSeconds: 4 })
+      const later = cooling.advanceFrenzy(1, 4)
+      expect(later.frenzy).toEqual({ kind: 'cooling-down', remainingSeconds: 3 })
+      expect(later.advanceFrenzy(3, 4).frenzy).toEqual({ kind: 'calm' })
+    })
+
+    it('leaves a calm Clod unchanged', () => {
+      const calm = new Clod(data)
+      expect(calm.advanceFrenzy(1, 4)).toBe(calm)
+    })
+
+    it('is kept by other changes', () => {
+      expect(frenzied().withMotivation(0.1).startFleeing(seat).frenzy).toEqual({
+        kind: 'frenzied',
+        remainingSeconds: 6,
+      })
+    })
   })
 })

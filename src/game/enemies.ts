@@ -133,7 +133,8 @@ function runPursuit(state: GameState, tuning: GameTuning): StepResult {
 /**
  * Every spamming enemy hits its Clod when its hit timer runs out: the Clod loses
  * `hitMotivationLoss` (see `Enemy.hitClod`) and the timer starts again. A timer
- * still running only counts down. Each landed hit emits `clod-drained`.
+ * still running only counts down. Each landed hit emits `clod-drained` and ends the
+ * Clod's frenzy, if it is in one, starting its cooldown.
  */
 function landHits(
   state: GameState,
@@ -166,7 +167,7 @@ function landHits(
       critical: roll.critical,
     })
     next = next
-      .withClod(drained)
+      .withClod(drained.endFrenzy(tuning.frenzy.cooldownSeconds))
       .withEnemy(enemy.withSecondsUntilHit(body.hitIntervalSeconds))
   }
   return { state: next, events }

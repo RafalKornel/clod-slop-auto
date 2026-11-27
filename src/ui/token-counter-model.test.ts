@@ -6,7 +6,7 @@ import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-coun
 const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8 }
 
 function clod(tier: SubscriptionTier, activity: ClodActivity = { kind: 'working' }): Clod {
-  return new Clod({ id: 'clod-1', deskId: 'desk-1', tier, motivation: 1, activity, progressTick: { seconds: 0, share: 0 } })
+  return new Clod({ id: 'clod-1', deskId: 'desk-1', tier, motivation: 1, activity, frenzy: { kind: 'calm' }, progressTick: { seconds: 0, share: 0 } })
 }
 
 describe('tokenCounterLabel', () => {
@@ -27,16 +27,26 @@ describe('tokenCounterLabel', () => {
 
 describe('tokensPerSecond', () => {
   it('sums the rates of the working Clods', () => {
-    expect(tokensPerSecond([clod('free'), clod('pro')], RATES)).toBe(3)
+    expect(tokensPerSecond([clod('free'), clod('pro')], RATES, 3)).toBe(3)
+  })
+
+  it('multiplies the rate of a frenzied Clod only', () => {
+    expect(tokensPerSecond([clod('free').startFrenzy(6), clod('pro')], RATES, 3)).toBe(5)
+    expect(tokensPerSecond([clod('pro').startFrenzy(6).endFrenzy(6)], RATES, 3)).toBe(2)
+  })
+
+  it('counts nothing for a frenzied Clod that is not working', () => {
+    const returning = clod('max', { kind: 'returning', position: { x: 0, y: 0 } }).startFrenzy(6)
+    expect(tokensPerSecond([returning], RATES, 3)).toBe(0)
   })
 
   it('counts nothing for Clods that are not working', () => {
     const fleeing = clod('ultra', { kind: 'fleeing', position: { x: 0, y: 0 }, heading: 0, secondsUntilTurn: 0 })
-    expect(tokensPerSecond([fleeing, clod('max', { kind: 'returning', position: { x: 0, y: 0 } })], RATES)).toBe(0)
+    expect(tokensPerSecond([fleeing, clod('max', { kind: 'returning', position: { x: 0, y: 0 } })], RATES, 3)).toBe(0)
   })
 
   it('is zero with no Clods', () => {
-    expect(tokensPerSecond([], RATES)).toBe(0)
+    expect(tokensPerSecond([], RATES, 3)).toBe(0)
   })
 })
 

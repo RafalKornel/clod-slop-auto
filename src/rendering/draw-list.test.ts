@@ -3,7 +3,7 @@ import { Clod, GameState, Office, Player } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
-import { COLORS, LOOK } from './palette'
+import { COLORS, FRENZY_RGB, LOOK } from './palette'
 import { TEST_CAPACITY, makeState } from './test-fixtures'
 import { windLineCommands } from './wind-lines'
 
@@ -55,6 +55,7 @@ describe('buildDrawList', () => {
           tier: 'free',
           motivation: 0,
           activity: { kind: 'rate-limited', remainingSeconds: 2.2, position: null },
+          frenzy: { kind: 'calm' },
         }),
       ],
     })
@@ -76,6 +77,7 @@ describe('buildDrawList', () => {
             tier: 'free',
             motivation: 0,
             activity: { kind: 'rate-limited', remainingSeconds, position: null },
+            frenzy: { kind: 'calm' },
           }),
         ],
       })
@@ -277,6 +279,61 @@ describe('buildDrawList hit effects', () => {
     const barIndex = list.findIndex((c) => c.kind === 'rect' && c.color === COLORS.barMid)
     expect(flashIndex).toBeGreaterThanOrEqual(0)
     expect(flashIndex).toBeLessThan(barIndex)
+  })
+})
+
+describe('buildDrawList frenzy', () => {
+  const state = makeState()
+  const frenziedState = new GameState({
+    ...state,
+    clods: state.clods.map((clod) => clod.startFrenzy(6)),
+  })
+  const MID = LOOK.hitEffectSeconds / 2
+  const clodHit = (): HitEffect => ({
+    enemyId: 'enemy-1',
+    target: { kind: 'clod', clodId: 'clod-1' },
+    direction: { x: 1, y: 0 },
+    startedAt: 0,
+  })
+  /** Clod sprite x values in draw order. */
+  const clodX = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'clod-working' ? [c.bounds.x] : []))
+  const halos = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `) ? [c] : []))
+
+  it('draws a halo only while frenzied', () => {
+    expect(halos(build(state, 0))).toEqual([])
+    expect(halos(build(frenziedState, 0))).toHaveLength(state.clods.length)
+  })
+
+  it('draws the halo under the Clod sprite', () => {
+    const list = build(frenziedState, 0)
+    const haloIndex = list.findIndex((c) => c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `))
+    const spriteIndex = list.findIndex((c) => c.kind === 'sprite' && c.sprite === 'clod-working')
+    expect(haloIndex).toBeGreaterThanOrEqual(0)
+    expect(haloIndex).toBeLessThan(spriteIndex)
+  })
+
+  it('shakes the frenzied Clod sprite', () => {
+    expect(clodX(build(frenziedState, 0.3))).not.toEqual(clodX(build(state, 0.3)))
+  })
+
+  it('adds the frenzy shake to the hit shake', () => {
+    const frenziedHit = build(frenziedState, MID, [clodHit()])
+    const frenziedOnly = build(frenziedState, MID)
+    const hitOnly = build(state, MID, [clodHit()])
+    const still = build(state, MID)
+    const hitShift = clodX(hitOnly).map((x, index) => x - (clodX(still)[index] ?? 0))
+    const frenzyShift = clodX(frenziedOnly).map((x, index) => x - (clodX(still)[index] ?? 0))
+    const combined = clodX(frenziedHit).map((x, index) => x - (clodX(still)[index] ?? 0))
+    combined.forEach((shift, index) => {
+      expect(shift).toBeCloseTo((hitShift[index] ?? 0) + (frenzyShift[index] ?? 0), 9)
+    })
+  })
+
+  it('leaves the frenzy shake off while cooling down', () => {
+    const cooling = new GameState({ ...state, clods: state.clods.map((clod) => clod.startFrenzy(6).endFrenzy(3)) })
+    expect(clodX(build(cooling, 0.3))).toEqual(clodX(build(state, 0.3)))
   })
 })
 

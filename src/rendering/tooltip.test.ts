@@ -19,6 +19,19 @@ describe('tooltips', () => {
     expect(enemyTooltip(troll)).toEqual({ title: 'ETA?? guy', subtitle: 'Lv 1' })
   })
 
+  it('shows the frenzy time left, rounded up, while frenzied', () => {
+    if (clod === undefined) throw new Error('fixture')
+    const frenzy = clod.startFrenzy(3.2)
+    expect(clodTooltip(frenzy, TEST_CAPACITY.free).subtitle).toBe('working, 50/100, frenzy 4s')
+    expect(clodTooltip(clod.startFrenzy(1), TEST_CAPACITY.free).subtitle).toBe('working, 50/100, frenzy 1s')
+  })
+
+  it('shows no frenzy while calm or cooling down', () => {
+    if (clod === undefined) throw new Error('fixture')
+    expect(clodTooltip(clod, TEST_CAPACITY.free).subtitle).toBe('working, 50/100')
+    expect(clodTooltip(clod.startFrenzy(3).endFrenzy(2), TEST_CAPACITY.free).subtitle).toBe('working, 50/100')
+  })
+
   it('draws a box ending at the anchor with one text per line', () => {
     const commands = tooltipCommands({ title: 'A', subtitle: 'B' }, { x: 50, y: 40 })
     const [box] = commands

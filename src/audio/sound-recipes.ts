@@ -137,6 +137,15 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     cooldownSeconds: 0.2,
     voices: [voice('sine', 1000, 300, 0, 0.2, 0.25)],
   },
+  'frenzy-start': {
+    id: 'frenzy-start',
+    cooldownSeconds: 0.3,
+    voices: [
+      // A quick rising sawtooth glide, then a bright sparkle on top.
+      voice('sawtooth', 330, 1100, 0, 0.16, 0.12),
+      voice('triangle', 1568, 1568, 0.12, 0.12, 0.2),
+    ],
+  },
   milestone: {
     id: 'milestone',
     cooldownSeconds: 0.5,

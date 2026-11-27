@@ -38,6 +38,7 @@ describe('createHitEffectStore', () => {
         tier: 'free',
         motivation: 0.4,
         activity: { kind: 'fleeing', position: { x: 150, y: 120 }, heading: 0, secondsUntilTurn: 2 },
+        frenzy: { kind: 'calm' },
       }),
     ])
     const store = createHitEffectStore()

@@ -4,9 +4,8 @@ import type { SoundCue } from './sound-cue'
 import type { SoundId } from './sound-recipe'
 
 /**
- * Tokens earned by one hit at which the smack reaches its highest pitch. A Free
- * Clod pays at most 10, so early smashes use the whole range; tier multipliers
- * (up to 35 tokens) just stay at the top.
+ * Tokens earned by one hit at which the smack reaches its highest pitch. Bigger
+ * pays (from better whips, tiers, frenzy and criticals) just stay at the top.
  */
 const SMACK_TOKENS_AT_MAX_PITCH = 10
 const SMACK_MAX_PITCH_BOOST = 0.5
@@ -110,6 +109,8 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
     case 'clod-income':
     case 'clod-drained':
       return null
+    case 'clod-frenzy-started':
+      return cue('frenzy-start')
   }
 }
 

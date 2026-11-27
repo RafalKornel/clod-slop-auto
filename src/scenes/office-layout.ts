@@ -62,6 +62,7 @@ export function createOfficeState(): GameState {
         tier: 'free',
         motivation: STARTING_MOTIVATION,
         activity: { kind: 'working' },
+        frenzy: { kind: 'calm' },
       }),
     ],
     enemies: [],

@@ -12,6 +12,7 @@ export function makeClod(overrides: Partial<ClodData> = {}): Clod {
     tier: 'free',
     motivation: 1,
     activity: { kind: 'working' },
+    frenzy: { kind: 'calm' },
     progressTick: { seconds: 0, share: 0 },
     ...overrides,
   })

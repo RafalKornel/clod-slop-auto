@@ -16,6 +16,7 @@ const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] 
   { event: { kind: 'purchase-rejected', reason: 'not-enough-tokens' }, sound: 'denied' },
   { event: { kind: 'purchase-rejected', reason: 'out-of-range' }, sound: 'denied-blocked' },
   { event: { kind: 'purchase-rejected', reason: 'tier-locked' }, sound: 'denied-blocked' },
+  { event: { kind: 'clod-frenzy-started', clodId: 'clod-1' }, sound: 'frenzy-start' },
   { event: { kind: 'enemy-arrived', enemyId: 'enemy-1', enemyKind: 'troll' }, sound: 'troll-ping' },
   { event: { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}, sound: 'troll-hit' },
   { event: { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 }, sound: 'troll-defeat' },

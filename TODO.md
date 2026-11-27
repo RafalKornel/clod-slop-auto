@@ -32,8 +32,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [27](tasks/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | needs info | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
 | [30](tasks/30-headless-mode.md) | Headless mode: game over stdin and stdout for agents | needs info | — | Wire format, important-event list, how to run the bundle, MCP bridge scope | `engine`, new `headless`, `core` (protocol types, own ticket) |  |
-| [31](tasks/31-motivation-rework-and-frenzy-mode.md) | Motivation rework: whip-level token yield, unplugged rate limit, frenzy mode at full motivation | needs info | — | Per-level token values, frenzy multipliers and duration, refresh rule, HUD and sound | `core`, `game`, `rendering`, `ui`? |  |
-| [32](tasks/32-model-tier-swarm.md) | Model tiers: a swarm of smaller Claudes per Clod (own branch and build) | needs brainstorm | 31 (frenzy spawn option only) | Spawn rule (flat or frenzy-timed), model counts and yields, walk-around and flee values, sprite cap | `core`, `game`, `physics`, `rendering`, `ui`? |  |
+| [32](tasks/32-model-tier-swarm.md) | Model tiers: a swarm of smaller Claudes per Clod (own branch and build) | needs brainstorm | — | Spawn rule (flat or frenzy-timed), model counts and yields, walk-around and flee values, sprite cap | `core`, `game`, `physics`, `rendering`, `ui`? |  |
 
 ## Handoff protocol
 

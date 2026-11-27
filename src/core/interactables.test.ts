@@ -26,6 +26,7 @@ function makeClod(overrides: Partial<ClodData> = {}): Clod {
     tier: 'free',
     motivation: 1,
     activity: { kind: 'working' },
+    frenzy: { kind: 'calm' },
     ...overrides,
   })
 }

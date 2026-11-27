@@ -123,6 +123,7 @@ describe('buy-clod', () => {
         tier: 'free',
         motivation: tuning.shop.newClodMotivation,
         activity: { kind: 'working' },
+        frenzy: { kind: 'calm' },
       }),
     )
     expect(result.events).toEqual([{ kind: 'clod-purchased', clodId: 'clod-10' }])

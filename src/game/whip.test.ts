@@ -86,10 +86,10 @@ describe('sweep', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.2 })] })
     const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
-    expect(result.state.tokens).toBe(8)
+    expect(result.state.tokens).toBe(2)
     expect(result.events).toHaveLength(2)
     expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: -Math.PI / 2 })
-    expect(result.events[1]).toMatchObject({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 8 })
+    expect(result.events[1]).toMatchObject({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2 })
   })
 
   it('reaches a Clod exactly at the range and misses one just beyond', () => {
@@ -171,7 +171,7 @@ describe('sweep', () => {
     const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.clods[1]?.motivation).toBeCloseTo(0.8)
-    expect(result.state.tokens).toBe(8 + 4)
+    expect(result.state.tokens).toBe(2 + 2)
     expect(result.state.enemies.map((troll) => troll.health)).toEqual([TROLL_HEALTH - damageAt(0), TROLL_HEALTH])
     expect(result.events.map((event) => event.kind)).toEqual([
       'whip-cracked',
@@ -204,7 +204,7 @@ describe('sweep', () => {
       enemies: [makeTroll('enemy-7', 100, 90, 1)],
     })
     const result = swingOut(state)
-    expect(result.state.tokens).toBe(8 + DEFAULT_GAME_TUNING.enemies.troll[1].defeatTokens)
+    expect(result.state.tokens).toBe(2 + DEFAULT_GAME_TUNING.enemies.troll[1].defeatTokens)
     expect(result.events.at(-1)).toEqual({
       kind: 'enemy-defeated',
       enemyId: 'enemy-7',
@@ -218,7 +218,7 @@ describe('sweep', () => {
       clods: [makeClod({ motivation: 0.2 })],
       enemies: [makeTroll('enemy-7', 100, 90)],
     })
-    expect(swingOut(state).state.tokens).toBe(8)
+    expect(swingOut(state).state.tokens).toBe(2)
   })
 
   it('an upgraded whip reaches further and takes more off a troll', () => {
@@ -261,10 +261,23 @@ describe('sweep', () => {
     expect(result.state.tokens).toBeGreaterThan(0)
   })
 
-  it('rate-limits a full Clod caught in the arc', () => {
+  it('pays a full Clod caught in the arc and puts it in frenzy', () => {
     const result = swingOut(makeState())
-    expect(result.state.clods[0]?.activity.kind).toBe('rate-limited')
-    expect(result.state.tokens).toBe(0)
+    expect(result.state.clods[0]?.activity.kind).toBe('working')
+    expect(result.state.clods[0]?.frenzy).toEqual({
+      kind: 'frenzied',
+      remainingSeconds: DEFAULT_GAME_TUNING.frenzy.durationSeconds,
+    })
+    expect(result.state.tokens).toBe(2)
+    expect(result.events).toContainEqual({ kind: 'clod-frenzy-started', clodId: 'clod-1' })
+  })
+
+  it('pays by the whip level, and more for a frenzied Clod', () => {
+    const player = makePlayer({ whipLevel: 3 })
+    const calm = makeState({ player, clods: [makeClod({ motivation: 0.2 })] })
+    expect(swingOut(calm).state.tokens).toBe(16)
+    const frenzied = calm.withClods([makeClod({ motivation: 0.2 }).startFrenzy(6)])
+    expect(swingOut(frenzied).state.tokens).toBe(16 * DEFAULT_GAME_TUNING.frenzy.whipMultiplier)
   })
 })
 

@@ -20,6 +20,8 @@ export type SceneConfig = {
   readonly motivationCapacity: MotivationCapacity
   /** Steady token income per tier, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
+  /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
+  readonly frenzyIncomeMultiplier: number
 }
 
 export type Scene = {
@@ -45,8 +47,8 @@ export function createOfficeScene(): Scene {
       },
     },
     floaterBaselines: {
-      // Tokens at half a full whip, the whip's damage at level 0, and 1% of a stage.
-      tokens: DEFAULT_GAME_TUNING.whip.maxTokens / 2,
+      // The whip's tokens and damage at level 0, and 1% of a stage.
+      tokens: DEFAULT_GAME_TUNING.whip.tokensByLevel[0],
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,
     },
@@ -62,6 +64,7 @@ export function createOfficeScene(): Scene {
       max: DEFAULT_GAME_TUNING.tiers.max.tokensPerSecond,
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.tokensPerSecond,
     },
+    frenzyIncomeMultiplier: DEFAULT_GAME_TUNING.frenzy.passiveMultiplier,
   }
   return {
     config,
