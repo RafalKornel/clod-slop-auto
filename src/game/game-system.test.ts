@@ -62,6 +62,20 @@ describe('game system', () => {
     }
   })
 
+  it('keeps stacking at the slowest whip when each swing is pressed half a second late', () => {
+    const press = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] })
+    let state: GameState = makeState({ clods: [] })
+    for (let swings = 0; swings < DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks; swings += 1) {
+      state = system(state, press).state
+      while (state.player.whip.kind === 'swinging') state = system(state, makeInput()).state
+      state = system(state, makeInput({ stepSeconds: 0.5 })).state
+    }
+    expect(state.player.speedBoost).toMatchObject({
+      kind: 'boosted',
+      stacks: DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks,
+    })
+  })
+
   it('whips and buys in one step in a sensible order', () => {
     // At (140, 125) both desks are within interaction range (and the whip still reaches desk 1).
     const base = makeState({ tokens: 12, clods: [makeClod({ motivation: 0.1 })] })

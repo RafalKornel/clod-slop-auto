@@ -181,9 +181,9 @@ export type GameTuning = {
       readonly maxStacks: number
       /** Seconds the boost lasts after the last swing. All stacks expire together. */
       readonly durationSeconds: number
-      /** Speed bonus per stack, as a fraction (0.05 is 5% faster per stack), at the starting whip. */
+      /** Speed bonus per stack, as a fraction (0.1 is 10% faster per stack), at the starting whip. */
       readonly bonusPerStack: number
-      /** Extra speed bonus per stack for each whip level (0.015 is 1.5% more per stack per level). */
+      /** Extra speed bonus per stack for each whip level (0.03 is 3% more per stack per level). */
       readonly bonusPerStackPerLevel: number
     }
   }
@@ -398,9 +398,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     },
     speedBoost: {
       maxStacks: 3,
-      durationSeconds: 0.8,
-      bonusPerStack: 0.05,
-      bonusPerStackPerLevel: 0.015,
+      durationSeconds: 1.5,
+      bonusPerStack: 0.1,
+      bonusPerStackPerLevel: 0.03,
     },
   },
   critical: {

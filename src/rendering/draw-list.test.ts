@@ -5,6 +5,7 @@ import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
 import { COLORS, LOOK } from './palette'
 import { TEST_CAPACITY, makeState } from './test-fixtures'
+import { windLineCommands } from './wind-lines'
 
 const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }
 const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
@@ -276,5 +277,24 @@ describe('buildDrawList hit effects', () => {
     const barIndex = list.findIndex((c) => c.kind === 'rect' && c.color === COLORS.barMid)
     expect(flashIndex).toBeGreaterThanOrEqual(0)
     expect(flashIndex).toBeLessThan(barIndex)
+  })
+})
+
+describe('buildDrawList wind lines', () => {
+  it('draws them under the player sprite', () => {
+    const base = makeState()
+    const state = base.withPlayer(
+      base.player
+        .movedTo(base.player.position, 'right', 'walking')
+        .withSpeedBoost({ kind: 'boosted', stacks: 3, multiplier: 1.5, secondsLeft: 1 }),
+    )
+    const commands = build(state, 0.1)
+    const [first] = windLineCommands(state.player, 0.1)
+    const wind = commands.findIndex((command) => JSON.stringify(command) === JSON.stringify(first))
+    const sprite = commands.findIndex(
+      (command) => command.kind === 'sprite' && command.sprite === 'player-side',
+    )
+    expect(wind).toBeGreaterThanOrEqual(0)
+    expect(wind).toBeLessThan(sprite)
   })
 })
