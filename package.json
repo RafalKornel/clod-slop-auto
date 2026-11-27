@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:headless": "vite build --config vite.headless.config.ts",
+    "headless": "npm run build:headless --silent >&2 && node dist-headless/main.js",
+    "playtest": "npm run build:headless --silent >&2 && node dist-headless/main.js playtest",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "check": "tsc -b && oxlint && vitest run && vite build"
+    "check": "tsc -b && oxlint && vitest run && vite build && npm run build:headless"
   },
   "dependencies": {
     "react": "^19.3.1",
