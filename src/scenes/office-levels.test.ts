@@ -114,6 +114,18 @@ function distanceToRect(point: Vec2, rect: Rect): number {
   return distance(point, closestPointInRect(rect, point))
 }
 
+/** Consecutive pairs of `items` once sorted by `sortBy`. */
+function adjacentPairs<T>(items: readonly T[], sortBy: (item: T) => number): [T, T][] {
+  const sorted = [...items].sort((a, b) => sortBy(a) - sortBy(b))
+  const pairs: [T, T][] = []
+  for (let index = 1; index < sorted.length; index += 1) {
+    const prev = sorted[index - 1]
+    const next = sorted[index]
+    if (prev !== undefined && next !== undefined) pairs.push([prev, next])
+  }
+  return pairs
+}
+
 describe('office levels data', () => {
   it('has five levels, each growing the room and adding spots', () => {
     expect(OFFICE_LEVELS).toHaveLength(5)
@@ -142,6 +154,34 @@ describe('office levels data', () => {
       expect(after.clods).toEqual(before.clods)
       expect(after.office.level).toBe(level)
     }
+  })
+
+  it('leaves a player-width gap between neighbouring desks when fully built', () => {
+    const desks = stateAt(OFFICE_LEVELS.length, true).office.desks
+    const diameter = RADIUS * 2
+    const maxSeatSpacing = 80
+    let rowPairs = 0
+    let columnPairs = 0
+
+    for (const row of new Set(desks.map((desk) => desk.bounds.y))) {
+      const sameRow = desks.filter((desk) => desk.bounds.y === row)
+      for (const [left, right] of adjacentPairs(sameRow, (desk) => desk.bounds.x)) {
+        rowPairs += 1
+        expect(right.bounds.x - (left.bounds.x + left.bounds.width)).toBeGreaterThanOrEqual(diameter)
+        expect(right.seat.x - left.seat.x).toBeLessThanOrEqual(maxSeatSpacing)
+      }
+    }
+    for (const column of new Set(desks.map((desk) => desk.seat.x))) {
+      const sameColumn = desks.filter((desk) => desk.seat.x === column)
+      for (const [upper, lower] of adjacentPairs(sameColumn, (desk) => desk.bounds.y)) {
+        columnPairs += 1
+        expect(lower.bounds.y - (upper.bounds.y + upper.bounds.height)).toBeGreaterThanOrEqual(
+          diameter,
+        )
+      }
+    }
+    expect(rowPairs).toBeGreaterThan(0)
+    expect(columnPairs).toBeGreaterThan(0)
   })
 
   for (let level = 1; level <= 5; level += 1) {

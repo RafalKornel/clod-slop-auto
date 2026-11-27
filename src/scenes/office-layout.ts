@@ -7,8 +7,8 @@ import { OFFICE_LEVELS } from './office-levels'
 
 /** Level 1 desks (the first has the starting Clod). Plain data, one place per desk. */
 const LEVEL_1_DESKS: readonly DeskPlace[] = [
-  { centerX: 120, top: 100 },
   { centerX: 240, top: 100 },
+  { centerX: 320, top: 100 },
 ]
 const PLAYER_RADIUS = 10
 const STARTING_CLOD_PRICE = 20
