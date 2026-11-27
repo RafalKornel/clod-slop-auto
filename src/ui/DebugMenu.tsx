@@ -2,6 +2,7 @@ import { STAGE_NAMES, STAGE_ORDER } from '../core'
 import type { ActionSink, DebugCommand, GameState } from '../core'
 import { CornerPanel } from './CornerPanel'
 import { hudStyles } from './hud-styles'
+import { countSubagents, subagentCountLabel } from './subagent-count-model'
 
 const TOKEN_AMOUNTS: readonly number[] = [10, 100, 500]
 const PROGRESS_PERCENTS: readonly number[] = [1, 20]
@@ -33,7 +34,7 @@ function DebugButton({
   )
 }
 
-/** Cheats for testing: upgrades, stage jumps, tokens and progress. All free. */
+/** Cheats for testing: upgrades, stage jumps, tokens, progress and subagents. All free. */
 export function DebugMenu({
   state,
   dispatch,
@@ -82,6 +83,16 @@ export function DebugMenu({
             dispatch={dispatch}
           />
         ))}
+      </div>
+      <div style={hudStyles.heading}>Subagents</div>
+      <div style={hudStyles.debugRow}>
+        <DebugButton
+          label={`Recursive spawn: ${state.recursiveSubagents ? 'on' : 'off'}`}
+          command={{ kind: 'toggle-recursive-subagents' }}
+          dim={false}
+          dispatch={dispatch}
+        />
+        <div style={hudStyles.info}>{subagentCountLabel(countSubagents(state.subagents))}</div>
       </div>
       <div style={hudStyles.heading}>Jump to stage</div>
       <div style={hudStyles.debugRow}>

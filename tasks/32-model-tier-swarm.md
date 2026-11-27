@@ -11,13 +11,12 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 - Build it on its own branch (for example `model-swarm`) in its own worktree under `.claude/worktrees/`, with its own build. `master` stays untouched until the values and the spawn rule are chosen.
 - Tuning values live in `tuning`, not in code, so they can be changed without touching logic.
 
-## Decisions (2026-11-27)
+## Decisions (2026-11-27, revised)
 
-These replace the earlier proposal, including the sprite cap and the choice of spawn rule.
+Built on branch `model-swarm`, awaiting playtest. These replace all earlier proposals, including the crew that appeared with frenzy, the sprite cap and the spawn rules A and B.
 
-- **The Clod** stays seated at its desk as today. Its crew is extra, smaller figures.
-- **Crew only in frenzy.** No models are around until the Clod's bar is filled and frenzy starts. The whole crew then appears, and fades about 2 s after the 6 s frenzy ends.
-- **Crew per Clod (fixed):**
+- **Spawn:** a critical token hit on a Clod already in frenzy spawns one subagent. The hit that starts the frenzy spawns none.
+- **Maximum alive per Clod:**
 
   | Tier | Fable | Opus | Sonnet | Haiku | Total |
   |---|---|---|---|---|---|
@@ -26,24 +25,17 @@ These replace the earlier proposal, including the sprite cap and the choice of s
   | Max | 0 | 1 | 3 | 6 | 10 |
   | Ultra | 1 | 2 | 6 | 12 | 21 |
 
-- **Visual size:** Haiku < Sonnet < Opus < Fable. Placeholder art and shapes only.
-- **Yield per model (tuning):** Haiku 0.25, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
-  - Tokens per second, added to the Clod's own income and tripled by frenzy.
-  - The same number is paid when the whip hits that model.
-  - Progress rises in the same proportion as the steady tokens.
-- **Whip and trolls:** the whip hits models for tokens. Models have no motivation or health. Trolls ignore them.
-- **Fleeing:** models react only to their own Clod, not to the player or trolls passing by.
-- **Movement:** each model wanders 1 to 3 desks from its own desk, over desks, without stacking.
-- **No sprite cap** in this experiment: every model is drawn.
-- **Information:** the Clod tooltip lists the crew. One combined income pop-up per Clod.
-
-## Experiment values to confirm
-
-- Max crew split (1 Opus, 3 Sonnet, 6 Haiku): only the total of 10 was given.
-- A model hit pays once per swing, ignores whip level and tier, is tripled in frenzy, and keeps fractions until they add up to a whole token.
-- Models earn during the 6 s frenzy only. They can still be hit while fading, at the untripled rate.
-- An enemy hit that cancels the frenzy makes the crew scatter and fade.
-- Frenzy does not triple progress (the Clod's progress is not tripled today).
+- **Which model:** random among the free slots, so Haiku is the most likely.
+- **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent stays after the frenzy ends or is cancelled, until its time runs out.
+- **Yield per model:** Haiku 0.25, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
+  - Tokens per second while the Clod works, added to its income, tripled while it is in frenzy.
+  - The same number per whip hit, once per swing, tripled in frenzy, doubled or more on a critical. Fractions add up to whole tokens.
+  - Progress rises in proportion to the added tokens per second, without the frenzy tripling.
+- **Recursion (switch, off by default):** a critical hit on a subagent, while its Clod is in frenzy, spawns another one for that Clod, within the same maximum. Switched in `tuning.subagents.recursiveByDefault` or in the debug menu (O).
+- **Trolls** ignore subagents. They have no motivation or health.
+- **Movement:** wander 1 to 3 desks from the Clod's desk without stacking; hurry while the Clod is not working.
+- **No sprite cap** in this experiment.
+- **Information:** the Clod tooltip lists alive subagents against the maximum; the debug menu shows live counts.
 
 ## Module
 

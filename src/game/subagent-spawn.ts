@@ -1,0 +1,49 @@
+import { MODEL_ORDER, Subagent } from '../core'
+import type { Clod, GameState, ModelKind, RandomSource, StepResult, SubagentId, Vec2 } from '../core'
+import type { GameTuning } from './tuning'
+
+/** A step result that also names the subagents it spawned, so a swing can record them as hit. */
+export type SpawnResult = StepResult & { readonly spawnedIds: readonly SubagentId[] }
+
+/** One entry per free slot of `owner`: its tier's maximum of each model, less those alive. */
+function freeSlots(state: GameState, owner: Clod, tuning: GameTuning): readonly ModelKind[] {
+  const maximum = tuning.subagents.maxPerTier[owner.tier]
+  const alive = state.subagentsOf(owner.id)
+  return MODEL_ORDER.flatMap((model) => {
+    const taken = alive.filter((subagent) => subagent.model === model).length
+    return Array.from({ length: Math.max(0, maximum[model] - taken) }, () => model)
+  })
+}
+
+/**
+ * Spawns one subagent for the Clod `owner` at `origin`. Every free slot is equally likely to be
+ * filled, so a model with more free slots is picked more often. Draws `random()` exactly once, or
+ * not at all when there is no free slot (nothing spawns then).
+ */
+export function spawnSubagent(
+  state: GameState,
+  owner: Clod,
+  origin: Vec2,
+  tuning: GameTuning,
+  random: RandomSource,
+): SpawnResult {
+  const slots = freeSlots(state, owner, tuning)
+  if (slots.length === 0) return { state, events: [], spawnedIds: [] }
+  // The index is capped into the list, so a draw of 1 picks the last slot.
+  const model = slots[Math.min(slots.length - 1, Math.floor(random() * slots.length))]
+  if (model === undefined) return { state, events: [], spawnedIds: [] }
+  const id: SubagentId = `subagent-${state.nextEntityNumber}`
+  const subagent = new Subagent({
+    id,
+    ownerId: owner.id,
+    model,
+    position: origin,
+    target: origin,
+    remainingSeconds: tuning.subagents.models[model].lifetimeSeconds,
+  })
+  return {
+    state: state.addSubagent(subagent),
+    events: [{ kind: 'subagent-spawned', subagentId: id, ownerId: owner.id, model }],
+    spawnedIds: [id],
+  }
+}

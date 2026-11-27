@@ -80,7 +80,7 @@ describe('hitClod', () => {
 
   it('ignores a rate-limited Clod', () => {
     const clod = makeClod({ motivation: 0.1, activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })
-    expect(hitClod(clod, tuning, free, critical, frenzy, 0, middle)).toEqual({ clod, events: [], tokens: 0 })
+    expect(hitClod(clod, tuning, free, critical, frenzy, 0, middle)).toEqual({ clod, events: [], tokens: 0, spawnsSubagent: false })
   })
 
   it('sends a fleeing Clod walking back from where it is, with one hit', () => {
@@ -262,5 +262,30 @@ describe('hitClod randomness', () => {
   it('never pays less than the minimum, however low the roll', () => {
     const result = hitClod(makeClod({ motivation: 0.97 }), tuning, free, noCritical, frenzy, 0, () => 0)
     expect(result.tokens).toBeGreaterThanOrEqual(tuning.minTokensPerHit)
+  })
+})
+
+describe('hitClod subagent spawning', () => {
+  const frenzied = { kind: 'frenzied', remainingSeconds: 3 } as const
+  const hitWith = (clod: ReturnType<typeof makeClod>, draw: number) =>
+    hitClod(clod, tuning, free, critical, frenzy, 0, () => draw)
+
+  it('asks for a subagent on a critical token hit on a frenzied Clod', () => {
+    expect(hitWith(makeClod({ frenzy: frenzied }), 0).spawnsSubagent).toBe(true)
+  })
+
+  it('asks for none without a token critical', () => {
+    expect(hitWith(makeClod({ frenzy: frenzied }), 0.99).spawnsSubagent).toBe(false)
+  })
+
+  it('asks for none on the hit that starts the frenzy', () => {
+    const hit = hitWith(makeClod({ motivation: 1 }), 0)
+    expect(hit.clod.isFrenzied).toBe(true)
+    expect(hit.spawnsSubagent).toBe(false)
+  })
+
+  it('asks for none while the Clod cools down', () => {
+    const cooling = makeClod({ frenzy: { kind: 'cooling-down', remainingSeconds: 3 } })
+    expect(hitWith(cooling, 0).spawnsSubagent).toBe(false)
   })
 })

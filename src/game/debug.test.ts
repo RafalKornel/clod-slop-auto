@@ -64,6 +64,13 @@ describe('performDebug', () => {
     ])
   })
 
+  it('switches recursive subagents on and off', () => {
+    const on = run(makeState(), { kind: 'toggle-recursive-subagents' })
+    expect(on.state.recursiveSubagents).toBe(true)
+    expect(on.events).toEqual([])
+    expect(run(on.state, { kind: 'toggle-recursive-subagents' }).state.recursiveSubagents).toBe(false)
+  })
+
   it('upgrades the whip for free, up to the highest level', () => {
     const result = run(makeState(), { kind: 'upgrade-whip' })
     expect(result.state.player.whipLevel).toBe(1)

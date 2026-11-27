@@ -14,6 +14,7 @@ import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
 import { repelStep } from './repel'
 import { roamStep } from './roam'
+import { moveSubagents } from './subagent-movement'
 import type { PhysicsTuning } from './tuning'
 
 function moveEnemy(
@@ -55,7 +56,8 @@ function moveEnemy(
 /**
  * Slides the player along any push it was given, then moves it from `move` actions (blocked by walls, the Maestro's
  * desk and the drum kit), walks enemies toward their target, roams enemies with no target, and moves fleeing and
- * returning Clods. Desks block nobody. Enemies and Clods also ignore the other solids, but stay inside the office.
+ * returning Clods, and walks subagents around their owners' desks. Desks block nobody. Enemies,
+ * Clods and subagents also ignore the other solids, but stay inside the office.
  * Writes only the fields `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
 export function createPhysicsSystem(tuning: PhysicsTuning): System {
@@ -86,6 +88,8 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       const fled = moveFleeingClod(clod, moved, input.stepSeconds, input.random, tuning)
       return walkBackClod(fled, moved, input.stepSeconds, tuning)
     })
-    return { state: moved.withClods(clods), events: [] }
+    const withClods = moved.withClods(clods)
+    const subagents = moveSubagents(withClods, input.stepSeconds, input.random, tuning)
+    return { state: withClods.withSubagents(subagents), events: [] }
   }
 }

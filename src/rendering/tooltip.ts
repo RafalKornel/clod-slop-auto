@@ -8,8 +8,8 @@ import { textWidth } from './text-metrics'
 
 export type TooltipLines = {
   readonly title: string
-  /** Empty when there is no second line. */
-  readonly subtitle: string
+  /** The lines under the title, top to bottom. Empty when there are none. */
+  readonly subtitles: readonly string[]
 }
 
 /** "frenzy 4s" while frenzied, the seconds left rounded up. Empty while calm or cooling down. */
@@ -21,36 +21,37 @@ function frenzyPart(frenzy: ClodFrenzy): string {
 /**
  * The Clod's tier on the first line. The second line has its activity, its motivation in points out of
  * `capacity` (for example "working, 90/150") and, while frenzied, the frenzy time left (for example "frenzy 4s").
+ * The third line is `subagents` (see `subagent-line.ts`), left out when empty.
  */
-export function clodTooltip(clod: Clod, capacity: number): TooltipLines {
+export function clodTooltip(clod: Clod, capacity: number, subagents: string): TooltipLines {
   const points = motivationPoints(clod.motivation, capacity)
   const parts = [activityName(clod.activity), `${points}/${capacity}`, frenzyPart(clod.frenzy)]
   return {
     title: `Clod (${tierName(clod.tier)})`,
-    subtitle: parts.filter((part) => part !== '').join(', '),
+    subtitles: [parts.filter((part) => part !== '').join(', '), subagents].filter((line) => line !== ''),
   }
 }
 
 export function drumKitTooltip(): TooltipLines {
-  return { title: 'Drum kit', subtitle: '' }
+  return { title: 'Drum kit', subtitles: [] }
 }
 
 /** The troll's name, and its level on the second line (for example "Lv 2"). */
 export function trollTooltip(troll: Troll): TooltipLines {
-  return { title: trollName(troll.variant), subtitle: `Lv ${troll.level}` }
+  return { title: trollName(troll.variant), subtitles: [`Lv ${troll.level}`] }
 }
 
 /** The tooltip of any enemy: troll-specific content for trolls, a plain name otherwise. */
 export function enemyTooltip(enemy: Enemy): TooltipLines {
   if (enemy instanceof Troll) return trollTooltip(enemy)
-  return { title: enemyName(enemy), subtitle: '' }
+  return { title: enemyName(enemy), subtitles: [] }
 }
 
 /** A small label box whose bottom edge middle sits at `anchor`. */
 export function tooltipCommands(lines: TooltipLines, anchor: Vec2): readonly DrawCommand[] {
   const size = LOOK.tooltipSize
   const pad = LOOK.tooltipPadding
-  const rows = lines.subtitle === '' ? [lines.title] : [lines.title, lines.subtitle]
+  const rows = [lines.title, ...lines.subtitles]
   const width = Math.max(...rows.map((row) => textWidth(row, size))) + pad * 2
   const rowHeight = size + 1
   const height = rows.length * rowHeight + pad * 2

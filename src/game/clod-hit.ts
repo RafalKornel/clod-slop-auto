@@ -9,6 +9,8 @@ export type ClodHit = {
   readonly clod: Clod
   readonly events: readonly GameEvent[]
   readonly tokens: number
+  /** A critical token roll on a Clod that was already frenzied before the hit. */
+  readonly spawnsSubagent: boolean
 }
 
 /**
@@ -38,6 +40,8 @@ export function tokensForHit(
  *   A fleeing Clod starts walking back to its seat (a returning Clod keeps walking).
  * - A hit that leaves a calm Clod's motivation full starts its frenzy. That hit pays the
  *   normal amount.
+ * - A critical token roll on a Clod already frenzied before the hit spawns a subagent (see
+ *   `subagent-spawn.ts`), so the hit that starts a frenzy never does.
  *
  * Hits no longer rate-limit: the rate-limited state and the tier's `rateLimitFrom` and
  * `rateLimitSeconds` are unused, kept for a later mechanic.
@@ -52,7 +56,7 @@ export function hitClod(
   random: RandomSource,
 ): ClodHit {
   if (clod.isRateLimited) {
-    return { clod, events: [], tokens: 0 }
+    return { clod, events: [], tokens: 0, spawnsSubagent: false }
   }
   const frenzyMultiplier = clod.isFrenzied ? frenzy.whipMultiplier : 1
   const payout = tokensForHit(whipSteps, tuning, effects.tokenMultiplier * frenzyMultiplier)
@@ -82,12 +86,14 @@ export function hitClod(
     tokensCritical: tokensRoll.critical,
     motivationCritical: motivationRoll.critical,
   }
+  const spawnsSubagent = clod.isFrenzied && tokensRoll.critical
   if (motivation < 1 || clod.frenzy.kind !== 'calm') {
-    return { clod: hit, events: [whipped], tokens }
+    return { clod: hit, events: [whipped], tokens, spawnsSubagent }
   }
   return {
     clod: hit.startFrenzy(frenzy.durationSeconds),
     events: [whipped, { kind: 'clod-frenzy-started', clodId: clod.id }],
     tokens,
+    spawnsSubagent,
   }
 }

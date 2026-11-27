@@ -1,9 +1,48 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop, Troll } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop, Subagent, Troll } from '../core'
+import type { SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
-import type { MotivationCapacity } from './render-config'
+import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
 
 /** Motivation capacity per tier, in points, as the game tunes it. */
 export const TEST_CAPACITY: MotivationCapacity = { free: 100, pro: 125, max: 150, ultra: 200 }
+
+export const TEST_SUBAGENT_LIMITS: SubagentLimits = {
+  free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
+  pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
+  max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
+  ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+}
+
+const TROLL_BOX = { width: 36, height: 36 }
+
+export const TEST_CONFIG: RenderConfig = {
+  interactionRange: 48,
+  hitBoxes: {
+    clod: { width: 40, height: 40 },
+    subagent: {
+      haiku: { width: 12, height: 12 },
+      sonnet: { width: 16, height: 16 },
+      opus: { width: 20, height: 20 },
+      fable: { width: 24, height: 24 },
+    },
+    enemy: { troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX } },
+  },
+  motivationCapacity: TEST_CAPACITY,
+  subagentLimits: TEST_SUBAGENT_LIMITS,
+}
+
+/** A Haiku of `clod-1` with some life left. */
+export function makeSubagent(changes: Partial<SubagentData> = {}): Subagent {
+  return new Subagent({
+    id: 'subagent-1',
+    ownerId: 'clod-1',
+    model: 'haiku',
+    position: { x: 150, y: 100 },
+    target: { x: 150, y: 100 },
+    remainingSeconds: 3,
+    ...changes,
+  })
+}
 
 /** Small office with one desk, one Clod, one troll. Test data only. */
 export function makeState(): GameState {

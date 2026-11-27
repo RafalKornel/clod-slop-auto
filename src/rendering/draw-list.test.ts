@@ -4,12 +4,11 @@ import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
 import { COLORS, FRENZY_RGB, LOOK } from './palette'
-import { TEST_CAPACITY, makeState } from './test-fixtures'
+import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
 import { windLineCommands } from './wind-lines'
 
-const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }
 const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
-  buildDrawList(state, time, CONFIG, { showHitboxes: false }, hits)
+  buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, hits)
 
 function sprites(commands: readonly DrawCommand[]): string[] {
   return commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
@@ -353,5 +352,23 @@ describe('buildDrawList wind lines', () => {
     )
     expect(wind).toBeGreaterThanOrEqual(0)
     expect(wind).toBeLessThan(sprite)
+  })
+})
+
+describe('subagents', () => {
+  it('draws them among the other figures, back to front', () => {
+    const state = makeState().withSubagents([makeSubagent({ model: 'fable', position: { x: 150, y: 100 } })])
+    const commands = build(state, 0)
+    const order = commands.flatMap((command) => {
+      if (command.kind === 'sprite') return [command.sprite]
+      return command.kind === 'text' && command.text === 'F' ? ['fable'] : []
+    })
+    // Clod feet at y=98, fable at 112 (level with the troll, listed first), player at 132.
+    expect(order).toEqual(['clod-working', 'fable', 'troll', 'player-down'])
+  })
+
+  it('lists them in the tooltip of a nearby Clod', () => {
+    const state = makeState().withSubagents([makeSubagent()])
+    expect(texts(build(state, 0))).toContain('H 1/1')
   })
 })

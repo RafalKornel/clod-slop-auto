@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { Player } from '../core'
 import type { GameState } from '../core'
 import { createGameSystem } from './game-system'
-import { makeClod, makeInput, makePlayer, makeState, TEST_OFFICE_LEVELS } from './testing'
+import {
+  makeClod,
+  makeInput,
+  makePlayer,
+  makeState,
+  makeSubagent,
+  TEST_OFFICE_LEVELS,
+} from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
@@ -102,6 +109,22 @@ describe('game system', () => {
     expect(result.state.clods[0]?.activity.kind).toBe('fleeing')
     expect(result.state.tokens).toBe(0)
     expect(result.state.tokenRemainder).toBe(0)
+  })
+
+  it('lets a subagent earn for its whole life, then discards it', () => {
+    const subagents = [makeSubagent({ model: 'sonnet', remainingSeconds: 1 })]
+    let state: GameState = makeState({ subagents })
+    let earned = 0
+    for (let i = 0; i < 120; i += 1) {
+      const result = system(state, makeInput())
+      state = result.state
+      for (const event of result.events) {
+        if (event.kind === 'clod-income') earned += event.tokens
+      }
+    }
+    // Two seconds of the free Clod (1 per second) and one of the sonnet (1 per second).
+    expect(earned).toBeCloseTo(3, 9)
+    expect(state.subagents).toEqual([])
   })
 
   it('does not mutate its input', () => {

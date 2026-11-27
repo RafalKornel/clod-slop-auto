@@ -1,6 +1,14 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import { Clod, GameState, Office, PortProgress, Player, Shop, Subagent } from '../core'
 import type { GameEvent } from '../core'
-import type { ClodData, DeskId, GameStateData, PlayerData, ShopData, StepInput } from '../core'
+import type {
+  ClodData,
+  DeskId,
+  GameStateData,
+  PlayerData,
+  ShopData,
+  StepInput,
+  SubagentData,
+} from '../core'
 import type { OfficeLevels, SpotPlace } from './office-levels'
 import type { CriticalChance, GameTuning } from './tuning'
 
@@ -14,6 +22,18 @@ export function makeClod(overrides: Partial<ClodData> = {}): Clod {
     activity: { kind: 'working' },
     frenzy: { kind: 'calm' },
     progressTick: { seconds: 0, share: 0 },
+    ...overrides,
+  })
+}
+
+export function makeSubagent(overrides: Partial<SubagentData> = {}): Subagent {
+  return new Subagent({
+    id: 'subagent-1',
+    ownerId: 'clod-1',
+    model: 'haiku',
+    position: { x: 100, y: 100 },
+    target: { x: 100, y: 100 },
+    remainingSeconds: 3,
     ...overrides,
   })
 }

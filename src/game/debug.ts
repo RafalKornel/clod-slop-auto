@@ -54,5 +54,7 @@ export function performDebug(
       return raiseOfficeLevel(state, tuning, levels)
     case 'upgrade-whip':
       return raiseWhipLevel(state, tuning)
+    case 'toggle-recursive-subagents':
+      return unchanged(state.withRecursiveSubagents(!state.recursiveSubagents))
   }
 }

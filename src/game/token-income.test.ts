@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState } from '../core'
 import { createTokenIncomeRule, splitTokenIncome } from './token-income'
-import { makeClod, makeInput, makeState } from './testing'
+import { makeClod, makeInput, makeState, makeSubagent } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createTokenIncomeRule(DEFAULT_GAME_TUNING)
@@ -110,5 +110,34 @@ describe('createTokenIncomeRule', () => {
     run(state, 10)
     expect(state.tokens).toBe(0)
     expect(state.tokenRemainder).toBe(0)
+  })
+})
+
+describe('subagent income', () => {
+  const subagents = [
+    makeSubagent({ id: 'subagent-1', model: 'sonnet' }),
+    makeSubagent({ id: 'subagent-2', model: 'opus' }),
+  ]
+
+  it('adds the subagents\' income into their Clod\'s single event', () => {
+    const clods = [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })]
+    const result = rule(makeState({ clods, subagents }), makeInput({ stepSeconds: 0.5 }))
+    expect(result.events).toEqual([
+      { kind: 'clod-income', clodId: 'clod-1', tokens: 2.5, seconds: 0.5 },
+      { kind: 'clod-income', clodId: 'clod-2', tokens: 0.5, seconds: 0.5 },
+    ])
+    expect(result.state.tokens).toBe(3)
+  })
+
+  it('multiplies it by the passive frenzy multiplier', () => {
+    const clods = [makeClod({ frenzy: { kind: 'frenzied', remainingSeconds: 6 } })]
+    const result = rule(makeState({ clods, subagents }), makeInput({ stepSeconds: 1 }))
+    expect(result.state.tokens).toBe(5 * DEFAULT_GAME_TUNING.frenzy.passiveMultiplier)
+  })
+
+  it('earns nothing while the Clod is not working', () => {
+    const clods = [makeClod({ activity: { kind: 'returning', position: { x: 0, y: 0 } } })]
+    const state = makeState({ clods, subagents })
+    expect(rule(state, makeInput({ stepSeconds: 1 }))).toEqual({ state, events: [] })
   })
 })

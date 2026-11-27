@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { PortProgress } from '../core'
 import type { GameEvent, GameState } from '../core'
 import { createProgressRule } from './progress'
-import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS, withoutTickEvents } from './testing'
+import {
+  makeClod,
+  makeInput,
+  makeState,
+  makeSubagent,
+  TEST_OFFICE_LEVELS,
+  withoutTickEvents,
+} from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createProgressRule(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
@@ -218,5 +225,35 @@ describe('progress rule', () => {
     expect(rule(mixed, makeInput({ stepSeconds: 1 })).state.progress.completion).toBeCloseTo(
       3.75 * perSecond,
     )
+  })
+})
+
+describe('progress with subagents', () => {
+  const subagents = [
+    makeSubagent({ id: 'subagent-1', model: 'sonnet' }),
+    makeSubagent({ id: 'subagent-2', model: 'opus' }),
+  ]
+
+  it('speeds the Clod up in proportion to the income its subagents add', () => {
+    // Pro earns 2 per second and the subagents 4: three times the pro speed of 1.5.
+    const clods = [makeClod({ tier: 'pro' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })]
+    const result = rule(makeState({ clods, subagents }), makeInput({ stepSeconds: 1 }))
+    expect(result.events).toMatchObject([
+      { clodId: 'clod-1', share: expect.closeTo(4.5 * perSecond, 9) },
+      { clodId: 'clod-2', share: expect.closeTo(perSecond, 9) },
+    ])
+    expect(result.state.progress.completion).toBeCloseTo(5.5 * perSecond)
+  })
+
+  it('is not changed by frenzy', () => {
+    const clods = [makeClod({ frenzy: { kind: 'frenzied', remainingSeconds: 6 } })]
+    const result = rule(makeState({ clods, subagents }), makeInput({ stepSeconds: 1 }))
+    expect(result.state.progress.completion).toBeCloseTo(5 * perSecond)
+  })
+
+  it('does not advance while the Clod is not working', () => {
+    const clods = [makeClod({ activity: { kind: 'returning', position: { x: 0, y: 0 } } })]
+    const result = rule(makeState({ clods, subagents }), makeInput({ stepSeconds: 1 }))
+    expect(result.state.progress.completion).toBe(0)
   })
 })
