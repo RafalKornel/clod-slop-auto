@@ -64,7 +64,7 @@ export type OfficeData = {
   /** Where visitors appear. */
   readonly entrance: Vec2
   readonly desks: readonly Desk[]
-  /** Empty desk spots of the current level that can still be bought. */
+  /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly maestroDesk: MaestroDesk
@@ -84,7 +84,7 @@ export class Office {
   /** Where visitors appear. */
   readonly entrance: Vec2
   readonly desks: readonly Desk[]
-  /** Empty desk spots of the current level that can still be bought. */
+  /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly maestroDesk: MaestroDesk
