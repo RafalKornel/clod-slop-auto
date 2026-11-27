@@ -1,8 +1,9 @@
-import type { GameState, ProgressRate, System, TierRates } from '../core'
+import type { GameState, IncomeMultiplier, ProgressRate, System, TierRates } from '../core'
 import {
   DEFAULT_GAME_TUNING,
   createGameSystem,
   currentTokenProgressRate,
+  globalMultiplier,
   whipStats,
 } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
@@ -35,8 +36,10 @@ export type SceneConfig = {
   readonly subagentsLimited: boolean
   /** Whip timings, so the renderer's crack spark and charge ring match the game. */
   readonly whipTimings: WhipTimings
-  /** Steady token income per tier, in tokens per second; for the HUD's income line. */
+  /** Steady token income per tier before multipliers, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
+  /** Multiplier on all income; for the HUD's income line. */
+  readonly incomeMultiplier: IncomeMultiplier
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
   readonly frenzyIncomeMultiplier: number
   /** Port progress per second; for the HUD's progress rate line. */
@@ -79,7 +82,7 @@ export function createOfficeScene(): Scene {
     },
     floaterBaselines: {
       // The whip's tokens and damage at level 0, and 1% of a stage.
-      tokens: DEFAULT_GAME_TUNING.whip.tokensByLevel[0],
+      tokens: DEFAULT_GAME_TUNING.whip.tokensPerHit,
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,
     },
@@ -103,6 +106,7 @@ export function createOfficeScene(): Scene {
       max: DEFAULT_GAME_TUNING.tiers.max.tokensPerSecond,
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.tokensPerSecond,
     },
+    incomeMultiplier: (state) => globalMultiplier(state, DEFAULT_GAME_TUNING.income),
     frenzyIncomeMultiplier: DEFAULT_GAME_TUNING.frenzy.passiveMultiplier,
     tokenProgressRate: (state) => currentTokenProgressRate(state, DEFAULT_GAME_TUNING),
   }

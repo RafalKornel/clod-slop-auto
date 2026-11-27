@@ -15,8 +15,12 @@ import { tokenProgressPerSecond } from './token-progress-rate'
 import { DEFAULT_GAME_TUNING as tuning } from './tuning'
 
 const rule = createTokenProgressRule(tuning, TEST_OFFICE_LEVELS)
-const { basePerSecond: base, perRootTokenPerSecond: perRoot } = tuning.progress.tokenMode
-const { tickSeconds, stageWork } = tuning.progress
+const { tickSeconds, baseShare, maxTokenFactor, stages } = tuning.progress
+const { seconds, tokenScale } = stages['it-boots']
+/** The first stage's rate with no tokens. */
+const base = baseShare / seconds
+/** The first stage's rate holding `tokenScale` tokens, which makes the token factor 1. */
+const full = 1 / seconds
 
 const fleeing = makeClod({
   activity: { kind: 'fleeing', position: { x: 100, y: 100 }, heading: 0, secondsUntilTurn: 0 },
@@ -27,19 +31,27 @@ describe('token progress rate', () => {
     expect(tokenProgressPerSecond(makeState(), tuning)).toBeCloseTo(base, 12)
   })
 
+  it("takes the stage's seconds at its token scale", () => {
+    expect(tokenProgressPerSecond(makeState({ tokens: tokenScale }), tuning)).toBeCloseTo(full, 12)
+  })
+
   it('grows with the square root of the tokens held', () => {
-    const rate = tokenProgressPerSecond(makeState({ tokens: 400 }), tuning)
-    expect(rate).toBeCloseTo(base + 20 * perRoot, 12)
+    const rate = tokenProgressPerSecond(makeState({ tokens: tokenScale / 4 }), tuning)
+    expect(rate).toBeCloseTo((baseShare + (1 - baseShare) / 2) / seconds, 12)
   })
 
-  it('makes the token part larger than the base at 100 tokens', () => {
-    expect(10 * perRoot).toBeGreaterThan(base)
+  it('caps the token factor', () => {
+    const capped = (baseShare + (1 - baseShare) * maxTokenFactor) / seconds
+    for (const tokens of [tokenScale * maxTokenFactor ** 2, 1e13]) {
+      expect(tokenProgressPerSecond(makeState({ tokens }), tuning)).toBeCloseTo(capped, 12)
+    }
   })
 
-  it('is divided by the stage work', () => {
+  it('uses the values of the current stage', () => {
     const progress = new PortProgress({ stage: 'it-runs', completion: 0, completedStages: ['it-boots'] })
-    const rate = tokenProgressPerSecond(makeState({ progress }), tuning)
-    expect(rate).toBeCloseTo(base / stageWork['it-runs'], 12)
+    const runs = stages['it-runs']
+    const state = makeState({ progress, tokens: runs.tokenScale })
+    expect(tokenProgressPerSecond(state, tuning)).toBeCloseTo(1 / runs.seconds, 12)
   })
 
   it('does not depend on the number or tiers of the working Clods', () => {
@@ -107,9 +119,9 @@ describe('token progress rule', () => {
 
   it('has DMCA agents steal from the token rate', () => {
     const progress = new PortProgress({ stage: 'it-boots', completion: 0.5, completedStages: [] })
-    const state = makeState({ progress, tokens: 100, enemies: [makeDmcaAgent()] })
+    const state = makeState({ progress, tokens: tokenScale, enemies: [makeDmcaAgent()] })
     const result = createProgressStealRule(tuning)(state, makeInput({ stepSeconds: 2 }))
-    const stolen = tuning.dmca.stealShareByLevel[1] * (base + 10 * perRoot) * 2
+    const stolen = tuning.dmca.stealShareByLevel[1] * full * 2
     expect(result.state.progress.completion).toBeCloseTo(0.5 - stolen, 12)
   })
 })

@@ -1,14 +1,6 @@
 import type { GameState } from '../core'
+import { valueAtLevel } from './level-values'
 import type { GameTuning } from './tuning'
-
-/**
- * The price for `level` from a per-level list: index 0 is level 1, and a level
- * above the list uses the last price.
- */
-function priceAtLevel(prices: readonly [number, ...number[]], level: number): number {
-  // `level` is clamped into the list, so the fallback only satisfies the type checker.
-  return prices[Math.min(level, prices.length) - 1] ?? prices[0]
-}
 
 /**
  * The one place that writes the Clod price, desk price and tier upgrade prices:
@@ -19,8 +11,8 @@ export function withShopPrices(state: GameState, tuning: GameTuning['shop']): Ga
   const { level } = state.office
   return state.withShop(
     state.shop.withPrices({
-      clodPrice: priceAtLevel(tuning.clodPrices, level),
-      deskPrice: priceAtLevel(tuning.deskPrices, level),
+      clodPrice: valueAtLevel(tuning.clodPrices, level),
+      deskPrice: valueAtLevel(tuning.deskPrices, level),
       tierUpgradePrices: tuning.tierUpgradePrices,
     }),
   )

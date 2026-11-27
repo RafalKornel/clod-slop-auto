@@ -79,9 +79,9 @@ describe('soundForEvent', () => {
 describe('smackPitch', () => {
   it('rises with tokens earned and is clamped', () => {
     expect(smackPitch(0)).toBe(1)
-    expect(smackPitch(5)).toBeGreaterThan(smackPitch(1))
-    expect(smackPitch(10)).toBeGreaterThan(smackPitch(5))
-    expect(smackPitch(1000)).toBe(smackPitch(10))
+    expect(smackPitch(10)).toBeGreaterThan(smackPitch(1))
+    expect(smackPitch(50)).toBeGreaterThan(smackPitch(10))
+    expect(smackPitch(1000)).toBe(smackPitch(50))
     expect(smackPitch(-4)).toBe(1)
     expect(smackPitch(Number.NaN)).toBe(1)
   })

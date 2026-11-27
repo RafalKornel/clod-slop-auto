@@ -1,12 +1,14 @@
 import type { Clod, GameEvent, GameState, RandomSource, Subagent } from '../core'
 import { rollCritical } from './critical'
+import { globalMultiplier } from './income-multiplier'
 import { spawnSubagent } from './subagent-spawn'
 import type { SpawnResult } from './subagent-spawn'
 import type { GameTuning } from './tuning'
 
 /**
  * One whip hit on a subagent of the Clod `owner`. It pays the model's `hitTokens`, times the
- * frenzy whip multiplier while the owner is frenzied, times the critical multiplier (rolled like
+ * frenzy whip multiplier while the owner is frenzied, times the income multiplier (see
+ * `globalMultiplier`), times the critical multiplier (rolled like
  * a Clod's tokens, scaled by the whip level `whipSteps`). The payout is a whole
  * number of tokens, at least 1. The subagent itself is unchanged.
  *
@@ -30,6 +32,7 @@ export function hitSubagent(
     Math.round(
       subagents.models[subagent.model].hitTokens *
         (owner.isFrenzied ? frenzy.whipMultiplier : 1) *
+        globalMultiplier(state, tuning.income) *
         roll.multiplier,
     ),
   )

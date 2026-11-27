@@ -1,4 +1,4 @@
-import type { ActionSink, ProgressRate, StateReader, TierRates } from '../core'
+import type { ActionSink, IncomeMultiplier, ProgressRate, StateReader, TierRates } from '../core'
 import { ActionButton } from './ActionButton'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
@@ -19,8 +19,10 @@ export type HudProps = {
   readonly dispatch: ActionSink
   /** How close the player must be to use something. Same value `game` uses. */
   readonly interactionRange: number
-  /** Tokens per second of a working Clod, per tier. Same values `game` pays with. */
+  /** Tokens per second of a working Clod, per tier, before multipliers. Same values `game` pays with. */
   readonly tokenRates: TierRates
+  /** Multiplier on all income. Same function `game` pays with. */
+  readonly incomeMultiplier: IncomeMultiplier
   /** Multiplier on a frenzied Clod's tokens per second. Same value `game` pays with. */
   readonly frenzyIncomeMultiplier: number
   /** Port progress per second. Same rate `game` advances with. */
@@ -83,6 +85,7 @@ export function Hud({
   dispatch,
   interactionRange,
   tokenRates,
+  incomeMultiplier,
   frenzyIncomeMultiplier,
   tokenProgressRate,
 }: HudProps) {
@@ -94,7 +97,9 @@ export function Hud({
       <ProgressHud state={state} tokenProgressRate={tokenProgressRate} />
       {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
       <div style={hudStyles.corner}>
-        <StatusHud view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier)} />
+        <StatusHud
+          view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier, incomeMultiplier(state))}
+        />
         {prompt === null ? null : (
           <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />

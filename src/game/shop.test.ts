@@ -340,10 +340,10 @@ describe('upgrade-office', () => {
   it('refreshes the Clod and desk prices for the new level only', () => {
     const state = atMaestro(available)
     const result = act(state, upgrade)
-    expect(result.state.shop.clodPrice).toBe(40)
+    expect(result.state.shop.clodPrice).toBe(40_000)
     expect(result.state.shop.deskPrice).toBe(60)
     expect(result.state.shop.tierUpgradePrices).toEqual(tuning.shop.tierUpgradePrices)
-    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(40)
+    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(40_000)
   })
 
   it('keeps the prices when the upgrade is refused', () => {
@@ -381,6 +381,15 @@ describe('upgrade-office', () => {
     ])
   })
 
+  it("adds the level's empty desks, with ids from the counter", () => {
+    const desk = { bounds: { x: 60, y: 240, width: 32, height: 32 }, seat: { x: 76, y: 256 } }
+    const levels = TEST_OFFICE_LEVELS.map((layout) => ({ ...layout, newDesks: [desk] }))
+    const result = createShopRule(tuning, levels)(atMaestro(available), makeInput({ actions: [upgrade] }))
+    expect(result.state.office.desks[2]).toEqual({ id: 'desk-10', ...desk })
+    expect(result.state.office.deskSpots.map((spot) => spot.id).slice(2)).toEqual(['spot-11', 'spot-12'])
+    expect(result.state.nextEntityNumber).toBe(13)
+  })
+
   it('charges, raises the level, applies the layout and refreshes the offer', () => {
     const state = atMaestro(available)
     const result = act(state, upgrade)
@@ -406,11 +415,14 @@ describe('upgrade-office', () => {
   })
 
   it('offers the next level when it is already unlocked, then reaches max level', () => {
-    const state = atMaestro(
-      makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
-    )
+    const state = new GameState({
+      ...atMaestro(
+        makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
+      ),
+      tokens: 1_000_000,
+    })
     const second = act(state, upgrade).state
-    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 450 })
+    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 400_000 })
     const third = act(second, upgrade)
     expect(third.state.office.level).toBe(3)
     expect(third.state.shop.officeUpgrade).toEqual({ kind: 'max-level' })

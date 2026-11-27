@@ -436,7 +436,7 @@ describe('troll spawns by office level', () => {
 
   function atOfficeLevel(level: number, overrides: Partial<GameStateData>): GameState {
     const state = makeState(overrides)
-    const office = state.office.withLevel(level, state.office.bounds, state.office.entrance, [])
+    const office = state.office.withLevel(level, state.office.bounds, state.office.entrance, [], [])
     return state.withOffice(office)
   }
 

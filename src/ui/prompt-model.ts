@@ -126,6 +126,8 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
           action,
         ),
       }
+    case 'locked':
+      return { kind: 'info', text: `Finish ${STAGE_NAMES[upgrade.stage]} to unlock` }
     case 'max-level':
       return { kind: 'info', text: 'Whip maxed' }
   }

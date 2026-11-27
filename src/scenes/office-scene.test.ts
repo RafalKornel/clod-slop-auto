@@ -5,7 +5,6 @@ import {
   Player,
   circleOverlapsRect,
   distance,
-  isDeskSpotOpen,
 } from '../core'
 import type { GameEvent, System } from '../core'
 import { DEFAULT_GAME_TUNING } from '../game'
@@ -19,19 +18,18 @@ const baseInput = { actions: [], stepSeconds: 1 / 60, random: () => 0.5 } as con
 describe('createOfficeState', () => {
   const state = createOfficeState()
 
-  it('starts with 2 desks, 4 locked desk spots, one Clod and no tokens', () => {
-    expect(state.office.desks).toHaveLength(2)
-    expect(state.office.deskSpots).toHaveLength(4)
-    expect(state.office.deskSpots.some((spot) => isDeskSpotOpen(spot, state.progress))).toBe(false)
+  it('starts with one desk with a Clod, no desk spots and no tokens', () => {
+    expect(state.office.desks).toHaveLength(1)
+    expect(state.office.deskSpots).toEqual([])
     expect(state.clods).toHaveLength(1)
     expect(state.tokens).toBe(0)
   })
 
-  it('starts with the documented prices', () => {
-    expect(state.shop.clodPrice).toBe(20)
-    expect(state.shop.deskPrice).toBe(30)
-    expect(state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 120, max: 360 })
+  it('starts with the documented prices and locked upgrades', () => {
+    expect(state.shop.clodPrice).toBe(200)
+    expect(state.shop.tierUpgradePrices).toEqual({ free: 60_000, pro: 1_500_000, max: 50_000_000 })
     expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
+    expect(state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-boots' })
   })
 
   it('keeps desks, spots, the TV, the Maestro desk and the drum kit apart and inside the office', () => {
@@ -163,43 +161,27 @@ describe('createOfficeScene', () => {
     expect(swung.state.tokens).toBeGreaterThan(0)
   })
 
-  it('buys a Clod at an empty desk once the player is close and has the tokens', () => {
+  it('adds an empty desk with the office upgrade, where interact buys a Clod', () => {
     const scene = createOfficeScene()
-    const desk = scene.initialState.office.desks[1]
-    if (desk === undefined) throw new Error('no desk')
+    const upgraded = scene.step(scene.initialState, {
+      ...baseInput,
+      actions: [{ kind: 'debug', command: { kind: 'upgrade-office' } }],
+    }).state
+    const desk = upgraded.office.desks[1]
+    if (desk === undefined) throw new Error('no new desk')
+    expect(upgraded.office.desks).toHaveLength(2)
     const buy = { ...baseInput, actions: [{ kind: 'buy-clod', deskId: desk.id }] } as const
-    const far = new GameState({ ...scene.initialState, tokens: 20 })
+    const far = new GameState({ ...upgraded, tokens: 40_000 })
     expect(withoutTickEvents(scene.step(far, buy).events)).toEqual([
       { kind: 'purchase-rejected', reason: 'out-of-range' },
     ])
     const near = far.withPlayer(
       new Player({ ...far.player, position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 } }),
     )
-    const result = scene.step(near, buy)
+    const result = scene.step(near, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(result.state.clods).toHaveLength(2)
-    expect(result.state.tokens).toBe(0)
-  })
-
-  it('buys a desk at a spot with interact, then a Clod at the new desk', () => {
-    const scene = createOfficeScene()
-    const spot = scene.initialState.office.deskSpots[0]
-    if (spot === undefined) throw new Error('no spot')
-    const below = { x: spot.seat.x, y: spot.bounds.y + spot.bounds.height + 18 }
-    const start = new GameState({
-      ...scene.initialState,
-      tokens: 1000,
-      // The first spot opens at the first milestone.
-      progress: scene.initialState.progress.withCompletion(0.25),
-      player: new Player({ ...scene.initialState.player, position: below }),
-    })
-    const bought = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
-    expect(withoutTickEvents(bought.events).map((event) => event.kind)).toEqual(['desk-purchased'])
-    expect(bought.state.office.desks).toHaveLength(3)
-    expect(bought.state.office.deskSpots).toHaveLength(3)
-    expect(bought.state.shop.deskPrice).toBe(30)
-    // The spot is now an empty desk: interact buys a Clod there.
-    const clod = scene.step(bought.state, { ...baseInput, actions: [{ kind: 'interact' }] })
-    expect(withoutTickEvents(clod.events).map((event) => event.kind)).toEqual(['clod-purchased'])
+    // The price is paid; only this step's income is left.
+    expect(result.state.tokens).toBeLessThan(10)
   })
 
   it('upgrades the starting Clod with interact, and spending the tokens slows progress', () => {
@@ -208,7 +190,7 @@ describe('createOfficeScene', () => {
     if (desk === undefined) throw new Error('no desk')
     const start = new GameState({
       ...scene.initialState,
-      tokens: 40,
+      tokens: 60_000,
       progress: new PortProgress({ stage: 'it-runs', completion: 0, completedStages: [] }),
       player: new Player({
         ...scene.initialState.player,
@@ -217,9 +199,9 @@ describe('createOfficeScene', () => {
     })
     const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(withoutTickEvents(upgraded.events)).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
-    const holding = scene.step(start, baseInput).state.progress.completion
-    const spent = scene.step(upgraded.state, baseInput).state.progress.completion
-    expect(spent).toBeLessThan(holding)
+    const gain = (state: GameState): number =>
+      scene.step(state, baseInput).state.progress.completion - state.progress.completion
+    expect(gain(upgraded.state)).toBeLessThan(gain(start))
   })
 
   it('sends a troll in, hits the Clod on arrival, and enough whips defeat it', () => {
@@ -269,7 +251,7 @@ describe('createOfficeScene', () => {
     const { maestroDesk } = scene.initialState.office
     const atMaestro = new GameState({
       ...scene.initialState,
-      tokens: 1000,
+      tokens: 150_000,
       progress: new PortProgress({ stage: 'it-boots', completion: 0.99, completedStages: [] }),
       player: new Player({
         ...scene.initialState.player,
@@ -282,72 +264,35 @@ describe('createOfficeScene', () => {
     ])
     const done = scene.step(atMaestro, { ...baseInput, stepSeconds: 2 })
     expect(withoutTickEvents(done.events).map((event) => event.kind)).toContain('stage-started')
-    expect(done.state.shop.officeUpgrade.kind).toBe('available')
+    expect(done.state.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
+    expect(done.state.shop.whipUpgrade.kind).toBe('available')
     const result = scene.step(done.state, upgrade)
     expect(withoutTickEvents(result.events)).toEqual([{ kind: 'office-upgraded', level: 2 }])
     expect(result.state.office.bounds.width).toBe(800)
-    expect(result.state.office.deskSpots).toHaveLength(8)
+    expect(result.state.office.desks).toHaveLength(2)
   })
 
-  it('opens a desk spot per quarter of a stage, the 4th with the level 2 upgrade', () => {
+  it('unlocks office level 6 when the last stage starts', () => {
     const scene = createOfficeScene()
-    const { maestroDesk } = scene.initialState.office
-    const open = (state: GameState): readonly boolean[] =>
-      state.office.deskSpots.map((spot) => isDeskSpotOpen(spot, state.progress))
-    const at = (state: GameState, completion: number): GameState =>
-      state.withProgress(state.progress.withCompletion(completion))
-    const almostDone = new GameState({
-      ...scene.initialState,
-      tokens: 1000,
-      progress: new PortProgress({ stage: 'it-boots', completion: 0.9999, completedStages: [] }),
-      player: new Player({
-        ...scene.initialState.player,
-        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
+    const almost = scene.initialState.withProgress(
+      new PortProgress({
+        stage: 'native-pc',
+        completion: 0.9999,
+        completedStages: ['it-boots', 'it-runs', 'it-renders', 'it-performs'],
       }),
-    })
-    expect(open(almostDone)).toEqual([true, true, true, false])
-    expect(almostDone.shop.officeUpgrade.kind).toBe('locked')
-
-    const done = scene.step(almostDone, { ...baseInput, stepSeconds: 2 }).state
-    expect(done.progress.stage).toBe('it-runs')
-    expect(open(done)).toEqual([true, true, true, true])
-    expect(done.shop.officeUpgrade.kind).toBe('available')
-
-    const upgraded = scene.step(done, { ...baseInput, actions: [{ kind: 'upgrade-office' }] }).state
-    expect(upgraded.office.level).toBe(2)
-    const first = [true, true, true, true]
-    expect(open(at(upgraded, 0.24))).toEqual([...first, false, false, false, false])
-    expect(open(at(upgraded, 0.25))).toEqual([...first, true, false, false, false])
-    expect(open(at(upgraded, 0.5))).toEqual([...first, true, true, false, false])
-    expect(open(at(upgraded, 0.75))).toEqual([...first, true, true, true, false])
-    const next = scene.step(at(upgraded, 0.9999), { ...baseInput, stepSeconds: 5 }).state
-    expect(next.progress.stage).toBe('it-renders')
-    expect(open(next)).toEqual([...first, true, true, true, true])
-  })
-
-  it('opens the spots of a level bought late at once, as far as their milestones are reached', () => {
-    const scene = createOfficeScene()
-    const { maestroDesk } = scene.initialState.office
-    const late = new GameState({
-      ...scene.initialState,
-      tokens: 1000,
-      progress: new PortProgress({
-        stage: 'it-renders',
-        completion: 0,
-        completedStages: ['it-boots', 'it-runs'],
-      }),
-      shop: scene.initialState.shop
-        .withUnlockedOfficeLevel(2)
-        .withOfficeUpgrade({ kind: 'available', price: 150 }),
-      player: new Player({
-        ...scene.initialState.player,
-        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
-      }),
-    })
-    const upgraded = scene.step(late, { ...baseInput, actions: [{ kind: 'upgrade-office' }] }).state
-    expect(upgraded.office.deskSpots).toHaveLength(8)
-    expect(
-      upgraded.office.deskSpots.every((spot) => isDeskSpotOpen(spot, upgraded.progress)),
-    ).toBe(true)
+    )
+    const done = scene.step(almost, { ...baseInput, stepSeconds: 2 }).state
+    expect(done.progress.stage).toBe('modding')
+    expect(done.shop.unlockedOfficeLevel).toBe(6)
+    let state = done
+    for (let level = 2; level <= 6; level += 1) {
+      state = scene.step(state, {
+        ...baseInput,
+        actions: [{ kind: 'debug', command: { kind: 'upgrade-office' } }],
+      }).state
+    }
+    expect(state.office.level).toBe(6)
+    expect(state.office.desks).toHaveLength(6)
+    expect(state.shop.officeUpgrade).toEqual({ kind: 'max-level' })
   })
 })

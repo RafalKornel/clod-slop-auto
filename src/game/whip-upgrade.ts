@@ -6,7 +6,7 @@ import type { GameTuning } from './tuning'
 
 /**
  * The whip upgrade at the drum kit. Checks, in order: player in range,
- * the offer (max level), enough tokens. Then charges the price, raises the
+ * the offer (locked or max level), enough tokens. Then charges the price, raises the
  * whip level and refreshes the offer.
  */
 export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
@@ -15,6 +15,8 @@ export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
   }
   const offer = state.shop.whipUpgrade
   switch (offer.kind) {
+    case 'locked':
+      return rejected(state, 'whip-upgrade-locked')
     case 'max-level':
       return rejected(state, 'whip-max-level')
     case 'available': {
@@ -25,8 +27,8 @@ export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
 }
 
 /**
- * Sets the whip to `level` (clamped to 0..max) without checking range or tokens, and refreshes the
- * offer. For the debug menu. A charge or spin in progress is dropped, as it may not be unlocked.
+ * Sets the whip to `level` (clamped to 0..max) without checking range, the stage gate or tokens,
+ * and refreshes the offer. For the debug menu. A charge or spin in progress is dropped, as it may not be unlocked.
  */
 export function setWhipLevel(state: GameState, level: number, tuning: GameTuning): StepResult {
   const clamped = Math.min(Math.max(Math.round(level), 0), tuning.whip.upgrade.maxLevel)
@@ -38,7 +40,7 @@ export function setWhipLevel(state: GameState, level: number, tuning: GameTuning
 }
 
 /**
- * Raises the whip one level without checking range or tokens, and refreshes the offer.
+ * Raises the whip one level without checking range, the offer or tokens, and refreshes the offer.
  * Rejected at the highest level.
  */
 export function raiseWhipLevel(state: GameState, tuning: GameTuning): StepResult {

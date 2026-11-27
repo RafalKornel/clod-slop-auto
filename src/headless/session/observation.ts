@@ -2,13 +2,12 @@ import {
   DmcaAgent,
   STAGE_NAMES,
   Troll,
-  isDeskSpotOpen,
   isTierUnlocked,
   nextMilestone,
   nextTier,
 } from '../../core'
 import type { Clod, Enemy, GameState } from '../../core'
-import { isNearTv } from '../../game'
+import { globalMultiplier, isNearTv } from '../../game'
 import type { GameTuning } from '../../game'
 import type { Session } from './session'
 
@@ -20,6 +19,19 @@ function nextUpgrade(state: GameState, clod: Clod): string {
   if (next.kind === 'maxed') return 'top tier'
   if (!isTierUnlocked(next.tier, state.progress.stage)) return `${next.tier} locked until a later stage`
   return `${next.tier} for ${state.shop.tierUpgradePrices[clod.tier]}`
+}
+
+function whipOffer(offer: GameState['shop']['whipUpgrade']): string {
+  switch (offer.kind) {
+    case 'locked':
+      return `locked until ${STAGE_NAMES[offer.stage]} is finished`
+    case 'max-level':
+      return offer.kind
+    case 'available':
+      return offer.unlocks === 'none'
+        ? `${offer.price} (stronger whip)`
+        : `${offer.price} (unlocks ${offer.unlocks})`
+  }
 }
 
 function describeEnemy(state: GameState, enemy: Enemy, tuning: GameTuning) {
@@ -52,17 +64,12 @@ export function observe(session: Session, tuning: GameTuning) {
     nextMilestone: milestone.kind === 'pending' ? milestone.milestone.label : 'none',
     officeLevel: office.level,
     whipLevel: player.whipLevel,
+    incomeMultiplier: globalMultiplier(state, tuning.income),
     prices: {
       clod: shop.clodPrice,
-      desk: shop.deskPrice,
       officeUpgrade:
         shop.officeUpgrade.kind === 'available' ? shop.officeUpgrade.price : shop.officeUpgrade.kind,
-      whipUpgrade:
-        shop.whipUpgrade.kind === 'available'
-          ? shop.whipUpgrade.unlocks === 'none'
-            ? `${shop.whipUpgrade.price} (stronger whip)`
-            : `${shop.whipUpgrade.price} (unlocks ${shop.whipUpgrade.unlocks})`
-          : shop.whipUpgrade.kind,
+      whipUpgrade: whipOffer(shop.whipUpgrade),
     },
     clods: state.clods.map((clod) => ({
       id: clod.id,
@@ -75,8 +82,6 @@ export function observe(session: Session, tuning: GameTuning) {
     })),
     enemies: state.enemies.map((enemy) => describeEnemy(state, enemy, tuning)),
     emptyDesks: office.desks.filter((desk) => !occupied.has(desk.id)).map((desk) => desk.id),
-    openDeskSpots: office.deskSpots.filter((spot) => isDeskSpotOpen(spot, progress)).map((spot) => spot.id),
-    lockedDeskSpots: office.deskSpots.filter((spot) => !isDeskSpotOpen(spot, progress)).length,
   }
 }
 

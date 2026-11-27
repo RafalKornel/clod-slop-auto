@@ -154,15 +154,21 @@ describe('Office', () => {
       const newSpot: DeskSpot = { ...spot, id: 'spot-7' }
       const bounds = { x: 0, y: -100, width: 800, height: 400 }
       const entrance = { x: 400, y: 290 }
-      const office = new Office(data).withLevel(2, bounds, entrance, [newSpot])
+      const office = new Office(data).withLevel(2, bounds, entrance, [], [newSpot])
       expect(office.level).toBe(2)
       expect(office.bounds).toEqual(bounds)
       expect(office.entrance).toEqual(entrance)
       expect(office.deskSpots).toEqual([spot, newSpot])
     })
 
+    it('adds the new desks after the old ones', () => {
+      const newDesk: Desk = { ...desk1, id: 'desk-7' }
+      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [newDesk], [])
+      expect(office.desks).toEqual([desk1, desk2, newDesk])
+    })
+
     it('keeps desks, the TV, the Maestro desk and the drum kit', () => {
-      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [])
+      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [], [])
       expect(office.desks).toEqual(data.desks)
       expect(office.tv).toEqual(data.tv)
       expect(office.maestroDesk).toEqual(data.maestroDesk)

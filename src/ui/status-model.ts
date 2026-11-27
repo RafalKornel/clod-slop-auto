@@ -15,11 +15,14 @@ export function deriveStatus(
   state: GameState,
   tokenRates: TierRates,
   frenzyIncomeMultiplier: number,
+  incomeMultiplier: number,
 ): StatusView {
   const { currentLabel, percentLabel, subStageLabel } = deriveTv(state)
   return {
     tokensLabel: tokenCounterLabel(state.tokens),
-    rateLabel: tokenRateLabel(tokensPerSecond(state.clods, tokenRates, frenzyIncomeMultiplier)),
+    rateLabel: tokenRateLabel(
+      tokensPerSecond(state.clods, tokenRates, frenzyIncomeMultiplier, incomeMultiplier),
+    ),
     stageName: currentLabel,
     percentLabel,
     subStageLabel,

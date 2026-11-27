@@ -11,11 +11,8 @@ import { placeBounds, placeSeat } from './desk-place'
 import type { DeskPlace } from './desk-place'
 import { OFFICE_LEVELS } from './office-levels'
 
-/** Level 1 desks (the first has the starting Clod). Plain data, one place per desk. */
-const LEVEL_1_DESKS: readonly DeskPlace[] = [
-  { centerX: 240, top: 100 },
-  { centerX: 320, top: 100 },
-]
+/** The one desk of level 1, where the starting Clod sits. */
+const FIRST_DESK: DeskPlace = { centerX: 240, top: 100 }
 const PLAYER_RADIUS = 10
 const STARTING_MOTIVATION = 0.6
 const SECONDS_UNTIL_FIRST_TROLL = 20
@@ -27,9 +24,8 @@ function makeDesk(number: number, place: DeskPlace): Desk {
 }
 
 /**
- * Level 1: one room, two desks (a Clod at the first), four locked desk spots,
- * no tokens, the office upgrade locked. Ids share one counter
- * (`nextEntityNumber`): desks 1-2, spots 3-6, next 7.
+ * Level 1: one room, one desk with a Clod, no tokens, the office and whip upgrades locked. Ids
+ * share one counter (`nextEntityNumber`): desk 1, next 2.
  */
 export function createOfficeState(): GameState {
   const [first] = OFFICE_LEVELS
@@ -39,7 +35,7 @@ export function createOfficeState(): GameState {
       level: 1,
       bounds: first.bounds,
       entrance: first.entrance,
-      desks: LEVEL_1_DESKS.map((place, index) => makeDesk(index + 1, place)),
+      desks: [makeDesk(1, FIRST_DESK)],
       deskSpots: [],
       tv: { bounds: { x: 280, y: 16, width: 80, height: 24 } },
       maestroDesk: { bounds: { x: 40, y: 280, width: 64, height: 32 } },
@@ -80,11 +76,11 @@ export function createOfficeState(): GameState {
       deskPrice: 0,
       tierUpgradePrices: { free: 0, pro: 0, max: 0 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40, unlocks: 'backhand' },
+      whipUpgrade: { kind: 'locked', stage: 'it-boots' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
-    nextEntityNumber: LEVEL_1_DESKS.length + 1,
+    nextEntityNumber: 2,
   })
   // The prices and offers are derived, never hand-written: `withShopPrices`, `withOfficeOffer`
   // and `withWhipOffer` are their only writers.

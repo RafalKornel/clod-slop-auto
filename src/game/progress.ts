@@ -3,6 +3,7 @@ import type { GameEvent, GameState, ProgressTick, StepResult } from '../core'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
 import type { GameTuning } from './tuning'
+import { withWhipOffer } from './whip-offer'
 
 /** A tick this close to its length still counts as complete, so float error never drops a tick. */
 export const TICK_EPSILON = 1e-9
@@ -33,7 +34,8 @@ function unlockOfficeLevel(
 /**
  * Adds `gain` (a share of the stage) to the current, unfinished stage. Milestones and stage
  * events fire when crossed. Completing the stage starts the next one at once, resets the
- * office's tick and unlocks the next office level. After the last stage the game is won.
+ * office's tick, unlocks the next office level and refreshes the whip offer. After the last stage
+ * the game is won.
  */
 export function advanceStage(
   state: GameState,
@@ -59,5 +61,5 @@ export function advanceStage(
   if (next.kind === 'next') events.push({ kind: 'stage-started', stage: next.stage })
   // The tick starts again with the new stage. Unlock from the completed stage's index, then move on.
   const unlocked = unlockOfficeLevel(state.withOfficeTick(NO_TICK), tuning, levels)
-  return { state: unlocked.withProgress(completed), events }
+  return { state: withWhipOffer(unlocked.withProgress(completed), tuning.whip), events }
 }

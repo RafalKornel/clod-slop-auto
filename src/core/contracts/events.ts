@@ -24,6 +24,8 @@ export type PurchaseRejection =
   | 'office-upgrade-locked'
   | 'office-max-level'
   | 'whip-max-level'
+  /** Too few stages are finished for the next whip level. */
+  | 'whip-upgrade-locked'
 
 /** Something that happened during a step, for sound and visual feedback. */
 export type GameEvent =

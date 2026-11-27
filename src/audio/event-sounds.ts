@@ -7,7 +7,7 @@ import type { SoundId } from './sound-recipe'
  * Tokens earned by one hit at which the smack reaches its highest pitch. Bigger
  * pays (from better whips, tiers, frenzy and criticals) just stay at the top.
  */
-const SMACK_TOKENS_AT_MAX_PITCH = 10
+const SMACK_TOKENS_AT_MAX_PITCH = 50
 const SMACK_MAX_PITCH_BOOST = 0.5
 
 /** Smack pitch for a hit: 1 for a hit that paid nothing, up to 1.5 for a big one. */
@@ -38,6 +38,7 @@ function soundForRejection(reason: PurchaseRejection): SoundId {
     case 'unknown-clod':
     case 'tier-maxed':
     case 'tier-locked':
+    case 'whip-upgrade-locked':
     case 'office-upgrade-locked':
     case 'office-max-level':
     case 'whip-max-level':

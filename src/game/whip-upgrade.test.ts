@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { GameState, Player } from '../core'
+import { GameState, Player, PortProgress, STAGE_ORDER } from '../core'
 import type { GameStateData } from '../core'
 import { createShopRule } from './shop'
-import { TEST_OFFICE_LEVELS, makeInput, makeShop, makeState } from './testing'
+import { TEST_OFFICE_LEVELS, makeInput, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { whipUpgradePrice, withWhipOffer } from './whip-offer'
 
 const tuning = DEFAULT_GAME_TUNING
 const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 const upgrade = { kind: 'upgrade-whip' } as const
+const FIRST_PRICE = 150_000
+
+/** Progress with the first `count` stages finished. */
+function finished(count: number): PortProgress {
+  return new PortProgress({
+    stage: STAGE_ORDER[count] ?? 'modding',
+    completion: 0,
+    completedStages: STAGE_ORDER.slice(0, count),
+  })
+}
 
 /** Player just below the drum kit (330..378, 200..232), so in range. */
 function atDrumKit(overrides: Partial<GameStateData> = {}): GameState {
@@ -16,6 +26,7 @@ function atDrumKit(overrides: Partial<GameStateData> = {}): GameState {
   return new GameState({
     ...base,
     player: new Player({ ...base.player, position: { x: 340, y: 240 } }),
+    progress: finished(4),
     ...overrides,
   })
 }
@@ -25,20 +36,32 @@ function withLevel(state: GameState, whipLevel: number): GameState {
 }
 
 describe('whipUpgradePrice', () => {
-  it('starts at the first price and grows exponentially', () => {
-    expect(whipUpgradePrice(1, tuning.whip)).toBe(40)
-    expect(whipUpgradePrice(2, tuning.whip)).toBe(80)
-    expect(whipUpgradePrice(3, tuning.whip)).toBe(160)
+  it('takes the price of each level from the list', () => {
+    expect([1, 2, 3, 4].map((level) => whipUpgradePrice(level, tuning.whip))).toEqual([
+      150_000, 5_000_000, 200_000_000, 6_000_000_000,
+    ])
   })
 })
 
 describe('withWhipOffer', () => {
-  it('offers the next level at its price', () => {
-    expect(withWhipOffer(makeState(), tuning.whip).shop.whipUpgrade).toEqual({
+  it('offers the next level at its price once its stage is finished', () => {
+    expect(withWhipOffer(makeState({ progress: finished(1) }), tuning.whip).shop.whipUpgrade).toEqual({
       kind: 'available',
-      price: 40,
+      price: FIRST_PRICE,
       unlocks: 'backhand',
     })
+  })
+
+  it('locks level n until n stages are finished, naming the stage', () => {
+    for (let level = 1; level <= tuning.whip.upgrade.maxLevel; level += 1) {
+      const short = makeState({ progress: finished(level - 1) })
+      expect(withLevel(short, level - 1).shop.whipUpgrade).toEqual({
+        kind: 'locked',
+        stage: STAGE_ORDER[level - 1],
+      })
+      const enough = makeState({ progress: finished(level) })
+      expect(withLevel(enough, level - 1).shop.whipUpgrade.kind).toBe('available')
+    }
   })
 
   it('says the whip is maxed at the highest level', () => {
@@ -49,11 +72,11 @@ describe('withWhipOffer', () => {
 
 describe('upgrade-whip', () => {
   it('charges the price, raises the level and refreshes the offer', () => {
-    const state = atDrumKit({ tokens: 100, shop: makeShop({ whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' } }) })
+    const state = atDrumKit({ tokens: FIRST_PRICE + 60 })
     const result = rule(withLevel(state, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.tokens).toBe(60)
     expect(result.state.player.whipLevel).toBe(1)
-    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 80, unlocks: 'charge-spin' })
+    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 5_000_000, unlocks: 'charge-spin' })
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
   })
 
@@ -65,7 +88,7 @@ describe('upgrade-whip', () => {
   })
 
   it('is bought with interact at the drum kit', () => {
-    const state = withLevel(atDrumKit({ tokens: 40 }), 0)
+    const state = withLevel(atDrumKit({ tokens: FIRST_PRICE }), 0)
     const result = rule(state, makeInput({ actions: [{ kind: 'interact' }] }))
     expect(result.state.player.whipLevel).toBe(1)
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
@@ -81,10 +104,23 @@ describe('upgrade-whip', () => {
   })
 
   it('is refused when the player cannot pay', () => {
-    const state = withLevel(atDrumKit({ tokens: 39 }), 0)
+    const state = withLevel(atDrumKit({ tokens: FIRST_PRICE - 1 }), 0)
     const result = rule(state, makeInput({ actions: [upgrade] }))
     expect(result.state.player.whipLevel).toBe(0)
     expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'not-enough-tokens' }])
+  })
+
+  it('is refused while the next level is locked', () => {
+    const state = withLevel(atDrumKit({ tokens: 1e12, progress: finished(1) }), 1)
+    const result = rule(state, makeInput({ actions: [upgrade] }))
+    expect(result.state).toEqual(state)
+    expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'whip-upgrade-locked' }])
+  })
+
+  it('is not gated for the debug menu', () => {
+    const state = withLevel(makeState(), 0)
+    const result = rule(state, makeInput({ actions: [{ kind: 'debug', command: { kind: 'upgrade-whip' } }] }))
+    expect(result.state.player.whipLevel).toBe(1)
   })
 
   it('is refused at the max level', () => {

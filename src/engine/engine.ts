@@ -1,4 +1,4 @@
-import type { ActionSink, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
+import type { ActionSink, IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -25,6 +25,8 @@ export type Engine = {
   readonly interactionRange: number
   /** For the HUD's token income line: tokens per second of a working Clod, per tier. */
   readonly tokenRates: TierRates
+  /** For the HUD's token income line: multiplier on all income. */
+  readonly incomeMultiplier: IncomeMultiplier
   /** For the HUD's token income line: multiplier on a frenzied Clod's tokens per second. */
   readonly frenzyIncomeMultiplier: number
   /** For the HUD's progress rate line. */
@@ -111,6 +113,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
     tokenRates: scene.config.tokenRates,
+    incomeMultiplier: scene.config.incomeMultiplier,
     frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,
     tokenProgressRate: scene.config.tokenProgressRate,
     start: () => {

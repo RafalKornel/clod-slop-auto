@@ -113,31 +113,11 @@ function defeatTrolls(run: Run): void {
 }
 
 describe('scripted office playthrough', () => {
-  it('buys, upgrades, beats a troll, finishes stage 1 and upgrades the office', () => {
+  it('beats a troll, finishes stage 1, upgrades the office and whip, and buys a Clod', () => {
     const run = startRun()
     const desk1 = firstDesk(run)
 
-    earn(run, desk1, 20)
-    const emptyDesk = run.state().office.desks[1]
-    if (emptyDesk === undefined) throw new Error('no second desk')
-    run.teleport(below(emptyDesk))
-    run.step([{ kind: 'buy-clod', deskId: emptyDesk.id }])
-    expect(run.state().clods).toHaveLength(2)
-
-    earn(run, desk1, 30)
-    const spot = run.state().office.deskSpots[0]
-    if (spot === undefined) throw new Error('no spot')
-    // The first spot opens at the first milestone.
-    run.patch((state) =>
-      state.withProgress(
-        state.progress.withCompletion(Math.max(0.25, state.progress.completion)),
-      ),
-    )
-    run.teleport(below(spot))
-    run.step([{ kind: 'buy-desk', spotId: spot.id }])
-    expect(run.state().office.desks).toHaveLength(3)
-
-    earn(run, desk1, 40)
+    earn(run, desk1, 200)
 
     // Idle until a troll shows up, then beat it.
     for (let i = 0; run.state().enemies.length === 0; i++) {
@@ -147,15 +127,13 @@ describe('scripted office playthrough', () => {
     defeatTrolls(run)
     expect(run.events().some((event) => event.kind === 'enemy-defeated')).toBe(true)
 
-    // A few more minutes of whipping, handling enemies as they come. Runs until 150 s, as
-    // faster steady income reaches the token targets sooner.
-    for (let i = 0; run.elapsed() <= 150; i++) {
-      if (i > 60 * 300) throw new Error('whipping did not reach 150 s')
+    // A while of whipping, handling enemies as they come.
+    for (let i = 0; run.elapsed() <= 90; i++) {
+      if (i > 60 * 300) throw new Error('whipping did not reach 90 s')
       if (run.state().enemies.length > 0) defeatTrolls(run)
       run.teleport(below(desk1))
       run.step(i % WHIP_EVERY_STEPS === 0 ? [whipAt(desk1.seat)] : [])
     }
-    expect(run.elapsed()).toBeGreaterThan(150)
 
     // Stage 1 is nearly done: let the simulation finish it. Fleeing Clods that ran
     // out of whip reach are set back to work, as a whip hit would do.
@@ -176,23 +154,36 @@ describe('scripted office playthrough', () => {
     expect(kinds).toContain('stage-completed')
     expect(kinds).toContain('stage-started')
     expect(run.state().shop.officeUpgrade.kind).toBe('available')
+    expect(run.state().shop.whipUpgrade.kind).toBe('available')
+
+    // Tokens enough for everything below, without playing that long.
+    run.patch((state) => new GameState({ ...state, tokens: 1_000_000 }))
+    const stand = (bounds: Desk['bounds']): void => {
+      run.teleport({ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height + 18 })
+    }
 
     // Stage 2 has started, so Pro is unlocked for the Clod.
-    run.patch((state) => new GameState({ ...state, tokens: 1000 }))
     run.teleport(below(desk1))
     run.step([{ kind: 'upgrade-clod', clodId: 'clod-1' }])
     expect(run.state().clods[0]?.tier).toBe('pro')
 
-    const maestro = run.state().office.maestroDesk
-    run.teleport({
-      x: maestro.bounds.x + maestro.bounds.width / 2,
-      y: maestro.bounds.y + maestro.bounds.height + 18,
-    })
     const widthBefore = run.state().office.bounds.width
+    stand(run.state().office.maestroDesk.bounds)
     run.step([{ kind: 'upgrade-office' }])
     expect(run.state().office.level).toBe(2)
     expect(run.state().office.bounds.width).toBeGreaterThan(widthBefore)
     expect(run.events().map((event) => event.kind)).toContain('office-upgraded')
+
+    const newDesk = run.state().office.desks[1]
+    if (newDesk === undefined) throw new Error('no new desk')
+    run.teleport(below(newDesk))
+    run.step([{ kind: 'buy-clod', deskId: newDesk.id }])
+    expect(run.state().clods).toHaveLength(2)
+
+    stand(run.state().office.drumKit.bounds)
+    run.step([{ kind: 'upgrade-whip' }])
+    expect(run.state().player.whipLevel).toBe(1)
+    expect(run.state().shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-runs' })
     for (let i = 0; i < 600; i++) run.step([])
   }, 30_000)
 })

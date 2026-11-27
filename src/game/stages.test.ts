@@ -4,7 +4,6 @@ import type { GameState, GameStateData, StageId } from '../core'
 import { advanceStage } from './progress'
 import { makeInput, makeShop, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { createTokenProgressRule } from './token-progress'
-import { tokenProgressPerSecond } from './token-progress-rate'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 /** Advances the current stage by `gain`; by default more than a whole stage. */
@@ -83,15 +82,22 @@ describe('stage transitions', () => {
   })
 })
 
-describe('stage work', () => {
-  it('needs exponentially more work per stage', () => {
-    const rate = (stage: StageId) => tokenProgressPerSecond(at(stage, 0), DEFAULT_GAME_TUNING)
-    expect(rate('it-runs')).toBeCloseTo(rate('it-boots') / 2.5, 12)
-    expect(rate('modding')).toBeCloseTo(rate('it-boots') / 100, 12)
-    const work = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stageWork[stage])
-    for (let i = 1; i < work.length; i += 1) {
-      expect(work[i] ?? 0).toBeGreaterThanOrEqual(2 * (work[i - 1] ?? Infinity))
-    }
+describe('stage progress values', () => {
+  it('needs far more tokens for each stage', () => {
+    const scales = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stages[stage].tokenScale)
+    expect(scales).toEqual([3e3, 1e6, 3e7, 1e9, 3e10, 1e12])
+  })
+
+  it('takes 110 s for the first stage and 140 s for the others at the token scale', () => {
+    const seconds = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stages[stage].seconds)
+    expect(seconds).toEqual([110, 140, 140, 140, 140, 140])
+  })
+})
+
+describe('whip upgrade unlock', () => {
+  it('offers the first whip level when the first stage is finished', () => {
+    const locked = at('it-boots', 0.9999, { shop: makeShop({ whipUpgrade: { kind: 'locked', stage: 'it-boots' } }) })
+    expect(advance(locked).state.shop.whipUpgrade).toMatchObject({ kind: 'available', price: 150_000 })
   })
 })
 
@@ -99,14 +105,14 @@ describe('office upgrade unlock', () => {
   it('unlocks the next level and offers it, capped at the last level', () => {
     const first = advance(at('it-boots', 0.9999)).state
     expect(first.shop.unlockedOfficeLevel).toBe(2)
-    expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
+    expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
     const second = advance(first.withProgress(first.progress.withCompletion(0.9999))).state
     expect(second.shop.unlockedOfficeLevel).toBe(3)
     // Only three test levels, so stage 3 cannot unlock more.
     const third = advance(second.withProgress(second.progress.withCompletion(0.9999))).state
     expect(third.shop.unlockedOfficeLevel).toBe(3)
     // The office is still level 1, so the offer is the level 2 price.
-    expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 150 })
+    expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
   })
 
   it('stays locked when the unlocked level is already built, and shows max level', () => {

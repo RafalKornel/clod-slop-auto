@@ -5,6 +5,7 @@ import { withOfficeOffer } from './office-offer'
 import { NO_TICK, advanceStage } from './progress'
 import { unchanged } from './step-result'
 import type { GameTuning } from './tuning'
+import { withWhipOffer } from './whip-offer'
 import { raiseOfficeLevel } from './upgrade-office'
 import { raiseWhipLevel, setWhipLevel } from './whip-upgrade'
 
@@ -30,7 +31,7 @@ function jumpToStage(
     .withProgress(progress)
     .withShop(state.shop.withUnlockedOfficeLevel(unlocked))
   return {
-    state: withOfficeOffer(jumped, tuning.office, levels.length),
+    state: withWhipOffer(withOfficeOffer(jumped, tuning.office, levels.length), tuning.whip),
     events: [{ kind: 'stage-started', stage }],
   }
 }

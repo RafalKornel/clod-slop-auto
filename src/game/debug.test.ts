@@ -89,7 +89,8 @@ describe('performDebug', () => {
     const down = run(makeState({ player: charging }), { kind: 'set-whip-level', level: 1 })
     expect(down.state.player.whipLevel).toBe(1)
     expect(down.state.player.whip).toEqual({ kind: 'ready' })
-    expect(down.state.shop.whipUpgrade).toMatchObject({ kind: 'available', unlocks: 'charge-spin' })
+    // No stage is finished, so the offer is locked again; the debug menu itself is not gated.
+    expect(down.state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-runs' })
     expect(down.events).toEqual([])
     const up = run(down.state, { kind: 'set-whip-level', level: 99 })
     expect(up.state.player.whipLevel).toBe(tuning.whip.upgrade.maxLevel)

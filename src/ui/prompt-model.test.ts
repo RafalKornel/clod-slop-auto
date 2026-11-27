@@ -116,6 +116,18 @@ describe('derivePrompt', () => {
     })
   })
 
+  it('says which stage unlocks a locked whip upgrade', () => {
+    const base = makeState('drum-kit', {})
+    const state = makeState('drum-kit', {
+      shop: base.shop.withWhipUpgrade({ kind: 'locked', stage: 'it-runs' }),
+    })
+    const prompt = derivePrompt(state, RANGE)
+    expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
+      kind: 'info',
+      text: 'Finish It runs to unlock',
+    })
+  })
+
   it('says the whip is maxed at the drum kit', () => {
     const base = makeState('drum-kit', {})
     const state = makeState('drum-kit', {

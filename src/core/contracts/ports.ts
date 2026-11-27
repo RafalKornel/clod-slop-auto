@@ -38,3 +38,6 @@ export type WorldToScreen = (worldPoint: Vec2) => Vec2
 
 /** The share of the current stage the office adds per second right now (0 when nothing advances). */
 export type ProgressRate = (state: GameState) => number
+
+/** The multiplier on all income right now (whip level times office level). */
+export type IncomeMultiplier = (state: GameState) => number

@@ -158,16 +158,19 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
   {
     bounds: { x: 0, y: 0, width: 400, height: 300 },
     entrance: { x: 200, y: 290 },
+    newDesks: [],
     newSpots: [],
   },
   {
     bounds: { x: 0, y: 0, width: 400, height: 400 },
     entrance: { x: 200, y: 390 },
+    newDesks: [],
     newSpots: [makeSpot(100, 200), makeSpot(200, 200)],
   },
   {
     bounds: { x: 0, y: 0, width: 500, height: 400 },
     entrance: { x: 250, y: 390 },
+    newDesks: [],
     newSpots: [makeSpot(400, 200)],
   },
 ]

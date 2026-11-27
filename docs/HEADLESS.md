@@ -44,7 +44,7 @@ One JSON command per stdin line, each with an `id`. Every command gets one `{"ki
 | Command | Fields | Effect |
 |---|---|---|
 | `snapshot` | | The whole game state |
-| `observe` | | What a player sees, compact |
+| `observe` | | What a player sees, compact, with the income multiplier (whip level times office level) |
 | `step` | `count` | Advance that many steps |
 | `run` | `seconds` | Advance that long |
 | `action` | `action`: any `GameAction` | Applied on the next step |
@@ -54,12 +54,14 @@ One JSON command per stdin line, each with an `id`. Every command gets one `{"ki
 | `wait` | `seconds`, `untilTokens`, `interrupt` | Stand still |
 | `walk` | `target`: id or `{x,y}` | Walk there |
 | `whip` | `target` (id or `here`), `seconds`, `style` (`lash`, `spin`, `long-spin`), `untilFull` | Whip |
-| `buy` | `item` (`clod`, `desk`, `tier`, `office`, `whip`), `target` | Walk there and buy |
+| `buy` | `item` (`clod`, `tier`, `office`, `whip`), `target` | Walk there and buy |
 | `feedback` | `text` | Save feedback to the log |
 | `quit` | | Exit |
+
+`buy` also accepts `desk` with a desk spot id, kept for desk spots; no office level has any now.
 
 Pushed events: `clod-status` and `enemy-appeared` (derived from the state), and the game events for frenzy start, purchases and rejections, enemy arrival, drain, defeat and removal, milestones and stages. Per-hit, income and progress ticks are not pushed.
 
 ## MCP server
 
-`node dist-headless/main.js mcp [--seed] [--minutes] [--out]` serves the tools `observe`, `wait`, `walk_to`, `whip`, `buy` and `report_feedback` over stdio. It has no raw input, reseeding or debug cheats. It is a small hand-written JSON-RPC server, so no SDK dependency.
+`node dist-headless/main.js mcp [--seed] [--minutes] [--out]` serves the tools `observe`, `wait`, `walk_to`, `whip`, `buy` and `report_feedback` over stdio. It has no raw input, reseeding or debug cheats, and offers no desk buying: an office upgrade adds a desk. It is a small hand-written JSON-RPC server, so no SDK dependency.
