@@ -34,6 +34,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [30](tasks/30-headless-mode.md) | Headless mode: game over stdin and stdout for agents | needs info | — | Wire format, important-event list, how to run the bundle, MCP bridge scope | `engine`, new `headless`, `core` (protocol types, own ticket) |  |
 | [31](tasks/31-motivation-rework-and-frenzy-mode.md) | Motivation rework: whip-level token yield, unplugged rate limit, frenzy mode at full motivation | needs info | — | Per-level token values, frenzy multipliers and duration, refresh rule, HUD and sound | `core`, `game`, `rendering`, `ui`? |  |
 | [32](tasks/32-model-tier-swarm.md) | Model tiers: a swarm of smaller Claudes per Clod (own branch and build) | needs brainstorm | 31 (frenzy spawn option only) | Spawn rule (flat or frenzy-timed), model counts and yields, walk-around and flee values, sprite cap | `core`, `game`, `physics`, `rendering`, `ui`? |  |
+| [39](tasks/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | needs info | — | Formula, base rate, token share, whether Claude count and subscriptions still count, progress crit, HUD | `core`, `game`, `ui`? |  |
 
 ## Handoff protocol
 
