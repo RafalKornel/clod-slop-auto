@@ -7,7 +7,8 @@ import type { DeskPlace } from './desk-place'
  * (centre x 240, 320, 400, ...) and rows 70 apart (top 100, 170, 240, 310).
  * A desk is 48x32, so neighbours in a row are 32 apart and neighbours in a
  * column are 38 apart, both wider than the player's 20-unit diameter. The TV
- * (top, x 280-360) and the Maestro's desk (x 40-104, y 280-312) never move.
+ * (top, x 280-360), the Maestro's desk (x 40-104, y 280-312) and the drum kit
+ * (x 40-104, y 128-168) never move.
  * Each level grows the room to the right or down and puts the entrance on the
  * new outer wall.
  *

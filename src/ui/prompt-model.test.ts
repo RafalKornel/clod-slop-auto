@@ -83,11 +83,17 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('shows a locked office upgrade and the whip upgrade at the Maestro desk', () => {
-    const prompt = derivePrompt(makeState('maestro-desk', {}), RANGE)
-    expect(prompt).toEqual({
+  it('shows only the office upgrade at the Maestro desk', () => {
+    expect(derivePrompt(makeState('maestro-desk', {}), RANGE)).toEqual({
       kind: 'maestro',
       office: { kind: 'info', text: 'Finish It boots to unlock' },
+    })
+  })
+
+  it('names the drum kit and offers the whip upgrade there', () => {
+    expect(derivePrompt(makeState('drum-kit', {}), RANGE)).toEqual({
+      kind: 'drum-kit',
+      title: 'Drum kit',
       whip: {
         kind: 'action',
         row: {
@@ -99,13 +105,13 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('says the whip is maxed at the Maestro desk', () => {
-    const base = makeState('maestro-desk', {})
-    const state = makeState('maestro-desk', {
+  it('says the whip is maxed at the drum kit', () => {
+    const base = makeState('drum-kit', {})
+    const state = makeState('drum-kit', {
       shop: base.shop.withWhipUpgrade({ kind: 'max-level' }),
     })
     const prompt = derivePrompt(state, RANGE)
-    expect(prompt?.kind === 'maestro' && prompt.whip).toEqual({
+    expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
       kind: 'info',
       text: 'Whip maxed',
     })

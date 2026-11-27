@@ -1,6 +1,6 @@
 import type { UpgradableTier } from './tier'
 
-/** What the Maestro's desk offers for the next whip upgrade. */
+/** What the drum kit offers for the next whip upgrade. */
 export type WhipUpgradeOffer =
   | { readonly kind: 'available'; readonly price: number }
   /** The whip is at the highest level it can reach. */
@@ -23,7 +23,7 @@ export type ShopData = {
   /** Price to move a Clod from the given tier to the next one. */
   readonly tierUpgradePrices: Readonly<Record<UpgradableTier, number>>
   readonly officeUpgrade: OfficeUpgradeOffer
-  /** The next whip upgrade, bought at the Maestro's desk. */
+  /** The next whip upgrade, bought at the drum kit. */
   readonly whipUpgrade: WhipUpgradeOffer
   /**
    * Highest office level the player may buy so far. Completing a stage raises
@@ -44,7 +44,7 @@ export class Shop {
   /** Price to move a Clod from the given tier to the next one. */
   readonly tierUpgradePrices: Readonly<Record<UpgradableTier, number>>
   readonly officeUpgrade: OfficeUpgradeOffer
-  /** The next whip upgrade, bought at the Maestro's desk. */
+  /** The next whip upgrade, bought at the drum kit. */
   readonly whipUpgrade: WhipUpgradeOffer
   /**
    * Highest office level the player may buy so far. Completing a stage raises

@@ -30,7 +30,7 @@ function makeClod(overrides: Partial<ClodData> = {}): Clod {
   })
 }
 
-/** Desk 1 (with a Clod) at x 0..32, desk 2 (empty) at 100, spot 1 at 200, Maestro at 300, TV at 400. All at y 0..32. */
+/** Desk 1 (with a Clod) at x 0..32, desk 2 (empty) at 100, spot 1 at 200, Maestro at 300, TV at 400, drum kit at 500. All at y 0..32. */
 function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
   const state = new GameState({
     office: new Office({
@@ -44,6 +44,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       deskSpots: [{ id: 'spot-1', bounds: rect(200, 0), seat: { x: 216, y: 16 } }],
       tv: { bounds: rect(400, 0) },
       maestroDesk: { bounds: rect(300, 0) },
+      drumKit: { bounds: rect(500, 0) },
     }),
     player: new Player({
       position: { x: playerX, y: 50 },
@@ -82,6 +83,7 @@ describe('listInteractables', () => {
       'empty-desk',
       'desk-spot',
       'maestro-desk',
+      'drum-kit',
       'tv',
     ])
   })
@@ -99,7 +101,7 @@ describe('nearestInteractable', () => {
     })
   })
 
-  it('finds an empty desk, a desk spot, the Maestro desk and the TV', () => {
+  it('finds an empty desk, a desk spot, the Maestro desk, the drum kit and the TV', () => {
     expect(nearestInteractable(makeState(116), RANGE)).toMatchObject({
       kind: 'empty-desk',
       deskId: 'desk-2',
@@ -110,6 +112,9 @@ describe('nearestInteractable', () => {
     })
     expect(nearestInteractable(makeState(316), RANGE)).toMatchObject({
       kind: 'maestro-desk',
+    })
+    expect(nearestInteractable(makeState(516), RANGE)).toMatchObject({
+      kind: 'drum-kit',
     })
     expect(nearestInteractable(makeState(416), RANGE)).toMatchObject({
       kind: 'tv',
@@ -148,7 +153,7 @@ describe('nearestInteractable', () => {
 
 describe('offerFor', () => {
   it('maps each interactable to the action it offers', () => {
-    const [clod, emptyDesk, spot, maestro, tv] = listInteractables(makeState(0))
+    const [clod, emptyDesk, spot, maestro, drumKit, tv] = listInteractables(makeState(0))
     expect(clod && offerFor(clod)).toEqual({
       kind: 'action',
       action: { kind: 'upgrade-clod', clodId: 'clod-1' },
@@ -164,6 +169,10 @@ describe('offerFor', () => {
     expect(maestro && offerFor(maestro)).toEqual({
       kind: 'action',
       action: { kind: 'upgrade-office' },
+    })
+    expect(drumKit && offerFor(drumKit)).toEqual({
+      kind: 'action',
+      action: { kind: 'upgrade-whip' },
     })
     expect(tv && offerFor(tv)).toEqual({ kind: 'view', panel: 'tv' })
   })

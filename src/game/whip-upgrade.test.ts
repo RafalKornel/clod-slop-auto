@@ -10,12 +10,12 @@ const tuning = DEFAULT_GAME_TUNING
 const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 const upgrade = { kind: 'upgrade-whip' } as const
 
-/** Player just beside the Maestro's desk (330..378, 80..112), so in range. */
-function atMaestro(overrides: Partial<GameStateData> = {}): GameState {
+/** Player just below the drum kit (330..378, 200..232), so in range. */
+function atDrumKit(overrides: Partial<GameStateData> = {}): GameState {
   const base = makeState()
   return new GameState({
     ...base,
-    player: new Player({ ...base.player, position: { x: 340, y: 120 } }),
+    player: new Player({ ...base.player, position: { x: 340, y: 240 } }),
     ...overrides,
   })
 }
@@ -48,7 +48,7 @@ describe('withWhipOffer', () => {
 
 describe('upgrade-whip', () => {
   it('charges the price, raises the level and refreshes the offer', () => {
-    const state = atMaestro({ tokens: 100, shop: makeShop({ whipUpgrade: { kind: 'available', price: 40 } }) })
+    const state = atDrumKit({ tokens: 100, shop: makeShop({ whipUpgrade: { kind: 'available', price: 40 } }) })
     const result = rule(withLevel(state, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.tokens).toBe(60)
     expect(result.state.player.whipLevel).toBe(1)
@@ -63,15 +63,31 @@ describe('upgrade-whip', () => {
     expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'out-of-range' }])
   })
 
+  it('is bought with interact at the drum kit', () => {
+    const state = withLevel(atDrumKit({ tokens: 40 }), 0)
+    const result = rule(state, makeInput({ actions: [{ kind: 'interact' }] }))
+    expect(result.state.player.whipLevel).toBe(1)
+    expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
+  })
+
+  it("is refused at the Maestro's desk", () => {
+    // Just below the desk (330..378, 80..112), out of range of the drum kit.
+    const base = makeState({ tokens: 100 })
+    const atDesk = base.withPlayer(new Player({ ...base.player, position: { x: 340, y: 120 } }))
+    const result = rule(withLevel(atDesk, 0), makeInput({ actions: [upgrade] }))
+    expect(result.state.player.whipLevel).toBe(0)
+    expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'out-of-range' }])
+  })
+
   it('is refused when the player cannot pay', () => {
-    const state = withLevel(atMaestro({ tokens: 39 }), 0)
+    const state = withLevel(atDrumKit({ tokens: 39 }), 0)
     const result = rule(state, makeInput({ actions: [upgrade] }))
     expect(result.state.player.whipLevel).toBe(0)
     expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'not-enough-tokens' }])
   })
 
   it('is refused at the max level', () => {
-    const maxed = withLevel(atMaestro({ tokens: 10_000 }), tuning.whip.upgrade.maxLevel)
+    const maxed = withLevel(atDrumKit({ tokens: 10_000 }), tuning.whip.upgrade.maxLevel)
     const result = rule(maxed, makeInput({ actions: [upgrade] }))
     expect(result.state.player.whipLevel).toBe(tuning.whip.upgrade.maxLevel)
     expect(result.state.tokens).toBe(10_000)

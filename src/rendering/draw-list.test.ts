@@ -170,6 +170,15 @@ describe('buildDrawList', () => {
     expect(texts(build(state, 0))).toContain('ETA?? guy')
   })
 
+  it('names the drum kit only when the player is close to it', () => {
+    const base = makeState()
+    // The drum kit is at x 260..308, y 140..172.
+    const near = base.withPlayer(new Player({ ...base.player, position: { x: 240, y: 156 } }))
+    expect(texts(build(near, 0))).toContain('Drum kit')
+    const far = base.withPlayer(new Player({ ...base.player, position: { x: 40, y: 156 } }))
+    expect(texts(build(far, 0))).not.toContain('Drum kit')
+  })
+
   it('draws the TV stage label and ghost desks, but not the token count', () => {
     const base = makeState()
     const state = new GameState({

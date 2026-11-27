@@ -1,8 +1,9 @@
 import type { SpriteId } from '../assets'
-import { distance } from '../core'
-import type { Clod, Desk, Direction, GameState, Player, Vec2 } from '../core'
+import { closestPointInRect, distance } from '../core'
+import type { Clod, Desk, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
+import { drumKitCommands } from './drum-kit'
 import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { maestroDeskCommands } from './maestro-desk'
@@ -15,7 +16,7 @@ import type { Figure } from './figure'
 import { enemyFigure } from './enemy-figure'
 import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import type { HitEffect } from './hit-effect'
-import { clodTooltip, tooltipCommands } from './tooltip'
+import { clodTooltip, drumKitTooltip, tooltipCommands } from './tooltip'
 import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
 
@@ -194,6 +195,14 @@ function isNear(state: GameState, point: Vec2): boolean {
   return distance(state.player.position, point) <= LOOK.tooltipRange
 }
 
+/** The drum kit's name above it, when the player is close to any part of it. */
+function drumKitTag(state: GameState, kit: DrumKit): readonly DrawCommand[] {
+  const { bounds } = kit
+  if (!isNear(state, closestPointInRect(bounds, state.player.position))) return []
+  const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y - LOOK.drumKitTagGap }
+  return tooltipCommands(drumKitTooltip(), anchor)
+}
+
 /**
  * Everything to draw for one frame, back to front. Pure: same state and time
  * give the same list. `timeSeconds` only drives cosmetic wobble and pulses.
@@ -231,11 +240,13 @@ export function buildDrawList(
     ...state.office.deskSpots.flatMap(deskSpotCommands),
     ...tvCommands(state.office.tv, state.progress),
     ...maestroDeskCommands(state.office.maestroDesk),
+    ...drumKitCommands(state.office.drumKit),
     ...state.office.desks.flatMap(deskCommands),
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
     ...figures.flatMap((figure) => figure.overlay),
     ...(debug.showHitboxes ? hitboxCommands(state, config.hitBoxes) : []),
+    ...drumKitTag(state, state.office.drumKit),
     ...figures.flatMap((figure) => figure.tooltip),
   ]
 }

@@ -14,6 +14,7 @@ function stateWithPlayer(player: Player): GameState {
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
       maestroDesk: { bounds: { x: 380, y: 290, width: 10, height: 10 } },
+      drumKit: { bounds: { x: 380, y: 0, width: 10, height: 10 } },
     }),
     player,
     clods: [],

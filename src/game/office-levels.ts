@@ -8,9 +8,9 @@ export type SpotPlace = {
 
 /**
  * What one office level looks like, as plain data supplied by `scenes`.
- * Index 0 of a level list is level 1. Existing desks, spots, the TV and the
- * Maestro's desk never move; a level only sets the room, the entrance and
- * adds empty spots.
+ * Index 0 of a level list is level 1. Existing desks, spots, the TV, the
+ * Maestro's desk and the drum kit never move; a level only sets the room, the
+ * entrance and adds empty spots.
  */
 export type OfficeLevelLayout = {
   /** The whole walkable room at this level. It must contain the previous room. */

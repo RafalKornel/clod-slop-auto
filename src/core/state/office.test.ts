@@ -28,6 +28,7 @@ const data: OfficeData = {
   deskSpots: [spot],
   tv: { bounds: { x: 400, y: 0, width: 32, height: 32 } },
   maestroDesk: { bounds: { x: 300, y: 0, width: 48, height: 32 } },
+  drumKit: { bounds: { x: 500, y: 0, width: 48, height: 32 } },
 }
 
 function officeWith(overrides: Partial<OfficeData>): Office {
@@ -109,11 +110,12 @@ describe('Office', () => {
   })
 
   describe('solidRects', () => {
-    it('is every desk in order, then the Maestro desk', () => {
+    it('is every desk in order, then the Maestro desk and the drum kit', () => {
       expect(new Office(data).solidRects()).toEqual([
         desk1.bounds,
         desk2.bounds,
         { x: 300, y: 0, width: 48, height: 32 },
+        { x: 500, y: 0, width: 48, height: 32 },
       ])
     })
 
@@ -157,11 +159,12 @@ describe('Office', () => {
       expect(office.deskSpots).toEqual([spot, newSpot])
     })
 
-    it('keeps desks, the TV and the Maestro desk', () => {
+    it('keeps desks, the TV, the Maestro desk and the drum kit', () => {
       const office = new Office(data).withLevel(2, data.bounds, data.entrance, [])
       expect(office.desks).toEqual(data.desks)
       expect(office.tv).toEqual(data.tv)
       expect(office.maestroDesk).toEqual(data.maestroDesk)
+      expect(office.drumKit).toEqual(data.drumKit)
     })
   })
 })

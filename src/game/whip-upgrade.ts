@@ -5,12 +5,12 @@ import { withWhipOffer } from './whip-offer'
 import type { GameTuning } from './tuning'
 
 /**
- * The whip upgrade at the Maestro's desk. Checks, in order: player in range,
+ * The whip upgrade at the drum kit. Checks, in order: player in range,
  * the offer (max level), enough tokens. Then charges the price, raises the
  * whip level and refreshes the offer.
  */
 export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
-  if (!withinRange(state, state.office.maestroDesk.bounds, tuning.interaction.range)) {
+  if (!withinRange(state, state.office.drumKit.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
   const offer = state.shop.whipUpgrade

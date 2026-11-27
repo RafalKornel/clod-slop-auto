@@ -52,9 +52,11 @@ function PromptContent({
     case 'info':
       return <div style={hudStyles.info}>{prompt.text}</div>
     case 'maestro':
+      return <OfficeRowView row={prompt.office} dispatch={dispatch} />
+    case 'drum-kit':
       return (
         <div>
-          <OfficeRowView row={prompt.office} dispatch={dispatch} />
+          <div style={hudStyles.heading}>{prompt.title}</div>
           <OfficeRowView row={prompt.whip} dispatch={dispatch} />
         </div>
       )

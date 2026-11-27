@@ -26,12 +26,13 @@ describe('createOfficeState', () => {
     expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
   })
 
-  it('keeps desks, spots, the TV and the Maestro desk apart and inside the office', () => {
+  it('keeps desks, spots, the TV, the Maestro desk and the drum kit apart and inside the office', () => {
     const rects = [
       ...state.office.desks.map((desk) => desk.bounds),
       ...state.office.deskSpots.map((spot) => spot.bounds),
       state.office.tv.bounds,
       state.office.maestroDesk.bounds,
+      state.office.drumKit.bounds,
     ]
     const { bounds } = state.office
     for (const [index, rect] of rects.entries()) {

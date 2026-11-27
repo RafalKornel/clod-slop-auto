@@ -64,6 +64,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
       deskSpots: [],
       tv: { bounds: { x: 300, y: 20, width: 40, height: 20 } },
       maestroDesk: { bounds: { x: 330, y: 80, width: 48, height: 32 } },
+      drumKit: { bounds: { x: 330, y: 200, width: 48, height: 32 } },
     }),
     player: makePlayer(),
     clods: [makeClod()],

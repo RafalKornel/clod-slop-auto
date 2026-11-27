@@ -152,7 +152,7 @@ export type GameTuning = {
       /** On the motivation a hit refills. */
       readonly motivationGain: number
     }
-    /** Whip upgrades, bought at the Maestro's desk. Each level adds the steps below. */
+    /** Whip upgrades, bought at the drum kit. Each level adds the steps below. */
     readonly upgrade: {
       /** Highest whip level. */
       readonly maxLevel: number

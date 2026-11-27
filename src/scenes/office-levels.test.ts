@@ -56,6 +56,7 @@ function solids(state: GameState): readonly Rect[] {
     ...state.office.desks.map((desk) => desk.bounds),
     ...state.office.deskSpots.map((spot) => spot.bounds),
     state.office.maestroDesk.bounds,
+    state.office.drumKit.bounds,
   ]
 }
 
@@ -151,6 +152,7 @@ describe('office levels data', () => {
       )
       expect(after.office.tv).toEqual(before.office.tv)
       expect(after.office.maestroDesk).toEqual(before.office.maestroDesk)
+      expect(after.office.drumKit).toEqual(before.office.drumKit)
       expect(after.clods).toEqual(before.clods)
       expect(after.office.level).toBe(level)
     }
@@ -192,7 +194,12 @@ describe('office levels data', () => {
         const places = [...office.desks, ...office.deskSpots]
 
         it('keeps everything inside the room and apart', () => {
-          const rects = [...places.map((p) => p.bounds), office.tv.bounds, office.maestroDesk.bounds]
+          const rects = [
+            ...places.map((p) => p.bounds),
+            office.tv.bounds,
+            office.maestroDesk.bounds,
+            office.drumKit.bounds,
+          ]
           for (const [index, rect] of rects.entries()) {
             expect(inside(rect, office.bounds)).toBe(true)
             for (const other of rects.slice(index + 1)) expect(apart(rect, other)).toBe(true)
@@ -212,6 +219,7 @@ describe('office levels data', () => {
         it('has a free entrance on the room', () => {
           expect(circleFree(state, office.entrance)).toBe(true)
           expect(circleOverlapsRect(office.entrance, RADIUS, office.tv.bounds)).toBe(false)
+          expect(circleOverlapsRect(office.entrance, RADIUS, office.drumKit.bounds)).toBe(false)
         })
 
         it('lets the player reach every desk and spot to interact and to whip', () => {
@@ -225,6 +233,7 @@ describe('office levels data', () => {
             true,
           )
           expect(cells.some((cell) => distanceToRect(cell, office.tv.bounds) <= range)).toBe(true)
+          expect(cells.some((cell) => distanceToRect(cell, office.drumKit.bounds) <= range)).toBe(true)
         })
 
         it('puts the spot a troll spams from inside the room, off the TV, and reachable', () => {

@@ -27,10 +27,15 @@ export type Tv = {
 }
 
 /**
- * The Maestro's own desk. It is solid like other desks. Its computer shows the
- * tokens, and the office is upgraded here.
+ * The Maestro's own desk. It is solid like other desks. The office is upgraded
+ * here.
  */
 export type MaestroDesk = {
+  readonly bounds: Rect
+}
+
+/** The drum kit. It is solid like other desks. The whip is upgraded here. */
+export type DrumKit = {
   readonly bounds: Rect
 }
 
@@ -47,6 +52,7 @@ export type OfficeData = {
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly maestroDesk: MaestroDesk
+  readonly drumKit: DrumKit
 }
 
 /**
@@ -66,6 +72,7 @@ export class Office {
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly maestroDesk: MaestroDesk
+  readonly drumKit: DrumKit
 
   constructor(data: OfficeData) {
     this.level = data.level
@@ -75,6 +82,7 @@ export class Office {
     this.deskSpots = data.deskSpots
     this.tv = data.tv
     this.maestroDesk = data.maestroDesk
+    this.drumKit = data.drumKit
   }
 
   /** The desk with this id, or null if there is none. */
@@ -104,9 +112,13 @@ export class Office {
     return seat === null ? null : clod.positionAt(seat)
   }
 
-  /** Solid rectangles of the office: every desk and the Maestro's desk. */
+  /** Solid rectangles of the office: every desk, the Maestro's desk and the drum kit. */
   solidRects(): readonly Rect[] {
-    return [...this.desks.map((desk) => desk.bounds), this.maestroDesk.bounds]
+    return [
+      ...this.desks.map((desk) => desk.bounds),
+      this.maestroDesk.bounds,
+      this.drumKit.bounds,
+    ]
   }
 
   /**
@@ -124,7 +136,7 @@ export class Office {
   /**
    * This office moved to `level`: the room is `bounds`, visitors appear at
    * `entrance`, and `newSpots` are added after the empty spots already there.
-   * Desks, the TV and the Maestro's desk never move.
+   * Desks, the TV, the Maestro's desk and the drum kit never move.
    */
   withLevel(level: number, bounds: Rect, entrance: Vec2, newSpots: readonly DeskSpot[]): Office {
     return this.with({
@@ -144,6 +156,7 @@ export class Office {
       deskSpots: this.deskSpots,
       tv: this.tv,
       maestroDesk: this.maestroDesk,
+      drumKit: this.drumKit,
       ...changes,
     })
   }

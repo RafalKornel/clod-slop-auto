@@ -25,6 +25,7 @@ export type Interactable =
       readonly bounds: Rect
     }
   | { readonly kind: 'maestro-desk'; readonly bounds: Rect }
+  | { readonly kind: 'drum-kit'; readonly bounds: Rect }
   | { readonly kind: 'tv'; readonly bounds: Rect }
 
 /** What using an interactable does. Prices are not here: see `state.shop`. */
@@ -36,8 +37,8 @@ export type InteractOffer =
 
 /**
  * Every interactable in the office, in tie-break order: Clods, empty desks,
- * desk spots, the Maestro's desk, the TV. A desk with a Clod is only a
- * `clod`, never also an `empty-desk`.
+ * desk spots, the Maestro's desk, the drum kit, the TV. A desk with a Clod is
+ * only a `clod`, never also an `empty-desk`.
  */
 export function listInteractables(state: GameState): readonly Interactable[] {
   const occupied = new Set(state.clods.map((clod) => clod.deskId))
@@ -75,6 +76,7 @@ export function listInteractables(state: GameState): readonly Interactable[] {
     ...emptyDesks,
     ...spots,
     { kind: 'maestro-desk', bounds: state.office.maestroDesk.bounds },
+    { kind: 'drum-kit', bounds: state.office.drumKit.bounds },
     { kind: 'tv', bounds: state.office.tv.bounds },
   ]
 }
@@ -105,7 +107,10 @@ export function nearestInteractable(
   return best
 }
 
-/** What the interactable offers. The Maestro's desk offers the office upgrade. */
+/**
+ * What the interactable offers. The Maestro's desk offers the office upgrade,
+ * the drum kit the whip upgrade.
+ */
 export function offerFor(interactable: Interactable): InteractOffer {
   switch (interactable.kind) {
     case 'clod':
@@ -125,6 +130,8 @@ export function offerFor(interactable: Interactable): InteractOffer {
       }
     case 'maestro-desk':
       return { kind: 'action', action: { kind: 'upgrade-office' } }
+    case 'drum-kit':
+      return { kind: 'action', action: { kind: 'upgrade-whip' } }
     case 'tv':
       return { kind: 'view', panel: 'tv' }
   }

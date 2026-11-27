@@ -70,7 +70,7 @@ Built:
 - 💡 **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time: more passive tokens and more tokens per whip hit, both by a static multiplier. Frenzy is shown visually (section 13g).
 - *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
-- **Whip upgrades**, bought at the Maestro's desk: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 - **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 0.8 s after the last swing. A stack is +5% at whip level 0 and +1.5% more per level, so full stacks give +15% to +33%.
 - **Critical hits:** see section 13d.
 
@@ -265,6 +265,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - At an empty desk: buy a Clod.
   - At an empty desk spot: buy a desk.
   - At the Maestro's desk: see the tokens and upgrade the office.
+  - At the drum kit: upgrade the whip.
 - **Subscription tiers per Clod:** Free → Pro → Max → Ultra. Each tier gives faster work, a bigger motivation bar that drains slower, fewer rate limits and a bigger whip payout.
 - **Stages and office levels:**
   - All five stages from section 5 are in.
@@ -284,7 +285,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - The whip can be spammed, and the sweep hits progressively (section 3).
   - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
   - *Not built (#17):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
-- **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls.
+- **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls. Bought at the drum kit.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
   - Out of range, it roams slowly in random directions.
@@ -292,7 +293,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
-- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades. Open: a step-by-step first run, contextual hints, or both.
+- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, the drum kit, tokens, office and whip upgrades. Open: a step-by-step first run, contextual hints, or both.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 

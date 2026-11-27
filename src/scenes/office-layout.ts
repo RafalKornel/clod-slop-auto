@@ -42,6 +42,7 @@ export function createOfficeState(): GameState {
       deskSpots: [],
       tv: { bounds: { x: 280, y: 16, width: 80, height: 24 } },
       maestroDesk: { bounds: { x: 40, y: 280, width: 64, height: 32 } },
+      drumKit: { bounds: { x: 40, y: 128, width: 64, height: 40 } },
     }),
     player: new Player({
       position: { x: first.bounds.width / 2, y: 250 },

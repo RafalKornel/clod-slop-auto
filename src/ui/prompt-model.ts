@@ -36,11 +36,8 @@ export type OfficeRow =
 export type PromptView =
   | { readonly kind: 'action'; readonly row: ActionRow }
   | { readonly kind: 'info'; readonly text: string }
-  | {
-      readonly kind: 'maestro'
-      readonly office: OfficeRow
-      readonly whip: OfficeRow
-    }
+  | { readonly kind: 'maestro'; readonly office: OfficeRow }
+  | { readonly kind: 'drum-kit'; readonly title: string; readonly whip: OfficeRow }
   | { readonly kind: 'tv' }
 
 function priceRow(
@@ -153,11 +150,12 @@ export function derivePrompt(
     case 'maestro-desk': {
       const offer = offerFor(interactable)
       if (offer.kind !== 'action') return null
-      return {
-        kind: 'maestro',
-        office: officeRow(state, offer.action),
-        whip: whipRow(state, { kind: 'upgrade-whip' }),
-      }
+      return { kind: 'maestro', office: officeRow(state, offer.action) }
+    }
+    case 'drum-kit': {
+      const offer = offerFor(interactable)
+      if (offer.kind !== 'action') return null
+      return { kind: 'drum-kit', title: 'Drum kit', whip: whipRow(state, offer.action) }
     }
     case 'tv':
       return { kind: 'tv' }

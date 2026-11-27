@@ -21,6 +21,10 @@ export function clodTooltip(clod: Clod, capacity: number): TooltipLines {
   }
 }
 
+export function drumKitTooltip(): TooltipLines {
+  return { title: 'Drum kit', subtitle: '' }
+}
+
 /** The troll's name, and its level on the second line (for example "Lv 2"). */
 export function trollTooltip(troll: Troll): TooltipLines {
   return { title: trollName(troll.variant), subtitle: `Lv ${troll.level}` }

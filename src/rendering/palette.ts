@@ -31,6 +31,10 @@ export const COLORS = {
   maestroDeskEdge: '#43285f',
   maestroScreen: '#0b2418',
   maestroText: '#6dff9a',
+  drumRug: '#4a3542',
+  drumShell: '#b8323c',
+  drumHead: '#f0e9d8',
+  cymbal: '#e0b83c',
   spotFill: 'rgba(255, 255, 255, 0.06)',
   spotOutline: 'rgba(255, 255, 255, 0.45)',
   highlight: '#fff27a',
@@ -92,6 +96,8 @@ export const LOOK = {
   bobHertz: 6,
   /** Tooltips show for things this close to the player. */
   tooltipRange: 80,
+  /** Gap from the drum kit's top edge to the bottom of its tooltip. */
+  drumKitTagGap: 4,
   tooltipSize: 6,
   tooltipPadding: 2,
   enemyBarWidth: 24,

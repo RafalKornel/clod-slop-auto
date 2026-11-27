@@ -38,7 +38,7 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 - Maestro: idle, walk, whip
 - Clod: typing, fleeing, walking back, rate limited, whipped reaction
 - Troll: walk, spam, attack
-- Props: desk, monitor, server, motivation bar, floor and walls
+- Props: desk, monitor, server, drum kit (whip upgrades), motivation bar, floor and walls
 
 ### Wanted next (see `TODO.md`)
 

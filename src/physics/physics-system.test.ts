@@ -25,6 +25,7 @@ function makeState(
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
       maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
+      drumKit: { bounds: { x: 340, y: 40, width: 48, height: 32 } },
     }),
     player: new Player({
       position: { x, y },
@@ -167,6 +168,14 @@ describe('player movement', () => {
     expect(result.state.office).toBe(start.office)
     expect(result.state.player.whip).toBe(start.player.whip)
     expect(start.player.position).toEqual({ x: 50, y: 50 })
+  })
+})
+
+describe('drum kit', () => {
+  it('blocks the player', () => {
+    // Heading right along y=56 from x=250 into the drum kit at x=340.
+    const next = run(makeState(250, 56), [move(1, 0)], 120)
+    expect(next.player.position.x).toBeCloseTo(340 - next.player.radius)
   })
 })
 

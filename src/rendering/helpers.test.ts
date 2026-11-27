@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PortProgress, Player } from '../core'
 import { deskSpotCommands } from './desk-spots'
+import { drumKitCommands } from './drum-kit'
 import { highlightedInteractable } from './highlight'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorColor } from './office-commands'
@@ -56,6 +57,21 @@ describe('Maestro desk', () => {
     const commands = maestroDeskCommands({ bounds: { x: 0, y: 0, width: 64, height: 32 } })
     expect(commands.some((c) => c.kind === 'text')).toBe(false)
     expect(commands.length).toBeGreaterThan(4)
+  })
+})
+
+describe('drum kit', () => {
+  it('draws basic shapes inside its bounds', () => {
+    const bounds = { x: 10, y: 20, width: 64, height: 40 }
+    const commands = drumKitCommands({ bounds })
+    const circles = commands.flatMap((c) => (c.kind === 'circle' ? [c] : []))
+    expect(circles.length).toBeGreaterThan(4)
+    for (const { center, radius } of circles) {
+      expect(center.x - radius).toBeGreaterThanOrEqual(bounds.x)
+      expect(center.x + radius).toBeLessThanOrEqual(bounds.x + bounds.width)
+      expect(center.y - radius).toBeGreaterThanOrEqual(bounds.y)
+      expect(center.y + radius).toBeLessThanOrEqual(bounds.y + bounds.height)
+    }
   })
 })
 
