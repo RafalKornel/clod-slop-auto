@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DmcaAgent, PortProgress } from '../core'
 import type { GameEvent, GameState } from '../core'
-import { officeProgressRate } from './clod-progress-rate'
+import { officeProgressRate } from './office-progress-rate'
 import { createProgressStealRule } from './progress-steal'
 import { makeClod, makeDmcaAgent, makeInput, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'

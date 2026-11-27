@@ -58,8 +58,10 @@ export function createFloaterStore(random: RandomSource, baselines: FloaterBasel
 }
 
 /**
- * One `+N.N%` number at the TV for each `clod-progressed` event. The game emits one per
- * progress tick of a working Clod, already carrying the whole tick's share.
+ * One percent number at the TV for each progress event: `+N.N%` for `clod-progressed` (one per
+ * progress tick of a working Clod) and `+N.NN%` for `office-progressed` (one per office tick, in
+ * the `tokens` progress mode, where later stages are slow enough to need the second decimal).
+ * Both already carry the whole tick's share.
  */
 function progressPops(
   events: readonly GameEvent[],
@@ -70,10 +72,11 @@ function progressPops(
   const { bounds } = current.office.tv
   const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
   for (const event of events) {
-    if (event.kind !== 'clod-progressed') continue
+    if (event.kind !== 'clod-progressed' && event.kind !== 'office-progressed') continue
+    const decimals = event.kind === 'office-progressed' ? 2 : 1
     pops.push({
       kind: 'progress',
-      text: `+${(event.share * 100).toFixed(1)}%`,
+      text: `+${(event.share * 100).toFixed(decimals)}%`,
       anchor,
       scale: tracker.scale('progress', event.share),
       critical: event.critical,

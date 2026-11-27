@@ -56,5 +56,12 @@ export function performDebug(
       return raiseWhipLevel(state, tuning)
     case 'toggle-recursive-subagents':
       return unchanged(state.withRecursiveSubagents(!state.recursiveSubagents))
+    case 'toggle-progress-mode':
+      // Ticks start again, so one mode's unfinished tick never pops after switching back.
+      return unchanged(
+        resetProgressTicks(state).withProgressMode(
+          state.progressMode === 'clods' ? 'tokens' : 'clods',
+        ),
+      )
   }
 }

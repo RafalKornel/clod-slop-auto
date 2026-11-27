@@ -42,9 +42,11 @@ function unlockOfficeLevel(
   )
 }
 
-/** Every Clod with no progress tick in progress. */
+/** Every Clod, and the office, with no progress tick in progress. */
 export function resetProgressTicks(state: GameState): GameState {
-  return state.withClods(state.clods.map((clod) => clod.withProgressTick(NO_TICK)))
+  return state
+    .withClods(state.clods.map((clod) => clod.withProgressTick(NO_TICK)))
+    .withOfficeTick(NO_TICK)
 }
 
 /**
@@ -120,6 +122,7 @@ function advanceTick(
 }
 
 /**
+ * The `clods` progress mode (it does nothing in the other one).
  * Working Clods advance the stage every step, and report it once per progress tick (see
  * `advanceTick`) as `clod-progressed`. A Clod's subagents speed it up in proportion to the
  * steady tokens they add to its own (frenzy does not count). Milestones and stage events fire
@@ -130,6 +133,7 @@ function advanceTick(
  */
 export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {
+    if (state.progressMode !== 'clods') return { state, events: [] }
     const { progress } = state
     if (progress.isCurrentStageDone) return { state, events: [] }
     if (!state.clods.some((clod) => clod.isWorking)) return { state, events: [] }

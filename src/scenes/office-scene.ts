@@ -1,5 +1,10 @@
-import type { GameState, System, TierRates } from '../core'
-import { DEFAULT_GAME_TUNING, createGameSystem, whipStats } from '../game'
+import type { GameState, ProgressRate, System, TierRates } from '../core'
+import {
+  DEFAULT_GAME_TUNING,
+  createGameSystem,
+  currentTokenProgressRate,
+  whipStats,
+} from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
 import type { FloaterBaselines, HitBoxes, MotivationCapacity, SubagentLimits } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
@@ -26,6 +31,8 @@ export type SceneConfig = {
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
   readonly frenzyIncomeMultiplier: number
+  /** Progress per second in the `tokens` progress mode; for the HUD's progress rate line. */
+  readonly tokenProgressRate: ProgressRate
 }
 
 export type Scene = {
@@ -83,6 +90,7 @@ export function createOfficeScene(): Scene {
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.tokensPerSecond,
     },
     frenzyIncomeMultiplier: DEFAULT_GAME_TUNING.frenzy.passiveMultiplier,
+    tokenProgressRate: (state) => currentTokenProgressRate(state, DEFAULT_GAME_TUNING),
   }
   return {
     config,

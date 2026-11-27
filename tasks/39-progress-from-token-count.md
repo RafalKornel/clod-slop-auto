@@ -13,9 +13,11 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 
 `core` (progress tuning and the per-second rate, a contract change that needs its own step), `game` (rate calculation, replacing the flat rate), `ui` (only if the rate is shown). `GAME_DESIGN.md` also needs an update: the progress tick is currently rolled once per Clod per 0.5 s.
 
+## Decided (2026-11-27)
+
+Both modes are built side by side, switched in the debug menu (O). The Clods mode stays the default. The token mode is described in `GAME_DESIGN.md`, section 13i: tokens held in the wallet, square root curve, at least one working Clod, one office tick with criticals, rate shown in the HUD.
+
 ## Open
 
-1. Formula: how tokens map to the progress rate (linear, logarithmic or capped), the base rate, and the token share of the total.
-2. Do Claude count and subscriptions still affect progress, or does only the token count drive it?
-3. Does the progress critical (5%, ×3, per `GAME_DESIGN.md`) stay, and does it still roll per Clod per 0.5 s?
-4. Is the progress rate shown in the HUD, beside the `+N/s` income?
+1. Playtest both modes, then choose one (and remove the other) or keep the switch.
+2. Token mode numbers (`tuning.progress.tokenMode`).

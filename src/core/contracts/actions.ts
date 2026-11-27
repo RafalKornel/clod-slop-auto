@@ -16,6 +16,8 @@ export type DebugCommand =
   | { readonly kind: 'upgrade-office' }
   | { readonly kind: 'upgrade-whip' }
   | { readonly kind: 'toggle-recursive-subagents' }
+  /** Switches what drives port progress (see `ProgressMode`). */
+  | { readonly kind: 'toggle-progress-mode' }
 
 /** What the player wants to do during one simulation step. */
 export type GameAction =

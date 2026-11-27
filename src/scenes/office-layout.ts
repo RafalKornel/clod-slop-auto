@@ -70,6 +70,8 @@ export function createOfficeState(): GameState {
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
     dmcaSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_DMCA_AGENT },
     subagents: [],
+    progressMode: 'clods',
+    officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: DEFAULT_GAME_TUNING.subagents.recursiveByDefault,
     tokens: 0,
     tokenRemainder: 0,

@@ -69,6 +69,7 @@ export const hudStyles = {
   progressHeader: { display: 'flex', justifyContent: 'space-between', gap: 8 },
   progressStage: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   progressPercent: { flexShrink: 0, fontWeight: 'bold' },
+  progressRate: { textAlign: 'right' },
   tvPanel: { minWidth: 300 },
   tvPercent: { fontSize: 48, fontWeight: 'bold', textAlign: 'center', lineHeight: 1.1 },
   tvSubStage: { fontSize: 20, fontWeight: 'bold', textAlign: 'center', color: '#f2c14e' },

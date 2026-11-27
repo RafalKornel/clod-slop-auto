@@ -1,4 +1,4 @@
-import type { ActionSink, StateReader, TierRates } from '../core'
+import type { ActionSink, ProgressRate, StateReader, TierRates } from '../core'
 import { ActionButton } from './ActionButton'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
@@ -23,6 +23,8 @@ export type HudProps = {
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's tokens per second. Same value `game` pays with. */
   readonly frenzyIncomeMultiplier: number
+  /** Progress per second in the `tokens` progress mode. Same rate `game` advances with. */
+  readonly tokenProgressRate: ProgressRate
 }
 
 const NO_STYLE = {} as const
@@ -82,13 +84,14 @@ export function Hud({
   interactionRange,
   tokenRates,
   frenzyIncomeMultiplier,
+  tokenProgressRate,
 }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   const debugOpen = useDebugMenu()
   return (
     <div style={hudStyles.root}>
-      <ProgressHud state={state} />
+      <ProgressHud state={state} tokenProgressRate={tokenProgressRate} />
       {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
       <div style={hudStyles.corner}>
         <StatusHud view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier)} />

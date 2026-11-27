@@ -110,6 +110,8 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
+    progressMode: 'clods',
+    officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     tokens: 0,
     tokenRemainder: 0,
@@ -176,5 +178,10 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
  * that check the other events. Those two are checked on their own in their rules' tests.
  */
 export function withoutTickEvents(events: readonly GameEvent[]): GameEvent[] {
-  return events.filter((event) => event.kind !== 'clod-progressed' && event.kind !== 'clod-income')
+  return events.filter(
+    (event) =>
+      event.kind !== 'clod-progressed' &&
+      event.kind !== 'office-progressed' &&
+      event.kind !== 'clod-income',
+  )
 }

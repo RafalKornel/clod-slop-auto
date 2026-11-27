@@ -114,6 +114,7 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
     // Silent: progress, steady income, an enemy's hit on a Clod and progress stolen from the TV
     // are shown as floating numbers. Progress stolen repeats every 0.5 s while it is happening.
     case 'clod-progressed':
+    case 'office-progressed':
     case 'clod-income':
     case 'clod-drained':
     case 'progress-stolen':

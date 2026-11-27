@@ -64,6 +64,8 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
+    progressMode: 'clods',
+    officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     tokens: 0,
     tokenRemainder: 0,

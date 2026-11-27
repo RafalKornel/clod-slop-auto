@@ -1,7 +1,7 @@
 import { DmcaAgent } from '../core'
 import type { GameEvent, GameState, ProgressTick } from '../core'
-import { officeProgressRate } from './clod-progress-rate'
 import { isAgentNearTv } from './near-tv'
+import { officeProgressRate } from './office-progress-rate'
 import { NO_TICK, TICK_EPSILON } from './progress'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
@@ -65,7 +65,7 @@ function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
 
 /**
  * Every DMCA agent near the TV removes its level's `stealShareByLevel` of the office's progress
- * rate (see `officeProgressRate`: by the number and tiers of the Clods, whether or not they work)
+ * rate (see `officeProgressRate`: it follows the progress mode, whether or not the Clods work)
  * from the current stage, never below its start; completed stages are never touched. What an agent
  * removed is reported as `progress-stolen` once per `popSeconds`.
  */

@@ -381,6 +381,18 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 - **Look:** one sprite per model, from the small Haiku to the crowned Fable (placeholder art). Opus uses the Clod sprite.
 - **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 
+## 13i. Progress driven by tokens (TODO #39)
+
+Built as a second progress mode, to compare in play. The debug menu (O) switches between **Clods** (the default, everything described above) and **tokens**. Start values, to be playtested.
+
+In the tokens mode:
+
+- **Rate:** the stage advances by (0.002 + 0.0004 × √tokens) a second, divided by the stage's work. The tokens are the ones held now, so a purchase slows progress. In stage 1 that is about 8 minutes with no tokens, 3 minutes holding 100 and under 2 minutes holding 400. Values are in `tuning.progress.tokenMode`.
+- **Clods:** at least one must be working. Their number, tiers and subagents do not change the rate.
+- **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3, with no tier scaling.
+- **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) under the progress bar in the top-left corner (`0%/s` while nothing advances).
+- **DMCA agent:** it blocks progress as in the other mode, and its level's share applies to the token rate.
+
 ## 13e. Economy, layout and tokens (2026-11-27)
 
 Tasks are listed in `TODO.md`. Built.

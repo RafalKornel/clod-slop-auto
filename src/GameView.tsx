@@ -33,6 +33,7 @@ export function GameView() {
           interactionRange={engine.interactionRange}
           tokenRates={engine.tokenRates}
           frenzyIncomeMultiplier={engine.frenzyIncomeMultiplier}
+          tokenProgressRate={engine.tokenProgressRate}
         />
       )}
     </div>

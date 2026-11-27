@@ -1,4 +1,4 @@
-import type { Clod } from './clod'
+import type { Clod, ProgressTick } from './clod'
 import type { ClodId, EnemyId } from './ids'
 import type { Enemy } from './enemy'
 import type { Office } from './office'
@@ -6,6 +6,12 @@ import type { Player } from './player'
 import type { PortProgress } from './progress'
 import type { Shop } from './shop'
 import type { Subagent } from './subagent'
+
+/**
+ * What drives port progress: each working Clod by its tier and subagents, or the tokens held.
+ * Switched from the debug menu.
+ */
+export type ProgressMode = 'clods' | 'tokens'
 
 export type TrollSchedule = {
   readonly secondsUntilNext: number
@@ -31,6 +37,9 @@ export type GameStateData = {
   readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
+  readonly progressMode: ProgressMode
+  /** The progress tick of the whole office, used in the `tokens` progress mode only. */
+  readonly officeTick: ProgressTick
   /** Alive subagents, oldest first. */
   readonly subagents: readonly Subagent[]
   /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
@@ -59,6 +68,9 @@ export class GameState {
   readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
+  readonly progressMode: ProgressMode
+  /** The progress tick of the whole office, used in the `tokens` progress mode only. */
+  readonly officeTick: ProgressTick
   /** Alive subagents, oldest first. */
   readonly subagents: readonly Subagent[]
   /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
@@ -77,6 +89,8 @@ export class GameState {
     this.tokenRemainder = data.tokenRemainder
     this.shop = data.shop
     this.progress = data.progress
+    this.progressMode = data.progressMode
+    this.officeTick = data.officeTick
     this.subagents = data.subagents
     this.recursiveSubagents = data.recursiveSubagents
     this.nextEntityNumber = data.nextEntityNumber
@@ -215,6 +229,16 @@ export class GameState {
     return this.with({ progress })
   }
 
+  /** This state with port progress driven by `progressMode`. */
+  withProgressMode(progressMode: ProgressMode): GameState {
+    return this.with({ progressMode })
+  }
+
+  /** This state with the office progress tick set to `officeTick`. */
+  withOfficeTick(officeTick: ProgressTick): GameState {
+    return this.with({ officeTick })
+  }
+
   /** This state with the troll schedule set to `schedule`. */
   withTrollSchedule(schedule: TrollSchedule): GameState {
     return this.with({ trollSchedule: schedule })
@@ -237,6 +261,8 @@ export class GameState {
       tokenRemainder: this.tokenRemainder,
       shop: this.shop,
       progress: this.progress,
+      progressMode: this.progressMode,
+      officeTick: this.officeTick,
       subagents: this.subagents,
       recursiveSubagents: this.recursiveSubagents,
       nextEntityNumber: this.nextEntityNumber,

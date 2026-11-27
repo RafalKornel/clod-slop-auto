@@ -35,3 +35,6 @@ export type ScreenToWorld = (clientPoint: Vec2) => Vec2
  * camera. Implemented by `rendering`, handed to `ui` by `engine`.
  */
 export type WorldToScreen = (worldPoint: Vec2) => Vec2
+
+/** The share of the current stage the office adds per second right now (0 when nothing advances). */
+export type ProgressRate = (state: GameState) => number

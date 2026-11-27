@@ -22,10 +22,10 @@ export function clodProgressPerSecond(state: GameState, clod: Clod, tuning: Game
 }
 
 /**
- * A rough estimate of what the office can make: the share of the current stage all its Clods would
+ * The `clods` progress mode's rough estimate of what the office can make: the share of the current stage all its Clods would
  * add per second by their tiers. It depends only on how many Clods there are and their tiers, not
  * on what they are doing or on subagents.
  */
-export function officeProgressRate(state: GameState, tuning: GameTuning): number {
+export function clodsOfficeRate(state: GameState, tuning: GameTuning): number {
   return state.clods.reduce((sum, clod) => sum + tierProgressPerSecond(state, clod, tuning), 0)
 }

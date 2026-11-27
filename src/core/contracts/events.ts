@@ -49,6 +49,11 @@ export type GameEvent =
       readonly share: number
       readonly critical: boolean
     }
+  /**
+   * The office's progress tick completed, in the `tokens` progress mode: the stage advanced by
+   * `share` (a fraction of the stage, 0..1) over the tick, including any critical bonus.
+   */
+  | { readonly kind: 'office-progressed'; readonly share: number; readonly critical: boolean }
   /** A critical token hit spawned a subagent for the Clod `ownerId`. */
   | {
       readonly kind: 'subagent-spawned'

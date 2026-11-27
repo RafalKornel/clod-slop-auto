@@ -320,6 +320,18 @@ export type GameTuning = {
      * 1 / perWorkingClodPerSecond = 250 s). Grows exponentially.
      */
     readonly stageWork: Readonly<Record<StageId, number>>
+    /**
+     * The `tokens` progress mode. The office adds
+     * (`basePerSecond` + `perRootTokenPerSecond` * sqrt(tokens held)) / `stageWork` of the stage
+     * per second, whatever the number and tiers of the working Clods. It uses `tickSeconds` and
+     * `critical.progress` (with no tier mod) for the office's own tick.
+     */
+    readonly tokenMode: {
+      /** Stage 1 completion gained per second with no tokens. */
+      readonly basePerSecond: number
+      /** Stage 1 completion per second added for each square root of a held token. */
+      readonly perRootTokenPerSecond: number
+    }
   }
   readonly office: {
     /** Price of the upgrade to level 2, in tokens. */
@@ -606,6 +618,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       'it-performs': 15,
       'master-race': 40,
     },
+    tokenMode: { basePerSecond: 0.002, perRootTokenPerSecond: 0.0004 },
   },
   office: { firstUpgradePrice: 150, upgradePriceGrowth: 3 },
   shop: {

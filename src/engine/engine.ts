@@ -1,4 +1,4 @@
-import type { ActionSink, StateReader, TierRates, WorldToScreen } from '../core'
+import type { ActionSink, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -25,6 +25,8 @@ export type Engine = {
   readonly tokenRates: TierRates
   /** For the HUD's token income line: multiplier on a frenzied Clod's tokens per second. */
   readonly frenzyIncomeMultiplier: number
+  /** For the HUD's progress rate line, in the `tokens` progress mode. */
+  readonly tokenProgressRate: ProgressRate
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */
   readonly teardown: () => void
@@ -98,6 +100,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     interactionRange: scene.config.interactionRange,
     tokenRates: scene.config.tokenRates,
     frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,
+    tokenProgressRate: scene.config.tokenProgressRate,
     start: () => {
       if (!tornDown) loop.start()
     },

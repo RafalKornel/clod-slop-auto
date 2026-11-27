@@ -66,6 +66,8 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
+    progressMode: 'clods',
+    officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     tokens: 50,
     tokenRemainder: 0,
