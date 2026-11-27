@@ -42,7 +42,7 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 
 ### Wanted next (see `TODO.md`)
 
-- **Whip (A8):** the look and feel need work. It is "not really whipping" yet.
+- **Whip (A8):** the look and feel need work. It is "not really whipping" yet. Later: a charge spin (A10) needs its own look and sound.
 - **Troll attack (A9):** a short swing or lunge on each hit, and a flash or shake on the Clod, timed to the motivation drop. The push on the player uses the same animation.
 - **Clod tiers (G1):** each tier looks different. A colour, badge or outline is enough for now.
 - **Critical hits (H1):** a distinct colour and larger floating number, and maybe its own smack.

@@ -76,6 +76,8 @@ Planned or open:
 
 - **Critical hits** (TODO H1, needs design): see section 13d.
 - **Whip look and feel** (TODO A8, needs design): it is "not really whipping" yet.
+- 💡 **Whip progression** (TODO A8): the start whip has small reach, a small cone, a slow swing and a 0.5 s cooldown. Each upgrade level improves reach, cone and swing speed and cuts the cooldown. At the last level the cooldown is minimal and the player can spam. Inspired by God of War (PSP version).
+- 💡 **Whip charge attack** (TODO A10, later phase): unlocked by later whip levels; spins the whip several times with a larger radius for more damage.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
 - Open: the token curve and all other numbers (tune by playtest, TODO C3). The main question is still whether whipping and juggling is fun.
 
@@ -249,7 +251,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 - **Whip feel:**
   - The whip can be spammed, and the sweep hits progressively (section 3).
   - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
-  - *Not built (A8):* the whip "is not really whipping" yet; its look and feel need work.
+  - *Not built (A8):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).

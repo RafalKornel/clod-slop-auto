@@ -69,6 +69,14 @@ Details: [`tasks/phase-5.md`](tasks/phase-5.md)
 | F7 | Stars (heat) | `core`, `game`, `ui` | F1, A3 | needs brainstorm | |
 | F8 | Channel and DMCA claims | `game`, `ui` | F7 | needs brainstorm | |
 
+## Phase 6: whip charge attack (needs design, after A8)
+
+Details: [`tasks/phase-6.md`](tasks/phase-6.md)
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| A10 | Whip charge attack: multi-spin, larger radius, more damage | `core`, `game`, `rendering`, `audio` | A8 | needs design | |
+
 ## Done
 
 Details and handoff notes: [`tasks/done.md`](tasks/done.md). Earlier phases are in git history.

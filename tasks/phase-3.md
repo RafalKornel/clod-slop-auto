@@ -16,8 +16,15 @@ Needs design before implementation. Ticket details only. Status, owner and depen
 - Today the baselines are fixed. Later stages and tiers pay out much more, so the baselines (or the size cap in `LOOK`) should rise with progression. The aim: numbers keep growing in value without growing on screen.
 - Decide: baseline per stage, per tier, or a rolling reference; and whether the cap itself changes.
 
-### A8: Whip look and feel
-- The user says it is "not really whipping". Left for now; revisit after A2 and A3.
+### A8: Whip look and feel and progression
+- Look: the user says it is "not really whipping". Still open.
+- Progression idea (inspired by God of War, PSP version):
+  - Start whip: small reach, small cone radius, slow swing, and a cooldown of 0.5 s between swings.
+  - Each upgrade level improves all of these: longer reach, wider cone, faster swing and a shorter cooldown.
+  - The cooldown drops with every level. At the last level it is very minimal, so the player can spam.
+  - Later levels also unlock the charge attack (TODO A10, phase 6).
+- Consequence: the start whip is no longer freely spammable (A2). Spam comes with the upgrades.
+- Open: "cone radius" is read here as the arc's width; confirm. How these stats (reach, arc, swing speed, cooldown) combine with the existing upgrade levels (range, refill, damage), and the cost per level. The look still needs its own design pass.
 
 ### A5: Tutorial
 - The game is unreadable now. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades.
