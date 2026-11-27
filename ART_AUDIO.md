@@ -1,6 +1,6 @@
 # Art and Audio Brainstorm
 
-> Status: brainstorming draft, 2026-11-26. Everything here is a proposal.
+> Status: brainstorming draft, synced with `TODO.md` on 2026-11-27. Everything here is a proposal.
 
 ## 1. Goal
 
@@ -36,9 +36,19 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 ### Minimum animations for the first playable
 
 - Maestro: idle, walk, whip
-- Clod: typing, slacking, whipped reaction
-- Troll: walk, spam
+- Clod: typing, fleeing, walking back, rate limited, whipped reaction
+- Troll: walk, spam, attack
 - Props: desk, monitor, server, motivation bar, floor and walls
+
+### Wanted next (see `TODO.md`)
+
+- **Whip (A8):** the look and feel need work. It is "not really whipping" yet.
+- **Troll attack (A9):** a short swing or lunge on each hit, and a flash or shake on the Clod, timed to the motivation drop. The push on the player uses the same animation.
+- **Clod tiers (G1):** each tier looks different. A colour, badge or outline is enough for now.
+- **Critical hits (H1):** a distinct colour and larger floating number, and maybe its own smack.
+- **Floating numbers (I1):** values grow with progression without the text growing on screen.
+
+Current stand-ins: a fleeing Clod reuses the old slacking sprite and sound, and a troll's push reuses the troll hit sound.
 
 ## 4. How to get the visuals
 
@@ -71,7 +81,7 @@ Proposed specs: 32×32 tiles, 48×48 characters, one shared limited palette, 4 w
 
 Not required for gameplay. The first playable only needs simple sound effects.
 
-- Each working Clod adds a percussion layer. A motivated office sounds like a tight band; a slacking one falls out of rhythm. The player can **hear** who needs whipping.
+- Each working Clod adds a percussion layer. A motivated office sounds like a tight band; a fleeing Clod falls out of rhythm. The player can **hear** who needs whipping.
 - Perfectly timed whips land on the beat and give a combo.
 - A raid cuts the music to silence, then the siren.
 - Each milestone plays a short fanfare.

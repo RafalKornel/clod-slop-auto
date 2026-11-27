@@ -1,6 +1,6 @@
 # Game Design: Port Studio (working title)
 
-> Status: brainstorming draft, updated 2026-11-26.
+> Status: living draft, synced with `TODO.md` on 2026-11-27. `TODO.md` holds the newest ideas and the task status.
 > Items marked 💡 are suggestions that are not yet confirmed.
 
 ## Decisions so far
@@ -34,6 +34,8 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 **One-line pitch:** an office management arcade game where you whip AI agents into porting a console game to PC while the world tries to stop you.
 
+**Direction:** Vampire Survivors chaos (enemies, hitting, floating numbers) combined with Overcooked-style errands (section 13f).
+
 ## 2. Perspective
 
 2D top-down. The port progress shows up on an in-game monitor, where the visuals get better as you advance.
@@ -58,16 +60,30 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 ### Whip rules
 
-- Tokens scale with how low motivation was. A nearly full bar gives nothing.
-- 💡 Over-whipping triggers **"Rate limited"**: the Clod stops for a cooldown.
+Built:
+
+- The whip is a melee sweep: an arc of about 126° that hits each target in it once, as the leading edge passes over it.
+- **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
+- **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
+- **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
+- Tokens scale with how low motivation was. Every paying hit gives at least 1 token.
+- Whipping a full (or almost full) Clod triggers **"Rate limited"**: it freezes where it is for a cooldown and pays nothing.
+- Values such as tokens, refill and damage vary a little from hit to hit.
+- **Whip upgrades**, bought at the Maestro's desk: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+
+Planned or open:
+
+- **Critical hits** (TODO H1, needs design): see section 13d.
+- **Rate limit by tier** (TODO J3): about 1 s on a Free Clod down to 0.1 s on Ultra, configurable (section 13e).
+- **Whip look and feel** (TODO A8, needs design): it is "not really whipping" yet.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
-- Open: the exact threshold and token curve (tune in the prototype).
+- Open: the token curve and all other numbers (tune by playtest, TODO C3). The main question is still whether whipping and juggling is fun.
 
 ## 4. Characters
 
 ### Player: The Maestro
 - Moves around the office.
-- Main action: whip.
+- Main action: whip. Trolls can push him back.
 - Also repairs, chases intruders and moderates channels.
 - 💡 Barks short original lines when whipping.
 
@@ -103,20 +119,33 @@ Publisher employees try to raid the studio with police. The player has to whip t
 - 💡 Barricade the door as an alternative.
 
 ### 6.2 Trolls and spammers
-Community users spam constantly and hit the Clods.
+Community users spam constantly, hit the Clods and shove the Maestro.
+
+Built:
 - A spamming troll hits its Clod about once a second, taking motivation off it. At zero motivation the Clod flees (section 13b).
 - A troll walks to its Clod wherever it is, and spams it from just beside it. A Clod that walks back is chased, not spammed.
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
-- Remove them by whipping, or ban them.
+- A troll with the player in reach pushes them back out of it.
+- Trolls have health. Whip them to remove them (about five hits with the starting whip).
+
+Planned or open:
+- Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO K1).
+- Troll attacks need a visible animation (TODO A9).
+- The escape cascade is to be removed: troll hits should no longer pull Clods away (section 13c, TODO F3).
+- 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
 ### 6.3 Takedown notice
+Planned (section 13c, TODO F7 and F8).
+
 The publisher takes down the code servers and repositories. Work stops until they are restored.
 - The player walks to the server machine and presses a button (or whips it) to clone and respawn the repo.
 - 💡 Work not pushed since the last mirror is lost.
 - 💡 Buyable mirrors make takedowns less painful.
 
 ### 6.4 Announcement channel
+Planned (section 13c, TODO F8).
+
 The player keeps a channel open and clean so progress can be communicated.
 - The community spams it; the publisher tries to shut it down.
 - Actions: clean spam, re-enable the channel, switch to a backup channel.
@@ -124,20 +153,21 @@ The player keeps a channel open and clean so progress can be communicated.
 
 ## 7. Economy and upgrades
 
-**Currency:** tokens, earned by whipping Clods that need it. (Further income sources are still open.)
+**Currency:** tokens, earned by whipping Clods that need it. Planned: killing a troll pays tokens too (TODO J4), and each Clod yields a steady flow of tokens by its tier (TODO J5).
 
 **Start:** one Clod on a free subscription, one computer.
 
-| Upgrade | Effect |
-|---|---|
-| More Clods | More parallel work |
-| Better subscription (💡 Free → Plus → Ultra) | Faster work, fewer rate limits |
-| More computers / desks | Room for more Clods, faster compile |
-| VPN, then stronger VPN | Fewer or slower raids and takedowns |
-| 💡 Repo mirrors | Faster recovery from takedowns |
-| 💡 Auto-moderator bot | Handles some channel spam |
-| 💡 Better whip | Longer range, hits several targets |
-| 💡 Coffee machine / server cooling | Slower motivation drain, no overheating |
+| Upgrade | Effect | Status |
+|---|---|---|
+| More Clods | More parallel work | Built |
+| Better subscription (Free → Plus → Pro → Ultra) | Faster work, slower motivation drain, fewer rate limits, bigger whip payout | Built. Changes planned (section 13d) |
+| More computers / desks | Room for more Clods | Built |
+| Office upgrade | Bigger room with more desk spots, unlocked by stages | Built |
+| Whip upgrade | More range, refill and damage | Built |
+| VPN, then stronger VPN | Fewer or slower raids and takedowns | Planned |
+| 💡 Repo mirrors | Faster recovery from takedowns | Idea |
+| 💡 Auto-moderator bot | Handles some channel spam | Idea |
+| 💡 Coffee machine / server cooling | Slower motivation drain, no overheating | Idea |
 
 💡 Tension to explore: if tokens are also what Clods **consume** while working, the player has to balance earning against spending, which makes upgrades a real choice.
 
@@ -151,19 +181,27 @@ Rule: reference the joke, never name or picture the real person.
 - **Payoff 💡:** at the 30 FPS milestone he walks into the office with a plate and a fork. The screen cuts to a "CENSORED" card, the hype meter spikes, and an achievement unlocks: **"A Man of His Word"**.
 - 💡 Alternative ending: he tries to delete the post, and you restore it.
 
-## 9. HUD
+## 9. HUD and feedback
 
-- Port progress bar with the current milestone
-- Token counter
-- Motivation bars over Clods
+Built:
+- Motivation bars over Clods, health bars over enemies, tooltips on both
+- Port progress on the TV (detail view when near) and tokens on the Maestro's computer
+- One interaction panel, pinned to the top-right corner
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, and each working Clod's progress share at the TV. Bigger values show bigger numbers.
+
+Planned:
+- Yellow token counter as a UI element, replacing the count on the Maestro's computer (section 13e, TODO J1)
+- GTA-style HUD (section 13c, TODO F6)
+- Tutorial (TODO A5)
 - Announcement channel panel
 - Alerts for raid, takedown and spam
 - 💡 Minimap or off-screen arrows once the office grows
 
-## 10. MVP (first playable) 💡
+## 10. MVP (first playable)
 
 Goal: find out whether whipping and juggling is fun.
 
+Built, and since extended to all five stages:
 - One room, 1–4 Clods
 - Player movement and whip
 - Motivation drain and token reward
@@ -171,7 +209,7 @@ Goal: find out whether whipping and juggling is fun.
 - One shop upgrade: buy another Clod
 - One event: troll
 
-Next: takedown, announcement channel, raids, remaining stages.
+Not yet answered: is it fun (TODO C3). Not built: takedown, announcement channel, raids.
 
 ## 11. Tech 💡
 
@@ -201,58 +239,96 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with more desk spots.
   - Desks are bought one by one within the current level.
   - Work needed and prices grow exponentially, so to progress well the player must invest in more Clods and better subscriptions.
-- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD.
+- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *To be replaced by a UI counter (section 13e).*
 - **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13b. Feedback from the second playtest (2026-11-26)
 
-Recorded only; nothing is built yet. Tasks are in `TODO.md` phase E.
+Tasks are in `TODO.md` phase A. Built unless marked otherwise.
 
-- **Interaction panel in a fixed corner:** upgrade and interaction prompts overlap Clod and troll tooltips (health, info). Only one interaction is active at a time, so its panel moves to a fixed screen corner instead of floating over the world.
-- **Whip feel (high priority):**
-  - The whip can be spammed. Pressing whip mid-swing cancels the current swing and starts a new one at once. The cancelled swing's untraveled part hits nothing.
-  - So the sweep hits progressively: a target is hit when the sweep passes over it, not all on the first step.
-  - A wider arc: about 120–130° (now about 92°).
-  - The whip "is not really whipping" yet; its look and feel need work later.
-- **Whip upgrades:** the whip is upgradable: range, motivation refilled per hit on a Clod, and damage to trolls.
-- **Fleeing Clods (built):** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
+- **Interaction panel in a fixed corner:** only one interaction is active at a time, so its panel sits in the top-right corner instead of floating over the world, where it overlapped health bars and tooltips.
+- **Whip feel:**
+  - The whip can be spammed, and the sweep hits progressively (section 3).
+  - A wider arc of about 126°, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
+  - *Not built (A8):* the whip "is not really whipping" yet; its look and feel need work.
+- **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls.
+- **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
   - Out of range, it roams slowly in random directions.
   - Walls stop it. It does not bounce off them.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
-- **Trolls act on the player (idea):** for example, a troll pushes the Maestro away.
-- **Tutorial:** the game is hard to read now. A tutorial explains each part: moving and whipping, motivation, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk and office upgrades.
+- **Trolls act on the player:** a troll pushes the Maestro out of its reach.
+  - *Not built (A9):* the troll attack animation, on Clods and on the player. Each hit should show a swing or lunge, timed to the motivation drop.
+- *Not built (A5):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades. Open: a step-by-step first run, contextual hints, or both.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 
-Recorded only, nothing built. Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions. The brainstorm decides the final direction before anything is built.
+Tasks are in `TODO.md` phase F. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO F1) before the unbuilt items are built.
 
-- **Claude escapes when hit by a troll (problem):**
-  - Today a Clod runs away when a troll hits it, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
-  - Open: a replacement for the escape at zero health (the user wants a different idea here; not yet chosen).
-- **Visible feedback for tokens and progress (high priority):**
-  - Floating pop-ups on each hit: `+3 T` for tokens, `+1%` for progress, `+1 FPS` for the FPS vow, and similar.
+- **Escape cascade (problem):**
+  - A troll's hits drain a Clod until it flees, and the troll then moves on to the next Clod. One unmaintained troll can spread across all Clods, and they all run around unproductive.
+  - Troll hits should no longer pull Clods away (F3).
+  - Open: a replacement for the escape at zero motivation (not yet chosen).
+- **Visible feedback for tokens and progress (partly built):**
+  - Built: floating pop-ups for tokens and per-Clod progress, such as `+3 T` and `+0.2%` (section 9).
+  - Not built: `+1 FPS` for the FPS vow.
   - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
-  - The progress bar should move continuously as the coding progresses on the TV.
-- **Movement speed:** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
-- **Power-ups:**
+  - The progress bar on the TV should move continuously as the coding progresses.
+- **Movement speed (F4):** the player feels slow. Open: a plain speed increase, progression, an upgrade, or power-ups.
+- **Power-ups (F5):**
   - A fully fed Clod (motivation at maximum) drops a power-up, or killing an enemy drops one.
   - Open: which power-ups exist and how long they last.
-- **GTA-style HUD (idea):**
+- **GTA-style HUD (F6, idea):**
   - Tokens sit in the top-right corner, like money.
   - Progress sits in the top-left corner, like health.
   - Both are shown on screen, and the TV panel stays for the detail.
-- **Stars: heat from the forces and the community (idea):**
+  - The token counter is now decided (section 13e, TODO J1). The top-right corner is also where the interaction panel sits now.
+- **Stars: heat from the forces and the community (F7, idea):**
   - Stars (in the sense of heat, the "HEAD" the user wrote about) rise as the player reaches later levels.
   - Higher stars raise the troll rate and the DMCA (takedown) rate, and may bring more channel attention.
   - Open: the star thresholds, what each star adds, and whether stars can drop again.
   - Connects to sections 6.2 (trolls), 6.3 (takedown notice) and 6.4 (announcement channel).
+- **Channel and DMCA (takedown) claims (F8):** briefed to the player at the start. Not built.
+
+## 13d. Tiers, critical hits and numbers (2026-11-27)
+
+Recorded only, nothing built. Tasks are in `TODO.md` phases G, H and I. All need design.
+
+- **Tiers look different (G1):** each Clod tier has its own look (colour, badge or outline for now).
+- **Tiers unlock with progress (G1):** stage 1 offers only Free, and each later stage unlocks the next tier. A locked tier shows as not yet available, not as maxed. The stage mapping is a guess. Open: does a tier unlock when its stage starts or completes?
+- **Higher tiers hold more, drain faster (I2):** a higher plan starts with more motivation but depletes it faster. This changes the current tiers, which only drain slower. Open: the capacity and drain per tier.
+- **Critical hits (H1):** basically every action can be critical: Clod whip, tokens, motivation, enemy hit and progress tick. A critical shows a distinct floating number and may want its own sound.
+  - Chance and value are configurable per event type.
+  - Each is `base * mod`: `base` comes from config, `mod` from game state. For example, a better whip yields more criticals and higher values.
+  - Open: the base numbers, what feeds `mod` for each event type, how often one action rolls, and what counts as one progress tick.
+- **Number size follows progression (I1):** values keep growing without the numbers growing on screen. Open: a baseline per stage, per tier or rolling, and whether the size cap changes.
+
+## 13e. Economy, layout and tokens (2026-11-27)
+
+Recorded only, nothing built. Tasks are in `TODO.md` phase J.
+
+- **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. Open: whether the Maestro's desk keeps showing the count too.
+- **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
+- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Plus and Pro are still to be picked.
+- **Troll kills pay (J4):** killing a troll yields tokens. Open: the amount and whether it scales.
+
+## 13f. Token flow, enemy levels and errands (2026-11-27)
+
+Recorded only, nothing built. Tasks are in `TODO.md` phases J and K.
+
+- **Steady token flow (J5):** each Clod yields tokens per second based on its subscription tier. The rates are configurable. Open: whether only working Clods pay.
+- **Enemies scale with the game level (K1):** the higher the level, the more enemies spawn and the stronger they are. For now these are trolls of different levels, told apart by stats and visually by size.
+- **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
+- **Direction: two halves (K2):**
+  - *Vampire Survivors:* enemies, hitting, floating numbers.
+  - *Overcooked:* the player also runs errands, such as fixing git servers and fighting DMCAs. Others are to be defined.
 
 ## 13. Open questions
 
 1. Session length: a 10–15 minute run, or a long idle/tycoon game?
 2. Can the player lose? (All machines seized, community gives up, out of tokens?)
-3. Are there token sources besides whipping?
+3. Are there token sources besides whipping, killing trolls (13e) and the steady Clod income (13f)?
 4. Do Clods have specialties (shader, runtime, performance) that you assign per stage?
 5. Desktop only, or touch controls too?
 6. Are the parody names and the final title right?
+7. Is the third tier called "Pro" (this document and the code) or "Max" (a later request)?

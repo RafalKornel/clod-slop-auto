@@ -81,11 +81,11 @@ Not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` sec
 
 ## Phase F: third vision feedback (2026-11-26)
 
-Recorded only, not started. Do not spawn until the user asks. Decisions and open questions in `GAME_DESIGN.md` section 13c. The user wants a brainstorm to set the direction (Vampire Survivors style chaos) before any of these are planned or built.
+Recorded only, not started. Do not spawn until the user asks. Decisions and open questions in `GAME_DESIGN.md` section 13c. The direction is Vampire Survivors style chaos plus Overcooked-style errands (phase K). The user wants a brainstorm to work it out before any of these are planned or built.
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| F1 | Brainstorm: direction (Vampire Survivors style), and what the escape-at-zero replacement is | design | A1–A8 | todo (needs brainstorm) | |
+| F1 | Brainstorm: how the direction (Vampire Survivors chaos plus Overcooked-style errands, see K2) plays, and what the escape-at-zero replacement is | design | A1–A8 | todo (needs brainstorm) | |
 | F2 | Floating pop-ups: `+3 T`, `+1%`, `+1 FPS`, with a continuous progress bar on the TV | `ui`, `rendering` | F1 | todo (needs design) | |
 | F3 | Troll behaviour: stop the escape cascade; troll hits no longer pull Clods away | `game`, `core` | F1 | todo (needs design) | |
 | F4 | Movement speed: increase, progression, upgrade or power-up (choose one) | `game` (tuning), `core` | F1 | todo (needs design) | |
@@ -117,11 +117,14 @@ Recorded only, not started. Do not spawn until the user asks.
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| H1 | Critical hits: some whip hits land harder, shown as a distinct floating number | `core`, `game`, `rendering`, `audio` | A3 | todo (needs design) | |
+| H1 | Critical hit system for every action (Clod whip, tokens, motivation, enemy hit, progress tick), with chance and value configurable per event type | `core`, `game`, `rendering`, `audio` | A3 | todo (needs design) | |
 
 ### H1: Critical hits
-- Some whip hits are critical. Open: the chance per hit (flat, or rising with whip level), and what a critical multiplies (tokens, motivation refill, enemy damage, or all three).
-- A critical needs a flag on `clod-whipped` and `enemy-hit`. That is a `core` contract change, so it needs its own step before the game and rendering work.
+- Basically every action can be critical: Clod whip, tokens, motivation, enemy hit and progress tick.
+- Both the chance and the value are configurable per event type.
+- Each is computed as `base * mod`: `base` comes from config, `mod` from game state. Example: a better whip yields more criticals and higher values.
+- Open: the base numbers; which state feeds `mod` for each event type; whether one whip hit rolls once for the whole hit or separately for tokens and motivation; what counts as one progress tick (progress is applied every simulation step, but pops up every 0.5 s).
+- A critical needs a flag on `clod-whipped`, `enemy-hit` and `clod-progressed`. That is a `core` contract change, so it needs its own step before the game and rendering work.
 - Show a critical as its own floating number: a distinct colour and a larger size. Size already follows the value shown (`valueScale` in `rendering/floater.ts`), so the critical look should add on top of that.
 - Audio: a critical may want its own smack. Decide when the design is settled.
 
@@ -142,6 +145,67 @@ Recorded only, not started. Do not spawn until the user asks.
 ### I2: Tier motivation capacity and depletion
 - Higher Clod plans should start with a higher motivation level, but drain it faster. Today the tiers only lower drain (`drainMultiplier`), and every Clod starts at the same level (`shop.newClodMotivation`).
 - Decide: the starting or maximum motivation per tier, and the drain multiplier per tier so the trade-off feels right. Tuning lives in `game/tuning.ts`; the tooltip and tier names in `rendering` and `ui` show the new values.
+
+## Phase J: economy, layout and tokens (2026-11-27)
+
+Recorded only, not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` section 13e.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| J1 | Yellow tokens, shown in a UI element instead of on an in-world desk or TV | `ui`, `rendering` | none | todo | |
+| J2 | More compact desk layout, so one whip swing reaches more Clods | `scenes` | none | todo | |
+| J3 | Rate limit duration by Clod tier: about 1 s on Free down to 0.1 s on Ultra | `game` | none | todo | |
+| J4 | Killing a troll yields tokens | `core`, `game`, `rendering`, `audio` | none | todo (needs design) | |
+| J5 | Steady token income: each Clod yields tokens per second based on its tier | `core`, `game` | none | todo (needs design) | |
+
+### J1: Yellow tokens in the UI
+- Tokens are yellow. Assumption: this covers the counter and the token pop-ups.
+- Show the count in a UI element on screen, not on the Maestro's computer or any other in-world object. This replaces the "no token counter in the HUD" decision (`GAME_DESIGN.md` section 13a).
+- This takes over the token half of F6, which suggested the top-right corner. The interaction panel (A1) sits there now, so the two must not overlap.
+- Open: whether the Maestro's desk keeps showing the count too. The desk stays the place to buy upgrades.
+
+### J2: Compact desk layout
+- Desks sit closer together so that a swing hits more Clods at once.
+- Layouts are in `scenes/office-levels.ts`. Check every office level, and that the player can still walk between desks and reach each interaction.
+- A tighter layout also makes it easier to rate-limit motivated Clods. Check by playing (C3).
+
+### J3: Rate limit by tier
+- The duration depends on the Clod's tier and stays configurable (`tiers.*.rateLimitSeconds` in `game/tuning.ts`).
+- Starting values from the user: Free about 1 s, Ultra 0.1 s. Today: Free 3, Plus 2.5, Pro 2, Ultra 1.
+- Plus and Pro were not given. Pick values in between and tune in C3.
+
+### J4: Tokens for killing a troll
+- Defeating a troll pays tokens, with a token pop-up.
+- Open: the amount, and whether it rises with stage or whip level. Make it configurable per enemy kind.
+- Criticals on tokens (H1) should apply to this payout too.
+
+### J5: Steady token income
+- Tokens flow constantly. Each Clod yields a steady number of tokens per second, set by its subscription tier.
+- The rate per tier is configurable (`tiers` in `game/tuning.ts`). No values given yet.
+- Open: whether a Clod pays while fleeing, walking back or rate-limited (guess: only while working); whether whip payouts and prices are rebalanced; how the flow is shown without flooding the screen with pop-ups.
+- Criticals (H1) may apply to this income.
+
+## Phase K: enemy levels and errands (2026-11-27)
+
+Recorded only, not started. Do not spawn until the user asks. Decisions in `GAME_DESIGN.md` section 13f.
+
+| ID | Task | Module | Depends on | Status | Owner |
+|---|---|---|---|---|---|
+| K1 | Troll levels: higher game levels spawn more and stronger trolls, told apart by stats and size | `core`, `game`, `physics`, `rendering` | none | todo (needs design) | |
+| K2 | Errands: Overcooked-style jobs alongside the combat (fix git servers, fight DMCAs, others to be defined) | design, then `core`, `game`, `rendering`, `ui` | F1 | todo (needs design) | |
+
+### K1: Troll levels
+- The higher the game level, the more enemies spawn, and the stronger they are.
+- For now they are all trolls, with different levels. Levels differ by stats, and visually by size.
+- A bigger troll needs a matching body radius and hit box, not only a bigger sprite. These and the spawn limits are in `game/tuning.ts`.
+- Open: the number of levels; stats and size per level; spawn count and rate per game level; whether levels mix in one stage; what counts as the game level (stage, office level or heat, F7).
+- Later, not in this task: new enemies, with new mechanics they interact with (K2). Heat (F7) basically indicates the game level.
+
+### K2: Errands
+- Two halves: Vampire Survivors (enemies, hitting, floating numbers) and Overcooked-style errands the player runs at the same time.
+- Errands so far: fix git servers (repository availability, `GAME_DESIGN.md` section 6.3) and fight DMCAs (F8). The announcement channel (section 6.4) is a likely candidate. More to be defined.
+- Open: how each errand is done, what happens if it is ignored, how often errands appear, and how they scale with the game level.
+- Split into one task per errand once designed.
 
 ## Refactor
 
