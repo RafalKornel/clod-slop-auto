@@ -16,7 +16,7 @@ export type SceneConfig = {
   readonly hitBoxes: HitBoxes
   /** Values that give a floating number its regular size. */
   readonly floaterBaselines: FloaterBaselines
-  /** Motivation a full bar holds per tier, in points; for the bar, the tooltip and floating numbers. */
+  /** Motivation a full bar holds per tier, in points; for the bar and the tooltip. */
   readonly motivationCapacity: MotivationCapacity
   /** Steady token income per tier, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
