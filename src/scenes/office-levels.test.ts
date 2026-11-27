@@ -269,17 +269,19 @@ describe('office levels data', () => {
         })
 
         it('puts both DMCA stand points inside the room, near the TV and off it', () => {
-          const { radius } = DEFAULT_GAME_TUNING.enemies.dmcaAgent
           const { tvGap, nearRadius } = DEFAULT_GAME_TUNING.dmca
           const left = { x: office.bounds.x, y: office.entrance.y }
           const right = { x: office.bounds.x + office.bounds.width, y: office.entrance.y }
-          for (const from of [left, right, office.entrance]) {
-            const spot = dmcaStandPoint(from, radius, office.tv.bounds, tvGap, office.bounds)
-            const body = { x: spot.x - radius, y: spot.y - radius, width: 2 * radius, height: 2 * radius }
-            expect(inside(body, office.bounds)).toBe(true)
-            expect(isNearTv(spot, office.tv.bounds, nearRadius)).toBe(true)
-            expect(circleOverlapsRect(spot, radius, office.tv.bounds)).toBe(false)
-            expect(reachable(state).some((cell) => distance(cell, spot) <= whipRange)).toBe(true)
+          for (const agentLevel of [1, 2, 3, 4] as const) {
+            const { radius } = DEFAULT_GAME_TUNING.enemies.dmcaAgent[agentLevel]
+            for (const from of [left, right, office.entrance]) {
+              const spot = dmcaStandPoint(from, radius, office.tv.bounds, tvGap, office.bounds)
+              const body = { x: spot.x - radius, y: spot.y - radius, width: 2 * radius, height: 2 * radius }
+              expect(inside(body, office.bounds)).toBe(true)
+              expect(isNearTv(spot, office.tv.bounds, nearRadius)).toBe(true)
+              expect(circleOverlapsRect(spot, radius, office.tv.bounds)).toBe(false)
+              expect(reachable(state).some((cell) => distance(cell, spot) <= whipRange)).toBe(true)
+            }
           }
         })
 

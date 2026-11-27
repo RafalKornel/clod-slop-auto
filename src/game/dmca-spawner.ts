@@ -1,5 +1,6 @@
 import { DmcaAgent } from '../core'
 import type { GameState, StepInput } from '../core'
+import { dmcaLevelFor } from './dmca-level'
 import { dmcaStandPoint } from './dmca-stand-point'
 import type { Rule } from './step-result'
 import { groupPosition } from './troll-group'
@@ -18,7 +19,8 @@ function canSpawn(state: GameState, tuning: GameTuning): boolean {
 
 /** A new agent at the entrance, walking to its spot beside the TV. */
 function spawnAgent(state: GameState, tuning: GameTuning): GameState {
-  const body = tuning.enemies.dmcaAgent
+  const level = dmcaLevelFor(state.office.level, tuning.dmca.minOfficeLevel)
+  const body = tuning.enemies.dmcaAgent[level]
   const { entrance, bounds, tv } = state.office
   // A group of one: exactly the entrance, kept inside the room.
   const position = groupPosition(entrance, 0, 1, 0, body.radius, bounds)
@@ -26,6 +28,7 @@ function spawnAgent(state: GameState, tuning: GameTuning): GameState {
   return state.addEnemy(
     new DmcaAgent({
       id: `enemy-${state.nextEntityNumber}`,
+      level,
       position,
       radius: body.radius,
       health: body.maxHealth,

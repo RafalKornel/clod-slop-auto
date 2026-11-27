@@ -276,6 +276,7 @@ describe('DMCA agent movement', () => {
       id: 'enemy-1',
       position: { x: 100, y: 200 },
       radius: 11,
+      level: 1,
       health: 200,
       maxHealth: 200,
       activity,

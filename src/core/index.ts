@@ -35,7 +35,7 @@ export type * from './state/ids'
 export { Enemy } from './state/enemy'
 export type { EnemyActivity, EnemyData, EnemyKind } from './state/enemy'
 export { DmcaAgent } from './state/dmca-agent'
-export type { DmcaAgentData } from './state/dmca-agent'
+export type { DmcaAgentData, DmcaLevel } from './state/dmca-agent'
 export { Office, isDeskSpotOpen } from './state/office'
 export type {
   Desk,

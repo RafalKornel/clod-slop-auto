@@ -1,5 +1,6 @@
 import { DmcaAgent, distance } from '../core'
 import type { Enemy, GameEvent, GameState } from '../core'
+import { enemyTuning } from './enemy-tuning'
 import { dmcaStandPoint } from './dmca-stand-point'
 import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
@@ -12,7 +13,7 @@ import type { GameTuning } from './tuning'
 function approach(agent: DmcaAgent, state: GameState, tuning: GameTuning, events: GameEvent[]): Enemy {
   const { tv, bounds } = state.office
   const spot = dmcaStandPoint(agent.position, agent.radius, tv.bounds, tuning.dmca.tvGap, bounds)
-  if (distance(agent.position, spot) > tuning.enemies.dmcaAgent.arrivalDistance) {
+  if (distance(agent.position, spot) > enemyTuning(tuning, agent).arrivalDistance) {
     return agent.walkToTv(spot)
   }
   if (agent.activity.kind === 'at-tv') return agent

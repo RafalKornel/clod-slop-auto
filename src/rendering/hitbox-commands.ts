@@ -13,7 +13,7 @@ function enemyCommands(enemy: Enemy, boxes: HitBoxes['enemy']): readonly DrawCom
   if (enemy instanceof Troll) {
     return [rectCommand(enemy.position, boxes.troll[enemy.level], HITBOX.enemy)]
   }
-  if (enemy instanceof DmcaAgent) return [rectCommand(enemy.position, boxes.dmcaAgent, HITBOX.enemy)]
+  if (enemy instanceof DmcaAgent) return [rectCommand(enemy.position, boxes.dmcaAgent[enemy.level], HITBOX.enemy)]
   return []
 }
 

@@ -1,4 +1,12 @@
-import type { HitBoxSize, ModelKind, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
+import type {
+  DmcaLevel,
+  HitBoxSize,
+  ModelKind,
+  StageId,
+  SubscriptionTier,
+  TrollLevel,
+  UpgradableTier,
+} from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -72,8 +80,11 @@ export type DmcaTuning = {
   /** Seconds between spawns are drawn from this range. */
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
-  /** What an agent at the TV removes, as a fraction of the progress the working Clods add. */
-  readonly stealShare: number
+  /**
+   * What an agent at the TV removes, as a fraction of the progress the working Clods add, by the
+   * agent's level.
+   */
+  readonly stealShareByLevel: Readonly<Record<DmcaLevel, number>>
   /**
    * An agent this close (inclusive) to the TV blocks and steals progress: the distance from its
    * centre to the nearest point of the TV's bounds.
@@ -186,9 +197,10 @@ export type GameTuning = {
     readonly troll: Readonly<Record<TrollLevel, EnemyTuning>>
     /**
      * The DMCA agent goes for the TV, not a Clod, so its `spamDistance`, `hitIntervalSeconds`,
-     * `hitMotivationLoss` and `randomness.motivationLoss` are unused.
+     * `hitMotivationLoss` and `randomness.motivationLoss` are unused. Each level is set at spawn
+     * from the office level (see `dmcaLevelFor`).
      */
-    readonly dmcaAgent: EnemyTuning
+    readonly dmcaAgent: Readonly<Record<DmcaLevel, EnemyTuning>>
   }
   /** DMCA agent spawning and stealing. */
   readonly dmca: DmcaTuning
@@ -344,6 +356,14 @@ const TROLL_SHARED = {
   randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
 } as const
 
+/** DMCA agent values that are the same on every level. Each level spreads these into its own entry. */
+const DMCA_SHARED = {
+  ...TROLL_SHARED,
+  maxHealth: 200,
+  defeatTokens: 0,
+  hitMotivationLoss: 0,
+} as const
+
 /** How close to something the player can use it; also the default reach of an agent at the TV. */
 const INTERACTION_RANGE = 48
 
@@ -433,16 +453,39 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       },
     },
     dmcaAgent: {
-      ...TROLL_SHARED,
-      radius: 11,
-      maxHealth: 200,
-      defeatTokens: 0,
-      // Unused, like the hit values: the agent never spams a Clod.
-      spamDistance: 21,
-      hitMotivationLoss: 0,
-      attackReach: 29,
-      repelDistance: 67,
-      hitBox: { width: 38, height: 38 },
+      1: {
+        ...DMCA_SHARED,
+        radius: 11,
+        // Unused, like the hit values: the agent never spams a Clod.
+        spamDistance: 21,
+        attackReach: 29,
+        repelDistance: 67,
+        hitBox: { width: 38, height: 38 },
+      },
+      2: {
+        ...DMCA_SHARED,
+        radius: 13,
+        spamDistance: 23,
+        attackReach: 31,
+        repelDistance: 69,
+        hitBox: { width: 42, height: 42 },
+      },
+      3: {
+        ...DMCA_SHARED,
+        radius: 15,
+        spamDistance: 25,
+        attackReach: 33,
+        repelDistance: 71,
+        hitBox: { width: 46, height: 46 },
+      },
+      4: {
+        ...DMCA_SHARED,
+        radius: 17,
+        spamDistance: 27,
+        attackReach: 35,
+        repelDistance: 73,
+        hitBox: { width: 50, height: 50 },
+      },
     },
   },
   dmca: {
@@ -450,7 +493,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     maxSimultaneous: 1,
     minIntervalSeconds: 30,
     maxIntervalSeconds: 50,
-    stealShare: 0.5,
+    stealShareByLevel: { 1: 0.75, 2: 1, 3: 1.25, 4: 1.5 },
     nearRadius: INTERACTION_RANGE,
     tvGap: 4,
     popSeconds: 0.5,

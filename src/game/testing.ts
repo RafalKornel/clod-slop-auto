@@ -45,6 +45,7 @@ export function makeDmcaAgent(overrides: Partial<DmcaAgentData> = {}): DmcaAgent
     id: 'enemy-1',
     position: { x: 285, y: 40 },
     radius: 11,
+    level: 1,
     health: 200,
     maxHealth: 200,
     activity: { kind: 'at-tv' },

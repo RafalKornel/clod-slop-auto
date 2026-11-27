@@ -6,6 +6,7 @@ const data: DmcaAgentData = {
   id: 'enemy-1',
   position: { x: 50, y: 60 },
   radius: 10,
+  level: 2,
   health: 3,
   maxHealth: 3,
   secondsUntilAttack: 0,
@@ -16,6 +17,15 @@ const data: DmcaAgentData = {
 describe('DmcaAgent', () => {
   it('keeps the data it is built from', () => {
     expect(new DmcaAgent(data)).toMatchObject(data)
+  })
+
+  it('keeps its level through damage, movement, the TV and its steal tick', () => {
+    const agent = new DmcaAgent(data)
+    expect(agent.damaged(1)).toMatchObject({ level: 2 })
+    expect(agent.movedTo({ x: 10, y: 10 })).toMatchObject({ level: 2 })
+    expect(agent.walkToTv({ x: 280, y: 40 })).toMatchObject({ level: 2 })
+    expect(agent.standAtTv()).toMatchObject({ level: 2 })
+    expect(agent.withStealTick({ seconds: 0, share: 0 })).toMatchObject({ level: 2 })
   })
 
   it('is an Enemy of kind dmca-agent', () => {

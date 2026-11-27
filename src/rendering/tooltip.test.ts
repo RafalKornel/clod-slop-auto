@@ -22,7 +22,7 @@ describe('tooltips', () => {
   it('shows the DMCA agent name, and what it does on the second line', () => {
     expect(enemyTooltip(makeDmcaAgent())).toEqual({
       title: 'DMCA agent',
-      subtitles: ['Steals progress at the TV'],
+      subtitles: ['Steals progress of decomp'],
     })
   })
 

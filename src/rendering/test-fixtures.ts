@@ -14,6 +14,7 @@ export const TEST_SUBAGENT_LIMITS: SubagentLimits = {
 }
 
 const TROLL_BOX = { width: 36, height: 36 }
+const DMCA_BOX = { width: 38, height: 38 }
 
 export const TEST_CONFIG: RenderConfig = {
   interactionRange: 48,
@@ -27,7 +28,7 @@ export const TEST_CONFIG: RenderConfig = {
     },
     enemy: {
       troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX },
-      dmcaAgent: { width: 32, height: 32 },
+      dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
     },
   },
   motivationCapacity: TEST_CAPACITY,
@@ -53,7 +54,8 @@ export function makeDmcaAgent(changes: Partial<DmcaAgentData> = {}): DmcaAgent {
   return new DmcaAgent({
     id: 'enemy-2',
     position: { x: 260, y: 40 },
-    radius: 10,
+    radius: 11,
+    level: 1,
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,

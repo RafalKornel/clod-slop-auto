@@ -7,7 +7,8 @@ import { makeClod, makeDmcaAgent, makeInput, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createProgressStealRule(DEFAULT_GAME_TUNING)
-const { stealShare, popSeconds } = DEFAULT_GAME_TUNING.dmca
+const { stealShareByLevel, popSeconds } = DEFAULT_GAME_TUNING.dmca
+const stealShare = stealShareByLevel[1]
 
 function at(completion: number, completedStages: PortProgress['completedStages'] = []) {
   return new PortProgress({ stage: 'it-runs', completion, completedStages })
@@ -24,7 +25,7 @@ function tickOf(state: GameState) {
 }
 
 describe('progress steal rule', () => {
-  it('removes stealShare times the flow', () => {
+  it('removes the level 1 share times the flow', () => {
     const state = robbed({
       clods: [makeClod({ tier: 'max' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
     })
@@ -32,6 +33,16 @@ describe('progress steal rule', () => {
     const result = rule(state, makeInput({ stepSeconds: 2 }))
     expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShare * flow * 2, 12)
     expect(result.state.progress.completedStages).toEqual(['it-boots'])
+  })
+
+  it('takes more on a higher level: its own share of the flow', () => {
+    const state = robbed({ enemies: [makeDmcaAgent({ level: 4 })] })
+    const flow = progressFlow(state, DEFAULT_GAME_TUNING)
+    const result = rule(state, makeInput({ stepSeconds: 2 }))
+    expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShareByLevel[4] * flow * 2, 12)
+    expect(stealShareByLevel[4]).toBeGreaterThan(stealShareByLevel[3])
+    expect(stealShareByLevel[3]).toBeGreaterThan(stealShareByLevel[2])
+    expect(stealShareByLevel[2]).toBeGreaterThan(stealShareByLevel[1])
   })
 
   it('reports the removed share once per pop-up tick', () => {

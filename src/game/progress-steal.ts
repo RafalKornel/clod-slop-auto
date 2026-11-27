@@ -40,7 +40,7 @@ function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
     if (!(enemy instanceof DmcaAgent)) return enemy
     // Nothing to steal from here: a tick in progress is dropped, so it never pops early later.
     if (flow <= 0 || !isAgentNearTv(state, enemy, tuning)) return enemy.withStealTick(NO_TICK)
-    const amount = tuning.dmca.stealShare * flow * stepSeconds
+    const amount = tuning.dmca.stealShareByLevel[enemy.level] * flow * stepSeconds
     const step = steal(completion, enemy.stealTick, amount, stepSeconds, tuning.dmca.popSeconds)
     completion = step.completion
     if (step.reported > 0) {
@@ -64,7 +64,7 @@ function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
 }
 
 /**
- * Every DMCA agent near the TV removes `stealShare` of the progress flow (what the working Clods
+ * Every DMCA agent near the TV removes its level's `stealShareByLevel` of the progress flow (what the working Clods
  * add per second) from the current stage, never below its start; completed stages are never
  * touched. What an agent removed is reported as `progress-stolen` once per `popSeconds`.
  */

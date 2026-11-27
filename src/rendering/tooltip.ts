@@ -42,7 +42,7 @@ export function trollTooltip(troll: Troll): TooltipLines {
 }
 
 export function dmcaAgentTooltip(): TooltipLines {
-  return { title: DMCA_AGENT_NAME, subtitles: ['Steals progress at the TV'] }
+  return { title: DMCA_AGENT_NAME, subtitles: ['Steals progress of decomp'] }
 }
 
 /** The tooltip of any enemy: content of its own for trolls and DMCA agents, a plain name otherwise. */

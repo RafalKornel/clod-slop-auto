@@ -39,6 +39,21 @@ describe('DMCA spawn rule', () => {
     expect(events).toEqual([])
   })
 
+  it.each([
+    [2, 1],
+    [3, 2],
+    [4, 3],
+    [5, 4],
+    [7, 4],
+  ] as const)('spawns a level %i agent in office level %i, fixed at spawn', (officeLevel, level) => {
+    const base = makeState({ dmcaSchedule: { secondsUntilNext: 0 } })
+    const state = base.withOffice(new Office({ ...base.office, level: officeLevel }))
+    const { state: next } = rule(state, makeInput())
+    const [agent] = next.enemies
+    expect(agent).toBeInstanceOf(DmcaAgent)
+    expect(agent).toMatchObject({ level, radius: DEFAULT_GAME_TUNING.enemies.dmcaAgent[level].radius, health: 200, maxHealth: 200 })
+  })
+
   it('counts down while eligible', () => {
     const state = due({ dmcaSchedule: { secondsUntilNext: 10 } })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
