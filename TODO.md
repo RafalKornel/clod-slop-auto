@@ -40,6 +40,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [31](tasks/31-motivation-rework-and-frenzy-mode.md) | Motivation rework: whip-level token yield, unplugged rate limit, frenzy mode at full motivation | needs info | 11 | Per-level token values, frenzy multipliers and duration, refresh rule, HUD and sound | `core`, `game`, `rendering`, `ui`? |  |
 | [32](tasks/32-model-tier-swarm.md) | Model tiers: a swarm of smaller Claudes per Clod (own branch and build) | needs brainstorm | 31 (frenzy spawn option only) | Spawn rule (flat or frenzy-timed), model counts and yields, walk-around and flee values, sprite cap | `core`, `game`, `physics`, `rendering`, `ui`? |  |
 | [33](tasks/33-remove-desk-collisions.md) | Remove collisions with desks | ready | — | Confirm: all movers or only Clods pass through desks; any collision kept for the player or whip | `physics` (`core` only if desk data changes) |  |
+| [34](tasks/34-floating-number-layering-and-motivation-removal.md) | Floating number layering, and remove motivation floaters | ready | — | Confirm: where progress numbers sit in the stack | `rendering`, `scenes` |  |
 
 ## Handoff protocol
 
