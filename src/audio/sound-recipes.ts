@@ -20,7 +20,7 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
     id: 'whip-swish',
     cooldownSeconds: 0.12,
     voices: [
-      // Whoosh across the 0.35 s swing, then a faint crack.
+      // A short whoosh as the swing starts, then a faint crack.
       voice('noise', 1200, 3500, 0, 0.16, 0.16),
       voice('noise', 6000, 3000, 0.14, 0.05, 0.14),
     ],

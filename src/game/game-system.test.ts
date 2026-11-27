@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Player } from '../core'
 import type { GameState } from '../core'
 import { createGameSystem } from './game-system'
-import { makeClod, makeInput, makeState, TEST_OFFICE_LEVELS } from './testing'
+import { makeClod, makeInput, makePlayer, makeState, TEST_OFFICE_LEVELS } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
@@ -25,7 +25,41 @@ describe('game system', () => {
     // The facing whip reaches the seat only once the sweep passes it, at the end of the swing.
     const whipped = system(cracked.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
     expect(whipped.state.clods[0]?.activity.kind).toBe('working')
-    expect(whipped.state.tokens).toBe(10)
+    expect(whipped.events).toContainEqual(
+      expect.objectContaining({ kind: 'clod-whipped', tokensEarned: 10 }),
+    )
+  })
+
+  it('adds one stack per accepted press, including on the step a swing starts', () => {
+    const press = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] })
+    const first = system(makeState({ clods: [] }), press)
+    expect(first.state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: 1 })
+
+    const ignored = system(first.state, press)
+    expect(ignored.state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: 1 })
+    expect(ignored.events.some((event) => event.kind === 'whip-cracked')).toBe(false)
+
+    const { swingSeconds } = DEFAULT_GAME_TUNING.whip
+    const ready = system(ignored.state, makeInput({ stepSeconds: swingSeconds }))
+    const second = system(ready.state, press)
+    expect(second.state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: 2 })
+    expect(second.events).toContainEqual(expect.objectContaining({ kind: 'whip-cracked' }))
+  })
+
+  it('keeps stacking at every level when each swing is pressed as soon as the last ends', () => {
+    const { maxLevel } = DEFAULT_GAME_TUNING.whip.upgrade
+    const press = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] })
+    for (let level = 0; level <= maxLevel; level += 1) {
+      let state: GameState = makeState({ clods: [], player: makePlayer({ whipLevel: level }) })
+      for (let swings = 0; swings < DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks; swings += 1) {
+        state = system(state, press).state
+        while (state.player.whip.kind === 'swinging') state = system(state, makeInput()).state
+      }
+      expect(state.player.speedBoost).toMatchObject({
+        kind: 'boosted',
+        stacks: DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks,
+      })
+    }
   })
 
   it('whips and buys in one step in a sensible order', () => {
