@@ -80,7 +80,7 @@ describe('hitClod', () => {
 
   it('ignores a rate-limited Clod', () => {
     const clod = makeClod({ motivation: 0.1, activity: { kind: 'rate-limited', remainingSeconds: 1, position: null } })
-    expect(hitClod(clod, tuning, free, critical, frenzy, subagents, 0, middle)).toEqual({ clod, events: [], tokens: 0, spawnsSubagent: false })
+    expect(hitClod(clod, tuning, free, critical, frenzy, subagents, 0, middle)).toEqual({ clod, events: [], tokens: 0, subagentsToSpawn: 0 })
   })
 
   it('sends a fleeing Clod walking back from where it is, with one hit', () => {
@@ -267,45 +267,45 @@ describe('hitClod randomness', () => {
 
 describe('hitClod subagent spawning', () => {
   const frenzied = { kind: 'frenzied', remainingSeconds: 3 } as const
-  const hitWith = (clod: ReturnType<typeof makeClod>, random: () => number) =>
-    hitClod(clod, tuning, free, critical, frenzy, subagents, 0, random)
+  const hitWith = (clod: ReturnType<typeof makeClod>, random: () => number, whipSteps = 0) =>
+    hitClod(clod, tuning, free, critical, frenzy, subagents, whipSteps, random)
 
-  it('spawns on a frenzied Clod whose spawn roll is under the chance', () => {
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0).spawnsSubagent).toBe(true)
+  it('asks for one more when the roll is under the fraction of the average', () => {
+    // Free tier at whip level 0: 0.75 on average.
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.5).subagentsToSpawn).toBe(1)
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.8).subagentsToSpawn).toBe(0)
   })
 
-  it('does not spawn when the spawn roll misses the chance', () => {
-    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.99).spawnsSubagent).toBe(false)
+  it('asks for more at a higher whip level', () => {
+    // Free tier at whip level 4: 2.5 on average.
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.4, 4).subagentsToSpawn).toBe(3)
+    expect(hitWith(makeClod({ frenzy: frenzied }), () => 0.6, 4).subagentsToSpawn).toBe(2)
   })
 
-  it('a non-critical hit can spawn', () => {
-    const hit = hitClod(makeClod({ frenzy: frenzied }), tuning, free, critical, frenzy, subagents, 0, draws(0.5, 0.5, 0.5, 0.5, 0.1))
-    expect(hit.events[0]).toMatchObject({ tokensCritical: false, motivationCritical: false })
-    expect(hit.spawnsSubagent).toBe(true)
+  it('asks for more on a higher tier', () => {
+    // Ultra at whip level 4: 2.5 x 2 = 5, whatever the roll.
+    const ultra = makeClod({ tier: 'ultra', frenzy: frenzied })
+    expect(hitWith(ultra, () => 0.99, 4).subagentsToSpawn).toBe(5)
   })
 
-  it('a critical hit can fail to spawn', () => {
-    const hit = hitClod(makeClod({ frenzy: frenzied }), tuning, free, critical, frenzy, subagents, 0, draws(0.05, 0.05, 0.05, 0.05, 0.9))
-    expect(hit.events[0]).toMatchObject({ tokensCritical: true, motivationCritical: true })
-    expect(hit.spawnsSubagent).toBe(false)
+  it('does not depend on criticals', () => {
+    const plain = hitWith(makeClod({ frenzy: frenzied }), draws(0.5, 0.5, 0.5, 0.5, 0.1))
+    expect(plain.events[0]).toMatchObject({ tokensCritical: false, motivationCritical: false })
+    expect(plain.subagentsToSpawn).toBe(1)
+    const crit = hitWith(makeClod({ frenzy: frenzied }), draws(0.05, 0.05, 0.05, 0.05, 0.9))
+    expect(crit.events[0]).toMatchObject({ tokensCritical: true, motivationCritical: true })
+    expect(crit.subagentsToSpawn).toBe(0)
   })
 
-  it('takes the chance from the tuning passed in', () => {
-    const never = hitClod(makeClod({ frenzy: frenzied }), tuning, free, critical, frenzy, { ...subagents, spawnChance: 0 }, 0, () => 0)
-    expect(never.spawnsSubagent).toBe(false)
-    const always = hitClod(makeClod({ frenzy: frenzied }), tuning, free, critical, frenzy, { ...subagents, spawnChance: 1 }, 0, () => 0.999999)
-    expect(always.spawnsSubagent).toBe(true)
-  })
-
-  it('does not spawn on the hit that starts the frenzy', () => {
+  it('spawns nothing on the hit that starts the frenzy', () => {
     const hit = hitWith(makeClod({ motivation: 1 }), () => 0)
     expect(hit.clod.isFrenzied).toBe(true)
-    expect(hit.spawnsSubagent).toBe(false)
+    expect(hit.subagentsToSpawn).toBe(0)
   })
 
-  it('does not spawn while the Clod cools down', () => {
+  it('spawns nothing while the Clod cools down', () => {
     const cooling = makeClod({ frenzy: { kind: 'cooling-down', remainingSeconds: 3 } })
-    expect(hitWith(cooling, () => 0).spawnsSubagent).toBe(false)
+    expect(hitWith(cooling, () => 0).subagentsToSpawn).toBe(0)
   })
 
   it('draws the spawn roll last, and only on a frenzied Clod', () => {
@@ -319,12 +319,5 @@ describe('hitClod subagent spawning', () => {
     calls = 0
     hitWith(makeClod({ motivation: 0.2 }), count)
     expect(calls).toBe(4)
-  })
-
-  it('reads the spawn roll after the critical rolls', () => {
-    // Tokens critical (0.05), motivation not (0.5), then the spawn roll (0.1 is under the chance).
-    const hit = hitClod(makeClod({ frenzy: frenzied }), tuning, free, critical, frenzy, subagents, 0, draws(0.5, 0.5, 0.05, 0.5, 0.1))
-    expect(hit.events[0]).toMatchObject({ tokensCritical: true })
-    expect(hit.spawnsSubagent).toBe(true)
   })
 })

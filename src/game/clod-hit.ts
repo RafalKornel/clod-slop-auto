@@ -3,6 +3,7 @@ import type { Clod, GameEvent, RandomSource } from '../core'
 import { capacityUnits } from './capacity'
 import { rollCritical } from './critical'
 import { spreadBy } from './randomness'
+import { spawnCount } from './subagent-spawn'
 import type { GameTuning, TierEffects } from './tuning'
 
 export type ClodHit = {
@@ -10,7 +11,7 @@ export type ClodHit = {
   readonly events: readonly GameEvent[]
   readonly tokens: number
   /** A spawn roll on a Clod that was already frenzied before the hit. */
-  readonly spawnsSubagent: boolean
+  readonly subagentsToSpawn: number
 }
 
 /**
@@ -58,7 +59,7 @@ export function hitClod(
   random: RandomSource,
 ): ClodHit {
   if (clod.isRateLimited) {
-    return { clod, events: [], tokens: 0, spawnsSubagent: false }
+    return { clod, events: [], tokens: 0, subagentsToSpawn: 0 }
   }
   const frenzyMultiplier = clod.isFrenzied ? frenzy.whipMultiplier : 1
   const payout = tokensForHit(whipSteps, tuning, effects.tokenMultiplier * frenzyMultiplier)
@@ -88,14 +89,16 @@ export function hitClod(
     tokensCritical: tokensRoll.critical,
     motivationCritical: motivationRoll.critical,
   }
-  const spawnsSubagent = clod.isFrenzied && random() < subagents.spawnChance
+  const subagentsToSpawn = clod.isFrenzied
+    ? spawnCount(subagents, clod.tier, whipSteps, random)
+    : 0
   if (motivation < 1 || clod.frenzy.kind !== 'calm') {
-    return { clod: hit, events: [whipped], tokens, spawnsSubagent }
+    return { clod: hit, events: [whipped], tokens, subagentsToSpawn }
   }
   return {
     clod: hit.startFrenzy(frenzy.durationSeconds),
     events: [whipped, { kind: 'clod-frenzy-started', clodId: clod.id }],
     tokens,
-    spawnsSubagent,
+    subagentsToSpawn,
   }
 }

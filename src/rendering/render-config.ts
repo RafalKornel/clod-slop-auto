@@ -1,4 +1,4 @@
-import type { HitBoxSize, ModelKind, SubscriptionTier, TrollLevel } from '../core'
+import type { HitBoxSize, ModelKind, SubscriptionTier, TrollLevel, Vec2 } from '../core'
 
 /** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
 export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
@@ -32,6 +32,9 @@ export type HitBoxes = {
     readonly troll: Readonly<Record<TrollLevel, HitBoxSize>>
   }
 }
+
+/** The point in the world the mouse is over, if it is over the canvas. */
+export type Hover = { readonly kind: 'none' } | { readonly kind: 'at'; readonly point: Vec2 }
 
 /** Debug overlays, decided per frame by the renderer (see `hitbox-flag.ts`). */
 export type DebugView = {

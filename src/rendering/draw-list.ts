@@ -1,6 +1,6 @@
 import type { SpriteId } from '../assets'
-import { add, closestPointInRect, distance } from '../core'
-import type { Clod, Desk, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
+import { add, closestPointInRect, distance, rectAround } from '../core'
+import type { Clod, Desk, HitBoxSize, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
@@ -10,7 +10,7 @@ import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
-import type { DebugView, RenderConfig } from './render-config'
+import type { DebugView, Hover, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
 import { subagentFigure } from './subagent-figure'
 import { subagentLine } from './subagent-line'
@@ -137,6 +137,7 @@ function clodFigure(
   timeSeconds: number,
   hit: ClodHitMotion,
   config: RenderConfig,
+  hovered: boolean,
 ): Figure {
   const capacity = config.motivationCapacity[clod.tier]
   const barWidth = LOOK.barWidth * (capacity / config.motivationCapacity.free)
@@ -163,7 +164,7 @@ function clodFigure(
       ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
-    tooltip: isNear(state, position) ? clodTag(state, clod, config, { x: position.x, y: tagBottom }) : [],
+    tooltip: hovered ? clodTag(state, clod, config, { x: position.x, y: tagBottom }) : [],
   }
 }
 
@@ -207,6 +208,13 @@ function isNear(state: GameState, point: Vec2): boolean {
   return distance(state.player.position, point) <= LOOK.tooltipRange
 }
 
+/** Whether the mouse is inside the box of `size` around `center`. */
+function isHovered(hover: Hover, center: Vec2, size: HitBoxSize): boolean {
+  if (hover.kind === 'none') return false
+  const box = rectAround(center, size.width, size.height)
+  return distance(hover.point, closestPointInRect(box, hover.point)) === 0
+}
+
 /** A Clod's tooltip, with its alive subagents against the limits of its tier. */
 function clodTag(state: GameState, clod: Clod, config: RenderConfig, anchor: Vec2): readonly DrawCommand[] {
   const subagents = subagentLine(state.subagentsOf(clod.id), config.subagentLimits[clod.tier])
@@ -231,6 +239,7 @@ export function buildDrawList(
   config: RenderConfig,
   debug: DebugView,
   hits: readonly HitEffect[],
+  hover: Hover,
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -242,7 +251,8 @@ export function buildDrawList(
       shake: add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)),
       flash: flashAlpha(hits, clod.id, timeSeconds),
     }
-    figures.push(clodFigure(state, clod, position, timeSeconds, hit, config))
+    const hovered = isHovered(hover, position, config.hitBoxes.clod)
+    figures.push(clodFigure(state, clod, position, timeSeconds, hit, config, hovered))
   }
   for (const subagent of state.subagents) figures.push(subagentFigure(subagent, timeSeconds))
   for (const enemy of state.enemies) {

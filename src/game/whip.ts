@@ -78,7 +78,9 @@ function sweep(
     const hit = hitClod(clod, tuning, effects, critical, frenzy, subagents, whipSteps, random)
     events.push(...hit.events)
     tokens += hit.tokens
-    if (hit.spawnsSubagent) spawners.push({ owner: hit.clod, origin: at })
+    for (let spawn = 0; spawn < hit.subagentsToSpawn; spawn += 1) {
+      spawners.push({ owner: hit.clod, origin: at })
+    }
     return hit.clod
   })
   current = current.withClods(clods).earn(tokens)

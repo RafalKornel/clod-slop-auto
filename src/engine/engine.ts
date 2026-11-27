@@ -83,6 +83,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
           timeSeconds,
           floaters: floaters.live(timeSeconds),
           hits: hitEffects.live(timeSeconds),
+          pointer: input.pointer(),
         })
       },
     },

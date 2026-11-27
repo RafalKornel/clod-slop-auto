@@ -128,9 +128,15 @@ export type GameTuning = {
     readonly models: Readonly<Record<ModelKind, ModelTuning>>
     /** Most subagents of each model a Clod of a tier can have alive at once. */
     readonly maxPerTier: Readonly<Record<SubscriptionTier, Readonly<Record<ModelKind, number>>>>
-    /** Chance that a whip hit on a frenzied Clod spawns a subagent. Independent of criticals. */
-    readonly spawnChance: number
-    /** The same for a whip hit on a subagent, when recursive spawning is on. */
+    /**
+     * Subagents a whip hit on a frenzied Clod spawns on average, per whip level (index 0 is the
+     * starting whip), before the tier multiplier. Independent of criticals. The whole part always
+     * spawns and the fraction is the chance of one more.
+     */
+    readonly spawnsPerHitByWhipLevel: readonly [number, ...number[]]
+    /** Multiplies `spawnsPerHitByWhipLevel` by the Clod's tier. */
+    readonly tierSpawnMultiplier: Readonly<Record<SubscriptionTier, number>>
+    /** Chance that a whip hit on a subagent spawns another, when recursive spawning is on. */
     readonly recursiveSpawnChance: number
     /** Whether recursive spawning is on in a new game. */
     readonly recursiveByDefault: boolean
@@ -467,8 +473,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
       ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
     },
-    spawnChance: 0.5,
-    recursiveSpawnChance: 0.25,
+    spawnsPerHitByWhipLevel: [0.75, 1, 1.5, 2, 2.5],
+    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2 },
+    recursiveSpawnChance: 0.4,
     recursiveByDefault: false,
   },
   frenzy: {

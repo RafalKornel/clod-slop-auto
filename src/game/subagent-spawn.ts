@@ -1,9 +1,36 @@
-import { MODEL_ORDER, Subagent } from '../core'
-import type { Clod, GameState, ModelKind, RandomSource, StepResult, SubagentId, Vec2 } from '../core'
+import { MODEL_ORDER, Subagent, clamp } from '../core'
+import type {
+  Clod,
+  GameState,
+  ModelKind,
+  RandomSource,
+  StepResult,
+  SubagentId,
+  SubscriptionTier,
+  Vec2,
+} from '../core'
 import type { GameTuning } from './tuning'
 
 /** A step result that also names the subagents it spawned, so a swing can record them as hit. */
 export type SpawnResult = StepResult & { readonly spawnedIds: readonly SubagentId[] }
+
+/**
+ * How many subagents one whip hit on a frenzied Clod of `tier` asks for, at whip level
+ * `whipSteps`. Draws `random()` exactly once, for the fraction of the average.
+ */
+export function spawnCount(
+  subagents: GameTuning['subagents'],
+  tier: SubscriptionTier,
+  whipSteps: number,
+  random: RandomSource,
+): number {
+  const byLevel = subagents.spawnsPerHitByWhipLevel
+  // The level is clamped into the list, so the fallback only satisfies the type checker.
+  const base = byLevel[clamp(whipSteps, 0, byLevel.length - 1)] ?? byLevel[0]
+  const average = base * subagents.tierSpawnMultiplier[tier]
+  const whole = Math.floor(average)
+  return whole + (random() < average - whole ? 1 : 0)
+}
 
 /** One entry per free slot of `owner`: its tier's maximum of each model, less those alive. */
 function freeSlots(state: GameState, owner: Clod, tuning: GameTuning): readonly ModelKind[] {

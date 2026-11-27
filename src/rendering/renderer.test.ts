@@ -40,7 +40,7 @@ describe('createRenderer', () => {
   it('clears, then draws through the surface', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
-    createRenderer(surface, TEST_CONFIG).render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
+    createRenderer(surface, TEST_CONFIG).render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [], pointer: { kind: 'away' } })
     expect(surface.calls[0]?.method).toBe('clear')
     expect(surface.calls.some((call) => call.method === 'fillRect')).toBe(true)
   })
@@ -49,7 +49,7 @@ describe('createRenderer', () => {
     const surface = makeRecordingSurface(viewport)
     const state = makeState()
     const renderer = createRenderer(surface, TEST_CONFIG)
-    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
+    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [], pointer: { kind: 'away' } })
     // 512 px tall: zoom 2 (round(512 / 320)).
     const { scale, offset } = renderer.camera()
     expect(scale).toBe(2)
@@ -66,10 +66,10 @@ describe('createRenderer', () => {
     const surface = makeRecordingSurface({ width: 200, height: 150, clientOrigin: { x: 0, y: 0 } })
     const renderer = createRenderer(surface, TEST_CONFIG)
     const state = makeState()
-    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
+    renderer.render({ previous: state, current: state, alpha: 1, timeSeconds: 0, floaters: [], hits: [], pointer: { kind: 'away' } })
     const before = renderer.worldToScreen({ x: 0, y: 0 })
     const moved = state.withPlayer(new Player({ ...state.player, position: { x: 200, y: 120 } }))
-    renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0, floaters: [], hits: [] })
+    renderer.render({ previous: moved, current: moved, alpha: 1, timeSeconds: 0, floaters: [], hits: [], pointer: { kind: 'away' } })
     expect(renderer.worldToScreen({ x: 0, y: 0 }).x).toBeLessThan(before.x)
   })
 })
@@ -87,6 +87,7 @@ describe('hitbox debug view', () => {
         timeSeconds: 0,
         floaters: [],
         hits: [],
+        pointer: { kind: 'away' },
       })
     } finally {
       vi.unstubAllGlobals()
