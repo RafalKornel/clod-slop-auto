@@ -76,21 +76,20 @@ function sweep(
 
 /** Starts a new swing, cancelling any swing in progress. Hits what the edge reaches at its start. */
 function crack(state: GameState, fullTuning: GameTuning, random: RandomSource): StepResult {
-  const tuning = fullTuning.whip
   const stats = whipStats(fullTuning, state.player.whipLevel)
-  const plan = planSwing(state, fullTuning, stats.range)
+  const plan = planSwing(state, fullTuning, stats.range, stats.arcWidth)
   const started = state.withPlayer(
     state.player.startSwing({
       aimAngle: plan.aimAngle,
       startAngle: plan.startAngle,
-      arcWidth: tuning.arcWidth,
+      arcWidth: stats.arcWidth,
       range: stats.range,
     }),
   )
   const sector: Sector = {
     origin: state.player.position,
     startAngle: plan.startAngle,
-    arcWidth: tuning.arcWidth,
+    arcWidth: stats.arcWidth,
     range: stats.range,
   }
   const hits = sweep(
@@ -115,8 +114,8 @@ function advance(
   fullTuning: GameTuning,
   random: RandomSource,
 ): StepResult {
-  const tuning = fullTuning.whip
-  const progress = swing.progress + stepSeconds / tuning.swingSeconds
+  const stats = whipStats(fullTuning, state.player.whipLevel)
+  const progress = swing.progress + stepSeconds / stats.swingSeconds
   const swept: SweptRange = {
     from: sweepFraction(swing.progress),
     to: sweepFraction(progress),
@@ -127,7 +126,6 @@ function advance(
     arcWidth: swing.arcWidth,
     range: swing.range,
   }
-  const stats = whipStats(fullTuning, state.player.whipLevel)
   const hits = sweep(state, sector, swept, stats, fullTuning, random)
   return {
     state: hits.state.withPlayer(hits.state.player.advanceSwing(progress)),

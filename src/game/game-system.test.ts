@@ -25,7 +25,9 @@ describe('game system', () => {
     // The facing whip reaches the seat only once the sweep passes it, at the end of the swing.
     const whipped = system(cracked.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
     expect(whipped.state.clods[0]?.activity.kind).toBe('working')
-    expect(whipped.state.tokens).toBe(10)
+    expect(whipped.events).toContainEqual(
+      expect.objectContaining({ kind: 'clod-whipped', tokensEarned: 10 }),
+    )
   })
 
   it('whips and buys in one step in a sensible order', () => {

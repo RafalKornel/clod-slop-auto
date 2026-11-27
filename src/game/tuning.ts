@@ -133,13 +133,16 @@ export type GameTuning = {
     readonly groupSpacing: number
   }
   readonly whip: {
-    /** How far from the player the whip reaches. */
+    /** How far from the player the starting whip reaches. */
     readonly range: number
     /** Size of a Clod's hit rectangle, centred on its seat. A little bigger than the sprite. */
     readonly clodHitBox: HitBoxSize
-    /** Full width of the sweep arc, in radians (about 126 degrees). */
+    /** Full width of the starting whip's sweep arc, in radians (about 92 degrees). */
     readonly arcWidth: number
-    /** Seconds the whip stays swinging, which is also its cooldown. */
+    /**
+     * Seconds a swing of the starting whip lasts: its nominal cooldown. Nothing enforces a wait:
+     * a new press cancels the swing in progress and starts another.
+     */
     readonly swingSeconds: number
     /** Tokens for a hit on a Clod with zero motivation. */
     readonly maxTokens: number
@@ -162,6 +165,10 @@ export type GameTuning = {
       readonly priceGrowth: number
       /** Extra reach per level, in world units. */
       readonly rangeStep: number
+      /** Extra arc width per level, in radians. At the highest level the arc must stay below PI. */
+      readonly arcStep: number
+      /** Seconds each level takes off a swing. At the highest level the swing must stay above 0. */
+      readonly swingSecondsStep: number
       /**
        * Extra motivation a hit on a Clod refills per level (added to the tier's refill).
        * It also adds the same amount of damage to an enemy hit, since damage is the refill.
@@ -373,10 +380,10 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     groupSpacing: 36,
   },
   whip: {
-    range: 56,
+    range: 44,
     clodHitBox: { width: 40, height: 40 },
-    arcWidth: 2.2,
-    swingSeconds: 0.35,
+    arcWidth: 1.6,
+    swingSeconds: 0.55,
     maxTokens: 10,
     minTokensPerHit: 1,
     randomness: { tokens: 0.2, motivationGain: 0.15 },
@@ -384,7 +391,9 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       maxLevel: 4,
       firstPrice: 40,
       priceGrowth: 2,
-      rangeStep: 8,
+      rangeStep: 12,
+      arcStep: 0.25,
+      swingSecondsStep: 0.075,
       refillStep: 0.05,
     },
     speedBoost: {

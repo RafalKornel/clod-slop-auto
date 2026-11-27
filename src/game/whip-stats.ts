@@ -5,6 +5,10 @@ import type { GameTuning } from './tuning'
 export type WhipStats = {
   /** How far the whip reaches, in world units. */
   readonly range: number
+  /** Full width of the sweep arc, in radians. */
+  readonly arcWidth: number
+  /** Seconds a swing lasts. */
+  readonly swingSeconds: number
   /** Added to the tier's motivation refill on each Clod hit. */
   readonly refillBonus: number
   /** Health a hit takes off an enemy, in points: the whip's motivation refill, as points. */
@@ -23,6 +27,8 @@ export function whipStats(tuning: GameTuning, level: number): WhipStats {
   const refill = tuning.tiers.free.refillPerHit + refillBonus
   return {
     range: whip.range + steps * whip.upgrade.rangeStep,
+    arcWidth: whip.arcWidth + steps * whip.upgrade.arcStep,
+    swingSeconds: whip.swingSeconds - steps * whip.upgrade.swingSecondsStep,
     refillBonus,
     enemyDamage: Math.round(refill * POINTS_PER_UNIT),
   }

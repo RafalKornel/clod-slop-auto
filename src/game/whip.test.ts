@@ -221,9 +221,9 @@ describe('sweep', () => {
   })
 
   it('an upgraded whip reaches further and takes more off a troll', () => {
-    // Seat 80 units ahead. A Clod's box reaches range + half its size (20):
-    // 76 at the starting whip, 84 after one upgrade (56 + 8 + 20).
-    const seat = { x: 100, y: 140 - 80 }
+    // Seat 70 units ahead. A Clod's box reaches range + half its size (20):
+    // 64 at the starting whip, 76 after one upgrade (44 + 12 + 20).
+    const seat = { x: 100, y: 140 - 70 }
     const base = makeState({ clods: [makeClod({ motivation: 0.2 })] })
     const desk = base.office.desks[0]
     if (desk === undefined) throw new Error('no desk')
@@ -268,6 +268,22 @@ describe('sweep', () => {
 })
 
 describe('swing timing', () => {
+  it("swings with the whip level's arc, reach and duration", () => {
+    const level = DEFAULT_GAME_TUNING.whip.upgrade.maxLevel
+    const stats = whipStats(DEFAULT_GAME_TUNING, level)
+    const state = makeState({ clods: [], player: makePlayer({ whipLevel: level }) })
+    const swung = rule(state, whipInput).state
+    expect(swung.player.whip).toMatchObject({
+      startAngle: -Math.PI / 2 - stats.arcWidth / 2,
+      arcWidth: stats.arcWidth,
+      range: stats.range,
+    })
+    const almost = rule(swung, makeInput({ stepSeconds: stats.swingSeconds * 0.9 })).state
+    expect(almost.player.whip.kind).toBe('swinging')
+    const done = rule(almost, makeInput({ stepSeconds: stats.swingSeconds * 0.2 })).state
+    expect(done.player.whip).toEqual({ kind: 'ready' })
+  })
+
   it('a new whip press mid-swing cancels the old swing and starts a new one', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
     const mid = rule(swung, makeInput({ stepSeconds: tuning.swingSeconds / 2 })).state
