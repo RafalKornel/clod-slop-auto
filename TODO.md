@@ -18,13 +18,13 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [10](tasks/10-flat-prices-per-level-for-desks-clods-and-tier-upgrades.md) | Flat prices per level for desks, Clods and tier upgrades | needs info | — | Meaning of "level", upgrade prices, start prices | `game`, `ui` |  |
-| [11](tasks/11-critical-hits-for-every-action.md) | Critical hits for every action | needs info | — | Base numbers, `mod` inputs, roll rules | `core`, `game`, `rendering`, `audio` |  |
-| [12](tasks/12-floating-number-size-follows-progression.md) | Floating number size follows progression | needs info | — | Baseline rule, size cap | `rendering`, `scenes`, `game` |  |
+| [10](tasks/10-flat-prices-per-level-for-desks-clods-and-tier-upgrades.md) | Flat prices per level for desks, Clods and tier upgrades | in progress | — | — | `game`, `ui` | Claude (orchestrator) |
+| [11](tasks/11-critical-hits-for-every-action.md) | Critical hits for every action | in progress | — | — | `core`, `game`, `rendering`, `audio` | Claude (orchestrator) |
+| [12](tasks/12-floating-number-size-follows-progression.md) | Floating number size follows progression | in progress | — | — | `rendering`, `scenes`, `game` | Claude (orchestrator) |
 | [13](tasks/13-tutorial.md) | Tutorial | needs info | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
 | [14](tasks/14-whip-charge-attack.md) | Whip charge attack | needs info | 17 | Trigger, numbers, cost, look and sound | `core`, `game`, `rendering`, `audio` |  |
-| [15](tasks/15-troll-levels.md) | Troll levels | needs info | — | Level count, stats, spawn rules | `core`, `game`, `physics`, `rendering` |  |
-| [16](tasks/16-movement-speed.md) | Movement speed | needs info | 18 | Choose: speed, progression, upgrade or power-ups | `game`, `core` |  |
+| [15](tasks/15-troll-levels.md) | Troll levels | in progress | — | — | `core`, `game`, `physics`, `rendering` | Claude (orchestrator) |
+| [16](tasks/16-movement-speed.md) | Movement speed | in progress | — | — | `game`, `core` | Claude (orchestrator) |
 | [17](tasks/17-whip-look-feel-and-progression.md) | Whip look, feel and progression | needs brainstorm | — | The look; how stats combine with upgrades | `rendering`, `audio`; stats TBD |  |
 | [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13, 17 | How the game plays | design |  |
 | [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
