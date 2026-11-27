@@ -33,6 +33,7 @@ Details: [`tasks/phase-2.md`](tasks/phase-2.md)
 |---|---|---|---|---|---|
 | J4 | Killing a troll yields tokens | `core`, `game`, `rendering`, `audio` | none | needs design | |
 | J5 | Steady token income per Clod tier | `core`, `game` | none | needs design | |
+| J6 | Flat prices per level for desks, Clods and tier upgrades | `game` (tuning, buy and upgrade rules), `ui` | none | needs design | |
 | G1 | Tier visuals, unlocked by stage progress | `game`, `rendering`, `ui` | none | needs design | |
 | I2 | Higher tiers hold more motivation, drain faster | `game`, `core`, `ui` | G1 | needs design | |
 
