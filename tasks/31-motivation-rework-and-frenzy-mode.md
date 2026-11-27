@@ -5,7 +5,7 @@ Status and dependencies: [`TODO.md`](../TODO.md).
 ## Ticket
 
 - **Token yield follows whip level, not motivation.** Remove the rule that tokens scale with how low motivation was. Each whip level sets the tokens per paying hit. Every paying hit still gives at least 1 token. The values per level are open.
-- **Critical hits apply to the whip token yield** once #11 is built. Do not build this before #11.
+- **Critical hits apply to the whip token yield.** They are built (`tuning.critical`); keep them on the new yield.
 - **Rate limiting is unplugged from motivation.** A Clod at full motivation no longer gets "Rate limited". Keep the rate-limit code (state, cooldown, tier durations) in place, just disconnected from the trigger, because a later mechanic will use it.
 - **Frenzy mode replaces that moment.** When a Clod's motivation reaches full, it enters frenzy for a set time:
   - passive token income (`tuning.tiers`, #J5) is multiplied by a static frenzy multiplier;
