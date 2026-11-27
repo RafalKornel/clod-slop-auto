@@ -49,6 +49,7 @@ function shiftCommand(command: DrawCommand, offset: Vec2): DrawCommand {
     case 'circle':
       return { ...command, center: add(command.center, offset) }
     case 'wedge':
+    case 'ring':
       return { ...command, center: add(command.center, offset) }
     case 'line':
       return { ...command, from: add(command.from, offset), to: add(command.to, offset) }

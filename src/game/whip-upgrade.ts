@@ -25,6 +25,19 @@ export function upgradeWhip(state: GameState, tuning: GameTuning): StepResult {
 }
 
 /**
+ * Sets the whip to `level` (clamped to 0..max) without checking range or tokens, and refreshes the
+ * offer. For the debug menu. A charge or spin in progress is dropped, as it may not be unlocked.
+ */
+export function setWhipLevel(state: GameState, level: number, tuning: GameTuning): StepResult {
+  const clamped = Math.min(Math.max(Math.round(level), 0), tuning.whip.upgrade.maxLevel)
+  const player = state.player.whipUpgradedTo(clamped).withWhipReady()
+  return {
+    state: withWhipOffer(state.withPlayer(player), tuning.whip),
+    events: clamped > state.player.whipLevel ? [{ kind: 'whip-upgraded', level: clamped }] : [],
+  }
+}
+
+/**
  * Raises the whip one level without checking range or tokens, and refreshes the offer.
  * Rejected at the highest level.
  */

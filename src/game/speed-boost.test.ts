@@ -70,7 +70,7 @@ describe('speed boost rule', () => {
   it('gives no stack for a press mid-swing, and keeps counting down', () => {
     const boosted = swing(fresh()).state
     const swinging = boosted.withPlayer(
-      boosted.player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 40 }),
+      boosted.player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, direction: 1, range: 40 }),
     )
     const stepSeconds = boost.durationSeconds / 2
     const pressed = rule(swinging, makeInput({ actions: [whipAction], stepSeconds })).state
@@ -80,7 +80,7 @@ describe('speed boost rule', () => {
 
   it('gives no boost for a press mid-swing without one', () => {
     const swinging = makeState({
-      player: makePlayer().startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 40 }),
+      player: makePlayer().startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, direction: 1, range: 40 }),
     })
     expect(swing(swinging).state.player.speedBoost).toEqual({ kind: 'none' })
   })

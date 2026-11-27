@@ -1,5 +1,7 @@
 import type { Vec2 } from '../math/vec2'
-import type { ClodId, EnemyId, SubagentId } from './ids'
+import type { Charging, SpinStart, SwingStart, Whip, WhipTargetId } from './whip'
+
+export type { SwingStart, Whip } from './whip'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -20,32 +22,6 @@ export type Repel =
       /** Centre-to-centre distance the player is pushed to. */
       readonly distance: number
     }
-
-/**
- * An arc sweep from the player's body out to `range`, `arcWidth` wide, starting
- * at `startAngle`. The swing points at `aimAngle` (a target or the facing).
- * There is no single target point.
- */
-export type Whip =
-  | { readonly kind: 'ready' }
-  | {
-      readonly kind: 'swinging'
-      /** Radians, 0 points right (+x), growing towards down (+y). The direction the swing was aimed. */
-      readonly aimAngle: number
-      /** Where the arc begins (its trailing edge), in radians. Set when the swing starts. */
-      readonly startAngle: number
-      /** Full width of the arc in radians. */
-      readonly arcWidth: number
-      /** World units from the player's centre. */
-      readonly range: number
-      /** From 0 (start of the swing) to 1 (end). Back to `ready` after 1. */
-      readonly progress: number
-      /** Clods, enemies and subagents this swing has already hit. It cannot hit them again. */
-      readonly hitIds: readonly (ClodId | EnemyId | SubagentId)[]
-    }
-
-/** What a new swing needs. Its progress starts at 0, with nothing hit yet. */
-export type SwingStart = Omit<Extract<Whip, { readonly kind: 'swinging' }>, 'kind' | 'progress' | 'hitIds'>
 
 /**
  * A movement speed boost from whip swings. Each swing adds a stack (up to a cap), and all stacks expire
@@ -103,10 +79,12 @@ export class Player {
     this.speedBoost = data.speedBoost
   }
 
-  /** Walking speed multiplier from the speed boost. 1 when there is no boost. */
+  /** Walking speed multiplier from the speed boost and a charging whip. 1 when neither applies. */
   get speedMultiplier(): number {
-    const { speedBoost } = this
-    return speedBoost.kind === 'boosted' ? speedBoost.multiplier : 1
+    const { speedBoost, whip } = this
+    const boost = speedBoost.kind === 'boosted' ? speedBoost.multiplier : 1
+    const charge = whip.kind === 'charging' ? whip.walkMultiplier : 1
+    return boost * charge
   }
 
   /** This player with its speed boost set to `boost`. Everything else is unchanged. */
@@ -141,10 +119,43 @@ export class Player {
   }
 
   /** This player with `ids` added to what the swing has hit. Without a swing in progress, unchanged. */
-  recordSwingHits(ids: readonly (ClodId | EnemyId | SubagentId)[]): Player {
+  recordSwingHits(ids: readonly WhipTargetId[]): Player {
     const { whip } = this
     if (whip.kind !== 'swinging' || ids.length === 0) return this
     return this.with({ whip: { ...whip, hitIds: [...whip.hitIds, ...ids] } })
+  }
+
+  /** This player with the whip charging as `charge` says. Any swing in progress is cancelled. */
+  withCharge(charge: Omit<Charging, 'kind'>): Player {
+    return this.with({ whip: { ...charge, kind: 'charging' } })
+  }
+
+  /** This player with a spin started at once, at progress 0. */
+  startSpin(spin: SpinStart): Player {
+    return this.with({ whip: { ...spin, kind: 'spinning', progress: 0, chargeQueued: false } })
+  }
+
+  /**
+   * This player with its spin moved on to `progress`. Reaching 1 or more ends the spin and the
+   * whip is ready again. Without a spin in progress, unchanged.
+   */
+  advanceSpin(progress: number): Player {
+    const { whip } = this
+    if (whip.kind !== 'spinning') return this
+    if (progress >= 1) return this.with({ whip: { kind: 'ready' } })
+    return this.with({ whip: { ...whip, progress } })
+  }
+
+  /** This player with its spin's next charge queued or not. Without a spin in progress, unchanged. */
+  withSpinChargeQueued(queued: boolean): Player {
+    const { whip } = this
+    if (whip.kind !== 'spinning') return this
+    return this.with({ whip: { ...whip, chargeQueued: queued } })
+  }
+
+  /** This player with the whip ready, whatever it was doing. */
+  withWhipReady(): Player {
+    return this.with({ whip: { kind: 'ready' } })
   }
 
   /** This player with the whip raised to `level`. The caller checks the level is allowed. */

@@ -30,6 +30,16 @@ export type DrawingSurface = {
     endAngle: number,
     color: string,
   ) => void
+  /** Stroked arc from `startAngle` to `endAngle` (clockwise on screen, as angles grow). */
+  readonly strokeArc: (
+    x: number,
+    y: number,
+    radius: number,
+    startAngle: number,
+    endAngle: number,
+    lineWidth: number,
+    color: string,
+  ) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
 }

@@ -4,6 +4,7 @@ import type { ClodId, DeskId, DeskSpotId, EnemyId, SubagentId } from '../state/i
 import type { ModelKind } from '../state/model'
 import type { StageId } from '../state/progress'
 import type { SubscriptionTier } from '../state/tier'
+import type { SpinPower, SweepDirection } from '../state/whip'
 
 export type PurchaseRejection =
   | 'not-enough-tokens'
@@ -26,8 +27,14 @@ export type PurchaseRejection =
 
 /** Something that happened during a step, for sound and visual feedback. */
 export type GameEvent =
-  /** The whip started a sweep. */
-  | { readonly kind: 'whip-cracked'; readonly aimAngle: number }
+  /** The whip started a lash. A backhand lash (`direction` -1) is a combo follow-up. */
+  | { readonly kind: 'whip-cracked'; readonly aimAngle: number; readonly direction: SweepDirection }
+  /** A lash's tip snapped (the crack), or a spin finished another turn. `level` is the whip level. */
+  | { readonly kind: 'whip-snapped'; readonly level: number }
+  /** A held whip reached a new charge level. */
+  | { readonly kind: 'whip-charged'; readonly power: SpinPower }
+  /** A charged whip was released and started spinning. */
+  | { readonly kind: 'whip-spun'; readonly power: SpinPower }
   | {
       readonly kind: 'clod-whipped'
       readonly clodId: ClodId

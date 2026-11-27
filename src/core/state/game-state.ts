@@ -6,6 +6,7 @@ import type { Player } from './player'
 import type { PortProgress } from './progress'
 import type { Shop } from './shop'
 import type { Subagent } from './subagent'
+import type { WhipLab } from './whip-lab'
 
 /**
  * What drives port progress: each working Clod by its tier and subagents, or the tokens held.
@@ -44,6 +45,8 @@ export type GameStateData = {
   readonly subagents: readonly Subagent[]
   /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
   readonly recursiveSubagents: boolean
+  /** Whip feel switches for A/B testing (debug menu). Never change the rules. */
+  readonly whipLab: WhipLab
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 }
@@ -75,6 +78,8 @@ export class GameState {
   readonly subagents: readonly Subagent[]
   /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
   readonly recursiveSubagents: boolean
+  /** Whip feel switches for A/B testing (debug menu). Never change the rules. */
+  readonly whipLab: WhipLab
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 
@@ -93,6 +98,7 @@ export class GameState {
     this.officeTick = data.officeTick
     this.subagents = data.subagents
     this.recursiveSubagents = data.recursiveSubagents
+    this.whipLab = data.whipLab
     this.nextEntityNumber = data.nextEntityNumber
   }
 
@@ -189,6 +195,11 @@ export class GameState {
     return this.with({ recursiveSubagents })
   }
 
+  /** This state with the whip feel switches set to `whipLab`. */
+  withWhipLab(whipLab: WhipLab): GameState {
+    return this.with({ whipLab })
+  }
+
   /** This state with `price` tokens paid. The caller checks there are enough. */
   pay(price: number): GameState {
     return this.with({ tokens: this.tokens - price })
@@ -265,6 +276,7 @@ export class GameState {
       officeTick: this.officeTick,
       subagents: this.subagents,
       recursiveSubagents: this.recursiveSubagents,
+      whipLab: this.whipLab,
       nextEntityNumber: this.nextEntityNumber,
       ...changes,
     })

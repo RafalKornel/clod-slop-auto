@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+import type { GameEvent } from '../core'
+import { IMPACT_LOOK, cameraShake, impactCommands, knockOffset } from './impact'
+import type { Impact } from './impact'
+import { impactsForEvents } from './impact-events'
+import { createImpactStore } from './impact-store'
+import { makeState } from './test-fixtures'
+
+const heavy: Impact = {
+  at: { x: 0, y: 0 },
+  direction: { x: 1, y: 0 },
+  target: { kind: 'enemy', enemyId: 'enemy-1' },
+  weight: 'heavy',
+  startedAt: 10,
+}
+
+describe('knockOffset', () => {
+  it('knocks the target out along the hit at once and eases back', () => {
+    const target = { kind: 'enemy', enemyId: 'enemy-1' } as const
+    expect(knockOffset([heavy], target, 10).x).toBeCloseTo(IMPACT_LOOK.heavy.knock)
+    const later = knockOffset([heavy], target, 10 + IMPACT_LOOK.heavy.seconds / 2).x
+    expect(later).toBeGreaterThan(0)
+    expect(later).toBeLessThan(IMPACT_LOOK.heavy.knock)
+    expect(knockOffset([heavy], target, 10 + IMPACT_LOOK.heavy.seconds)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('leaves other targets alone', () => {
+    expect(knockOffset([heavy], { kind: 'enemy', enemyId: 'enemy-2' }, 10)).toEqual({ x: 0, y: 0 })
+    expect(knockOffset([heavy], { kind: 'clod', clodId: 'clod-1' }, 10)).toEqual({ x: 0, y: 0 })
+  })
+})
+
+describe('cameraShake', () => {
+  it('shakes for heavy hits only, and stops when they are over', () => {
+    const light: Impact = { ...heavy, weight: 'light' }
+    expect(cameraShake([light], 10.01)).toEqual({ x: 0, y: 0 })
+    const shake = cameraShake([heavy], 10.02)
+    expect(Math.hypot(shake.x, shake.y)).toBeGreaterThan(0)
+    expect(cameraShake([heavy], 10 + IMPACT_LOOK.heavy.shakeSeconds + 0.01)).toEqual({ x: 0, y: 0 })
+  })
+})
+
+describe('impactCommands', () => {
+  it('draws a burst per running impact, none for a spin release', () => {
+    expect(impactCommands([heavy], 10.01).filter((c) => c.kind === 'line')).toHaveLength(IMPACT_LOOK.heavy.rays)
+    expect(impactCommands([{ ...heavy, target: { kind: 'none' } }], 10.01)).toEqual([])
+    expect(impactCommands([heavy], 11)).toEqual([])
+  })
+})
+
+describe('impactsForEvents', () => {
+  const state = makeState()
+
+  it('makes a light impact at a whipped Clod, pointing away from the player', () => {
+    const event: GameEvent = {
+      kind: 'clod-whipped',
+      clodId: 'clod-1',
+      tokensEarned: 2,
+      motivationGained: 0.2,
+      tokensCritical: false,
+      motivationCritical: false,
+    }
+    const [impact] = impactsForEvents([event], state, state, 5)
+    expect(impact).toMatchObject({ weight: 'light', target: { kind: 'clod', clodId: 'clod-1' }, startedAt: 5 })
+    expect(Math.hypot(impact?.direction.x ?? 0, impact?.direction.y ?? 0)).toBeCloseTo(1)
+  })
+
+  it('makes a heavy or huge impact for enemy hits, and shakes on a spin release', () => {
+    const [enemy] = state.enemies
+    if (enemy === undefined) throw new Error('fixture has no enemy')
+    const hit = { kind: 'enemy-hit', enemyId: enemy.id, enemyKind: enemy.kind, damage: 5 } as const
+    expect(impactsForEvents([{ ...hit, critical: false }], state, state, 0)[0]?.weight).toBe('heavy')
+    expect(impactsForEvents([{ ...hit, critical: true }], state, state, 0)[0]?.weight).toBe('huge')
+    const spun = impactsForEvents([{ kind: 'whip-spun', power: 'overcharged' }], state, state, 0)
+    expect(spun).toEqual([expect.objectContaining({ weight: 'huge', target: { kind: 'none' } })])
+  })
+
+  it('skips events with nothing to place', () => {
+    expect(impactsForEvents([{ kind: 'whip-cracked', aimAngle: 0, direction: 1 }], state, state, 0)).toEqual([])
+  })
+})
+
+describe('createImpactStore', () => {
+  it('keeps impacts until they are over', () => {
+    const store = createImpactStore()
+    const state = makeState()
+    store.record([{ kind: 'whip-spun', power: 'charged' }], state, state, 1)
+    expect(store.live(1.05)).toHaveLength(1)
+    expect(store.live(5)).toEqual([])
+  })
+})

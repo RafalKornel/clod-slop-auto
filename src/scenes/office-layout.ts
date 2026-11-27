@@ -1,4 +1,4 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
 import type { Desk, DeskId } from '../core'
 import {
   DEFAULT_GAME_TUNING,
@@ -73,6 +73,7 @@ export function createOfficeState(): GameState {
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: DEFAULT_GAME_TUNING.subagents.recursiveByDefault,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     // The prices are placeholders: `withShopPrices` derives them below.
@@ -81,7 +82,7 @@ export function createOfficeState(): GameState {
       deskPrice: 0,
       tierUpgradePrices: { free: 0, pro: 0, max: 0 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'backhand' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

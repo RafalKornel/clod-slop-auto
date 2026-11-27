@@ -137,7 +137,7 @@ describe('floatersForEvents', () => {
     const events: GameEvent[] = [
       { kind: 'clod-whipped', clodId: 'clod-9', tokensEarned: 4, motivationGained: 0.2, tokensCritical: false, motivationCritical: false },
       { kind: 'enemy-hit', enemyId: 'enemy-9', enemyKind: 'troll', damage: 1, critical: false },
-      { kind: 'whip-cracked', aimAngle: 0 },
+      { kind: 'whip-cracked', aimAngle: 0, direction: 1 },
     ]
     expect(floatersForEvents(events, state, state, createBaselineTracker(BASELINES))).toEqual([])
   })

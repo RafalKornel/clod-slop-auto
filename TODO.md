@@ -19,9 +19,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
 | [13](tasks/13-tutorial.md) | Tutorial | needs info | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
-| [14](tasks/14-whip-charge-attack.md) | Whip charge attack | needs info | 17 | Trigger, numbers, cost, look and sound | `core`, `game`, `rendering`, `audio` |  |
-| [17](tasks/17-whip-look-feel-and-progression.md) | Whip look, feel and progression | needs brainstorm | — | The look; how stats combine with upgrades | `rendering`, `audio`; stats TBD |  |
-| [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13, 17 | How the game plays | design |  |
+| [18](tasks/18-brainstorm-direction.md) | Brainstorm: direction | needs brainstorm | 13 | How the game plays | design |  |
 | [20](tasks/20-power-ups.md) | Power-ups | needs brainstorm | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
 | [21](tasks/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | needs brainstorm | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
 | [22](tasks/22-stars-heat.md) | Stars (heat) | needs brainstorm | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |
@@ -33,7 +31,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [28](tasks/28-final-art-style.md) | Final art style | needs brainstorm | — | Style, artist, budget | art |  |
 | [30](tasks/30-headless-mode.md) | Headless mode: game over stdin and stdout for agents | needs info | — | Wire format, important-event list, how to run the bundle, MCP bridge scope | `engine`, new `headless`, `core` (protocol types, own ticket) |  |
 | [39](tasks/39-progress-from-token-count.md) | Progress driven by token count (small base rate, tokens add more) | in progress | — | Playtest: which mode to keep, token mode numbers | `core`, `game`, `ui` | Claude |
-| [40](tasks/40-long-charge-attack.md) | Long charge attack: more efficient, bigger range, late unlock | needs brainstorm | — | Charge time and trigger, efficiency meaning, range, unlock; overlap with #14 | `core`, `game`, `rendering`, `audio` |  |
 | [41](tasks/41-enemy-pushback.md) | Enemy pushback on hit | needs info | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [43](tasks/43-final-stages-and-modding.md) | Final stages: rename Master Race, add a modding stage | needs brainstorm | — | Final name for stage 5, what the modding stage is in play, how sub-goals count, name checks | design, then `ui`, `game` |  |
 

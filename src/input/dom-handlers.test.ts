@@ -80,6 +80,7 @@ describe('createDomHandlers', () => {
     const input = createInputState(toWorld)
     const handlers = createDomHandlers(input)
     handlers.mouseDown({ button: 0, clientX: 10, clientY: 20 })
+    handlers.mouseUp({ button: 0, clientX: 10, clientY: 20 })
     expect(input.takeActions()).toEqual([
       { kind: 'whip', aim: { kind: 'point', target: { x: 10, y: 20 } } },
     ])

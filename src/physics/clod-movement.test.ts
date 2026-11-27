@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, GameState, Office, PortProgress, Player, Shop, Troll, type Vec2 } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, Troll, type Vec2 } from '../core'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
@@ -69,6 +69,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

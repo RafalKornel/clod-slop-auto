@@ -13,7 +13,7 @@ const build = (
   time: number,
   hits: readonly HitEffect[] = [],
   hover: Hover = { kind: 'none' },
-): readonly DrawCommand[] => buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, hits, hover)
+): readonly DrawCommand[] => buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, hits, hover, [])
 
 /** The mouse over the first Clod of `state`. */
 function overClod(state: GameState): Hover {
@@ -123,20 +123,20 @@ describe('buildDrawList', () => {
     expect(flipFor('right')).toBe(false)
   })
 
-  it('draws the sweep only while swinging', () => {
+  it('draws the whip only while swinging, as a rope or as the old sweep', () => {
     const base = makeState()
+    const swing = new Player({
+      ...base.player,
+      whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction: 1, range: 50, progress: 0.3, hitIds: [] },
+    })
+    const lines = (list: readonly DrawCommand[]) => list.filter((c) => c.kind === 'line').length
     const idle = build(base, 0)
-    const swinging = build(
-      base.withPlayer(
-        new Player({
-          ...base.player,
-          whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, range: 50, progress: 0.3, hitIds: [] },
-        }),
-      ),
-      0,
-    )
+    const rope = build(base.withPlayer(swing).withWhipLab({ ...base.whipLab, look: 'rope' }), 0)
+    const sweep = build(base.withPlayer(swing).withWhipLab({ ...base.whipLab, look: 'sweep' }), 0)
     expect(idle.some((c) => c.kind === 'wedge')).toBe(false)
-    expect(swinging.some((c) => c.kind === 'wedge')).toBe(true)
+    expect(lines(rope)).toBeGreaterThan(lines(idle) + 10)
+    expect(rope.some((c) => c.kind === 'wedge')).toBe(false)
+    expect(sweep.some((c) => c.kind === 'wedge')).toBe(true)
   })
 
   it('scales the motivation bar with motivation', () => {

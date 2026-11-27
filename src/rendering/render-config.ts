@@ -21,6 +21,19 @@ export type RenderConfig = {
   readonly subagentLimits: SubagentLimits
   /** Whether `subagentLimits` caps the alive subagents; the tooltip then shows the maximum. */
   readonly subagentsLimited: boolean
+  /** Whip timings the drawing follows, so the crack spark and charge ring match the game. */
+  readonly whip: WhipTimings
+}
+
+/** Whip timings from the game tuning. */
+export type WhipTimings = {
+  /** Lash progress at which the tip snaps (the crack spark). */
+  readonly snapProgress: number
+  /** Seconds of holding, after the lash, to charge the spin and the long charge. */
+  readonly chargedSeconds: number
+  readonly overchargedSeconds: number
+  /** Whip level from which the long charge can be reached. */
+  readonly overchargeUnlockLevel: number
 }
 
 /**

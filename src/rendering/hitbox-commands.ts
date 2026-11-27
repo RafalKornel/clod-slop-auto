@@ -17,18 +17,21 @@ function enemyCommands(enemy: Enemy, boxes: HitBoxes['enemy']): readonly DrawCom
   return []
 }
 
-/** The sector of a swing in progress, from the player's body out to its reach. */
+/** The sector of a swing in progress, or the full circle of a spin, from the player's body out to its reach. */
 function swingCommands(state: GameState): readonly DrawCommand[] {
   const { whip, position } = state.player
+  if (whip.kind === 'spinning') {
+    return [{ kind: 'wedge', center: position, radius: whip.range, startAngle: 0, endAngle: Math.PI * 2, color: HITBOX.whip }]
+  }
   if (whip.kind !== 'swinging') return []
-  const { startAngle } = whip
+  const end = whip.startAngle + whip.direction * whip.arcWidth
   return [
     {
       kind: 'wedge',
       center: position,
       radius: whip.range,
-      startAngle,
-      endAngle: startAngle + whip.arcWidth,
+      startAngle: Math.min(whip.startAngle, end),
+      endAngle: Math.max(whip.startAngle, end),
       color: HITBOX.whip,
     },
   ]

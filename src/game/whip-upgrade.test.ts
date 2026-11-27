@@ -37,6 +37,7 @@ describe('withWhipOffer', () => {
     expect(withWhipOffer(makeState(), tuning.whip).shop.whipUpgrade).toEqual({
       kind: 'available',
       price: 40,
+      unlocks: 'backhand',
     })
   })
 
@@ -48,11 +49,11 @@ describe('withWhipOffer', () => {
 
 describe('upgrade-whip', () => {
   it('charges the price, raises the level and refreshes the offer', () => {
-    const state = atDrumKit({ tokens: 100, shop: makeShop({ whipUpgrade: { kind: 'available', price: 40 } }) })
+    const state = atDrumKit({ tokens: 100, shop: makeShop({ whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' } }) })
     const result = rule(withLevel(state, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.tokens).toBe(60)
     expect(result.state.player.whipLevel).toBe(1)
-    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 80 })
+    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 80, unlocks: 'charge-spin' })
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
   })
 

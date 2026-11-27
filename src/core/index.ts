@@ -11,7 +11,7 @@ export {
 export type { InteractOffer, Interactable } from './interactables'
 export { clamp } from './math/clamp'
 export { sweepFraction } from './math/sweep-fraction'
-export { swingStartAngle } from './math/swing-start'
+export { sweepLeadAngle, swingStartAngle } from './math/swing-start'
 export { circleOverlapsRect, closestPointInRect, rectAround } from './math/rect'
 export type { HitBoxSize, Rect } from './math/rect'
 export {
@@ -52,6 +52,19 @@ export { PortProgress } from './state/progress'
 export type { NextStage, PortProgressData, StageId, StageStatus } from './state/progress'
 export { Shop } from './state/shop'
 export type { OfficeUpgradeOffer, ShopData, WhipUpgradeOffer } from './state/shop'
+export type {
+  ChargeLevel,
+  Charging,
+  Spin,
+  SpinPower,
+  SpinStart,
+  SweepDirection,
+  Swing,
+  WhipMove,
+  WhipTargetId,
+} from './state/whip'
+export { DEFAULT_WHIP_LAB } from './state/whip-lab'
+export type { WhipLab, WhipLook } from './state/whip-lab'
 export type * from './state/tier'
 export { MODEL_ORDER } from './state/model'
 export type { ModelKind } from './state/model'

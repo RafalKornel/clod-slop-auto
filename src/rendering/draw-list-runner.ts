@@ -85,6 +85,19 @@ export function runDrawList(
         )
         break
       }
+      case 'ring': {
+        const center = worldToScreen(camera, command.center)
+        surface.strokeArc(
+          center.x,
+          center.y,
+          command.radius * camera.scale,
+          command.startAngle,
+          command.endAngle,
+          command.width * camera.scale,
+          command.color,
+        )
+        break
+      }
       case 'sprite':
         drawSprite(surface, camera, command)
         break

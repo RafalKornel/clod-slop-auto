@@ -1,10 +1,12 @@
-import type { GameState, Pointer, Rect, ScreenToWorld, WorldToScreen } from '../core'
+import type { GameState, Pointer, Rect, ScreenToWorld, Vec2, WorldToScreen } from '../core'
 import { IDENTITY_CAMERA, chooseZoom, clientToWorld, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
 import { floaterCommands } from './floater-commands'
 import type { Floater } from './floater'
 import type { HitEffect } from './hit-effect'
+import { cameraShake } from './impact'
+import type { Impact } from './impact'
 import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
@@ -25,6 +27,8 @@ export type RenderFrame = {
   readonly floaters: readonly Floater[]
   /** Enemy hit effects still running (see `hit-effect-store.ts`). */
   readonly hits: readonly HitEffect[]
+  /** Whip impacts still running (see `impact-store.ts`). */
+  readonly impacts: readonly Impact[]
   /** The mouse over the canvas: a Clod under it shows its tooltip. */
   readonly pointer: Pointer
 }
@@ -50,6 +54,17 @@ function visibleArea(state: GameState): Rect {
   }
 }
 
+/** `camera` moved by `shake` world units, rounded to whole pixels so sprites stay crisp. */
+function shaken(camera: Camera, shake: Vec2): Camera {
+  return {
+    ...camera,
+    offset: {
+      x: camera.offset.x + Math.round(shake.x * camera.scale),
+      y: camera.offset.y + Math.round(shake.y * camera.scale),
+    },
+  }
+}
+
 export function createRenderer(surface: DrawingSurface, config: RenderConfig): Renderer {
   let camera: Camera = IDENTITY_CAMERA
 
@@ -57,12 +72,13 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
     render(frame) {
       const viewport = surface.viewport()
       const state = interpolateState(frame.previous, frame.current, frame.alpha)
-      camera = followCamera(
+      const followed = followCamera(
         viewport,
         visibleArea(frame.current),
         state.player.position,
         chooseZoom(viewport),
       )
+      camera = state.whipLab.shake ? shaken(followed, cameraShake(frame.impacts, frame.timeSeconds)) : followed
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
       const hover: Hover =
@@ -70,7 +86,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
           ? { kind: 'at', point: clientToWorld(camera, surface.viewport(), frame.pointer.client) }
           : { kind: 'none' }
       runDrawList(surface, camera, [
-        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, hover),
+        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, hover, frame.impacts),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
       ])
     },

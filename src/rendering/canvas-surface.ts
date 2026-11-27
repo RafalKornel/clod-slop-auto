@@ -65,6 +65,14 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.lineTo(to.x, to.y)
       context.stroke()
     },
+    strokeArc(x, y, radius, startAngle, endAngle, lineWidth, color) {
+      context.strokeStyle = color
+      context.lineWidth = lineWidth
+      context.lineCap = 'round'
+      context.beginPath()
+      context.arc(x, y, radius, startAngle, endAngle)
+      context.stroke()
+    },
     fillText(text, x, y, sizePx, color) {
       context.fillStyle = color
       context.font = `bold ${sizePx}px monospace`

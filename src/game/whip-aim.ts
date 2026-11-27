@@ -1,5 +1,5 @@
 import { distance, swingStartAngle } from '../core'
-import type { Direction, GameState, HitBoxSize, Vec2 } from '../core'
+import type { Direction, GameState, HitBoxSize, SweepDirection, Vec2 } from '../core'
 import { enemyTuning } from './enemy-tuning'
 import type { GameTuning } from './tuning'
 
@@ -103,26 +103,31 @@ function largerSide(size: HitBoxSize): number {
 }
 
 /**
- * Plans a swing. With a target in reach, it points at the target and starts
- * behind the aim (asymmetric, as before). With no target, it swings symmetrically
- * about the player's facing. A target on the player's own centre has no direction,
- * so it takes the facing too.
+ * Where the whip points: at the auto-target in `range`, or along the player's facing when there is
+ * none. A target on the player's own centre has no direction, so it takes the facing too.
+ */
+export function aimWhip(state: GameState, tuning: GameTuning, range: number): { readonly aimAngle: number; readonly targeted: boolean } {
+  const origin = state.player.position
+  const facing = FACING_ANGLES[state.player.facing]
+  const target = findWhipTarget(state, tuning, range)
+  if (target === null) return { aimAngle: facing, targeted: false }
+  if (distance(origin, target) === 0) return { aimAngle: facing, targeted: true }
+  return { aimAngle: Math.atan2(target.y - origin.y, target.x - origin.x), targeted: true }
+}
+
+/**
+ * Plans a swing that sweeps in `direction`. With a target in reach, it points at the target and
+ * starts behind the aim (asymmetric, as before). With no target, it swings symmetrically about the
+ * player's facing.
  */
 export function planSwing(
   state: GameState,
   tuning: GameTuning,
   range: number,
   arcWidth: number,
+  direction: SweepDirection,
 ): SwingPlan {
-  const origin = state.player.position
-  const facing = FACING_ANGLES[state.player.facing]
-  const target = findWhipTarget(state, tuning, range)
-  if (target === null) {
-    return { aimAngle: facing, startAngle: facing - arcWidth / 2 }
-  }
-  const aimAngle =
-    distance(origin, target) === 0
-      ? facing
-      : Math.atan2(target.y - origin.y, target.x - origin.x)
-  return { aimAngle, startAngle: swingStartAngle(aimAngle, arcWidth) }
+  const { aimAngle, targeted } = aimWhip(state, tuning, range)
+  if (!targeted) return { aimAngle, startAngle: aimAngle - (direction * arcWidth) / 2 }
+  return { aimAngle, startAngle: swingStartAngle(aimAngle, arcWidth, direction) }
 }

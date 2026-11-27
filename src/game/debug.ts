@@ -6,7 +6,7 @@ import { advanceStage, resetProgressTicks } from './progress'
 import { unchanged } from './step-result'
 import type { GameTuning } from './tuning'
 import { raiseOfficeLevel } from './upgrade-office'
-import { raiseWhipLevel } from './whip-upgrade'
+import { raiseWhipLevel, setWhipLevel } from './whip-upgrade'
 
 /**
  * Starts `stage` from zero with the stages before it done. The unlocked office level is the
@@ -54,6 +54,10 @@ export function performDebug(
       return raiseOfficeLevel(state, tuning, levels)
     case 'upgrade-whip':
       return raiseWhipLevel(state, tuning)
+    case 'set-whip-level':
+      return setWhipLevel(state, command.level, tuning)
+    case 'set-whip-lab':
+      return unchanged(state.withWhipLab(command.lab))
     case 'toggle-recursive-subagents':
       return unchanged(state.withRecursiveSubagents(!state.recursiveSubagents))
     case 'toggle-progress-mode':

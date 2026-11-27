@@ -1,6 +1,6 @@
 import type { SpriteId } from '../assets'
 import { add, closestPointInRect, distance, rectAround } from '../core'
-import type { Clod, Desk, HitBoxSize, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
+import type { Clod, Desk, HitBoxSize, Direction, DrumKit, GameState, Player, Vec2, WhipLook } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
@@ -11,7 +11,10 @@ import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
 import type { DebugView, Hover, RenderConfig } from './render-config'
-import { sweepCommands } from './sweep'
+import { impactCommands, knockOffset } from './impact'
+import type { Impact } from './impact'
+import type { WhipTimings } from './render-config'
+import { whipCommands } from './whip-commands'
 import { subagentFigure } from './subagent-figure'
 import { subagentLine } from './subagent-line'
 import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
@@ -181,12 +184,11 @@ function playerSprite(facing: Direction): { sprite: SpriteId; flipX: boolean } {
   }
 }
 
-function playerFigure(player: Player, timeSeconds: number): Figure {
+function playerFigure(player: Player, timeSeconds: number, look: WhipLook, timings: WhipTimings): Figure {
   const size = bodySize(player.radius)
   const lift = player.motion === 'walking' ? bob(timeSeconds, 0) : 0
   const center = { x: player.position.x, y: player.position.y + lift }
-  const whip: readonly DrawCommand[] =
-    player.whip.kind === 'swinging' ? sweepCommands(player.position, player.whip) : []
+  const whip = whipCommands(player, look, timings)
   return {
     sortY: player.position.y + player.radius,
     body: [
@@ -244,6 +246,7 @@ export function buildDrawList(
   debug: DebugView,
   hits: readonly HitEffect[],
   hover: Hover,
+  impacts: readonly Impact[],
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -251,19 +254,24 @@ export function buildDrawList(
     const seat = seats.get(clod.deskId)
     if (seat === undefined) continue
     const position = clod.positionAt(seat)
+    const knock = knockOffset(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds)
     const hit = {
-      shake: add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)),
+      shake: add(add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)), knock),
       flash: flashAlpha(hits, clod.id, timeSeconds),
     }
     const hovered = isHovered(hover, position, config.hitBoxes.clod)
     figures.push(clodFigure(state, clod, position, timeSeconds, hit, config, hovered))
   }
-  for (const subagent of state.subagents) figures.push(subagentFigure(subagent, timeSeconds))
+  for (const subagent of state.subagents) {
+    const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)
+    figures.push(shiftBody(subagentFigure(subagent, timeSeconds), knock))
+  }
   for (const enemy of state.enemies) {
     const lunge = lungeOffset(hits, enemy.id, timeSeconds)
-    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position), state.office.tv), lunge))
+    const knock = knockOffset(impacts, { kind: 'enemy', enemyId: enemy.id }, timeSeconds)
+    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position), state.office.tv), add(lunge, knock)))
   }
-  figures.push(playerFigure(state.player, timeSeconds))
+  figures.push(playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip))
   figures.sort((a, b) => a.sortY - b.sortY)
 
   return [
@@ -276,6 +284,7 @@ export function buildDrawList(
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
     ...figures.flatMap((figure) => figure.overlay),
+    ...impactCommands(impacts, timeSeconds),
     ...(debug.showHitboxes ? hitboxCommands(state, config.hitBoxes) : []),
     ...drumKitTag(state, state.office.drumKit),
     ...figures.flatMap((figure) => figure.tooltip),

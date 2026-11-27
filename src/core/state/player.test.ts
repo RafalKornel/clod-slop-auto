@@ -17,6 +17,7 @@ const swingingWhip = {
   aimAngle: 0,
   startAngle: -0.8,
   arcWidth: 1.6,
+  direction: 1 as const,
   range: 56,
   progress: 0.25,
   hitIds: [],
@@ -54,7 +55,7 @@ describe('Player', () => {
   })
 
   describe('startSwing', () => {
-    const swing = { aimAngle: 1, startAngle: 0.2, arcWidth: 1.6, range: 56 }
+    const swing = { aimAngle: 1, startAngle: 0.2, arcWidth: 1.6, direction: 1 as const, range: 56 }
 
     it('starts a swing at progress 0 with the given aim, arc and range', () => {
       const started = playerWith({}).startSwing(swing)
@@ -92,6 +93,36 @@ describe('Player', () => {
     it('leaves a ready whip unchanged', () => {
       const player = playerWith({})
       expect(player.advanceSwing(0.5)).toBe(player)
+    })
+  })
+
+  describe('withSpinChargeQueued', () => {
+    const spinningWhip = {
+      kind: 'spinning' as const,
+      power: 'charged' as const,
+      startAngle: 0,
+      turns: 1,
+      range: 60,
+      seconds: 0.5,
+      progress: 0.2,
+      chargeQueued: false,
+    }
+
+    it('sets the flag on a spin and keeps the rest', () => {
+      const queued = playerWith({ whip: spinningWhip }).withSpinChargeQueued(true)
+      expect(queued.whip).toEqual({ ...spinningWhip, chargeQueued: true })
+      expect(queued.withSpinChargeQueued(false).whip).toEqual(spinningWhip)
+    })
+
+    it('keeps the flag while the spin advances, and the whip is ready when it ends', () => {
+      const queued = playerWith({ whip: spinningWhip }).withSpinChargeQueued(true)
+      expect(queued.advanceSpin(0.5).whip).toEqual({ ...spinningWhip, chargeQueued: true, progress: 0.5 })
+      expect(queued.advanceSpin(1).whip).toEqual({ kind: 'ready' })
+    })
+
+    it('leaves a player without a spin unchanged', () => {
+      const player = playerWith({})
+      expect(player.withSpinChargeQueued(true)).toBe(player)
     })
   })
 
@@ -141,7 +172,7 @@ describe('Player', () => {
     it('keeps the boost through movement, swings and pushes', () => {
       const player = playerWith({ speedBoost: boosted })
       expect(player.movedTo({ x: 1, y: 2 }, 'down', 'walking').speedBoost).toEqual(boosted)
-      expect(player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 56 }).speedBoost).toEqual(boosted)
+      expect(player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, direction: 1 as const, range: 56 }).speedBoost).toEqual(boosted)
       expect(player.withRepel({ kind: 'none' }).speedBoost).toEqual(boosted)
     })
   })

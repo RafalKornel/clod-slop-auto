@@ -6,11 +6,13 @@ import {
   createCanvasSurface,
   createFloaterStore,
   createHitEffectStore,
+  createImpactStore,
   createRenderer,
   installHitboxFlag,
 } from '../rendering'
 import { createOfficeScene } from '../scenes'
 import { createBrowserFrameScheduler } from './browser-frame-scheduler'
+import { hitStopSeconds } from './hit-stop'
 import { createSimulation } from './simulation'
 
 export type Engine = {
@@ -44,6 +46,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     motivationCapacity: scene.config.motivationCapacity,
     subagentLimits: scene.config.subagentLimits,
     subagentsLimited: scene.config.subagentsLimited,
+    whip: scene.config.whipTimings,
   })
   const input = createInputState(renderer.screenToWorld)
   const simulation = createSimulation({
@@ -54,6 +57,9 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   })
   const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const hitEffects = createHitEffectStore()
+  const impacts = createImpactStore()
+  /** Clock seconds until which the simulation is frozen by a hit-stop. */
+  let frozenUntil = 0
   const sfx = createSfxPlayer({
     output: createWebAudioOutput(() => new AudioContext()),
     now: () => performance.now() / 1000,
@@ -69,12 +75,16 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     tuning: DEFAULT_LOOP_TUNING,
     callbacks: {
       step: (stepSeconds) => {
+        const now = performance.now() / 1000
+        // Hit-stop: the steps due during a freeze are dropped, so the game pauses for real.
+        if (now < frozenUntil) return
         const events = simulation.step(stepSeconds)
         sfx.handleEvents(events)
         const { previous, current } = simulation.frame()
-        const now = performance.now() / 1000
         floaters.record(events, previous, current, now)
         hitEffects.record(events, previous, current, now)
+        impacts.record(events, previous, current, now)
+        if (current.whipLab.hitStop) frozenUntil = Math.max(frozenUntil, now + hitStopSeconds(events))
       },
       render: (alpha) => {
         const { previous, current } = simulation.frame()
@@ -82,10 +92,12 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
         renderer.render({
           previous,
           current,
-          alpha,
+          // Frozen: hold the latest state instead of blending towards it.
+          alpha: timeSeconds < frozenUntil ? 1 : alpha,
           timeSeconds,
           floaters: floaters.live(timeSeconds),
           hits: hitEffects.live(timeSeconds),
+          impacts: impacts.live(timeSeconds),
           pointer: input.pointer(),
         })
       },

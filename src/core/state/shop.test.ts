@@ -6,7 +6,7 @@ const data: ShopData = {
   deskPrice: 50,
   tierUpgradePrices: { free: 40, pro: 80, max: 160 },
   officeUpgrade: { kind: 'locked' },
-  whipUpgrade: { kind: 'available', price: 40 },
+  whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
   unlockedOfficeLevel: 1,
 }
 
