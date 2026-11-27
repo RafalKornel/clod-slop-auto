@@ -1,9 +1,11 @@
 import type { GameState, OfficeUpgradeOffer } from '../core'
+import { valueAtLevel } from './level-values'
 import type { GameTuning } from './tuning'
 
-/** Price in tokens to upgrade the office to `level` (2 or more). Exponential. */
+/** Price in tokens to upgrade the office to `level` (2 or more). */
 export function officeUpgradePrice(level: number, tuning: GameTuning['office']): number {
-  return Math.round(tuning.firstUpgradePrice * tuning.upgradePriceGrowth ** (level - 2))
+  // The list starts at level 2.
+  return valueAtLevel(tuning.upgradePrices, level - 1)
 }
 
 function offerFor(

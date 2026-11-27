@@ -15,16 +15,17 @@ function atLevel(level: number): GameState {
 describe('withShopPrices', () => {
   it('sets the starting prices at office level 1', () => {
     const shop = withShopPrices(atLevel(1), tuning).shop
-    expect(shop.clodPrice).toBe(20)
+    expect(shop.clodPrice).toBe(200)
     expect(shop.deskPrice).toBe(30)
-    expect(shop.tierUpgradePrices).toEqual({ free: 40, pro: 120, max: 360 })
+    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
   })
 
   it.each([
-    [2, 40, 60],
-    [3, 80, 120],
-    [4, 160, 240],
-    [5, 320, 480],
+    [2, 15e3, 60],
+    [3, 500e3, 120],
+    [4, 15e6, 240],
+    [5, 1.5e9, 480],
+    [6, 80e9, 480],
   ])('sets the prices of office level %i', (level, clodPrice, deskPrice) => {
     const shop = withShopPrices(atLevel(level), tuning).shop
     expect(shop.clodPrice).toBe(clodPrice)
@@ -33,7 +34,7 @@ describe('withShopPrices', () => {
 
   it('uses the last price for a level above the list', () => {
     const shop = withShopPrices(atLevel(9), tuning).shop
-    expect(shop.clodPrice).toBe(320)
+    expect(shop.clodPrice).toBe(80e9)
     expect(shop.deskPrice).toBe(480)
   })
 

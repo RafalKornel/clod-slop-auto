@@ -1,8 +1,8 @@
 import type { TrollLevel } from '../core'
-import type { TrollSpawn } from './tuning'
+import type { TrollWave } from './tuning'
 
 /** Every troll level, lowest first. */
-const TROLL_LEVELS: readonly [TrollLevel, ...TrollLevel[]] = [1, 2, 3]
+export const TROLL_LEVELS: readonly [TrollLevel, ...TrollLevel[]] = [1, 2, 3, 4]
 
 /**
  * Picks a troll level from a 0..1 roll, by weight: each level owns a share of
@@ -10,7 +10,7 @@ const TROLL_LEVELS: readonly [TrollLevel, ...TrollLevel[]] = [1, 2, 3]
  * A roll of 1 or more picks the last level with weight. If no level has weight,
  * the result is level 1 (tuning always gives at least one).
  */
-export function pickTrollLevel(roll: number, weights: TrollSpawn['levelWeights']): TrollLevel {
+export function pickTrollLevel(roll: number, weights: Extract<TrollWave, { kind: 'random' }>['levelWeights']): TrollLevel {
   let total = 0
   for (const level of TROLL_LEVELS) total += Math.max(0, weights[level])
   let picked: TrollLevel = 1

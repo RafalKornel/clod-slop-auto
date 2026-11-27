@@ -22,7 +22,7 @@ describe('DMCA agent in the game system', () => {
     const withAgent = system(robbed, makeInput({ stepSeconds: 1 }))
     const without = system(free, makeInput({ stepSeconds: 1 }))
     expect(withAgent.state.progress.completion).toBeLessThan(0.5)
-    expect(withAgent.events.some((event) => event.kind === 'clod-progressed')).toBe(false)
+    expect(withAgent.events.some((event) => event.kind === 'office-progressed')).toBe(false)
     expect(withAgent.events.some((event) => event.kind === 'progress-stolen')).toBe(true)
     expect(withAgent.state.tokens).toBe(without.state.tokens)
     expect(withAgent.state.clods[0]?.motivation).toBe(without.state.clods[0]?.motivation)

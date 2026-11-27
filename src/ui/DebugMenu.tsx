@@ -1,10 +1,10 @@
-import { STAGE_NAMES, STAGE_ORDER } from '../core'
+import { STAGE_NAMES, STAGE_ORDER, formatAmount } from '../core'
 import type { ActionSink, DebugCommand, GameState, WhipLab, WhipLook } from '../core'
 import { CornerPanel } from './CornerPanel'
 import { hudStyles } from './hud-styles'
 import { countSubagents, subagentCountLabel } from './subagent-count-model'
 
-const TOKEN_AMOUNTS: readonly number[] = [10, 100, 500]
+const TOKEN_AMOUNTS: readonly number[] = [100, 1_000, 1_000_000, 1_000_000_000, 1_000_000_000_000]
 const PROGRESS_PERCENTS: readonly number[] = [1, 20]
 /** Whip levels to jump to. The game clamps to its highest level. */
 const WHIP_LEVELS: readonly number[] = [0, 1, 2, 3, 4]
@@ -123,7 +123,7 @@ export function DebugMenu({
         {TOKEN_AMOUNTS.map((amount) => (
           <DebugButton
             key={amount}
-            label={`+${amount}`}
+            label={`+${formatAmount(amount)}`}
             command={{ kind: 'add-tokens', amount }}
             dim={false}
             dispatch={dispatch}
@@ -141,14 +141,6 @@ export function DebugMenu({
             dispatch={dispatch}
           />
         ))}
-      </div>
-      <div style={hudStyles.debugRow}>
-        <DebugButton
-          label={`Driven by: ${state.progressMode === 'clods' ? 'Clods' : 'tokens'}`}
-          command={{ kind: 'toggle-progress-mode' }}
-          dim={false}
-          dispatch={dispatch}
-        />
       </div>
       <div style={hudStyles.heading}>Subagents</div>
       <div style={hudStyles.debugRow}>

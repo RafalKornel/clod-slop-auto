@@ -22,7 +22,6 @@ function otherClod(): Clod {
     motivation: base.motivation,
     activity: base.activity,
     frenzy: { kind: 'frenzied', remainingSeconds: 6 },
-    progressTick: base.progressTick,
   })
 }
 

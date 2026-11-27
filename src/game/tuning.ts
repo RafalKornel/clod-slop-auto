@@ -10,8 +10,6 @@ import type {
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
-  /** Multiplier on the stage progress a working Clod contributes. */
-  readonly workSpeed: number
   /** Motivation a full bar holds, in points (100 is the Free bar). */
   readonly motivationCapacity: number
   /** Multiplier on motivation drain (1 is the base drain; below 1 drains slower). */
@@ -25,8 +23,13 @@ export type TierEffects = {
   readonly rateLimitFrom: number
   /** Cooldown when rate-limited, in seconds. Unused like `rateLimitFrom`, kept for a later mechanic. */
   readonly rateLimitSeconds: number
-  /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). */
+  /** Multiplier on whip token payout (rounded, at least `minTokensPerHit`). A whole number. */
   readonly tokenMultiplier: number
+  /**
+   * Multiplier on the steady income and whip hits of the subagents this tier's Clod owns, and on
+   * troll defeats while this is the highest tier among the player's Clods. A whole number.
+   */
+  readonly bonusMultiplier: number
   /**
    * Steady token income of a working Clod, in whole tokens per second (must be a whole number, so
    * the income pop-ups and the HUD rate show whole numbers). Fleeing, returning or rate-limited Clods pay nothing.
@@ -43,7 +46,10 @@ export type EnemyTuning = {
   readonly hitBox: HitBoxSize
   /** Health of a new enemy, which is also its max health. */
   readonly maxHealth: number
-  /** Tokens the player earns for whipping this enemy to zero health. Flat: not scaled by stage or whip level. */
+  /**
+   * Tokens for whipping this enemy to zero health, before the whip multiplier and the highest
+   * Clod tier's token multiplier (see `defeatMultiplier`).
+   */
   readonly defeatTokens: number
   /** A walking enemy this close to the spot beside its Clod starts spamming. */
   readonly arrivalDistance: number
@@ -81,8 +87,8 @@ export type DmcaTuning = {
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
   /**
-   * What an agent at the TV removes, as a fraction of what all the office's Clods would add by
-   * their tiers (working or not), by the agent's level.
+   * What an agent at the TV removes, as a fraction of the office's progress rate (whether or not
+   * the Clods work), by the agent's level.
    */
   readonly stealShareByLevel: Readonly<Record<DmcaLevel, number>>
   /**
@@ -96,6 +102,25 @@ export type DmcaTuning = {
   readonly popSeconds: number
 }
 
+/** Which trolls one spawn sends. */
+export type TrollWave =
+  /** A group whose size, and the level of each of its trolls, are rolled by weight. */
+  | {
+      readonly kind: 'random'
+      /**
+       * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll,
+       * index 1 of 2 trolls, and so on. A size with weight 0 is never picked.
+       */
+      readonly groupSizeWeights: readonly [number, ...number[]]
+      /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
+      readonly levelWeights: Readonly<Record<TrollLevel, number>>
+    }
+  /** A fixed group: this many trolls of each level. */
+  | {
+      readonly kind: 'swarm'
+      readonly counts: Readonly<Record<TrollLevel, number>>
+    }
+
 /** When one troll spawn entry applies: a spawn picks the entry of the office's level. */
 export type TrollSpawn = {
   /** No new troll spawns while this many trolls are in the office. */
@@ -103,13 +128,7 @@ export type TrollSpawn = {
   /** Seconds between spawns are drawn from this range. */
   readonly minIntervalSeconds: number
   readonly maxIntervalSeconds: number
-  /**
-   * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll, index 1
-   * of 2 trolls, and so on. A size with weight 0 is never picked.
-   */
-  readonly groupSizeWeights: readonly [number, ...number[]]
-  /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
-  readonly levelWeights: Readonly<Record<TrollLevel, number>>
+  readonly wave: TrollWave
 }
 
 /** One critical rule: how often a roll is critical, and how much bigger the critical result is. */
@@ -121,7 +140,7 @@ export type CriticalChance = {
 }
 
 /**
- * How a level-like step (the whip level, or a Clod's tier) raises a critical rule. Each step
+ * How a level-like step (the whip level) raises a critical rule. Each step
  * scales the chance and the multiplier of the base rule: chance * (1 + chancePerStep * steps),
  * multiplier * (1 + multiplierPerStep * steps).
  */
@@ -161,6 +180,14 @@ export type SpinTuning = {
   readonly damageMultiplier: number
   /** Multiplier on the motivation each hit refills on a Clod. */
   readonly refillMultiplier: number
+}
+
+/** What one stage needs. See `tokenProgressPerSecond`. */
+export type StageProgress = {
+  /** Seconds the stage takes when the tokens held equal `tokenScale`. */
+  readonly seconds: number
+  /** Tokens at which the token factor of the rate is 1. */
+  readonly tokenScale: number
 }
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
@@ -246,12 +273,8 @@ export type GameTuning = {
      * swing are ignored.
      */
     readonly swingSeconds: number
-    /**
-     * Tokens a hit on a Clod pays per whip level, before the tier and frenzy multipliers. Index 0
-     * is the starting whip. One entry per level up to `upgrade.maxLevel`; a level above the list
-     * uses the last entry.
-     */
-    readonly tokensByLevel: readonly [number, ...number[]]
+    /** Tokens a hit on a Clod pays before the tier, frenzy and income multipliers. */
+    readonly tokensPerHit: number
     /** Every hit that is not ignored pays at least this. */
     readonly minTokensPerHit: number
     /** Random spread (a fraction, 0.2 is ±20%) on the values of a whip hit on a Clod. */
@@ -265,10 +288,8 @@ export type GameTuning = {
     readonly upgrade: {
       /** Highest whip level. */
       readonly maxLevel: number
-      /** Price of the first upgrade, in tokens. */
-      readonly firstPrice: number
-      /** Each further upgrade costs this many times the one before. */
-      readonly priceGrowth: number
+      /** Price in tokens of the upgrade to each level. Index 0 is level 1. */
+      readonly prices: readonly [number, ...number[]]
       /** Extra reach per level, in world units. */
       readonly rangeStep: number
       /** Extra arc width per level, in radians. At the highest level the arc must stay below PI. */
@@ -339,46 +360,46 @@ export type GameTuning = {
     readonly clodMotivation: CriticalChance
     /** Whip hit on an enemy: the damage it deals. Scaled by the whip level. */
     readonly enemyDamage: CriticalChance
-    /** A progress tick of a working Clod. Scaled by the Clod's tier. */
+    /** A progress tick of the office. No mod. */
     readonly progress: CriticalChance
     /** An enemy's hit on a Clod: the motivation it takes. No mod. */
     readonly trollDrain: CriticalChance
     /** How the whip level scales the Clod-hit and enemy-hit rules above. */
     readonly whipLevelMod: CriticalMod
-    /** How the Clod's tier scales the progress rule. */
-    readonly tierMod: CriticalMod
   }
+  /**
+   * Port progress: while at least one Clod works, whatever the number and tiers of the working
+   * Clods, the office adds this share of the stage per second:
+   * (`baseShare` + (1 - `baseShare`) * min(`maxTokenFactor`, sqrt(tokens held / `tokenScale`)))
+   * / `seconds`.
+   */
   readonly progress: {
-    /** Stage completion gained per second by each working Clod. */
-    readonly perWorkingClodPerSecond: number
     /**
-     * Seconds of work between a working Clod's progress ticks. Each tick is one `clod-progressed`
-     * event, and its critical roll (see `critical.progress`) is made once per tick.
+     * Seconds of progress between the office's progress ticks. Each tick is one
+     * `office-progressed` event, and its critical roll (see `critical.progress`) is made once
+     * per tick.
      */
     readonly tickSeconds: number
-    /**
-     * Work a stage needs, relative to stage 1 (which is 1: one Free Clod takes
-     * 1 / perWorkingClodPerSecond = 250 s). Grows exponentially.
-     */
-    readonly stageWork: Readonly<Record<StageId, number>>
-    /**
-     * The `tokens` progress mode. The office adds
-     * (`basePerSecond` + `perRootTokenPerSecond` * sqrt(tokens held)) / `stageWork` of the stage
-     * per second, whatever the number and tiers of the working Clods. It uses `tickSeconds` and
-     * `critical.progress` (with no tier mod) for the office's own tick.
-     */
-    readonly tokenMode: {
-      /** Stage 1 completion gained per second with no tokens. */
-      readonly basePerSecond: number
-      /** Stage 1 completion per second added for each square root of a held token. */
-      readonly perRootTokenPerSecond: number
-    }
+    /** Share of the full rate with no tokens (0..1). */
+    readonly baseShare: number
+    /** Cap on the token factor sqrt(tokens / `tokenScale`). */
+    readonly maxTokenFactor: number
+    readonly stages: Readonly<Record<StageId, StageProgress>>
+  }
+  /**
+   * Multipliers on income, whole numbers. The whip multiplier (see `globalMultiplier`) applies to
+   * all of it: passive income (Clods and subagents), whip hits on Clods and subagents, and enemy
+   * defeats. A Clod's tier sets its own steady income and whip payout; a subagent's income and
+   * hits, and a troll defeat, use the owning or highest tier's `bonusMultiplier` (see
+   * `defeatMultiplier`).
+   */
+  readonly income: {
+    /** Per whip level. Index 0 is the starting whip; a level above the list uses the last entry. */
+    readonly whipLevelMultipliers: readonly [number, ...number[]]
   }
   readonly office: {
-    /** Price of the upgrade to level 2, in tokens. */
-    readonly firstUpgradePrice: number
-    /** Each further level costs this many times the one before. */
-    readonly upgradePriceGrowth: number
+    /** Price in tokens of the upgrade to each level. Index 0 is level 2. */
+    readonly upgradePrices: readonly [number, ...number[]]
   }
   readonly shop: {
     /**
@@ -424,44 +445,64 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
   interaction: { range: INTERACTION_RANGE },
   tiers: {
     free: {
-      workSpeed: 1,
       motivationCapacity: 100,
       drainMultiplier: 1,
       refillPerHit: 0.2,
       rateLimitFrom: 0.98,
       rateLimitSeconds: 1,
       tokenMultiplier: 1,
-      tokensPerSecond: 1,
+      bonusMultiplier: 1,
+      tokensPerSecond: 5,
     },
     pro: {
-      workSpeed: 1.5,
       motivationCapacity: 125,
       drainMultiplier: 0.8,
       refillPerHit: 0.25,
       rateLimitFrom: 0.985,
       rateLimitSeconds: 0.7,
-      tokenMultiplier: 1.5,
-      tokensPerSecond: 2,
+      tokenMultiplier: 160,
+      bonusMultiplier: 40,
+      tokensPerSecond: 800,
     },
     max: {
-      workSpeed: 2.25,
       motivationCapacity: 150,
       drainMultiplier: 0.6,
       refillPerHit: 0.3,
       rateLimitFrom: 0.99,
       rateLimitSeconds: 0.4,
-      tokenMultiplier: 2.25,
-      tokensPerSecond: 4,
+      tokenMultiplier: 1280,
+      bonusMultiplier: 80,
+      tokensPerSecond: 6400,
     },
     ultra: {
-      workSpeed: 3.5,
       motivationCapacity: 200,
       drainMultiplier: 0.4,
       refillPerHit: 0.4,
       rateLimitFrom: 1,
       rateLimitSeconds: 0.1,
-      tokenMultiplier: 3.5,
-      tokensPerSecond: 8,
+      tokenMultiplier: 12800,
+      bonusMultiplier: 200,
+      tokensPerSecond: 64000,
+    },
+    mythical: {
+      motivationCapacity: 225,
+      drainMultiplier: 0.3,
+      refillPerHit: 0.45,
+      rateLimitFrom: 1,
+      rateLimitSeconds: 0.1,
+      tokenMultiplier: 76800,
+      bonusMultiplier: 1200,
+      tokensPerSecond: 384000,
+    },
+    agi: {
+      motivationCapacity: 250,
+      drainMultiplier: 0.25,
+      refillPerHit: 0.5,
+      rateLimitFrom: 1,
+      rateLimitSeconds: 0.1,
+      tokenMultiplier: 2304000,
+      bonusMultiplier: 36000,
+      tokensPerSecond: 11520000,
     },
   },
   motivation: {
@@ -503,6 +544,17 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         attackReach: 32,
         repelDistance: 70,
         hitBox: { width: 48, height: 48 },
+      },
+      4: {
+        ...TROLL_SHARED,
+        radius: 26,
+        maxHealth: 900,
+        defeatTokens: 600,
+        spamDistance: 36,
+        hitMotivationLoss: 0.25,
+        attackReach: 42,
+        repelDistance: 80,
+        hitBox: { width: 68, height: 68 },
       },
     },
     dmcaAgent: {
@@ -555,54 +607,70 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     byOfficeLevel: [
       {
         maxSimultaneous: 2,
-        minIntervalSeconds: 15,
-        maxIntervalSeconds: 25,
-        groupSizeWeights: [1],
-        levelWeights: { 1: 1, 2: 0, 3: 0 },
-      },
-      {
-        maxSimultaneous: 4,
-        minIntervalSeconds: 12,
-        maxIntervalSeconds: 21,
-        groupSizeWeights: [3, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 0 },
-      },
-      {
-        maxSimultaneous: 6,
         minIntervalSeconds: 9,
-        maxIntervalSeconds: 18,
-        groupSizeWeights: [2, 2, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
-      },
-      {
-        maxSimultaneous: 9,
-        minIntervalSeconds: 7,
         maxIntervalSeconds: 14,
-        groupSizeWeights: [1, 2, 2],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [1],
+          levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 },
+        },
       },
       {
-        maxSimultaneous: 12,
-        minIntervalSeconds: 4,
-        maxIntervalSeconds: 10,
-        groupSizeWeights: [1, 2, 2, 1],
-        levelWeights: { 1: 1, 2: 2, 3: 3 },
+        maxSimultaneous: 2,
+        minIntervalSeconds: 9,
+        maxIntervalSeconds: 14,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [3, 1],
+          levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 },
+        },
+      },
+      {
+        maxSimultaneous: 3,
+        minIntervalSeconds: 10,
+        maxIntervalSeconds: 15,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [2, 2],
+          levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 },
+        },
+      },
+      {
+        maxSimultaneous: 5,
+        minIntervalSeconds: 11,
+        maxIntervalSeconds: 16,
+        wave: {
+          kind: 'random',
+          groupSizeWeights: [1, 2, 1],
+          levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 },
+        },
+      },
+      {
+        maxSimultaneous: 8,
+        minIntervalSeconds: 25,
+        maxIntervalSeconds: 35,
+        wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } },
+      },
+      {
+        maxSimultaneous: 8,
+        minIntervalSeconds: 20,
+        maxIntervalSeconds: 30,
+        wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } },
       },
     ],
-    groupSpacing: 36,
+    groupSpacing: 48,
   },
   whip: {
     range: 44,
     clodHitBox: { width: 40, height: 40 },
     arcWidth: 1.6,
     swingSeconds: 0.55,
-    tokensByLevel: [2, 4, 8, 16, 32],
+    tokensPerHit: 10,
     minTokensPerHit: 1,
     randomness: { tokens: 0.2, motivationGain: 0.15 },
     upgrade: {
       maxLevel: 4,
-      firstPrice: 40,
-      priceGrowth: 2,
+      prices: [30_000, 1_000_000, 30_000_000, 3_000_000_000],
       rangeStep: 12,
       arcStep: 0.25,
       swingSecondsStep: 0.075,
@@ -652,9 +720,11 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
       max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
       ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+      mythical: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+      agi: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
     },
     spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25],
-    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2 },
+    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2, mythical: 2, agi: 2 },
     recursiveSpawnChance: 0.2,
     limitAlive: false,
     recursiveByDefault: true,
@@ -672,25 +742,34 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     progress: { chance: 0.05, multiplier: 3 },
     trollDrain: { chance: 0.1, multiplier: 1.5 },
     whipLevelMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
-    tierMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
   },
   progress: {
-    perWorkingClodPerSecond: 0.004,
     tickSeconds: 0.5,
-    stageWork: {
-      'it-boots': 1,
-      'it-runs': 2.5,
-      'it-renders': 6,
-      'it-performs': 15,
-      'master-race': 40,
+    baseShare: 0.25,
+    maxTokenFactor: 2,
+    stages: {
+      'it-boots': { seconds: 120, tokenScale: 3e3 },
+      'it-runs': { seconds: 130, tokenScale: 1e6 },
+      'it-renders': { seconds: 155, tokenScale: 3e7 },
+      'it-performs': { seconds: 165, tokenScale: 1e9 },
+      'native-pc': { seconds: 185, tokenScale: 3e10 },
+      modding: { seconds: 190, tokenScale: 1e12 },
     },
-    tokenMode: { basePerSecond: 0.002, perRootTokenPerSecond: 0.0004 },
   },
-  office: { firstUpgradePrice: 150, upgradePriceGrowth: 3 },
+  income: {
+    whipLevelMultipliers: [1, 3, 9, 27, 81],
+  },
+  office: { upgradePrices: [750, 300_000, 9_000_000, 300_000_000, 9_000_000_000] },
   shop: {
-    clodPrices: [20, 40, 80, 160, 320],
+    clodPrices: [200, 15_000, 500_000, 15_000_000, 1_500_000_000, 80_000_000_000],
     deskPrices: [30, 60, 120, 240, 480],
-    tierUpgradePrices: { free: 40, pro: 120, max: 360 },
+    tierUpgradePrices: {
+      free: 1_500,
+      pro: 600_000,
+      max: 18_000_000,
+      ultra: 600_000_000,
+      mythical: 18_000_000_000,
+    },
     newClodMotivation: 0.6,
   },
 }

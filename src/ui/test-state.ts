@@ -53,7 +53,6 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     }),
     clods: [
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: clodId,
         deskId: deskId(0),
         tier: 'free',
@@ -66,7 +65,6 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -75,7 +73,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 160, mythical: 320 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,

@@ -9,7 +9,6 @@ import { Shop } from './shop'
 import { Troll } from './troll'
 
 const clod1 = new Clod({
-  progressTick: { seconds: 0, share: 0 },
   id: 'clod-1',
   deskId: 'desk-1',
   tier: 'free',
@@ -18,7 +17,6 @@ const clod1 = new Clod({
   frenzy: { kind: 'calm' },
 })
 const clod2 = new Clod({
-  progressTick: { seconds: 0, share: 0 },
   id: 'clod-2',
   deskId: 'desk-2',
   tier: 'pro',
@@ -70,7 +68,6 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -79,7 +76,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 30,
-      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 1600, mythical: 16000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
@@ -122,7 +119,6 @@ describe('GameState Clod changes', () => {
 
   it('leaves the Clods alone when no Clod has that id', () => {
     const stranger = new Clod({
-      progressTick: { seconds: 0, share: 0 },
       id: 'clod-9',
       deskId: 'desk-1',
       tier: 'free',
@@ -140,7 +136,6 @@ describe('GameState Clod changes', () => {
 
   it('adds a Clod after the others and consumes one entity number', () => {
     const added = new Clod({
-      progressTick: { seconds: 0, share: 0 },
       id: 'clod-3',
       deskId: 'desk-1',
       tier: 'free',

@@ -147,14 +147,21 @@ export class Office {
 
   /**
    * This office moved to `level`: the room is `bounds`, visitors appear at
-   * `entrance`, and `newSpots` are added after the empty spots already there.
-   * Desks, the TV, the Maestro's desk and the drum kit never move.
+   * `entrance`, and `newDesks` and `newSpots` are added after the ones already there.
+   * Existing desks, the TV, the Maestro's desk and the drum kit never move.
    */
-  withLevel(level: number, bounds: Rect, entrance: Vec2, newSpots: readonly DeskSpot[]): Office {
+  withLevel(
+    level: number,
+    bounds: Rect,
+    entrance: Vec2,
+    newDesks: readonly Desk[],
+    newSpots: readonly DeskSpot[],
+  ): Office {
     return this.with({
       level,
       bounds,
       entrance,
+      desks: [...this.desks, ...newDesks],
       deskSpots: [...this.deskSpots, ...newSpots],
     })
   }

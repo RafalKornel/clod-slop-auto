@@ -46,7 +46,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       {
         target: {
           type: 'string',
-          description: 'A clod, enemy, desk or spot id, or "maestro-desk", "drum-kit" or "tv".',
+          description: 'A clod, enemy or desk id, or "maestro-desk", "drum-kit" or "tv".',
         },
       },
       ['target'],
@@ -72,10 +72,10 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'buy',
     commandKind: 'buy',
     description:
-      'Walk to the right place and buy one thing. "clod": target an empty desk id. "desk": target an open spot id. "tier": target a clod id to upgrade its subscription. "office" and "whip": no target.',
+      'Walk to the right place and buy one thing. "clod": target an empty desk id. "tier": target a clod id to upgrade its subscription. "office" and "whip": no target.',
     inputSchema: schema(
       {
-        item: { type: 'string', enum: ['clod', 'desk', 'tier', 'office', 'whip'] },
+        item: { type: 'string', enum: ['clod', 'tier', 'office', 'whip'] },
         target: { type: 'string' },
       },
       ['item'],

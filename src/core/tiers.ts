@@ -8,6 +8,8 @@ export const TIER_ORDER: readonly SubscriptionTier[] = [
   'pro',
   'max',
   'ultra',
+  'mythical',
+  'agi',
 ]
 
 /** The stage that starts when a tier unlocks. Free is open from the first stage. */
@@ -16,6 +18,8 @@ export const TIER_UNLOCK_STAGE: Readonly<Record<SubscriptionTier, StageId>> = {
   pro: 'it-runs',
   max: 'it-renders',
   ultra: 'it-performs',
+  mythical: 'native-pc',
+  agi: 'modding',
 }
 
 /** Whether `tier` is open at `stage`. A tier unlocks as soon as its stage starts. */

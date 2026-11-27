@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DmcaAgent, PortProgress } from '../core'
 import type { GameEvent, GameState } from '../core'
-import { officeProgressRate } from './office-progress-rate'
 import { createProgressStealRule } from './progress-steal'
 import { makeClod, makeDmcaAgent, makeInput, makeState } from './testing'
+import { tokenProgressPerSecond } from './token-progress-rate'
 import { DEFAULT_GAME_TUNING } from './tuning'
 
 const rule = createProgressStealRule(DEFAULT_GAME_TUNING)
@@ -26,10 +26,8 @@ function tickOf(state: GameState) {
 
 describe('progress steal rule', () => {
   it('removes the level 1 share times the office rate', () => {
-    const state = robbed({
-      clods: [makeClod({ tier: 'max' }), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
-    })
-    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
+    const state = robbed({ tokens: 400 })
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: 2 }))
     expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShare * rate * 2, 12)
     expect(result.state.progress.completedStages).toEqual(['it-boots'])
@@ -37,7 +35,7 @@ describe('progress steal rule', () => {
 
   it('takes more on a higher level: its own share of the office rate', () => {
     const state = robbed({ enemies: [makeDmcaAgent({ level: 4 })] })
-    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: 2 }))
     expect(result.state.progress.completion).toBeCloseTo(0.5 - stealShareByLevel[4] * rate * 2, 12)
     expect(stealShareByLevel[4]).toBeGreaterThan(stealShareByLevel[3])
@@ -47,7 +45,7 @@ describe('progress steal rule', () => {
 
   it('reports the removed share once per pop-up tick', () => {
     let state = robbed()
-    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
     const events: GameEvent[] = []
     for (let step = 0; step < 5; step += 1) {
       const result = rule(state, makeInput({ stepSeconds: popSeconds / 5 }))
@@ -86,17 +84,6 @@ describe('progress steal rule', () => {
     expect(completion).toBeCloseTo(rule(working, input).state.progress.completion, 12)
   })
 
-  it('steals nothing from an office with no Clods and drops the tick', () => {
-    const state = robbed({
-      clods: [],
-      enemies: [makeDmcaAgent({ stealTick: { seconds: 0.4, share: 0.001 } })],
-    })
-    const result = rule(state, makeInput({ stepSeconds: 1 }))
-    expect(result.state.progress.completion).toBe(0.5)
-    expect(tickOf(result.state)).toEqual({ seconds: 0, share: 0 })
-    expect(result.events).toEqual([])
-  })
-
   it('steals nothing while the agent is far, and drops its tick', () => {
     const far = makeDmcaAgent({ position: { x: 200, y: 290 }, stealTick: { seconds: 0.4, share: 0.001 } })
     const result = rule(robbed({ enemies: [far] }), makeInput({ stepSeconds: 1 }))
@@ -114,7 +101,7 @@ describe('progress steal rule', () => {
 
   it('lets every near agent steal its own share', () => {
     const state = robbed({ enemies: [makeDmcaAgent(), makeDmcaAgent({ id: 'enemy-9' })] })
-    const rate = officeProgressRate(state, DEFAULT_GAME_TUNING)
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
     const result = rule(state, makeInput({ stepSeconds: popSeconds }))
     expect(result.state.progress.completion).toBeCloseTo(0.5 - 2 * stealShare * rate * popSeconds, 12)
     expect(result.events).toHaveLength(2)

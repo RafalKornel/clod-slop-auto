@@ -7,6 +7,8 @@ import { textWidth } from './text-metrics'
 const FRAME = 3
 const PERCENT_SIZE = 9
 const LABEL_SIZE = 6
+/** A long milestone name is drawn smaller to fit the screen, down to this size. */
+const MIN_LABEL_SIZE = 5
 const BAR_HEIGHT = 2
 const BAR_MARGIN = 4
 /** Shown instead of a milestone once the last one is reached. */
@@ -16,11 +18,16 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value))
 }
 
+/** The size `label` is drawn at: the normal one, or smaller so that it fits the screen. */
+function labelSize(label: string, screenWidth: number): number {
+  return Math.min(LABEL_SIZE, (screenWidth - 2) / textWidth(label, 1))
+}
+
 /** The milestone being worked towards, or an empty string when it would not fit on the screen. */
 export function tvSubStage(progress: PortProgress, screenWidth: number): string {
   const next = nextMilestone(progress.stage, progress.completion)
   const label = next.kind === 'pending' ? next.milestone.label : ALL_REACHED_LABEL
-  return textWidth(label, LABEL_SIZE) <= screenWidth - 2 ? label : ''
+  return labelSize(label, screenWidth) >= MIN_LABEL_SIZE ? label : ''
 }
 
 /** The current stage's completion as a whole percent. */
@@ -60,7 +67,7 @@ export function tvCommands(tv: Tv, progress: PortProgress): readonly DrawCommand
     { kind: 'rect', bounds, color: COLORS.tvFrame },
     { kind: 'rect', bounds: screen, color: COLORS.tvScreen },
     text(tvPercent(progress), PERCENT_SIZE, 0.5),
-    ...(subStage === '' ? [] : [text(subStage, LABEL_SIZE, PERCENT_SIZE + 0.5)]),
+    ...(subStage === '' ? [] : [text(subStage, labelSize(subStage, screen.width), PERCENT_SIZE + 0.5)]),
     { kind: 'rect', bounds: bar, color: COLORS.barBack },
     { kind: 'rect', bounds: { ...bar, width: bar.width * tvBarFraction(progress) }, color: COLORS.tvBar },
   ]

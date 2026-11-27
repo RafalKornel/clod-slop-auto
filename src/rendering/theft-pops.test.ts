@@ -33,7 +33,7 @@ describe('theftPops', () => {
   })
 
   it('ignores other events', () => {
-    const events: GameEvent[] = [{ kind: 'clod-progressed', clodId: 'clod-1', share: 0.01, critical: false }]
+    const events: GameEvent[] = [{ kind: 'office-progressed', share: 0.01, critical: false }]
     expect(theftPops(events, state, createBaselineTracker(BASELINES))).toEqual([])
   })
 })

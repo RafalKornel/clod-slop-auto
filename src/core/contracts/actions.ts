@@ -21,8 +21,6 @@ export type DebugCommand =
   /** Sets the whip feel switches for A/B testing. */
   | { readonly kind: 'set-whip-lab'; readonly lab: WhipLab }
   | { readonly kind: 'toggle-recursive-subagents' }
-  /** Switches what drives port progress (see `ProgressMode`). */
-  | { readonly kind: 'toggle-progress-mode' }
 
 /** What the player wants to do during one simulation step. */
 export type GameAction =

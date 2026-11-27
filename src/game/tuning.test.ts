@@ -9,10 +9,22 @@ describe('DEFAULT_GAME_TUNING', () => {
     }
   })
 
-  it('gives the whip tokens for every whip level', () => {
-    const { whip } = DEFAULT_GAME_TUNING
-    expect(whip.tokensByLevel).toEqual([2, 4, 8, 16, 32])
-    expect(whip.tokensByLevel).toHaveLength(whip.upgrade.maxLevel + 1)
+  it('sets income by tier and whip level only, the office does not multiply it', () => {
+    const { tiers, whip, income } = DEFAULT_GAME_TUNING
+    expect(Object.values(tiers).map((tier) => tier.tokensPerSecond)).toEqual([5, 800, 6400, 64000, 384000, 11520000])
+    expect(Object.values(tiers).map((tier) => tier.tokenMultiplier)).toEqual([1, 160, 1280, 12800, 76800, 2304000])
+    expect(Object.values(tiers).map((tier) => tier.bonusMultiplier)).toEqual([1, 40, 80, 200, 1200, 36000])
+    expect(whip.tokensPerHit).toBe(10)
+    expect(income.whipLevelMultipliers).toEqual([1, 3, 9, 27, 81])
+  })
+
+  it('gives a price for every Clod, tier, whip and office purchase', () => {
+    const { shop, whip, office } = DEFAULT_GAME_TUNING
+    expect(shop.clodPrices).toEqual([200, 15e3, 500e3, 15e6, 1.5e9, 80e9])
+    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
+    expect(whip.upgrade.prices).toEqual([30e3, 1e6, 30e6, 3e9])
+    expect(whip.upgrade.prices).toHaveLength(whip.upgrade.maxLevel)
+    expect(office.upgradePrices).toEqual([750, 300e3, 9e6, 300e6, 9e9])
   })
 
   it('has the frenzy values, with a whole-number passive multiplier', () => {
@@ -26,11 +38,12 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(troll[1]).toMatchObject({ radius: 10, maxHealth: 100, defeatTokens: 25, spamDistance: 20, hitMotivationLoss: 0.1, attackReach: 26, repelDistance: 64, hitBox: { width: 36, height: 36 } })
     expect(troll[2]).toMatchObject({ radius: 13, maxHealth: 200, defeatTokens: 50, spamDistance: 23, hitMotivationLoss: 0.15, attackReach: 29, repelDistance: 67, hitBox: { width: 42, height: 42 } })
     expect(troll[3]).toMatchObject({ radius: 16, maxHealth: 350, defeatTokens: 90, spamDistance: 26, hitMotivationLoss: 0.2, attackReach: 32, repelDistance: 70, hitBox: { width: 48, height: 48 } })
+    expect(troll[4]).toMatchObject({ radius: 26, maxHealth: 900, defeatTokens: 600, spamDistance: 36, hitMotivationLoss: 0.25, attackReach: 42, repelDistance: 80, hitBox: { width: 68, height: 68 } })
   })
 
   it('keeps the timing and randomness the same on every troll level', () => {
     const { troll } = DEFAULT_GAME_TUNING.enemies
-    for (const level of [2, 3] as const) {
+    for (const level of [2, 3, 4] as const) {
       expect(troll[level].arrivalDistance).toBe(troll[1].arrivalDistance)
       expect(troll[level].hitIntervalSeconds).toBe(troll[1].hitIntervalSeconds)
       expect(troll[level].attackIntervalSeconds).toBe(troll[1].attackIntervalSeconds)
@@ -40,12 +53,13 @@ describe('DEFAULT_GAME_TUNING', () => {
 
   it('gives each office level its troll spawn values', () => {
     const entries = DEFAULT_GAME_TUNING.troll.byOfficeLevel
-    expect(entries).toHaveLength(5)
-    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 15, maxIntervalSeconds: 25, groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0 } })
-    expect(entries[1]).toEqual({ maxSimultaneous: 4, minIntervalSeconds: 12, maxIntervalSeconds: 21, groupSizeWeights: [3, 1], levelWeights: { 1: 1, 2: 2, 3: 0 } })
-    expect(entries[2]).toEqual({ maxSimultaneous: 6, minIntervalSeconds: 9, maxIntervalSeconds: 18, groupSizeWeights: [2, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 3 } })
-    expect(entries[3]).toEqual({ maxSimultaneous: 9, minIntervalSeconds: 7, maxIntervalSeconds: 14, groupSizeWeights: [1, 2, 2], levelWeights: { 1: 1, 2: 2, 3: 3 } })
-    expect(entries[4]).toEqual({ maxSimultaneous: 12, minIntervalSeconds: 4, maxIntervalSeconds: 10, groupSizeWeights: [1, 2, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 3 } })
+    expect(entries).toHaveLength(6)
+    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } } })
+    expect(entries[1]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [3, 1], levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 } } })
+    expect(entries[2]).toEqual({ maxSimultaneous: 3, minIntervalSeconds: 10, maxIntervalSeconds: 15, wave: { kind: 'random', groupSizeWeights: [2, 2], levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } } })
+    expect(entries[3]).toEqual({ maxSimultaneous: 5, minIntervalSeconds: 11, maxIntervalSeconds: 16, wave: { kind: 'random', groupSizeWeights: [1, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 } } })
+    expect(entries[4]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 25, maxIntervalSeconds: 35, wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } } })
+    expect(entries[5]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 20, maxIntervalSeconds: 30, wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } } })
   })
 
   it('gives each DMCA agent level its body values, with the same health and no tokens for a defeat', () => {
@@ -70,7 +84,7 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(DEFAULT_GAME_TUNING.dmca).toEqual({ minOfficeLevel: 2, maxSimultaneous: 1, minIntervalSeconds: 30, maxIntervalSeconds: 50, stealShareByLevel: { 1: 0.75, 2: 1, 3: 1.25, 4: 1.5 }, nearRadius: DEFAULT_GAME_TUNING.interaction.range, tvGap: 4, popSeconds: 0.5 })
   })
 
-  it('places a group at the entrance with a 36 unit spacing', () => {
-    expect(DEFAULT_GAME_TUNING.troll.groupSpacing).toBe(36)
+  it('places a group at the entrance with a 48 unit spacing', () => {
+    expect(DEFAULT_GAME_TUNING.troll.groupSpacing).toBe(48)
   })
 })

@@ -13,6 +13,8 @@ const TIER_NAMES: Readonly<Record<SubscriptionTier, string>> = {
   pro: 'Pro',
   max: 'Max',
   ultra: 'Ultra',
+  mythical: 'Mythical',
+  agi: 'AGI',
 }
 
 export function tierName(tier: SubscriptionTier): string {
@@ -54,15 +56,18 @@ const TROLL_NAMES: Readonly<Record<TrollVariant, string>> = {
   'fake-download-guy': 'Fake download guy',
 }
 
-export function trollName(variant: TrollVariant): string {
-  return TROLL_NAMES[variant]
+const HUGE_TROLL_NAME = 'Huge troll'
+
+/** A troll's name: its variant's, or "Huge troll" for level 4 whatever the variant. */
+export function trollName(troll: Troll): string {
+  return troll.level === 4 ? HUGE_TROLL_NAME : TROLL_NAMES[troll.variant]
 }
 
 export const DMCA_AGENT_NAME = 'DMCA agent'
 
 /** The name of any enemy. A kind without a name yet is shown as "Enemy". */
 export function enemyName(enemy: Enemy): string {
-  if (enemy instanceof Troll) return trollName(enemy.variant)
+  if (enemy instanceof Troll) return trollName(enemy)
   if (enemy instanceof DmcaAgent) return DMCA_AGENT_NAME
   return 'Enemy'
 }

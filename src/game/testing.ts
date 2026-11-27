@@ -22,7 +22,6 @@ export function makeClod(overrides: Partial<ClodData> = {}): Clod {
     motivation: 1,
     activity: { kind: 'working' },
     frenzy: { kind: 'calm' },
-    progressTick: { seconds: 0, share: 0 },
     ...overrides,
   })
 }
@@ -68,7 +67,7 @@ export function makeShop(overrides: Partial<ShopData> = {}): Shop {
   return new Shop({
     clodPrice: 20,
     deskPrice: 50,
-    tierUpgradePrices: { free: 40, pro: 80, max: 160 },
+    tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 320, mythical: 640 },
     officeUpgrade: { kind: 'locked' },
     whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
     unlockedOfficeLevel: 1,
@@ -110,7 +109,6 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -160,28 +158,30 @@ export const TEST_OFFICE_LEVELS: OfficeLevels = [
   {
     bounds: { x: 0, y: 0, width: 400, height: 300 },
     entrance: { x: 200, y: 290 },
+    newDesks: [],
     newSpots: [],
   },
   {
     bounds: { x: 0, y: 0, width: 400, height: 400 },
     entrance: { x: 200, y: 390 },
+    newDesks: [],
     newSpots: [makeSpot(100, 200), makeSpot(200, 200)],
   },
   {
     bounds: { x: 0, y: 0, width: 500, height: 400 },
     entrance: { x: 250, y: 390 },
+    newDesks: [],
     newSpots: [makeSpot(400, 200)],
   },
 ]
 
 /**
- * The events without the per-step, per-Clod tick events (progress and steady income), for tests
+ * The events without the tick events (the office's progress and each Clod's steady income), for tests
  * that check the other events. Those two are checked on their own in their rules' tests.
  */
 export function withoutTickEvents(events: readonly GameEvent[]): GameEvent[] {
   return events.filter(
     (event) =>
-      event.kind !== 'clod-progressed' &&
       event.kind !== 'office-progressed' &&
       event.kind !== 'clod-income',
   )

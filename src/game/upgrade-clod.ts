@@ -6,7 +6,7 @@ import type { GameTuning } from './tuning'
 
 /**
  * Moves a Clod up one subscription tier. Checks, in order: Clod exists, its
- * desk is in range, not already Ultra, the next tier is unlocked at the current
+ * desk is in range, not already at the top tier, the next tier is unlocked at the current
  * stage, enough tokens. The price does not change.
  */
 export function upgradeClod(
@@ -21,7 +21,7 @@ export function upgradeClod(
   if (!withinRange(state, desk.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
-  if (clod.tier === 'ultra') return rejected(state, 'tier-maxed')
+  if (clod.tier === 'agi') return rejected(state, 'tier-maxed')
   const next = nextTier(clod.tier)
   if (next.kind === 'maxed') return rejected(state, 'tier-maxed')
   if (!isTierUnlocked(next.tier, state.progress.stage)) {

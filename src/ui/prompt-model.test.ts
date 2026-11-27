@@ -54,10 +54,10 @@ describe('derivePrompt', () => {
     expect(prompt?.kind === 'action' && prompt.row.affordable).toBe(false)
   })
 
-  it('says top tier for an Ultra Clod', () => {
+  it('says top tier for an AGI Clod', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
-      clods: base.clods.map((c) => c.upgradedTo('ultra')),
+      clods: base.clods.map((c) => c.upgradedTo('agi')),
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',
@@ -113,6 +113,18 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'drum-kit' && prompt.whip).toMatchObject({
       row: { label: 'Upgrade whip to level 1: charge spin (40)' },
+    })
+  })
+
+  it('says which stage unlocks a locked whip upgrade', () => {
+    const base = makeState('drum-kit', {})
+    const state = makeState('drum-kit', {
+      shop: base.shop.withWhipUpgrade({ kind: 'locked', stage: 'it-runs' }),
+    })
+    const prompt = derivePrompt(state, RANGE)
+    expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
+      kind: 'info',
+      text: 'Finish It runs to unlock',
     })
   })
 

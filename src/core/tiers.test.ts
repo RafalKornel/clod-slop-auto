@@ -4,14 +4,16 @@ import { TIER_ORDER, isTierUnlocked, nextTier } from './tiers'
 import type { StageId } from './state/progress'
 
 describe('nextTier', () => {
-  it('walks free, pro, max, ultra', () => {
+  it('walks free, pro, max, ultra, mythical, agi', () => {
     expect(nextTier('free')).toEqual({ kind: 'upgrade', tier: 'pro' })
     expect(nextTier('pro')).toEqual({ kind: 'upgrade', tier: 'max' })
     expect(nextTier('max')).toEqual({ kind: 'upgrade', tier: 'ultra' })
+    expect(nextTier('ultra')).toEqual({ kind: 'upgrade', tier: 'mythical' })
+    expect(nextTier('mythical')).toEqual({ kind: 'upgrade', tier: 'agi' })
   })
 
-  it('has nothing after ultra', () => {
-    expect(nextTier('ultra')).toEqual({ kind: 'maxed' })
+  it('has nothing after agi', () => {
+    expect(nextTier('agi')).toEqual({ kind: 'maxed' })
   })
 })
 
@@ -27,10 +29,11 @@ describe('isTierUnlocked', () => {
     expect(unlockedAt('it-runs')).toEqual(['free', 'pro'])
     expect(unlockedAt('it-renders')).toEqual(['free', 'pro', 'max'])
     expect(unlockedAt('it-performs')).toEqual(['free', 'pro', 'max', 'ultra'])
+    expect(unlockedAt('native-pc')).toEqual(['free', 'pro', 'max', 'ultra', 'mythical'])
   })
 
-  it('keeps every tier open in the last stage', () => {
-    expect(unlockedAt('master-race')).toEqual(TIER_ORDER)
+  it('keeps every tier open from the modding stage', () => {
+    expect(unlockedAt('modding')).toEqual(TIER_ORDER)
   })
 
   it('unlocks tiers in order, never skipping one', () => {

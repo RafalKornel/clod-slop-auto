@@ -1,8 +1,9 @@
-import type { GameState, ProgressRate, System, TierRates } from '../core'
+import type { GameState, IncomeMultiplier, ProgressRate, System, TierRates } from '../core'
 import {
   DEFAULT_GAME_TUNING,
   createGameSystem,
   currentTokenProgressRate,
+  globalMultiplier,
   whipStats,
 } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
@@ -35,11 +36,13 @@ export type SceneConfig = {
   readonly subagentsLimited: boolean
   /** Whip timings, so the renderer's crack spark and charge ring match the game. */
   readonly whipTimings: WhipTimings
-  /** Steady token income per tier, in tokens per second; for the HUD's income line. */
+  /** Steady token income per tier before multipliers, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
+  /** Multiplier on all income; for the HUD's income line. */
+  readonly incomeMultiplier: IncomeMultiplier
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
   readonly frenzyIncomeMultiplier: number
-  /** Progress per second in the `tokens` progress mode; for the HUD's progress rate line. */
+  /** Port progress per second; for the HUD's progress rate line. */
   readonly tokenProgressRate: ProgressRate
 }
 
@@ -68,6 +71,7 @@ export function createOfficeScene(): Scene {
           1: DEFAULT_GAME_TUNING.enemies.troll[1].hitBox,
           2: DEFAULT_GAME_TUNING.enemies.troll[2].hitBox,
           3: DEFAULT_GAME_TUNING.enemies.troll[3].hitBox,
+          4: DEFAULT_GAME_TUNING.enemies.troll[4].hitBox,
         },
         dmcaAgent: {
           1: DEFAULT_GAME_TUNING.enemies.dmcaAgent[1].hitBox,
@@ -79,7 +83,7 @@ export function createOfficeScene(): Scene {
     },
     floaterBaselines: {
       // The whip's tokens and damage at level 0, and 1% of a stage.
-      tokens: DEFAULT_GAME_TUNING.whip.tokensByLevel[0],
+      tokens: DEFAULT_GAME_TUNING.whip.tokensPerHit,
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,
     },
@@ -88,6 +92,8 @@ export function createOfficeScene(): Scene {
       pro: DEFAULT_GAME_TUNING.tiers.pro.motivationCapacity,
       max: DEFAULT_GAME_TUNING.tiers.max.motivationCapacity,
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.motivationCapacity,
+      mythical: DEFAULT_GAME_TUNING.tiers.mythical.motivationCapacity,
+      agi: DEFAULT_GAME_TUNING.tiers.agi.motivationCapacity,
     },
     subagentLimits: DEFAULT_GAME_TUNING.subagents.maxPerTier,
     subagentsLimited: DEFAULT_GAME_TUNING.subagents.limitAlive,
@@ -102,7 +108,10 @@ export function createOfficeScene(): Scene {
       pro: DEFAULT_GAME_TUNING.tiers.pro.tokensPerSecond,
       max: DEFAULT_GAME_TUNING.tiers.max.tokensPerSecond,
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.tokensPerSecond,
+      mythical: DEFAULT_GAME_TUNING.tiers.mythical.tokensPerSecond,
+      agi: DEFAULT_GAME_TUNING.tiers.agi.tokensPerSecond,
     },
+    incomeMultiplier: (state) => globalMultiplier(state, DEFAULT_GAME_TUNING.income),
     frenzyIncomeMultiplier: DEFAULT_GAME_TUNING.frenzy.passiveMultiplier,
     tokenProgressRate: (state) => currentTokenProgressRate(state, DEFAULT_GAME_TUNING),
   }

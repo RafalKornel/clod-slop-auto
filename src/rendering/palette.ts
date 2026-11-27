@@ -58,6 +58,8 @@ export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
   pro: '#4da3ff',
   max: '#b36bff',
   ultra: '#ff8c1a',
+  mythical: '#2ee6b8',
+  agi: '#ff4d6d',
 }
 
 /**

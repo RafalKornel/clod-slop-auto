@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { activityName, clodName, enemyName, tierName, trollName } from './names'
 import { makeDmcaAgent } from './test-fixtures'
+import { Troll } from '../core'
+import type { TrollLevel, TrollVariant } from '../core'
+
+function troll(variant: TrollVariant, level: TrollLevel = 1): Troll {
+  return new Troll({
+    id: 'enemy-1',
+    variant,
+    level,
+    position: { x: 0, y: 0 },
+    radius: 10,
+    health: 100,
+    maxHealth: 100,
+    secondsUntilAttack: 0,
+    activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 },
+  })
+}
 
 describe('names', () => {
   it('derives a Clod name from its id', () => {
@@ -12,9 +28,13 @@ describe('names', () => {
     expect(tierName('ultra')).toBe('Ultra')
     expect(activityName({ kind: 'rate-limited', remainingSeconds: 1, position: null })).toBe('rate-limited')
     expect(activityName({ kind: 'working' })).toBe('working')
-    expect(trollName('eta-guy')).toBe('ETA?? guy')
-    expect(trollName('old-gpu-guy')).toBe('Old GPU guy')
-    expect(trollName('fake-download-guy')).toBe('Fake download guy')
+    expect(trollName(troll('eta-guy'))).toBe('ETA?? guy')
+    expect(trollName(troll('old-gpu-guy'))).toBe('Old GPU guy')
+    expect(trollName(troll('fake-download-guy'))).toBe('Fake download guy')
+  })
+
+  it('names a level 4 troll "Huge troll"', () => {
+    expect(trollName(troll('eta-guy', 4))).toBe('Huge troll')
   })
 
   it('names a DMCA agent', () => {

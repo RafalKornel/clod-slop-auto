@@ -1,3 +1,4 @@
+import { formatAmount } from '../core'
 import type { GameEvent, GameState } from '../core'
 import type { BaselineTracker } from './baseline-tracker'
 import type { NewFloater } from './floater'
@@ -22,7 +23,7 @@ export function subagentPops(
     if (subagent === undefined) continue
     pops.push({
       kind: 'tokens',
-      text: `+${event.tokensEarned} T`,
+      text: `+${formatAmount(event.tokensEarned)}`,
       anchor: subagent.position,
       scale: tracker.scale('tokens', event.tokensEarned),
       critical: event.critical,

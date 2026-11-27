@@ -117,7 +117,6 @@ describe('buy-clod', () => {
     expect(result.state.nextEntityNumber).toBe(11)
     expect(result.state.clods[1]).toEqual(
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: 'clod-10',
         deskId: 'desk-2',
         tier: 'free',
@@ -255,20 +254,20 @@ describe('upgrade-clod', () => {
     const result = act(state, upgrade)
     expect(result.state.tokens).toBe(10)
     expect(result.state.clods[0]?.tier).toBe('pro')
-    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 80, max: 160 })
+    expect(result.state.shop.tierUpgradePrices).toEqual({ free: 40, pro: 80, max: 160, ultra: 320, mythical: 640 })
     expect(result.events).toEqual([{ kind: 'clod-upgraded', clodId: 'clod-1', tier: 'pro' }])
   })
 
   it('walks every tier with its own price, then reports tier-maxed', () => {
-    let state = stateWith({ tokens: 1000, progress: stageAt('master-race') })
+    let state = stateWith({ tokens: 2000, progress: stageAt('modding') })
     const tiers: string[] = []
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       const result = act(state, upgrade)
       state = result.state
       tiers.push(state.clods[0]?.tier ?? '')
     }
-    expect(tiers).toEqual(['pro', 'max', 'ultra'])
-    expect(state.tokens).toBe(1000 - 40 - 80 - 160)
+    expect(tiers).toEqual(['pro', 'max', 'ultra', 'mythical', 'agi'])
+    expect(state.tokens).toBe(2000 - 40 - 80 - 160 - 320 - 640)
     const maxed = act(state, upgrade)
     expect(maxed).toEqual({ state, events: rejection('tier-maxed') })
   })
@@ -341,10 +340,10 @@ describe('upgrade-office', () => {
   it('refreshes the Clod and desk prices for the new level only', () => {
     const state = atMaestro(available)
     const result = act(state, upgrade)
-    expect(result.state.shop.clodPrice).toBe(40)
+    expect(result.state.shop.clodPrice).toBe(15_000)
     expect(result.state.shop.deskPrice).toBe(60)
     expect(result.state.shop.tierUpgradePrices).toEqual(tuning.shop.tierUpgradePrices)
-    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(40)
+    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(15_000)
   })
 
   it('keeps the prices when the upgrade is refused', () => {
@@ -382,6 +381,15 @@ describe('upgrade-office', () => {
     ])
   })
 
+  it("adds the level's empty desks, with ids from the counter", () => {
+    const desk = { bounds: { x: 60, y: 240, width: 32, height: 32 }, seat: { x: 76, y: 256 } }
+    const levels = TEST_OFFICE_LEVELS.map((layout) => ({ ...layout, newDesks: [desk] }))
+    const result = createShopRule(tuning, levels)(atMaestro(available), makeInput({ actions: [upgrade] }))
+    expect(result.state.office.desks[2]).toEqual({ id: 'desk-10', ...desk })
+    expect(result.state.office.deskSpots.map((spot) => spot.id).slice(2)).toEqual(['spot-11', 'spot-12'])
+    expect(result.state.nextEntityNumber).toBe(13)
+  })
+
   it('charges, raises the level, applies the layout and refreshes the offer', () => {
     const state = atMaestro(available)
     const result = act(state, upgrade)
@@ -407,11 +415,14 @@ describe('upgrade-office', () => {
   })
 
   it('offers the next level when it is already unlocked, then reaches max level', () => {
-    const state = atMaestro(
-      makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
-    )
+    const state = new GameState({
+      ...atMaestro(
+        makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
+      ),
+      tokens: 1_000_000,
+    })
     const second = act(state, upgrade).state
-    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 450 })
+    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 300_000 })
     const third = act(second, upgrade)
     expect(third.state.office.level).toBe(3)
     expect(third.state.shop.officeUpgrade).toEqual({ kind: 'max-level' })

@@ -1,25 +1,14 @@
 import { STAGE_MILESTONES, STAGE_ORDER, clamp, nextStage } from '../core'
-import type {
-  Clod,
-  ClodId,
-  GameEvent,
-  GameState,
-  ProgressTick,
-  RandomSource,
-  StepResult,
-} from '../core'
-import { clodProgressPerSecond } from './clod-progress-rate'
-import { rollCritical, tierSteps } from './critical'
-import { isAnyAgentNearTv } from './near-tv'
+import type { GameEvent, GameState, ProgressTick, StepResult } from '../core'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
-import type { Rule } from './step-result'
 import type { GameTuning } from './tuning'
+import { withWhipOffer } from './whip-offer'
 
 /** A tick this close to its length still counts as complete, so float error never drops a tick. */
 export const TICK_EPSILON = 1e-9
 
-/** The tick of a Clod (or DMCA agent) that has none in progress. */
+/** The tick of the office (or a DMCA agent) that has none in progress. */
 export const NO_TICK: ProgressTick = { seconds: 0, share: 0 }
 
 /** Completing a stage unlocks the next office level (capped at the last one). */
@@ -42,17 +31,11 @@ function unlockOfficeLevel(
   )
 }
 
-/** Every Clod, and the office, with no progress tick in progress. */
-export function resetProgressTicks(state: GameState): GameState {
-  return state
-    .withClods(state.clods.map((clod) => clod.withProgressTick(NO_TICK)))
-    .withOfficeTick(NO_TICK)
-}
-
 /**
  * Adds `gain` (a share of the stage) to the current, unfinished stage. Milestones and stage
- * events fire when crossed. Completing the stage starts the next one at once, resets every
- * Clod's tick and unlocks the next office level.
+ * events fire when crossed. Completing the stage starts the next one at once, resets the
+ * office's tick, unlocks the next office level and refreshes the whip offer. After the last stage
+ * the game is won.
  */
 export function advanceStage(
   state: GameState,
@@ -76,89 +59,7 @@ export function advanceStage(
   const next = nextStage(stage)
   const completed = progress.completeStage(next)
   if (next.kind === 'next') events.push({ kind: 'stage-started', stage: next.stage })
-  // Every tick starts again with the new stage. Unlock from the completed stage's index, then move on.
-  const unlocked = unlockOfficeLevel(resetProgressTicks(state), tuning, levels)
-  return { state: unlocked.withProgress(completed), events }
-}
-
-/** What one working Clod's step did to its progress tick. */
-type TickStep = {
-  readonly clod: Clod
-  /** The completed tick (share including any bonus), or null while the tick is still running. */
-  readonly completed: { readonly share: number; readonly critical: boolean } | null
-  /** The critical bonus added to the stage this step, as a share of the stage (0 if none). */
-  readonly bonus: number
-}
-
-/**
- * One working Clod's step: its tick gains `stepSeconds` and its step share. When the tick is
- * full, it rolls for a critical (scaled by its tier) once. A critical adds the bonus, which
- * is the tick's share times (multiplier - 1), and the tick completes and starts again at zero.
- */
-function advanceTick(
-  clod: Clod,
-  stepShare: number,
-  stepSeconds: number,
-  tuning: GameTuning,
-  random: RandomSource,
-): TickStep {
-  const seconds = clod.progressTick.seconds + stepSeconds
-  const share = clod.progressTick.share + stepShare
-  if (seconds < tuning.progress.tickSeconds - TICK_EPSILON) {
-    return { clod: clod.withProgressTick({ seconds, share }), completed: null, bonus: 0 }
-  }
-  const roll = rollCritical(
-    tuning.critical.progress,
-    tuning.critical.tierMod,
-    tierSteps(clod.tier),
-    random,
-  )
-  const bonus = share * (roll.multiplier - 1)
-  return {
-    clod: clod.withProgressTick(NO_TICK),
-    completed: { share: share + bonus, critical: roll.critical },
-    bonus,
-  }
-}
-
-/**
- * The `clods` progress mode (it does nothing in the other one).
- * Working Clods advance the stage every step, and report it once per progress tick (see
- * `advanceTick`) as `clod-progressed`. A Clod's subagents speed it up in proportion to the
- * steady tokens they add to its own (frenzy does not count). Milestones and stage events fire
- * when crossed. Completing a stage starts the next one at once (events: milestones,
- * `stage-completed`, `stage-started`), resets every Clod's tick, and unlocks the next office
- * level. After the last stage the game is won: completion stays at 1 and nothing more fires.
- * While a DMCA agent is near the TV the rule does nothing: no gain, and ticks stay frozen.
- */
-export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
-  return (state, input) => {
-    if (state.progressMode !== 'clods') return { state, events: [] }
-    const { progress } = state
-    if (progress.isCurrentStageDone) return { state, events: [] }
-    if (!state.clods.some((clod) => clod.isWorking)) return { state, events: [] }
-    if (isAnyAgentNearTv(state, tuning)) return { state, events: [] }
-    let gain = 0
-    let bonus = 0
-    const ticks: { readonly clodId: ClodId; readonly share: number; readonly critical: boolean }[] = []
-    const clods = state.clods.map((clod) => {
-      if (!clod.isWorking) return clod
-      const stepShare = clodProgressPerSecond(state, clod, tuning) * input.stepSeconds
-      gain += stepShare
-      const step = advanceTick(clod, stepShare, input.stepSeconds, tuning, input.random)
-      bonus += step.bonus
-      if (step.completed !== null) {
-        ticks.push({ clodId: clod.id, ...step.completed })
-      }
-      return step.clod
-    })
-    const advanced = advanceStage(state.withClods(clods), gain + bonus, tuning, levels)
-    const tickEvents: GameEvent[] = ticks.map(({ clodId, share, critical }) => ({
-      kind: 'clod-progressed',
-      clodId,
-      share,
-      critical,
-    }))
-    return { state: advanced.state, events: [...tickEvents, ...advanced.events] }
-  }
+  // The tick starts again with the new stage. Unlock from the completed stage's index, then move on.
+  const unlocked = unlockOfficeLevel(state.withOfficeTick(NO_TICK), tuning, levels)
+  return { state: withWhipOffer(unlocked.withProgress(completed), tuning.whip), events }
 }

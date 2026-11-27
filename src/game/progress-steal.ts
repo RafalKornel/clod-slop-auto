@@ -1,9 +1,9 @@
 import { DmcaAgent } from '../core'
 import type { GameEvent, GameState, ProgressTick } from '../core'
 import { isAgentNearTv } from './near-tv'
-import { officeProgressRate } from './office-progress-rate'
 import { NO_TICK, TICK_EPSILON } from './progress'
 import type { Rule } from './step-result'
+import { tokenProgressPerSecond } from './token-progress-rate'
 import type { GameTuning } from './tuning'
 
 /** What one stealing step did. */
@@ -33,7 +33,7 @@ function steal(
 }
 
 function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
-  const rate = state.progress.isCurrentStageDone ? 0 : officeProgressRate(state, tuning)
+  const rate = state.progress.isCurrentStageDone ? 0 : tokenProgressPerSecond(state, tuning)
   const events: GameEvent[] = []
   let completion = state.progress.completion
   const enemies = state.enemies.map((enemy) => {
@@ -65,7 +65,7 @@ function runSteal(state: GameState, stepSeconds: number, tuning: GameTuning) {
 
 /**
  * Every DMCA agent near the TV removes its level's `stealShareByLevel` of the office's progress
- * rate (see `officeProgressRate`: it follows the progress mode, whether or not the Clods work)
+ * rate (see `tokenProgressPerSecond`: it counts whether or not the Clods work)
  * from the current stage, never below its start; completed stages are never touched. What an agent
  * removed is reported as `progress-stolen` once per `popSeconds`.
  */

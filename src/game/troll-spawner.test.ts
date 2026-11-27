@@ -5,10 +5,15 @@ import { createEnemyRule } from './enemies'
 import { makeClod, makeInput, makeState } from './testing'
 import { spawnForOfficeLevel, createTrollSpawnRule } from './troll-spawner'
 import { DEFAULT_GAME_TUNING } from './tuning'
-import type { GameTuning, TrollSpawn } from './tuning'
+import type { GameTuning, TrollSpawn, TrollWave } from './tuning'
 
 // The office-level-1 entry: its level weights only ever pick level 1 (radius 10).
 const LEVEL_ONE = DEFAULT_GAME_TUNING.troll.byOfficeLevel[0]
+
+/** A random wave of level 1 trolls with these group size weights. */
+function groups(...groupSizeWeights: [number, ...number[]]): TrollWave {
+  return { kind: 'random', groupSizeWeights, levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } }
+}
 
 /** Default tuning with one spawn entry (cap 10, unless overridden) and a group spacing. */
 function tuningWith(spawn: Partial<TrollSpawn>, groupSpacing = 24): GameTuning {
@@ -51,7 +56,7 @@ function due(overrides: Partial<GameStateData> = {}): GameState {
 describe('group spawning', () => {
   it('spawns the rolled group side by side at the entrance, spacing apart', () => {
     const state = due({ clods: threeClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 1) }))
     const result = rule(state, makeInput({ random: () => 0.5 }))
     expect(result.state.enemies.map((enemy) => enemy.position)).toEqual([
       { x: 176, y: 290 },
@@ -62,7 +67,7 @@ describe('group spawning', () => {
 
   it('keeps every spawned troll inside the room, allowing for its radius', () => {
     const state = due({ clods: threeClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 1] }, 500))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 1) }, 500))
     const result = rule(state, makeInput({ random: () => 0.5 }))
     expect(result.state.enemies.map((enemy) => enemy.position.x)).toEqual([10, 200, 390])
   })
@@ -72,7 +77,7 @@ describe('group spawning', () => {
       clods: threeClods(),
       enemies: [trollWith('enemy-5', { kind: 'roaming', heading: 0, secondsUntilTurn: 0 })],
     })
-    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 3, groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 3, wave: groups(0, 0, 1) }))
     const result = rule(state, makeInput({ random: () => 0.5 }))
     expect(result.state.enemies).toHaveLength(3)
     expect(result.state.enemies.slice(1).map((enemy) => enemy.position.x)).toEqual([188, 212])
@@ -86,7 +91,7 @@ describe('group spawning', () => {
         trollWith('enemy-6', { kind: 'roaming', heading: 0, secondsUntilTurn: 0 }),
       ],
     })
-    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 1, groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 1, wave: groups(0, 0, 1) }))
     const result = rule(state, makeInput())
     expect(result.state.enemies).toHaveLength(2)
     expect(result.state.nextEntityNumber).toBe(state.nextEntityNumber)
@@ -96,14 +101,14 @@ describe('group spawning', () => {
 describe('Clod choice', () => {
   it('gives each spawned troll a different unclaimed Clod', () => {
     const state = due({ clods: threeClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 1) }))
     const result = rule(state, makeInput({ random: () => 0 }))
     expect(result.state.enemies.map((enemy) => enemy.clodId)).toEqual(['clod-1', 'clod-2', 'clod-3'])
   })
 
   it('sends the trolls left without a free Clod roaming', () => {
     const state = due({ clods: twoClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 0, 1) }))
     const result = rule(state, makeInput({ random: () => 0 }))
     expect(result.state.enemies.map((enemy) => enemy.activity.kind)).toEqual([
       'walking',
@@ -118,7 +123,7 @@ describe('Clod choice', () => {
       clods: [makeClod()],
       enemies: [trollWith('enemy-5', { kind: 'walking', target: { x: 0, y: 0 }, clodId: 'clod-1' })],
     })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 1) }))
     const result = rule(state, makeInput())
     expect(result.state.enemies).toHaveLength(1)
     expect(result.state.trollSchedule.secondsUntilNext).toBeGreaterThan(0)
@@ -126,7 +131,7 @@ describe('Clod choice', () => {
 
   it('lets a roaming troll take a free Clod once its owner leaves it', () => {
     const state = due({ clods: twoClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 1) }))
     const spawned = rule(state, makeInput({ random: () => 0 })).state
     const roamer = spawned.enemies[2]
     expect(roamer?.activity.kind).toBe('roaming')
@@ -141,7 +146,7 @@ describe('Clod choice', () => {
 describe('draws and ids', () => {
   it('gives each spawned troll its own id and advances the entity counter past them', () => {
     const state = due({ clods: threeClods() })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 0, 1) }))
     const result = rule(state, makeInput({ random: () => 0.5 }))
     expect(result.state.enemies.map((enemy) => enemy.id)).toEqual(['enemy-2', 'enemy-3', 'enemy-4'])
     expect(result.state.nextEntityNumber).toBe(5)
@@ -156,7 +161,7 @@ describe('draws and ids', () => {
       clods: twoClods(),
       enemies: [trollWith('enemy-5', { kind: 'roaming', heading: 0, secondsUntilTurn: 0 })],
     })
-    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 2, groupSizeWeights: [0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 2, wave: groups(0, 1) }))
     const result = rule(state, makeInput({ random }))
     expect(calls).toBe(8)
     expect(result.state.enemies).toHaveLength(2)
@@ -174,9 +179,61 @@ describe('draws and ids', () => {
       clods: [makeClod()],
       enemies: [trollWith('enemy-5', { kind: 'walking', target: { x: 0, y: 0 }, clodId: 'clod-1' })],
     })
-    const rule = createTrollSpawnRule(tuningWith({ groupSizeWeights: [0, 1] }))
+    const rule = createTrollSpawnRule(tuningWith({ wave: groups(0, 1) }))
     rule(state, makeInput({ random }))
     expect(calls).toBe(2 + 3 * 2)
+  })
+})
+
+describe('swarm waves', () => {
+  const swarm: TrollWave = { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } }
+
+  function levelsOf(state: GameState): number[] {
+    return state.enemies.flatMap((enemy) => (enemy instanceof Troll ? [enemy.level] : []))
+  }
+
+  it('spawns the fixed count of each level, biggest first, the ones without a free Clod roaming', () => {
+    const rule = createTrollSpawnRule(tuningWith({ wave: swarm }))
+    const result = rule(due({ clods: twoClods() }), makeInput({ random: () => 0 }))
+    expect(levelsOf(result.state)).toEqual([4, 2, 2, 1, 1, 1, 1, 1])
+    expect(result.state.enemies.map((enemy) => enemy.activity.kind)).toEqual([
+      'walking',
+      'walking',
+      ...Array(6).fill('roaming'),
+    ])
+  })
+
+  it('cuts the smallest trolls at the cap', () => {
+    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 4, wave: swarm }))
+    const result = rule(due({ clods: twoClods() }), makeInput())
+    expect(levelsOf(result.state)).toEqual([4, 2, 2, 1])
+  })
+
+  it('draws the interval, then two rolls per troll of the swarm, even when the cap clips it', () => {
+    let calls = 0
+    const random = () => {
+      calls++
+      return 0.5
+    }
+    const rule = createTrollSpawnRule(tuningWith({ maxSimultaneous: 1, wave: swarm }))
+    rule(due({ clods: twoClods() }), makeInput({ random }))
+    expect(calls).toBe(1 + 2 * 8)
+  })
+
+  it('stands a full swarm side by side inside the room of office levels 5 and 6', () => {
+    const rule = createTrollSpawnRule(DEFAULT_GAME_TUNING)
+    for (const level of [5, 6]) {
+      const base = due({ clods: twoClods() })
+      const office = base.office.withLevel(level, base.office.bounds, base.office.entrance, [], [])
+      const { enemies } = rule(base.withOffice(office), makeInput()).state
+      expect(enemies).toHaveLength(8)
+      expect(new Set(enemies.map((enemy) => enemy.position.x)).size).toBe(8)
+      for (const { position, radius } of enemies) {
+        expect(position.x - radius).toBeGreaterThanOrEqual(office.bounds.x)
+        expect(position.x + radius).toBeLessThanOrEqual(office.bounds.x + office.bounds.width)
+        expect(position.y + radius).toBeLessThanOrEqual(office.bounds.y + office.bounds.height)
+      }
+    }
   })
 })
 
@@ -184,7 +241,7 @@ describe('spawnForOfficeLevel', () => {
   it('picks the entry of each office level, with the last entry for levels above the list', () => {
     const byLevel = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     const maxima = [1, 2, 3, 4, 5, 6, 9].map((level) => spawnForOfficeLevel(byLevel, level).maxSimultaneous)
-    expect(maxima).toEqual([2, 4, 6, 9, 12, 12, 12])
-    expect(spawnForOfficeLevel(byLevel, 5).groupSizeWeights).toEqual([1, 2, 2, 1])
+    expect(maxima).toEqual([2, 2, 3, 5, 8, 8, 8])
+    expect(spawnForOfficeLevel(byLevel, 9)).toBe(spawnForOfficeLevel(byLevel, 6))
   })
 })

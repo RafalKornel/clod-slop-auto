@@ -10,7 +10,6 @@ const BOUNDS = { x: 0, y: 0, width: 400, height: 300 }
 
 function fleeingClod(position: Vec2, heading = 0, secondsUntilTurn = 1): Clod {
   return new Clod({
-    progressTick: { seconds: 0, share: 0 },
     id: 'clod-1',
     deskId: 'desk-1',
     tier: 'free',
@@ -66,7 +65,6 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -75,7 +73,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     shop: new Shop({
       clodPrice: 20,
       deskPrice: 50,
-      tierUpgradePrices: { free: 40, pro: 80, max: 160 },
+      tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 1600, mythical: 16000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'max-level' },
       unlockedOfficeLevel: 1,

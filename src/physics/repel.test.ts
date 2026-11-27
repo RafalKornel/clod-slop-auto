@@ -24,7 +24,6 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -33,7 +32,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 800, mythical: 8000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,

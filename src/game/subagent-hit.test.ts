@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { Office } from '../core'
 import type { Clod, GameState, RandomSource } from '../core'
 import { hitSubagent } from './subagent-hit'
-import { makeClod, makeState, makeSubagent } from './testing'
+import { makeClod, makePlayer, makeState, makeSubagent } from './testing'
 import { DEFAULT_GAME_TUNING as tuning } from './tuning'
 
 const FRENZIED = { kind: 'frenzied', remainingSeconds: 6 } as const
@@ -47,8 +48,16 @@ describe('hitSubagent', () => {
     expect(hit(frenzied, CRITICAL).state.tokens).toBe(tuning.frenzy.whipMultiplier * multiplier)
   })
 
-  it('ignores the tier and the whip level table', () => {
-    expect(hit(makeClod({ tier: 'ultra' }), PLAIN, undefined, 4).state.tokens).toBe(1)
+  it('ignores the tier', () => {
+    expect(hit(makeClod({ tier: 'ultra' }), PLAIN).state.tokens).toBe(200)
+  })
+
+  it('multiplies by the whip level and the owner tier, not the office', () => {
+    const owner = makeClod()
+    const base = makeState({ clods: [owner], subagents: [sonnet], player: makePlayer({ whipLevel: 2 }) })
+    const state = base.withOffice(new Office({ ...base.office, level: 3 }))
+    expect(hit(owner, PLAIN, state, 2).state.tokens).toBe(9)
+    expect(hit(makeClod({ tier: 'pro' }), PLAIN, undefined, 0).state.tokens).toBe(40)
   })
 
   it('scales the critical by the whip level', () => {
@@ -109,7 +118,8 @@ describe('hitSubagent', () => {
       expect(result.spawnedIds).toEqual([])
       expect(result.events[0]).toMatchObject({ critical: true })
       expect(result.events[0]).toMatchObject({
-        tokensEarned: tuning.frenzy.whipMultiplier * tuning.critical.clodTokens.multiplier,
+        tokensEarned:
+          tuning.frenzy.whipMultiplier * tuning.critical.clodTokens.multiplier * tuning.tiers.ultra.bonusMultiplier,
       })
     })
 

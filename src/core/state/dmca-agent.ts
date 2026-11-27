@@ -1,5 +1,5 @@
 import { Enemy, type EnemyData } from './enemy'
-import type { ProgressTick } from './clod'
+import type { ProgressTick } from './progress'
 
 /** How strong a DMCA agent is. Set at spawn from the office level and fixed after. */
 export type DmcaLevel = 1 | 2 | 3 | 4

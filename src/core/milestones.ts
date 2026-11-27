@@ -22,11 +22,16 @@ export type MilestoneId =
   | 'fps-30'
   | 'fps-60'
   | 'kill-stutter'
-  // Stage 5: master race
+  // Stage 5: native PC
   | 'resolution-4k'
   | 'fps-120'
   | 'ray-tracing'
   | 'dlss-ish'
+  // Stage 6: modding
+  | 'mod-mandy'
+  | 'mod-jayson'
+  | 'mod-woke'
+  | 'mod-multiplayer'
 
 export type Milestone = {
   readonly id: MilestoneId
@@ -70,11 +75,17 @@ export const STAGE_MILESTONES: Readonly<Record<StageId, readonly Milestone[]>> =
       { id: 'fps-60', label: '60 FPS', reachedAt: 0.75 },
       { id: 'kill-stutter', label: 'Kill stutter', reachedAt: 1 },
     ],
-    'master-race': [
+    'native-pc': [
       { id: 'resolution-4k', label: '4K', reachedAt: 0.25 },
       { id: 'fps-120', label: '120 FPS', reachedAt: 0.5 },
       { id: 'ray-tracing', label: 'Ray tracing', reachedAt: 0.75 },
-      { id: 'dlss-ish', label: 'DLSS-ish upscaling', reachedAt: 1 },
+      { id: 'dlss-ish', label: 'Upscaling', reachedAt: 1 },
+    ],
+    modding: [
+      { id: 'mod-mandy', label: 'Replace Lucy with Mandy', reachedAt: 0.25 },
+      { id: 'mod-jayson', label: 'De-cuck Jayson', reachedAt: 0.5 },
+      { id: 'mod-woke', label: "Remove 'woke' content", reachedAt: 0.75 },
+      { id: 'mod-multiplayer', label: 'Multiplayer mod', reachedAt: 1 },
     ],
   }
 

@@ -34,3 +34,9 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 5. Tutorial length on level 1 (ties in with #13).
 6. Number display: how tokens are written from thousands to trillions, and whether this uses the `+N` pop-ups and the HUD (section 9).
 7. Target run length: about 15 minutes, and how a playtest measures it.
+
+## Done (2026-11-27)
+
+Six stages with one office level each, one desk per office level, whip upgrades locked behind stages, income multiplied by tier, whip and office level, tokens-held progress, K/M/B/T numbers, troll swarms. Current numbers: `GAME_DESIGN.md` and `src/game/tuning.ts`. Tuned with a scripted bot (wins in about 12.5 to 14.5 game minutes) and one Haiku playtest (about 18).
+
+Remaining: the user's own playtest of the numbers, and the tutorial on level 1 (#13).

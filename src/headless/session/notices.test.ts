@@ -13,7 +13,7 @@ describe('noticesOf', () => {
   it('drops routine events and keeps important ones', () => {
     const events: GameEvent[] = [
       { kind: 'clod-income', clodId: 'clod-1', tokens: 0.1, seconds: 0.1 },
-      { kind: 'clod-progressed', clodId: 'clod-1', share: 0.1, critical: false },
+      { kind: 'office-progressed', share: 0.1, critical: false },
       { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1, critical: false },
       { kind: 'purchase-rejected', reason: 'not-enough-tokens' },
     ]

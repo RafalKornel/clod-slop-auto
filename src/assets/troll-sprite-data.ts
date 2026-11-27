@@ -47,3 +47,14 @@ export const TROLL_SPRITE_DATA: PixelSprite = {
     '....OOOOOOO..OOOOOOO....',
   ],
 }
+
+/** The huge (level 4) troll: the same grid with a dark red hoodie and two horns. */
+export const HUGE_TROLL_SPRITE_DATA: PixelSprite = {
+  palette: { ...TROLL_PALETTE, U: '#a8323a', L: '#d9575a', S: '#6b1a28' },
+  rows: [
+    '..OO.......OO.......OO..',
+    '..OWO....OOLUOO....OWO..',
+    '..OWWO.OOLLUUUUOO.OWWO..',
+    ...TROLL_SPRITE_DATA.rows.slice(3),
+  ],
+}

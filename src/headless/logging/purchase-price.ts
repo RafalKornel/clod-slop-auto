@@ -9,8 +9,8 @@ export function purchasePrice(event: GameEvent, before: GameState): number {
     case 'desk-purchased':
       return shop.deskPrice
     case 'clod-upgraded': {
-      const tier = before.clodById(event.clodId)?.tier ?? 'ultra'
-      return tier === 'ultra' ? 0 : shop.tierUpgradePrices[tier]
+      const tier = before.clodById(event.clodId)?.tier ?? 'agi'
+      return tier === 'agi' ? 0 : shop.tierUpgradePrices[tier]
     }
     case 'office-upgraded':
       return shop.officeUpgrade.kind === 'available' ? shop.officeUpgrade.price : 0

@@ -22,12 +22,12 @@ function popsFor(event: GameEvent, previous = state, current = state) {
 describe('subagent hit numbers', () => {
   it('shows the tokens at the subagent', () => {
     expect(popsFor(whipped(1))).toMatchObject([
-      { kind: 'tokens', text: '+1 T', anchor: { x: 150, y: 100 }, critical: false },
+      { kind: 'tokens', text: '+1', anchor: { x: 150, y: 100 }, critical: false },
     ])
   })
 
   it('marks a critical hit', () => {
-    expect(popsFor(whipped(3, true))).toMatchObject([{ text: '+3 T', critical: true }])
+    expect(popsFor(whipped(3, true))).toMatchObject([{ text: '+3', critical: true }])
   })
 
   it('still shows a hit on a subagent gone from the current state', () => {

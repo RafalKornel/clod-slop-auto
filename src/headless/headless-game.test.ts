@@ -5,14 +5,17 @@ import type { HeadlessGame } from './headless-game'
 import { memorySink, testGame } from './testing'
 
 const SCRIPT = [
-  '{"id":1,"kind":"whip","target":"clod-1","seconds":10}',
-  '{"id":2,"kind":"buy","item":"clod","target":"desk-2"}',
-  '{"id":3,"kind":"buy","item":"office"}',
-  '{"id":4,"kind":"wait","seconds":30,"interrupt":false}',
-  '{"id":5,"kind":"action","action":{"kind":"interact"}}',
-  '{"id":6,"kind":"step","count":3}',
+  '{"id":1,"kind":"action","action":{"kind":"debug","command":{"kind":"upgrade-office"}}}',
+  '{"id":2,"kind":"action","action":{"kind":"debug","command":{"kind":"add-tokens","amount":40000}}}',
+  '{"id":3,"kind":"step","count":1}',
+  '{"id":4,"kind":"whip","target":"clod-1","seconds":10}',
+  '{"id":5,"kind":"buy","item":"clod","target":"desk-2"}',
+  '{"id":6,"kind":"buy","item":"office"}',
+  '{"id":7,"kind":"wait","seconds":30,"interrupt":false}',
+  '{"id":8,"kind":"action","action":{"kind":"interact"}}',
+  '{"id":9,"kind":"step","count":3}',
   'garbage',
-  '{"id":7,"kind":"quit"}',
+  '{"id":10,"kind":"quit"}',
 ]
 
 type Line = {
@@ -30,11 +33,11 @@ describe('a scripted session', () => {
   it('replies once per command and pushes important events', () => {
     const lines = play(testGame(), SCRIPT).map((line): Line => JSON.parse(line))
     const replies = lines.filter((line) => line.kind === 'reply')
-    expect(replies.map((line) => line.id)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(replies.map((line) => line.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     expect(lines.filter((line) => line.kind === 'error')).toHaveLength(1)
-    expect(replies[1]?.data).toMatchObject({ stop: { reason: 'completed' } })
-    expect(replies[2]?.data).toMatchObject({ stop: { reason: 'rejected', detail: 'office-upgrade-locked' } })
-    expect(replies[3]?.data).toMatchObject({ secondsPlayed: 30 })
+    expect(replies[4]?.data).toMatchObject({ stop: { reason: 'completed' } })
+    expect(replies[5]?.data).toMatchObject({ stop: { reason: 'rejected', detail: 'office-upgrade-locked' } })
+    expect(replies[6]?.data).toMatchObject({ secondsPlayed: 30 })
     const kinds = lines.flatMap((line) => (line.event === undefined ? [] : [line.event.kind]))
     expect(kinds).toContain('clod-purchased')
     expect(kinds).toContain('enemy-appeared')
@@ -52,12 +55,12 @@ describe('a scripted session', () => {
   it('logs every command, the events with prices, and samples', () => {
     const sink = memorySink()
     play(testGame(sink), SCRIPT)
-    expect(sink.lines.actions).toHaveLength(7)
+    expect(sink.lines.actions).toHaveLength(10)
     expect(sink.lines.events).toContainEqual(
-      expect.objectContaining({ price: 20, event: expect.objectContaining({ kind: 'clod-purchased' }) }),
+      expect.objectContaining({ price: 15_000, event: expect.objectContaining({ kind: 'clod-purchased' }) }),
     )
     expect(sink.lines.samples.length).toBeGreaterThan(5)
-    expect(sink.summaries.at(-1)).toMatchObject({ seed: 7, status: 'running', actions: 7 })
+    expect(sink.summaries.at(-1)).toMatchObject({ seed: 7, status: 'running', actions: 10 })
   })
 })
 

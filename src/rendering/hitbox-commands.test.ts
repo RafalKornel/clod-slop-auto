@@ -9,7 +9,7 @@ const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
   subagent: TEST_CONFIG.hitBoxes.subagent,
   enemy: {
-    troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } },
+    troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 }, 4: { width: 36, height: 36 } },
     dmcaAgent: { 1: { width: 30, height: 34 }, 2: { width: 30, height: 34 }, 3: { width: 30, height: 34 }, 4: { width: 30, height: 34 } },
   },
 }
@@ -60,7 +60,7 @@ describe('hitboxCommands', () => {
       clod: { width: 40, height: 40 },
       subagent: TEST_CONFIG.hitBoxes.subagent,
       enemy: {
-        troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } },
+        troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 }, 4: { width: 68, height: 68 } },
         dmcaAgent: BOXES.enemy.dmcaAgent,
       },
     }

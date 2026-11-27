@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PortProgress } from '../core'
 import { performDebug } from './debug'
-import { TEST_OFFICE_LEVELS, makeClod, makePlayer, makeState } from './testing'
+import { TEST_OFFICE_LEVELS, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING as tuning } from './tuning'
 
 const run = (state: ReturnType<typeof makeState>, command: Parameters<typeof performDebug>[1]) =>
@@ -28,20 +28,20 @@ describe('performDebug', () => {
 
   it('adds nothing once the last stage is done', () => {
     const progress = new PortProgress({
-      stage: 'master-race',
+      stage: 'modding',
       completion: 1,
-      completedStages: ['master-race'],
+      completedStages: ['modding'],
     })
     const state = makeState({ progress })
     expect(run(state, { kind: 'add-progress', share: 0.2 })).toEqual({ state, events: [] })
   })
 
-  it('jumps to a stage, finishing the earlier ones and resetting ticks', () => {
-    const clods = [makeClod({ progressTick: { seconds: 0.5, share: 0.1 } })]
-    const result = run(makeState({ clods }), { kind: 'jump-to-stage', stage: 'it-renders' })
+  it('jumps to a stage, finishing the earlier ones and resetting the tick', () => {
+    const officeTick = { seconds: 0.4, share: 0.1 }
+    const result = run(makeState({ officeTick }), { kind: 'jump-to-stage', stage: 'it-renders' })
     expect(result.state.progress.completedStages).toEqual(['it-boots', 'it-runs'])
     expect(result.state.progress.completion).toBe(0)
-    expect(result.state.clods[0]?.progressTick).toEqual({ seconds: 0, share: 0 })
+    expect(result.state.officeTick).toEqual({ seconds: 0, share: 0 })
     expect(result.state.shop.unlockedOfficeLevel).toBe(3)
     expect(result.events).toEqual([{ kind: 'stage-started', stage: 'it-renders' }])
   })
@@ -89,7 +89,8 @@ describe('performDebug', () => {
     const down = run(makeState({ player: charging }), { kind: 'set-whip-level', level: 1 })
     expect(down.state.player.whipLevel).toBe(1)
     expect(down.state.player.whip).toEqual({ kind: 'ready' })
-    expect(down.state.shop.whipUpgrade).toMatchObject({ kind: 'available', unlocks: 'charge-spin' })
+    // No stage is finished, so the offer is locked again; the debug menu itself is not gated.
+    expect(down.state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-runs' })
     expect(down.events).toEqual([])
     const up = run(down.state, { kind: 'set-whip-level', level: 99 })
     expect(up.state.player.whipLevel).toBe(tuning.whip.upgrade.maxLevel)

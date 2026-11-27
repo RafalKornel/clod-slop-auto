@@ -24,7 +24,6 @@ const ACTIONS: readonly GameAction[] = [
   { kind: 'debug', command: { kind: 'set-whip-level', level: 2 } },
   { kind: 'debug', command: { kind: 'set-whip-lab', lab: { look: 'both', hitStop: false, shake: true } } },
   { kind: 'debug', command: { kind: 'toggle-recursive-subagents' } },
-  { kind: 'debug', command: { kind: 'toggle-progress-mode' } },
 ]
 
 describe('decodeAction', () => {

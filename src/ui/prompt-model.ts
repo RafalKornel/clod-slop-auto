@@ -1,6 +1,7 @@
 import {
   STAGE_NAMES,
   TIER_UNLOCK_STAGE,
+  formatAmount,
   isTierUnlocked,
   nearestInteractable,
   nextTier,
@@ -19,6 +20,8 @@ export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
   pro: 'Pro',
   max: 'Max',
   ultra: 'Ultra',
+  mythical: 'Mythical',
+  agi: 'AGI',
 }
 
 /** A clickable row: dispatches `action` and shows the E key hint. */
@@ -48,7 +51,7 @@ function priceRow(
   action: GameAction,
 ): ActionRow {
   return {
-    label: `${text} (${price})`,
+    label: `${text} (${formatAmount(price)})`,
     action,
     affordable: state.tokens >= price,
   }
@@ -62,7 +65,7 @@ function clodPrompt(
 ): PromptView | null {
   const clod = state.clods.find((c) => c.id === interactable.clodId)
   if (clod === undefined) return null
-  if (clod.tier === 'ultra') return { kind: 'info', text: 'Top tier' }
+  if (clod.tier === 'agi') return { kind: 'info', text: 'Top tier' }
   const next = nextTier(clod.tier)
   if (next.kind === 'maxed') return { kind: 'info', text: 'Top tier' }
   if (!isTierUnlocked(next.tier, state.progress.stage)) {
@@ -126,6 +129,8 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
           action,
         ),
       }
+    case 'locked':
+      return { kind: 'info', text: `Finish ${STAGE_NAMES[upgrade.stage]} to unlock` }
     case 'max-level':
       return { kind: 'info', text: 'Whip maxed' }
   }

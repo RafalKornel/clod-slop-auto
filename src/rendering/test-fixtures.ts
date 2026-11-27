@@ -4,13 +4,22 @@ import type { DrawingSurface, Viewport } from './surface'
 import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
 
 /** Motivation capacity per tier, in points, as the game tunes it. */
-export const TEST_CAPACITY: MotivationCapacity = { free: 100, pro: 125, max: 150, ultra: 200 }
+export const TEST_CAPACITY: MotivationCapacity = {
+  free: 100,
+  pro: 125,
+  max: 150,
+  ultra: 200,
+  mythical: 225,
+  agi: 250,
+}
 
 export const TEST_SUBAGENT_LIMITS: SubagentLimits = {
   free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
   pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
   max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
   ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+  mythical: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+  agi: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
 }
 
 const TROLL_BOX = { width: 36, height: 36 }
@@ -27,7 +36,7 @@ export const TEST_CONFIG: RenderConfig = {
       fable: { width: 24, height: 24 },
     },
     enemy: {
-      troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX },
+      troll: { 1: TROLL_BOX, 2: TROLL_BOX, 3: TROLL_BOX, 4: TROLL_BOX },
       dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
     },
   },
@@ -97,7 +106,6 @@ export function makeState(): GameState {
     }),
     clods: [
       new Clod({
-        progressTick: { seconds: 0, share: 0 },
         id: 'clod-1',
         deskId: 'desk-1',
         tier: 'free',
@@ -121,7 +129,6 @@ export function makeState(): GameState {
     trollSchedule: { secondsUntilNext: 30 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -130,7 +137,7 @@ export function makeState(): GameState {
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 160, mythical: 320 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,

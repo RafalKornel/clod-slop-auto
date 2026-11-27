@@ -68,7 +68,7 @@ describe('DMCA spawn rule', () => {
 
   it.each([
     ['below the minimum office level', makeState({ dmcaSchedule: { secondsUntilNext: 0 } })],
-    ['once the stage is done', due({ progress: new PortProgress({ stage: 'master-race', completion: 1, completedStages: ['master-race'] }) })],
+    ['once the stage is done', due({ progress: new PortProgress({ stage: 'modding', completion: 1, completedStages: ['modding'] }) })],
     ['with the most agents already in', due({ enemies: [makeDmcaAgent()] })],
   ])('neither counts down nor spawns %s', (_name, state) => {
     const result = rule(state, makeInput({ stepSeconds: 1 }))

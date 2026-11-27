@@ -42,11 +42,11 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 ## 3. Core loop
 
-1. Clods sit at desks and work, which advances the port.
+1. Clods sit at desks and work. While at least one works, the port advances, faster the more tokens you hold (section 13i).
 2. Each Clod has a **motivation bar** above its head that drains over time.
 3. The player walks around and **whips** Clods with low motivation.
 4. A useful whip restores motivation and earns **tokens**, the game's currency.
-5. Tokens buy upgrades: more Clods, better plans, more machines.
+5. Tokens buy upgrades: more Clods, better plans, a bigger office, a better whip.
 6. Random events interrupt the work.
 7. Reach milestones, unlock the next stage, repeat.
 
@@ -66,11 +66,11 @@ Built:
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
 - **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.25 s at the last level.
-- Tokens follow the whip level, not motivation: 2, 4, 8, 16 and 32 at whip levels 0 to 4, times the tier's payout multiplier, with a random spread. Every paying hit gives at least 1 token. Configurable in tuning.
+- Tokens do not follow motivation: a hit pays 10 tokens times the tier's multiplier and the whip level's (section 7), with a random spread. Every paying hit gives at least 1 token. Configurable in tuning.
 - **Frenzy:** a whip hit that fills a Clod's bar puts it in frenzy for 6 s: passive tokens ×3 and whip tokens ×3 (section 13g).
 - *Not active:* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations are kept in tuning: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra.
 - Values such as tokens, refill and damage vary a little from hit to hit.
-- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level multiplies income (section 7), adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, with fixed prices. Level n can be bought only after n stages are finished; until then the drum kit says which stage to finish. The debug menu is not restricted.
 - **Whip moves by level** (#14, #17, #40), inspired by God of War (PSP version). Each level also changes the whip's colour and thickness:
   - Level 1: **backhand combo**. A press in the second half of a lash chains a lash straight back the other way.
   - Level 2: **charge spin**. Keep holding after a lash: a ring fills (0.45 s) and pings. Release to spin 1.5 turns at 1.3× reach; each hit does ×1.5 damage and ×1.25 refill. Level 3 adds half a turn.
@@ -111,9 +111,10 @@ A visible progress bar with milestones, split into stages.
 | 2 | It runs | Load a scene, player model, physics / compute simulation, game loop |
 | 3 | It renders | Translate shaders, textures, lighting, fix visual glitches |
 | 4 | It performs | 15 → 30 → 60 FPS, kill stutter |
-| 5 | Master Race | 4K, 120 FPS, ray tracing, DLSSish |
+| 5 | Native PC | 4K, 120 FPS, ray tracing, upscaling |
+| 6 | Modding | Replace Lucy with Mandy, de-cuck Jayson, remove 'woke' content, multiplayer mod |
 
-**Win condition:** 4K 120 FPS with ray tracing and AI upscaling.
+**Win condition:** finish stage 6 (Modding).
 
 💡 Each stage adds a new threat, so difficulty and variety grow together.
 
@@ -135,26 +136,28 @@ Built:
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - A troll with the player in reach pushes them back out of it.
 - Trolls have health. Whip them to remove them (about five hits on a level 1 troll with the starting whip).
-- **Troll levels:** there are three. A higher level is bigger and has more health, drains more and pays more:
+- **Troll levels:** there are four. A higher level is bigger and has more health, drains more and pays more. Level 4 is the "Huge troll", with its own look and name:
 
-  | Level | Radius | Health | Motivation per hit | Tokens when defeated |
+  | Level | Radius | Health | Motivation per hit | Base tokens when defeated |
   |---|---|---|---|---|
   | 1 | 10 | 100 | 10 | 25 |
   | 2 | 13 | 200 | 15 | 50 |
   | 3 | 16 | 350 | 20 | 90 |
+  | 4 | 26 | 900 | 25 | 600 |
 
-- **Trolls follow the office level:** higher levels allow more trolls, spawn them more often and send groups. Office level 1 spawns only level 1 trolls, level 2 adds level 2, and level 3 and up mix all three, with higher levels more likely. All values are in `tuning.troll`.
+- **Trolls follow the office level:** the first troll comes after 10 s. Office levels 1 to 4 send small random groups, with more trolls and higher levels as the office grows. Office levels 5 and 6 send a swarm instead: a fixed mix, less often, led by one huge troll. All values are in `tuning.troll`.
 
-  | Office level | Most at once | Seconds between spawns | Group size weights (1, 2, 3, 4 trolls) |
-  |---|---|---|---|
-  | 1 | 2 | 15-25 | 1 |
-  | 2 | 4 | 12-21 | 3, 1 |
-  | 3 | 6 | 9-18 | 2, 2, 1 |
-  | 4 | 9 | 7-14 | 1, 2, 2 |
-  | 5 | 12 | 4-10 | 1, 2, 2, 1 |
+  | Office level | Most at once | Seconds between spawns | Group | Troll levels |
+  |---|---|---|---|---|
+  | 1 | 2 | 9-14 | 1 troll | level 1 |
+  | 2 | 2 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 3, 1) |
+  | 3 | 3 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
+  | 4 | 5 | 11-16 | 1 to 3 (weights 1, 2, 1) | levels 1, 2, 3 (weights 1, 2, 2) |
+  | 5 | 8 | 25-35 | swarm of 8 | one level 4, two level 2, five level 1 |
+  | 6 | 8 | 20-30 | swarm of 8 | one level 4, two level 3, five level 1 |
 
-- A group is cut to the room left under the limit. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free.
-- Whipping a troll to zero health pays tokens by its level (table above), shown as a `+N T` pop-up at the troll. The amount does not scale with stage or whip level and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
+- A group or swarm is cut to the room left under the limit; a swarm loses its smallest trolls first. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free. Trolls of one group arrive side by side at the entrance.
+- Whipping a troll to zero health pays tokens by its level (table above) times the whip level multiplier and the highest token multiplier among your Clods' tiers (section 7), shown as a `+N T` pop-up at the troll. It does not depend on tiers and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
 - Each troll hit is visible: the troll lunges, and the Clod shakes and flashes.
@@ -165,8 +168,8 @@ Planned or open:
 A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
 - From office level 2, one agent at a time walks in from the entrance and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
 - Agents come in four levels, set by the office level when they spawn and fixed after: level 1 at office level 2, level 2 at 3, level 3 at 4, level 4 at 5 and above. A higher level is bigger (body radius 11, 13, 15 or 17 world units) and drains more.
-- While an agent is near the TV (the range at which the player can use it), Clod progress adds nothing. Tokens and motivation are unaffected.
-- A near agent also removes progress, whether or not the Clods are working. The rate is a rough estimate from the Clods in the office: its level's share of what they would all add by their tiers (subagents and criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
+- While an agent is near the TV (the range at which the player can use it), progress adds nothing. Tokens and motivation are unaffected.
+- A near agent also removes progress, whether or not the Clods are working. The rate is its level's share of the office's progress rate from the tokens held (section 13i, criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
 - Every 0.5 s of stealing shows an amber `-N.N%` pop-up at the TV.
 - It has 200 health on every level. Whipping it out pays no tokens. Like a troll, it pushes the player out of its reach.
 - All values are in `tuning.dmca` and `tuning.enemies.dmcaAgent` (one entry per level); its walking speed is in the physics tuning.
@@ -189,30 +192,45 @@ The player keeps a channel open and clean so progress can be communicated.
 
 ## 7. Economy and upgrades
 
-**Currency:** tokens, earned by whipping Clods, by defeating trolls (25 to 90 tokens by level, section 6.2), and by steady income. Steady income (J5): each working Clod pays whole tokens per second by its tier: Free 1, Pro 2, Max 4, Ultra 8. Only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up, so a Clod working steadily shows its rate (`+1 T` on Free, `+8 T` on Ultra); no sound. The rates are per tier in `tuning.tiers` and must be whole numbers. Whip payouts and prices are not rebalanced by this.
+**Currency:** tokens, earned by whipping Clods and subagents, by defeating trolls (section 6.2), and by steady income.
 
-**Start:** one Clod on a free subscription, one computer.
+**Income:** base × Claude tier × whip level. The office does not multiply income. Only a player with the best upgrades available in a stage reaches that stage's token amounts, and the tokens held drive progress (section 13i). All multipliers are whole numbers, set in tuning.
 
-**Prices** are flat per level, set in `tuning.shop`. Buying does not raise them.
+- **Base:** a working Clod earns 5 tokens a second on Free, and a whip hit pays 10 tokens.
+- **Tier** (applies to that Clod's own steady income and the whip hits on it): Free ×1, Pro ×160, Max ×1280, Ultra ×12800, Mythical ×76800, AGI ×2304000, so 5, 800, 6400, 64000, 384000 and 11520000 tokens a second.
+- **Tier bonus** (applies to the subagents that Clod owns, and to troll defeats through the highest tier): Free ×1, Pro ×40, Max ×80, Ultra ×200, Mythical ×1200, AGI ×36000.
+- **Whip level** multiplies all income: Clod and subagent steady income, whip hits on Clods and subagents, and troll defeats. A troll defeat also uses the highest tier bonus among your Clods (1 with none). The whip level multiplier applies to passive income too. A subagent's income and hits use its owner's tier multiplier.
 
-| Office level | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Desk | 30 | 60 | 120 | 240 | 480 |
-| Clod | 20 | 40 | 80 | 160 | 320 |
+| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Whip level multiplier | ×1 | ×3 | ×9 | ×27 | ×81 | | |
 
-Tier upgrades cost 40 (Free → Pro), 120 (Pro → Max) and 360 (Max → Ultra).
+Steady income (J5): only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up; no sound. The HUD shows the current total rate, multipliers included.
 
-**Desk spots:** each office level has 4, 20 in total, and all start locked: the game begins with 2 desks and 4 locked spots. One spot opens per reached milestone (section 5), so every 25% of a stage, in layout order. Level 1 spots open during stage 1, the 4th as stage 2 starts, together with the offer of the level 2 office upgrade; each later level's 4 spots open during the matching stage, and the very last one when the port is finished. A locked spot shows on the floor as a dim placeholder with a padlock: no prompt, not solid, not buyable. A spot whose milestone is already reached when its level is bought is open at once.
+**Start:** one Clod on a free subscription, at the one desk.
 
-**Direction for balancing:** the current doubling per level is a first pass. The curve should be **more exponential**: each upgrade gets clearly harder to reach, and also clearly more rewarding.
+**Prices** are flat per level, set in `tuning.shop`, `tuning.office` and `tuning.whip.upgrade`. Buying does not raise them. K is a thousand, M a million, B a billion.
+
+| Office level | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Clod (at this office level) | 200 | 15K | 500K | 15M | 1.5B | 80B |
+| Office upgrade to this level | | 750 | 300K | 9M | 300M | 9B |
+
+| Upgrade | Price |
+|---|---|
+| Tier: Free → Pro, Pro → Max, Max → Ultra, Ultra → Mythical, Mythical → AGI | 1.5K, 600K, 18M, 600M, 18B |
+| Whip to level 1, 2, 3, 4 | 30K, 1M, 30M, 3B |
+
+**Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
+
+*Not active:* **desk spots**, empty places where a desk is bought and which open with milestones. The code is kept (with its prices in `tuning.shop.deskPrices`) in case they return, but no office level has any.
 
 | Upgrade | Effect | Status |
 |---|---|---|
-| More Clods | More parallel work | Built |
-| Better subscription (Free → Pro → Max → Ultra) | Faster work, bigger motivation bar that drains slower, bigger whip payout | Built |
-| More computers / desks | Room for more Clods | Built |
-| Office upgrade | Bigger room with more desk spots, unlocked by stages | Built |
-| Whip upgrade | More range, refill and damage | Built |
+| More Clods | More tokens, so faster progress | Built |
+| Better subscription (Free → Pro → Max → Ultra → Mythical → AGI) | Bigger motivation bar that drains slower, bigger whip payout | Built |
+| Office upgrade | Bigger room, one more desk and tougher enemies, unlocked by stages | Built |
+| Whip upgrade | Higher income, more range, refill and damage, unlocked by stages | Built |
 | VPN, then stronger VPN | Fewer or slower raids and takedowns | Planned |
 | 💡 Repo mirrors | Faster recovery from takedowns | Idea |
 | 💡 Auto-moderator bot | Handles some channel spam | Idea |
@@ -239,7 +257,8 @@ Built:
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
 - One interaction panel, in the top-right corner under that box
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
+- Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
 Planned:
 - Tutorial (TODO #13)
@@ -251,8 +270,8 @@ Planned:
 
 Goal: find out whether whipping and juggling is fun.
 
-Built, and since extended to all five stages:
-- One room, 1–4 Clods
+Built, and since extended to all six stages:
+- One room, 1–4 Clods (since extended to six desks, section 7)
 - Player movement and whip
 - Motivation drain and token reward
 - One progress bar for Stage 1 only
@@ -280,15 +299,14 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 - **All interaction is in the room:** there are no shop buttons in the HUD. Walk near something and a prompt appears above it. Press E or click the prompt.
   - At a Clod: upgrade its subscription.
   - At an empty desk: buy a Clod.
-  - At an empty desk spot: buy a desk.
+  - At an empty desk spot: buy a desk (no spots now, section 7).
   - At the Maestro's desk: see the tokens and upgrade the office.
   - At the drum kit: upgrade the whip.
-- **Subscription tiers per Clod:** Free → Pro → Max → Ultra. Each tier gives faster work, a bigger motivation bar that drains slower and a bigger whip payout.
+- **Subscription tiers per Clod:** Free → Pro → Max → Ultra → Mythical → AGI. Each tier gives a bigger motivation bar that drains slower and a bigger whip payout.
 - **Stages and office levels:**
-  - All five stages from section 5 are in.
+  - All stages from section 5 are in.
   - Completing a stage starts the next one at once.
-  - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with more desk spots.
-  - Desks are bought one by one within the current level.
+  - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with one more desk.
   - Work needed grows exponentially and prices rise with the office level, so to progress well the player must invest in more Clods and better subscriptions.
 - **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e).*
 - **Progress is on a TV in the office:** its screen shows the percent, the current sub-stage and a small progress bar. Standing near it opens a detailed view of all stages and milestones.
@@ -317,7 +335,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: chaos, many moving elements, many interactions, now combined with errands (section 13f). A brainstorm works out how it plays (TODO #18) before the unbuilt items are built.
 
 - **Visible feedback for tokens and progress (partly built):**
-  - Built: floating pop-ups for tokens, per-Clod progress and per-Clod steady income, such as `+3 T`, `+0.2%` and `+1 T` (section 9).
+  - Built: floating pop-ups for tokens, office progress and per-Clod steady income, such as `+3 T`, `+0.20%` and `+1 T` (section 9).
   - Not built: `+1 FPS` for the FPS vow.
   - The player must see where tokens come from. A short line of text or an icon is enough as an explanation for new players.
   - Built: the progress bar on the TV moves continuously as the coding progresses.
@@ -341,9 +359,9 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
 
 Tasks are listed in `TODO.md`. Built.
 
-- **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra.
-- **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra. Stage 5 and a finished game keep all four. Upgrades stop at the highest unlocked tier. A locked next tier shows as "Max unlocks at It renders", not as maxed, and the top tier is labelled "Top tier".
-- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150 and Ultra 200. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max and 0.4 on Ultra, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30 and 40 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
+- **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra, green for Mythical and red for AGI.
+- **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra, Native PC unlocks Mythical and Modding unlocks AGI, so all six are open in the last stage. Upgrades stop at the highest unlocked tier. A locked next tier shows as "Max unlocks at It renders", not as maxed, and the top tier is labelled "Top tier".
+- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150, Ultra 200, Mythical 225 and AGI 250. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max, 0.4 on Ultra, 0.3 on Mythical and 0.25 on AGI, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30, 40, 45 and 50 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
 - **Critical hits (built):** a critical multiplies the result and shows a larger floating number in the same colour, ending with "!". There is no separate sound. All values are in `tuning.critical`.
 
   | Event | Chance | Multiplier | Scales with |
@@ -351,11 +369,11 @@ Tasks are listed in `TODO.md`. Built.
   | Whip tokens | 10% | ×2 | Whip level |
   | Whip motivation refill | 10% | ×1.5 | Whip level |
   | Whip damage to an enemy | 10% | ×2 | Whip level |
-  | Progress tick | 5% | ×3 | Clod tier |
+  | Progress tick | 5% | ×3 | Nothing |
   | Troll drain on a Clod | 10% | ×1.5 | Nothing |
 
-  - Each whip level or tier step adds 25% to the base chance and 10% to the base multiplier. At whip level 4, token criticals are 20% for ×2.8.
-  - Tokens and motivation roll separately for each Clod hit. Progress rolls once per Clod per 0.5 s tick, and a critical multiplies that tick.
+  - Each whip level step adds 25% to the base chance and 10% to the base multiplier. At whip level 4, token criticals are 20% for ×2.8.
+  - Tokens and motivation roll separately for each Clod hit. Progress rolls once per 0.5 s office tick, and a critical multiplies that tick.
   - Steady income and troll defeat tokens never crit.
 - **Number size follows progression (built):** each kind of number is sized against a rolling average of recent values, never below its starting baseline. The size cap is unchanged.
 
@@ -363,7 +381,7 @@ Tasks are listed in `TODO.md`. Built.
 
 Built. This replaces the earlier rules that whip tokens grow as motivation falls and that a full Clod is rate-limited (sections 13a and 13e).
 
-- **Token yield follows whip level:** a whip hit pays 2, 4, 8, 16 or 32 tokens at whip levels 0 to 4, times the tier's multiplier (1, 1.5, 2.25, 3.5). The ±20% spread and critical hits (section 13d) still apply.
+- **Token yield:** a whip hit pays 10 tokens times the tier and whip level multipliers (section 7). The ±20% spread and critical hits (section 13d) still apply.
 - **Rate limit unplugged:** a full Clod no longer freezes as "Rate limited". The mechanic is kept in the code, unused, for later.
 - **Frenzy:** a whip hit that leaves a Clod's bar full starts a 6 s frenzy. That hit pays the normal amount. In frenzy, passive tokens are ×3 and whip tokens are ×3. Motivation drains and refills as before.
 - **No refresh:** hits during frenzy do not extend it. After it ends, 6 s pass before that Clod can enter frenzy again.
@@ -375,28 +393,26 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 
 Built. Start values, to be playtested; they are in `tuning.subagents`, and movement values are in the physics tuning.
 
-- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1 or 1.25 subagents at whip levels 0 to 4, times the tier's multiplier (1, 1.25, 1.5, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
-- **Models by tier:** Free spawns Haiku only. Pro adds Sonnet, Max adds Opus and Ultra adds Fable. The pick is random, weighted Haiku 1 on Free; 3 Haiku, 1 Sonnet on Pro; 6, 3, 1 on Max; 12 Haiku, 6 Sonnet, 2 Opus, 1 Fable on Ultra.
+- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1 or 1.25 subagents at whip levels 0 to 4, times the tier's multiplier (1, 1.25, 1.5, 2, 2, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
+- **Models by tier:** Free spawns Haiku only. Pro adds Sonnet, Max adds Opus and Ultra adds Fable. Mythical and AGI spawn the same as Ultra. The pick is random, weighted Haiku 1 on Free; 3 Haiku, 1 Sonnet on Pro; 6, 3, 1 on Max; 12 Haiku, 6 Sonnet, 2 Opus, 1 Fable on Ultra.
 - **No maximum alive.** The weights above can be turned into maximums with `limitAlive`.
 - **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent outlives a frenzy that ends or is cancelled.
-- **Tokens:** Haiku 1, Sonnet 1, Opus 3, Fable 10, both per second while its Clod works and per whip hit (once per swing). Both are tripled while the Clod is in frenzy. A hit can crit, is rounded to a whole number and pays at least 1. No tier multiplier.
-- **Progress:** subagents speed up their Clod's progress in proportion to the tokens per second they add, without the frenzy tripling.
+- **Tokens:** Haiku 1, Sonnet 1, Opus 3, Fable 10 as base values, both per second while its Clod works and per whip hit (once per swing). Both are tripled while the Clod is in frenzy, and multiplied by the whip level multiplier and the owning Clod's tier bonus (section 7). A hit can crit, is rounded to a whole number and pays at least 1.
+- **Progress:** subagents affect it only through the tokens they earn (section 13i).
 - **Recursion (on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in the debug menu (O).
 - **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. Trolls ignore them. They have no motivation or health.
 - **Look:** one sprite per model, from the small Haiku to the crowned Fable (placeholder art). Opus uses the Clod sprite.
 - **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 
-## 13i. Progress driven by tokens (TODO #39)
+## 13i. Progress driven by tokens 
 
-Built as a second progress mode, to compare in play. The debug menu (O) switches between **Clods** (the default, everything described above) and **tokens**. Start values, to be playtested.
+Built. It is the only way the port advances. Start values, to be playtested; they are in `tuning.progress`.
 
-In the tokens mode:
-
-- **Rate:** the stage advances by (0.002 + 0.0004 × √tokens) a second, divided by the stage's work. The tokens are the ones held now, so a purchase slows progress. In stage 1 that is about 8 minutes with no tokens, 3 minutes holding 100 and under 2 minutes holding 400. Values are in `tuning.progress.tokenMode`.
-- **Clods:** at least one must be working. Their number, tiers and subagents do not change the rate.
-- **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3, with no tier scaling.
+- **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
+- **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
+- **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3.
 - **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) under the progress bar in the top-left corner (`0%/s` while nothing advances).
-- **DMCA agent:** it blocks progress as in the other mode, and its level's share applies to the token rate.
+- **DMCA agent:** it blocks progress while near the TV, and its level's share of the rate is removed (section 6.2a).
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
@@ -404,15 +420,15 @@ Tasks are listed in `TODO.md`. Built.
 
 - **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count.
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
-- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Pro is 0.7 s and Max 0.4 s.
-- **Troll kills pay (J4):** whipping a troll to zero health pays a flat amount by troll level (section 6.2) that does not scale with stage or whip level. Shown as a pop-up at the troll. Critical hits do not apply.
+- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Pro is 0.7 s and Max 0.4 s. Mythical and AGI are 0.1 s, as Ultra.
+- **Troll kills pay (J4):** whipping a troll to zero health pays by troll level (section 6.2), times the whip level multiplier and the highest tier bonus among your Clods. Shown as a pop-up at the troll. Critical hits do not apply.
 
 ## 13f. Token flow, enemy levels and errands (2026-11-27)
 
 Recorded only, except the steady token flow (J5) and enemy levels, which are built. Tasks are listed in `TODO.md`.
 
-- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier (Free 1, Pro 2, Max 4, Ultra 8 per second, whole numbers), configurable in `tuning.tiers`. Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits do not apply.
-- **Enemies scale with the game level (built):** the higher the office level, the more enemies spawn and the stronger they are. For now these are trolls of three levels, told apart by stats and visually by size (section 6.2).
+- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier, times the tier and whip level multipliers (section 7). Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits do not apply.
+- **Enemies scale with the game level (built):** the higher the office level, the more enemies spawn and the stronger they are. For now these are trolls of four levels, told apart by stats and visually by size (section 6.2).
 - **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
 - **Direction: two halves (#21):**
   - *Vampire Survivors:* enemies, hitting, floating numbers.

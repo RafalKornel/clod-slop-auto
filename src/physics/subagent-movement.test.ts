@@ -16,7 +16,6 @@ function sequence(values: readonly number[]): RandomSource {
 
 function clod(id: ClodId, deskId: DeskId, activity: 'working' | 'fleeing'): Clod {
   const base = {
-    progressTick: { seconds: 0, share: 0 },
     id,
     deskId,
     tier: 'free' as const,
@@ -66,7 +65,6 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
     trollSchedule: { secondsUntilNext: 10 },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents,
-    progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
@@ -75,7 +73,7 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
     shop: new Shop({
       clodPrice: 10,
       deskPrice: 30,
-      tierUpgradePrices: { free: 20, pro: 40, max: 80 },
+      tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 800, mythical: 8000 },
       officeUpgrade: { kind: 'locked' },
       whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
