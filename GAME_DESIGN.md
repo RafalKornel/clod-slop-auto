@@ -220,11 +220,11 @@ Rule: reference the joke, never name or picture the real person.
 ## 9. HUD and feedback
 
 Built:
-- Motivation bars over Clods, health bars over enemies, tooltips on both
+- Motivation bars over Clods, health bars over enemies, tooltips on both (a Clod's shows only under the mouse, section 13h)
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
 - One interaction panel, in the top-right corner under that box
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!".
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
 
 Planned:
 - Tutorial (TODO #13)
@@ -355,6 +355,21 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 - **Enemy hits:** the first enemy hit on a frenzied Clod cancels the frenzy and starts the 6 s pause.
 - **Feedback:** the Clod vibrates and glows (see `ART_AUDIO.md`), its tooltip shows the seconds left, a short sound plays at the start, and the HUD income rate includes the multiplier.
 - All frenzy values are in `tuning.frenzy`. Start values, to be playtested.
+
+## 13h. Subagents (2026-11-27)
+
+Built. Start values, to be playtested; they are in `tuning.subagents`, and movement values are in the physics tuning.
+
+- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1 or 1.25 subagents at whip levels 0 to 4, times the tier's multiplier (1, 1.25, 1.5, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
+- **Models by tier:** Free spawns Haiku only. Pro adds Sonnet, Max adds Opus and Ultra adds Fable. The pick is random, weighted Haiku 1 on Free; 3 Haiku, 1 Sonnet on Pro; 6, 3, 1 on Max; 12 Haiku, 6 Sonnet, 2 Opus, 1 Fable on Ultra.
+- **No maximum alive.** The weights above can be turned into maximums with `limitAlive`.
+- **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent outlives a frenzy that ends or is cancelled.
+- **Tokens:** Haiku 1, Sonnet 1, Opus 3, Fable 10, both per second while its Clod works and per whip hit (once per swing). Both are tripled while the Clod is in frenzy. A hit can crit, is rounded to a whole number and pays at least 1. No tier multiplier.
+- **Progress:** subagents speed up their Clod's progress in proportion to the tokens per second they add, without the frenzy tripling.
+- **Recursion (on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in the debug menu (O).
+- **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. Trolls ignore them. They have no motivation or health.
+- **Look:** one sprite per model, from the small Haiku to the crowned Fable (placeholder art). Opus uses the Clod sprite.
+- **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
