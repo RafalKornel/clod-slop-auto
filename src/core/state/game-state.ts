@@ -5,6 +5,7 @@ import type { Office } from './office'
 import type { Player } from './player'
 import type { PortProgress } from './progress'
 import type { Shop } from './shop'
+import type { Subagent } from './subagent'
 
 export type TrollSchedule = {
   readonly secondsUntilNext: number
@@ -24,6 +25,10 @@ export type GameStateData = {
   readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
+  /** Alive subagents, oldest first. */
+  readonly subagents: readonly Subagent[]
+  /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
+  readonly recursiveSubagents: boolean
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 }
@@ -46,6 +51,10 @@ export class GameState {
   readonly tokenRemainder: number
   readonly shop: Shop
   readonly progress: PortProgress
+  /** Alive subagents, oldest first. */
+  readonly subagents: readonly Subagent[]
+  /** Whether a critical token hit on a subagent spawns another one. Switched from the debug menu. */
+  readonly recursiveSubagents: boolean
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 
@@ -59,6 +68,8 @@ export class GameState {
     this.tokenRemainder = data.tokenRemainder
     this.shop = data.shop
     this.progress = data.progress
+    this.subagents = data.subagents
+    this.recursiveSubagents = data.recursiveSubagents
     this.nextEntityNumber = data.nextEntityNumber
   }
 
@@ -132,6 +143,29 @@ export class GameState {
     return this.withEnemies(this.enemies.filter((enemy) => enemy.id !== enemyId))
   }
 
+  /** The alive subagents of the Clod `clodId`. */
+  subagentsOf(clodId: ClodId): readonly Subagent[] {
+    return this.subagents.filter((subagent) => subagent.ownerId === clodId)
+  }
+
+  /** This state with its subagents set to `subagents`. */
+  withSubagents(subagents: readonly Subagent[]): GameState {
+    return this.with({ subagents })
+  }
+
+  /** This state with `subagent` added after the existing ones. Consumes one entity number. */
+  addSubagent(subagent: Subagent): GameState {
+    return this.with({
+      subagents: [...this.subagents, subagent],
+      nextEntityNumber: this.nextEntityNumber + 1,
+    })
+  }
+
+  /** This state with recursive spawning switched on or off. */
+  withRecursiveSubagents(recursiveSubagents: boolean): GameState {
+    return this.with({ recursiveSubagents })
+  }
+
   /** This state with `price` tokens paid. The caller checks there are enough. */
   pay(price: number): GameState {
     return this.with({ tokens: this.tokens - price })
@@ -188,6 +222,8 @@ export class GameState {
       tokenRemainder: this.tokenRemainder,
       shop: this.shop,
       progress: this.progress,
+      subagents: this.subagents,
+      recursiveSubagents: this.recursiveSubagents,
       nextEntityNumber: this.nextEntityNumber,
       ...changes,
     })

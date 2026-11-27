@@ -1,4 +1,4 @@
-import type { HitBoxSize, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
+import type { HitBoxSize, ModelKind, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -99,6 +99,17 @@ export type CriticalMod = {
   readonly multiplierPerStep: number
 }
 
+/** One model size of subagent. */
+export type ModelTuning = {
+  /** Steady income per second while its Clod works. */
+  readonly tokensPerSecond: number
+  /** Tokens for one whip hit on it, before multipliers. */
+  readonly hitTokens: number
+  /** Seconds it lives after spawning. */
+  readonly lifetimeSeconds: number
+  readonly hitBox: HitBoxSize
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
   readonly interaction: {
@@ -108,6 +119,17 @@ export type GameTuning = {
      * purchase, with the same semantics as `core`'s `nearestInteractable`.
      */
     readonly range: number
+  }
+  /**
+   * Subagents: spawned by a critical token hit on a frenzied Clod (and, when recursion is on, on
+   * one of its subagents).
+   */
+  readonly subagents: {
+    readonly models: Readonly<Record<ModelKind, ModelTuning>>
+    /** Most subagents of each model a Clod of a tier can have alive at once. */
+    readonly maxPerTier: Readonly<Record<SubscriptionTier, Readonly<Record<ModelKind, number>>>>
+    /** Whether recursive spawning is on in a new game. */
+    readonly recursiveByDefault: boolean
   }
   /** Per-tier effects, worst to best. */
   readonly tiers: Readonly<Record<SubscriptionTier, TierEffects>>
@@ -427,6 +449,21 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       bonusPerStack: 0.1,
       bonusPerStackPerLevel: 0.03,
     },
+  },
+  subagents: {
+    models: {
+      haiku: { tokensPerSecond: 0.25, hitTokens: 0.25, lifetimeSeconds: 3, hitBox: { width: 12, height: 12 } },
+      sonnet: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 5, hitBox: { width: 16, height: 16 } },
+      opus: { tokensPerSecond: 3, hitTokens: 3, lifetimeSeconds: 8, hitBox: { width: 20, height: 20 } },
+      fable: { tokensPerSecond: 10, hitTokens: 10, lifetimeSeconds: 12, hitBox: { width: 24, height: 24 } },
+    },
+    maxPerTier: {
+      free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
+      pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
+      max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
+      ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+    },
+    recursiveByDefault: false,
   },
   frenzy: {
     durationSeconds: 6,

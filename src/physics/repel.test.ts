@@ -22,6 +22,8 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     clods: [],
     enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
+    subagents: [],
+    recursiveSubagents: false,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

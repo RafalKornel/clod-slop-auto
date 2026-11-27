@@ -64,6 +64,8 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     ],
     enemies: [],
     trollSchedule: { secondsUntilNext: 10 },
+    subagents: [],
+    recursiveSubagents: false,
     tokens: 50,
     tokenRemainder: 0,
     shop: new Shop({

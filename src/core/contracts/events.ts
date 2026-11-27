@@ -1,6 +1,7 @@
 import type { MilestoneId } from '../milestones'
 import type { EnemyKind } from '../state/enemy'
-import type { ClodId, DeskId, DeskSpotId, EnemyId } from '../state/ids'
+import type { ClodId, DeskId, DeskSpotId, EnemyId, SubagentId } from '../state/ids'
+import type { ModelKind } from '../state/model'
 import type { StageId } from '../state/progress'
 import type { SubscriptionTier } from '../state/tier'
 
@@ -48,9 +49,27 @@ export type GameEvent =
       readonly share: number
       readonly critical: boolean
     }
+  /** A critical token hit spawned a subagent for the Clod `ownerId`. */
+  | {
+      readonly kind: 'subagent-spawned'
+      readonly subagentId: SubagentId
+      readonly ownerId: ClodId
+      readonly model: ModelKind
+    }
+  /**
+   * The whip hit a subagent. `tokensEarned` may be a fraction (paid in whole tokens as they
+   * complete) and includes any critical multiplier.
+   */
+  | {
+      readonly kind: 'subagent-whipped'
+      readonly subagentId: SubagentId
+      readonly ownerId: ClodId
+      readonly tokensEarned: number
+      readonly critical: boolean
+    }
   /**
    * A working Clod earned its steady income of `tokens` (a fraction of a token) over `seconds` of
-   * simulated time this step. Paid in whole tokens elsewhere.
+   * simulated time this step, its subagents' income included. Paid in whole tokens elsewhere.
    */
   | { readonly kind: 'clod-income'; readonly clodId: ClodId; readonly tokens: number; readonly seconds: number }
   | { readonly kind: 'clod-started-fleeing'; readonly clodId: ClodId }

@@ -15,6 +15,7 @@ export type DebugCommand =
   | { readonly kind: 'jump-to-stage'; readonly stage: StageId }
   | { readonly kind: 'upgrade-office' }
   | { readonly kind: 'upgrade-whip' }
+  | { readonly kind: 'toggle-recursive-subagents' }
 
 /** What the player wants to do during one simulation step. */
 export type GameAction =

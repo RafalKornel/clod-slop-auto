@@ -1,5 +1,5 @@
 import type { Vec2 } from '../math/vec2'
-import type { ClodId, EnemyId } from './ids'
+import type { ClodId, EnemyId, SubagentId } from './ids'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -40,8 +40,8 @@ export type Whip =
       readonly range: number
       /** From 0 (start of the swing) to 1 (end). Back to `ready` after 1. */
       readonly progress: number
-      /** Clods and enemies this swing has already hit. It cannot hit them again. */
-      readonly hitIds: readonly (ClodId | EnemyId)[]
+      /** Clods, enemies and subagents this swing has already hit. It cannot hit them again. */
+      readonly hitIds: readonly (ClodId | EnemyId | SubagentId)[]
     }
 
 /** What a new swing needs. Its progress starts at 0, with nothing hit yet. */
@@ -141,7 +141,7 @@ export class Player {
   }
 
   /** This player with `ids` added to what the swing has hit. Without a swing in progress, unchanged. */
-  recordSwingHits(ids: readonly (ClodId | EnemyId)[]): Player {
+  recordSwingHits(ids: readonly (ClodId | EnemyId | SubagentId)[]): Player {
     const { whip } = this
     if (whip.kind !== 'swinging' || ids.length === 0) return this
     return this.with({ whip: { ...whip, hitIds: [...whip.hitIds, ...ids] } })

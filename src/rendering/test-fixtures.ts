@@ -58,6 +58,8 @@ export function makeState(): GameState {
       }),
     ],
     trollSchedule: { secondsUntilNext: 30 },
+    subagents: [],
+    recursiveSubagents: false,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

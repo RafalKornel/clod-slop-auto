@@ -67,6 +67,8 @@ export function createOfficeState(): GameState {
     ],
     enemies: [],
     trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
+    subagents: [],
+    recursiveSubagents: DEFAULT_GAME_TUNING.subagents.recursiveByDefault,
     tokens: 0,
     tokenRemainder: 0,
     // The prices are placeholders: `withShopPrices` derives them below.
