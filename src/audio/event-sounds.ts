@@ -17,6 +17,14 @@ export function smackPitch(tokensEarned: number): number {
   return 1 + paid * SMACK_MAX_PITCH_BOOST
 }
 
+const BACKHAND_PITCH = 1.15
+const CRACK_PITCH_PER_LEVEL = 0.06
+
+/** Crack pitch for a whip level: a better whip cracks a little higher and sharper. */
+export function crackPitch(level: number): number {
+  return 1 + Math.max(0, level) * CRACK_PITCH_PER_LEVEL
+}
+
 /** Exhaustive: a new rejection reason fails to compile until it is placed. */
 function soundForRejection(reason: PurchaseRejection): SoundId {
   switch (reason) {
@@ -76,7 +84,14 @@ function cue(id: SoundId, pitch = 1): SoundCue {
 export function cueForEvent(event: GameEvent): SoundCue | null {
   switch (event.kind) {
     case 'whip-cracked':
-      return cue('whip-swish')
+      // The backhand swishes a little higher, so a combo sounds like two different strokes.
+      return cue('whip-swish', event.direction === 1 ? 1 : BACKHAND_PITCH)
+    case 'whip-snapped':
+      return cue('whip-crack', crackPitch(event.level))
+    case 'whip-charged':
+      return cue(event.power === 'charged' ? 'whip-charged' : 'whip-overcharged')
+    case 'whip-spun':
+      return cue(event.power === 'charged' ? 'whip-spin' : 'whip-spin-long')
     case 'clod-whipped':
       return cue('clod-smack', smackPitch(event.tokensEarned))
     case 'clod-started-fleeing':

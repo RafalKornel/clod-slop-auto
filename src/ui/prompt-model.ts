@@ -11,6 +11,7 @@ import type {
   GameState,
   Interactable,
   SubscriptionTier,
+  WhipMove,
 } from '../core'
 
 export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
@@ -104,6 +105,14 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
   }
 }
 
+/** What the next whip level adds, after the level in its prompt. Empty when it only improves stats. */
+const WHIP_MOVE_LABELS: Readonly<Record<WhipMove, string>> = {
+  none: '',
+  backhand: ': backhand combo',
+  'charge-spin': ': charge spin',
+  'long-charge': ': long charge',
+}
+
 function whipRow(state: GameState, action: GameAction): OfficeRow {
   const upgrade = state.shop.whipUpgrade
   switch (upgrade.kind) {
@@ -112,7 +121,7 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
         kind: 'action',
         row: priceRow(
           state,
-          `Upgrade whip to level ${state.player.whipLevel + 1}`,
+          `Upgrade whip to level ${state.player.whipLevel + 1}${WHIP_MOVE_LABELS[upgrade.unlocks]}`,
           upgrade.price,
           action,
         ),

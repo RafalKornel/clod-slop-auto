@@ -18,11 +18,59 @@ function voice(
 export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
   'whip-swish': {
     id: 'whip-swish',
-    cooldownSeconds: 0.12,
+    cooldownSeconds: 0.08,
     voices: [
-      // A short whoosh as the swing starts, then a faint crack.
-      voice('noise', 1200, 3500, 0, 0.16, 0.16),
-      voice('noise', 6000, 3000, 0.14, 0.05, 0.14),
+      // A short rising whoosh as the lash starts. The crack comes with the tip (`whip-crack`).
+      voice('noise', 900, 3200, 0, 0.14, 0.14),
+    ],
+  },
+  'whip-crack': {
+    id: 'whip-crack',
+    cooldownSeconds: 0.05,
+    voices: [
+      // The tip breaking the sound barrier: a very short bright burst with a hard click.
+      voice('noise', 9000, 2500, 0, 0.035, 0.34),
+      voice('square', 2600, 500, 0, 0.018, 0.12),
+      voice('noise', 3000, 1200, 0.02, 0.07, 0.08),
+    ],
+  },
+  'whip-charged': {
+    id: 'whip-charged',
+    cooldownSeconds: 0.2,
+    voices: [
+      // A tight rising ping: the spin is ready.
+      voice('triangle', 660, 990, 0, 0.09, 0.2),
+      voice('sine', 1320, 1320, 0.07, 0.12, 0.12),
+    ],
+  },
+  'whip-overcharged': {
+    id: 'whip-overcharged',
+    cooldownSeconds: 0.2,
+    voices: [
+      // A quick fanfare run: the long charge is ready.
+      voice('square', 523, 523, 0, 0.06, 0.12),
+      voice('square', 784, 784, 0.06, 0.06, 0.12),
+      voice('square', 1047, 1047, 0.12, 0.1, 0.12),
+      voice('triangle', 1568, 1568, 0.12, 0.25, 0.14),
+    ],
+  },
+  'whip-spin': {
+    id: 'whip-spin',
+    cooldownSeconds: 0.2,
+    voices: [
+      // A heavy whoosh around the Maestro.
+      voice('noise', 500, 2600, 0, 0.32, 0.24),
+      voice('sawtooth', 110, 220, 0, 0.28, 0.05),
+    ],
+  },
+  'whip-spin-long': {
+    id: 'whip-spin-long',
+    cooldownSeconds: 0.2,
+    voices: [
+      // A bigger, longer whoosh with a low growl and a boom at the start.
+      voice('sine', 120, 45, 0, 0.3, 0.35),
+      voice('noise', 400, 3200, 0, 0.55, 0.28),
+      voice('square', 82, 165, 0, 0.5, 0.06),
     ],
   },
   'clod-smack': {

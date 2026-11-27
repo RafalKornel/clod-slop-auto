@@ -1,6 +1,7 @@
 import type { Vec2 } from '../math/vec2'
 import type { ClodId, DeskId, DeskSpotId } from '../state/ids'
 import type { StageId } from '../state/progress'
+import type { WhipLab } from '../state/whip-lab'
 
 export type WhipAim =
   | { readonly kind: 'facing' }
@@ -15,6 +16,10 @@ export type DebugCommand =
   | { readonly kind: 'jump-to-stage'; readonly stage: StageId }
   | { readonly kind: 'upgrade-office' }
   | { readonly kind: 'upgrade-whip' }
+  /** Sets the whip level directly, down as well as up (0 to the highest level). */
+  | { readonly kind: 'set-whip-level'; readonly level: number }
+  /** Sets the whip feel switches for A/B testing. */
+  | { readonly kind: 'set-whip-lab'; readonly lab: WhipLab }
   | { readonly kind: 'toggle-recursive-subagents' }
   /** Switches what drives port progress (see `ProgressMode`). */
   | { readonly kind: 'toggle-progress-mode' }
@@ -23,7 +28,10 @@ export type DebugCommand =
 export type GameAction =
   /** Applies to one step only. No move action means standing still. */
   | { readonly kind: 'move'; readonly direction: Vec2 }
+  /** The whip button went down this step. */
   | { readonly kind: 'whip'; readonly aim: WhipAim }
+  /** The whip button is held down during this step (sent every step while held, press step included). */
+  | { readonly kind: 'whip-held' }
   /** Use the nearest interactable in range (the E key). */
   | { readonly kind: 'interact' }
   /** Targeted actions, for clicks on a prompt. The player must be in range. */

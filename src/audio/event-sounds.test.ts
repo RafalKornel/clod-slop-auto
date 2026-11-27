@@ -5,7 +5,7 @@ import type { SoundId } from './sound-recipe'
 import { SOUND_RECIPES } from './sound-recipes'
 
 const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] = [
-  { event: { kind: 'whip-cracked', aimAngle: 0 }, sound: 'whip-swish' },
+  { event: { kind: 'whip-cracked', aimAngle: 0, direction: 1 }, sound: 'whip-swish' },
   { event: { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5, motivationGained: 0 , tokensCritical: false, motivationCritical: false}, sound: 'clod-smack' },
   { event: { kind: 'clod-started-fleeing', clodId: 'clod-1' }, sound: 'slack' },
   { event: { kind: 'clod-rate-limited', clodId: 'clod-1' }, sound: 'rate-limit' },
@@ -90,7 +90,7 @@ describe('smackPitch', () => {
     const low = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2, motivationGained: 0 , tokensCritical: false, motivationCritical: false})
     const high = cueForEvent({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 9, motivationGained: 0 , tokensCritical: false, motivationCritical: false})
     expect(high?.pitch ?? 0).toBeGreaterThan(low?.pitch ?? 0)
-    expect(cueForEvent({ kind: 'whip-cracked', aimAngle: 0 })?.pitch).toBe(1)
+    expect(cueForEvent({ kind: 'whip-cracked', aimAngle: 0, direction: 1 })?.pitch).toBe(1)
   })
 
   it('is silent for a Clod drained by an enemy', () => {

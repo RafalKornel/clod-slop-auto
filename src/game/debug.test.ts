@@ -80,4 +80,27 @@ describe('performDebug', () => {
       { kind: 'purchase-rejected', reason: 'whip-max-level' },
     ])
   })
+
+  it('sets the whip level down and up, clamped, refreshing the offer and dropping a charge', () => {
+    const charging = makePlayer({
+      whipLevel: 3,
+      whip: { kind: 'charging', seconds: 0.2, level: 'none', walkMultiplier: 0.6 },
+    })
+    const down = run(makeState({ player: charging }), { kind: 'set-whip-level', level: 1 })
+    expect(down.state.player.whipLevel).toBe(1)
+    expect(down.state.player.whip).toEqual({ kind: 'ready' })
+    expect(down.state.shop.whipUpgrade).toMatchObject({ kind: 'available', unlocks: 'charge-spin' })
+    expect(down.events).toEqual([])
+    const up = run(down.state, { kind: 'set-whip-level', level: 99 })
+    expect(up.state.player.whipLevel).toBe(tuning.whip.upgrade.maxLevel)
+    expect(up.state.shop.whipUpgrade).toEqual({ kind: 'max-level' })
+    expect(up.events).toEqual([{ kind: 'whip-upgraded', level: tuning.whip.upgrade.maxLevel }])
+  })
+
+  it('sets the whip lab switches', () => {
+    const lab = { look: 'sweep', hitStop: false, shake: false } as const
+    const result = run(makeState(), { kind: 'set-whip-lab', lab })
+    expect(result.state.whipLab).toEqual(lab)
+    expect(result.events).toEqual([])
+  })
 })

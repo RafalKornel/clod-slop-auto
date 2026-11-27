@@ -7,6 +7,8 @@ export { buildDrawList } from './draw-list'
 export { createFloaterStore } from './floater-store'
 export { createHitEffectStore } from './hit-effect-store'
 export type { HitEffectStore } from './hit-effect-store'
+export { createImpactStore } from './impact-store'
+export type { ImpactStore } from './impact-store'
 export type { HitEffect } from './hit-effect'
 export type { FloaterStore } from './floater-store'
 export type { Floater, FloaterBaselines, FloaterKind } from './floater'
@@ -18,6 +20,7 @@ export type {
   MotivationCapacity,
   RenderConfig,
   SubagentLimits,
+  WhipTimings,
 } from './render-config'
 export { installHitboxFlag } from './hitbox-flag'
 export type { RenderFrame, Renderer } from './renderer'

@@ -1,5 +1,10 @@
 export type SoundId =
   | 'whip-swish'
+  | 'whip-crack'
+  | 'whip-charged'
+  | 'whip-overcharged'
+  | 'whip-spin'
+  | 'whip-spin-long'
   | 'clod-smack'
   | 'slack'
   | 'rate-limit'

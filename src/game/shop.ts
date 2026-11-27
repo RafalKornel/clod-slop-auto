@@ -38,6 +38,7 @@ function perform(
       return performDebug(state, action.command, tuning, levels)
     case 'move':
     case 'whip':
+    case 'whip-held':
       return { state, events: [] }
   }
 }

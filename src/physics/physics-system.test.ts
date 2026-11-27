@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DmcaAgent, GameState, Office, PortProgress, Player, Shop, Troll, type Enemy, type GameAction } from '../core'
+import { DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Troll, type Enemy, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -45,6 +45,7 @@ function makeState(
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({
@@ -52,7 +53,7 @@ function makeState(
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

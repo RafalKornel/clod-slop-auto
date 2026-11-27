@@ -1,18 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  Clod,
-  GameState,
-  Office,
-  PortProgress,
-  Player,
-  Shop,
-  Subagent,
-  type ClodId,
-  type DeskId,
-  type RandomSource,
-  type SubagentId,
-  type Vec2,
-} from '../core'
+import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, Subagent, type ClodId, type DeskId, type RandomSource, type SubagentId, type Vec2 } from '../core'
 import { moveSubagents } from './subagent-movement'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -82,6 +69,7 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({
@@ -89,7 +77,7 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

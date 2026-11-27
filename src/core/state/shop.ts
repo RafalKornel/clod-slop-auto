@@ -1,8 +1,10 @@
 import type { UpgradableTier } from './tier'
+import type { WhipMove } from './whip'
 
 /** What the drum kit offers for the next whip upgrade. */
 export type WhipUpgradeOffer =
-  | { readonly kind: 'available'; readonly price: number }
+  /** `unlocks` is the move the next level adds, `none` when it only improves the stats. */
+  | { readonly kind: 'available'; readonly price: number; readonly unlocks: WhipMove }
   /** The whip is at the highest level it can reach. */
   | { readonly kind: 'max-level' }
 

@@ -7,6 +7,7 @@ export type InputState = ActionSource & {
   readonly keyUp: (code: string) => void
   /** `button` follows `MouseEvent.button`; `clientPoint` is in browser client space. */
   readonly mouseDown: (button: number, clientPoint: Vec2) => void
+  readonly mouseUp: (button: number) => void
   readonly mouseMove: (clientPoint: Vec2) => void
   readonly mouseLeave: () => void
   /** Where the mouse is over the canvas now. */
@@ -23,6 +24,8 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
   const held = new Set<string>()
   let pendingWhip: WhipAim | null = null
   let pendingInteract = false
+  /** The whip mouse button is down. */
+  let mouseWhipHeld = false
   let pointer: Pointer = { kind: 'away' }
 
   function movement(): Vec2 {
@@ -48,6 +51,10 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
     mouseDown(button, clientPoint) {
       if (button !== WHIP_MOUSE_BUTTON) return
       pendingWhip = { kind: 'point', target: screenToWorld(clientPoint) }
+      mouseWhipHeld = true
+    },
+    mouseUp(button) {
+      if (button === WHIP_MOUSE_BUTTON) mouseWhipHeld = false
     },
     mouseMove(clientPoint) {
       pointer = { kind: 'over', client: clientPoint }
@@ -58,6 +65,7 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
     pointer: () => pointer,
     releaseAll() {
       held.clear()
+      mouseWhipHeld = false
       pointer = { kind: 'away' }
     },
     takeActions() {
@@ -65,6 +73,7 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
       const direction = movement()
       if (direction.x !== 0 || direction.y !== 0) actions.push({ kind: 'move', direction })
       if (pendingWhip !== null) actions.push({ kind: 'whip', aim: pendingWhip })
+      if (mouseWhipHeld || WHIP_FACING_KEYS.some((code) => held.has(code))) actions.push({ kind: 'whip-held' })
       if (pendingInteract) actions.push({ kind: 'interact' })
       pendingWhip = null
       pendingInteract = false

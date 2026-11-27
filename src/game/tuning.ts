@@ -143,6 +143,26 @@ export type ModelTuning = {
   readonly hitBox: HitBoxSize
 }
 
+/** One charge level of the whip: when it unlocks, how long to hold, and the spin it releases. */
+export type SpinTuning = {
+  /** Whip level that unlocks it. */
+  readonly unlockLevel: number
+  /** Seconds to hold after the lash ends. */
+  readonly holdSeconds: number
+  /** Full turns at the unlock level. */
+  readonly turns: number
+  /** Extra turns for each whip level above the unlock level. */
+  readonly turnsPerLevel: number
+  /** Reach as a multiple of the lash's reach at the same whip level. */
+  readonly rangeMultiplier: number
+  /** Seconds each turn takes. */
+  readonly secondsPerTurn: number
+  /** Multiplier on the damage each hit does to an enemy. */
+  readonly damageMultiplier: number
+  /** Multiplier on the motivation each hit refills on a Clod. */
+  readonly refillMultiplier: number
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
   readonly interaction: {
@@ -260,6 +280,27 @@ export type GameTuning = {
        * It also adds the same amount of damage to an enemy hit, since damage is the refill.
        */
       readonly refillStep: number
+    }
+    /** Lash progress (0..1) at which the tip snaps: the crack sound and spark. */
+    readonly snapProgress: number
+    /** The backhand combo: a press late in a lash chains a lash back the other way at once. */
+    readonly backhand: {
+      /** Whip level that unlocks it. */
+      readonly unlockLevel: number
+      /** Lash progress (0..1) from which a press chains the backhand. Earlier presses are ignored. */
+      readonly windowStart: number
+    }
+    /**
+     * Charge attacks (#14, #40): keep the whip button held after a lash and release to spin.
+     * The hold is counted from the end of the lash.
+     */
+    readonly charge: {
+      /** Walking speed multiplier while charging. */
+      readonly walkMultiplier: number
+      /** The charge spin (#14). */
+      readonly charged: SpinTuning
+      /** The long charge (#40): a longer hold for a bigger, stronger spin. */
+      readonly overcharged: SpinTuning
     }
     /** Walking speed boost from whip swings. Each swing adds a stack. */
     readonly speedBoost: {
@@ -566,6 +607,31 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       arcStep: 0.25,
       swingSecondsStep: 0.075,
       refillStep: 0.05,
+    },
+    snapProgress: 0.4,
+    backhand: { unlockLevel: 1, windowStart: 0.5 },
+    charge: {
+      walkMultiplier: 0.6,
+      charged: {
+        unlockLevel: 2,
+        holdSeconds: 0.45,
+        turns: 1.5,
+        turnsPerLevel: 0.5,
+        rangeMultiplier: 1.3,
+        secondsPerTurn: 0.3,
+        damageMultiplier: 1.5,
+        refillMultiplier: 1.25,
+      },
+      overcharged: {
+        unlockLevel: 4,
+        holdSeconds: 1.3,
+        turns: 3,
+        turnsPerLevel: 0,
+        rangeMultiplier: 1.75,
+        secondsPerTurn: 0.26,
+        damageMultiplier: 2.5,
+        refillMultiplier: 1.5,
+      },
     },
     speedBoost: {
       maxStacks: 3,

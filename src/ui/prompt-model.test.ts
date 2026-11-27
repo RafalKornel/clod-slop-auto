@@ -105,6 +105,17 @@ describe('derivePrompt', () => {
     })
   })
 
+  it('names the move the next whip level unlocks', () => {
+    const base = makeState('drum-kit', {})
+    const state = makeState('drum-kit', {
+      shop: base.shop.withWhipUpgrade({ kind: 'available', price: 40, unlocks: 'charge-spin' }),
+    })
+    const prompt = derivePrompt(state, RANGE)
+    expect(prompt?.kind === 'drum-kit' && prompt.whip).toMatchObject({
+      row: { label: 'Upgrade whip to level 1: charge spin (40)' },
+    })
+  })
+
   it('says the whip is maxed at the drum kit', () => {
     const base = makeState('drum-kit', {})
     const state = makeState('drum-kit', {

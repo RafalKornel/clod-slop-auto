@@ -28,6 +28,17 @@ export type DrawCommand =
       readonly color: string
     }
   | {
+      /** Stroked arc of a circle. Angles as for `wedge`; the arc runs from `startAngle` to `endAngle` (larger). */
+      readonly kind: 'ring'
+      readonly center: Vec2
+      readonly radius: number
+      readonly startAngle: number
+      readonly endAngle: number
+      /** World units. */
+      readonly width: number
+      readonly color: string
+    }
+  | {
       readonly kind: 'sprite'
       readonly sprite: SpriteId
       /** Where the whole sprite is stretched to. */

@@ -3,6 +3,7 @@ import {
   Office,
   Player,
   Troll,
+  type GameEvent,
   type GameState,
   type RandomSource,
   type StepInput,
@@ -22,7 +23,6 @@ const whipInput = makeInput({
   actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
 })
 
-/** Cracks the whip, then lets the swing run to its end. Events from both steps. */
 /**
  * Whip rule with a point-sized Clod box, for tests of the arc's edges and of
  * progressive hits: the seat's own box would blur where the edge is.
@@ -32,6 +32,12 @@ const pointRule = createWhipRule({
   whip: { ...tuning, clodHitBox: { width: 0.01, height: 0.01 } },
 })
 
+/** Events without the tip's snap, which has tests of its own. */
+function withoutSnaps(events: readonly GameEvent[]): readonly GameEvent[] {
+  return events.filter((event) => event.kind !== 'whip-snapped')
+}
+
+/** Cracks the whip, then lets the swing run to its end. Events from both steps, without the snap. */
 function swingOut(
   state: GameState,
   crackInput: StepInput = whipInput,
@@ -39,7 +45,7 @@ function swingOut(
 ): StepResult {
   const cracked = whipRule(state, crackInput)
   const done = whipRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds }))
-  return { state: done.state, events: [...cracked.events, ...done.events] }
+  return { state: done.state, events: withoutSnaps([...cracked.events, ...done.events]) }
 }
 
 // Default state: player at (100, 140) facing up; desk-1 seat (100, 100), desk-2 seat (200, 100).
@@ -83,11 +89,12 @@ describe('sweep', () => {
       aimAngle: -Math.PI / 2,
       startAngle: -Math.PI / 2 - tuning.arcWidth / 2,
       arcWidth: tuning.arcWidth,
+      direction: 1,
       range: tuning.range,
       progress: 0,
       hitIds: [],
     })
-    expect(result.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
+    expect(result.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2, direction: 1 }])
   })
 
   it('hits a Clod in the arc and refills only part of its motivation', () => {
@@ -96,7 +103,7 @@ describe('sweep', () => {
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.tokens).toBe(2)
     expect(result.events).toHaveLength(2)
-    expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: -Math.PI / 2 })
+    expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: -Math.PI / 2, direction: 1 })
     expect(result.events[1]).toMatchObject({ kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 2 })
   })
 
@@ -129,7 +136,7 @@ describe('sweep', () => {
     const result = swingOut(state)
     expect(result.state.clods[0]?.motivation).toBeCloseTo(0.4)
     expect(result.state.player.whip).toEqual({ kind: 'ready' })
-    expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: Math.PI / 2 })
+    expect(result.events[0]).toEqual({ kind: 'whip-cracked', aimAngle: Math.PI / 2, direction: 1 })
   })
 
   it('misses a Clod the swing does not reach, even in range', () => {
@@ -310,7 +317,7 @@ describe('swing timing', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
     const stepSeconds = tuning.swingSeconds / 2
     const pressed = rule(swung, makeInput({ actions: whipInput.actions, stepSeconds }))
-    expect(pressed.events).toEqual([])
+    expect(withoutSnaps(pressed.events)).toEqual([])
     expect(pressed.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0.5 })
     expect(pressed.state).toEqual(rule(swung, makeInput({ stepSeconds })).state)
   })
@@ -319,7 +326,7 @@ describe('swing timing', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
     const last = makeInput({ actions: whipInput.actions, stepSeconds: tuning.swingSeconds })
     const done = rule(swung, last)
-    expect(done.events).toEqual([])
+    expect(withoutSnaps(done.events)).toEqual([])
     expect(done.state.player.whip).toEqual({ kind: 'ready' })
     expect(rule(done.state, makeInput()).state.player.whip).toEqual({ kind: 'ready' })
   })
@@ -327,7 +334,7 @@ describe('swing timing', () => {
   it('accepts a new press once the swing has ended', () => {
     const swung = swingOut(makeState({ clods: [] })).state
     const again = rule(swung, whipInput)
-    expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2 }])
+    expect(again.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2, direction: 1 }])
     expect(again.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0 })
   })
 
@@ -478,10 +485,10 @@ describe('whip and subagents', () => {
   const swing = (state: GameState, random: RandomSource = () => 0): StepResult => {
     const cracked = rule(state, makeInput({ ...critical, random }))
     const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
-    return { state: done.state, events: [...cracked.events, ...done.events] }
+    return { state: done.state, events: withoutSnaps([...cracked.events, ...done.events]) }
   }
   const ids = (result: StepResult) => result.state.subagents.map((subagent) => subagent.id)
-  const kinds = (result: StepResult) => result.events.map((event) => event.kind)
+  const kinds = (result: StepResult) => withoutSnaps(result.events).map((event) => event.kind)
   /** A subagent in reach of the default player's swing, away from the Clod's seat. */
   const inReach = makeSubagent({ id: 'subagent-1', model: 'sonnet', position: { x: 100, y: 112 } })
 
@@ -540,7 +547,7 @@ describe('whip and subagents', () => {
     const events: string[] = []
     while (state.player.whip.kind === 'swinging') {
       const step = rule(state, makeInput())
-      events.push(...step.events.map((event) => event.kind))
+      events.push(...withoutSnaps(step.events).map((event) => event.kind))
       state = step.state
     }
     expect(events).toEqual(['subagent-whipped'])

@@ -71,14 +71,19 @@ Built:
 - *Not active:* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations are kept in tuning: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
+- **Whip moves by level** (#14, #17, #40), inspired by God of War (PSP version). Each level also changes the whip's colour and thickness:
+  - Level 1: **backhand combo**. A press in the second half of a lash chains a lash straight back the other way.
+  - Level 2: **charge spin**. Keep holding after a lash: a ring fills (0.45 s) and pings. Release to spin 1.5 turns at 1.3× reach; each hit does ×1.5 damage and ×1.25 refill. Level 3 adds half a turn.
+  - Level 4: **long charge**. Keep holding until a second, red ring fills (1.3 s). Release for 3 turns at 1.75× reach, ×2.5 damage and ×1.5 refill, with a shockwave ring.
+  - A spin hits each target once per turn. Walking speed is ×0.6 while charging. Releasing before the ring fills does nothing.
+  - A press held during a spin queues the next charge: it starts as soon as the spin ends. Releasing before then cancels it.
+  - The drum kit prompt names the move the next level unlocks. All values are in `tuning.whip` (`backhand`, `charge`, `snapProgress`).
+- **Whip look and feel:** the whip is drawn as a tapered rope that curls behind the hand and snaps straight, with a tip trail and a crack spark and sound when the tip snaps. Hits show a white burst and knock the target's figure back (drawing only). Enemy hits, defeats and spin releases freeze the game for 45 to 100 ms (hit-stop) and shake the screen. The debug menu's whip lab sets the level directly and switches the look (rope, old sweep, both), hit-stop and shake for A/B tests.
 - **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +66%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
 - **Critical hits:** see section 13d.
 
 Planned or open:
 
-- **Whip look and feel** (TODO #17, needs brainstorm): it is "not really whipping" yet.
-- 💡 **Whip progression** (TODO #17): the start whip has small reach, a small cone, a slow swing and a 0.5 s cooldown. Each upgrade level improves reach, cone and swing speed and cuts the cooldown. At the last level the cooldown is minimal and the player can spam. Inspired by God of War (PSP version).
-- 💡 **Whip charge attack** (TODO #14, later): unlocked by later whip levels; spins the whip several times with a larger radius for more damage.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
 - Open: the token curve and all other numbers (tuned by testing). The main question is still whether whipping and juggling is fun.
 
@@ -296,7 +301,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 - **Whip feel:**
   - A press during a swing is ignored, so the swing is also the cooldown. The sweep hits progressively (section 3).
   - An arc of about 92° at the start and 149° at the last level, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
-  - *Not built (#17):* the whip "is not really whipping" yet; its look and feel need work. Progression idea (start cooldown, upgrades that cut it, spam at the last level) is recorded under section 3.
+  - *Built since:* the rope look, per-level moves (backhand, charge spin, long charge) and hit feel are in section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls. Bought at the drum kit.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).

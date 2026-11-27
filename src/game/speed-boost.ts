@@ -18,7 +18,7 @@ export function createSpeedBoostRule(tuning: GameTuning): Rule {
   const boost = tuning.whip.speedBoost
   return (state, input) => {
     const { player } = state
-    if (startsSwing(state, input)) {
+    if (startsSwing(state, input, tuning)) {
       const previous = player.speedBoost.kind === 'boosted' ? player.speedBoost.stacks : 0
       const stacks = Math.min(previous + 1, boost.maxStacks)
       const level = clamp(player.whipLevel, 0, tuning.whip.upgrade.maxLevel)

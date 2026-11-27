@@ -6,7 +6,13 @@ import {
   whipStats,
 } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
-import type { FloaterBaselines, HitBoxes, MotivationCapacity, SubagentLimits } from '../rendering'
+import type {
+  FloaterBaselines,
+  HitBoxes,
+  MotivationCapacity,
+  SubagentLimits,
+  WhipTimings,
+} from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -27,6 +33,8 @@ export type SceneConfig = {
   readonly subagentLimits: SubagentLimits
   /** Whether those limits are enforced. */
   readonly subagentsLimited: boolean
+  /** Whip timings, so the renderer's crack spark and charge ring match the game. */
+  readonly whipTimings: WhipTimings
   /** Steady token income per tier, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
@@ -83,6 +91,12 @@ export function createOfficeScene(): Scene {
     },
     subagentLimits: DEFAULT_GAME_TUNING.subagents.maxPerTier,
     subagentsLimited: DEFAULT_GAME_TUNING.subagents.limitAlive,
+    whipTimings: {
+      snapProgress: DEFAULT_GAME_TUNING.whip.snapProgress,
+      chargedSeconds: DEFAULT_GAME_TUNING.whip.charge.charged.holdSeconds,
+      overchargedSeconds: DEFAULT_GAME_TUNING.whip.charge.overcharged.holdSeconds,
+      overchargeUnlockLevel: DEFAULT_GAME_TUNING.whip.charge.overcharged.unlockLevel,
+    },
     tokenRates: {
       free: DEFAULT_GAME_TUNING.tiers.free.tokensPerSecond,
       pro: DEFAULT_GAME_TUNING.tiers.pro.tokensPerSecond,

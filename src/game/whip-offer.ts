@@ -1,5 +1,6 @@
 import type { GameState, WhipUpgradeOffer } from '../core'
 import type { GameTuning } from './tuning'
+import { moveUnlockedAt } from './whip-moves'
 
 /** Price in tokens of the upgrade that takes the whip to `level` (1 or more). Exponential. */
 export function whipUpgradePrice(level: number, tuning: GameTuning['whip']): number {
@@ -9,7 +10,8 @@ export function whipUpgradePrice(level: number, tuning: GameTuning['whip']): num
 function offerFor(state: GameState, tuning: GameTuning['whip']): WhipUpgradeOffer {
   const { whipLevel } = state.player
   if (whipLevel >= tuning.upgrade.maxLevel) return { kind: 'max-level' }
-  return { kind: 'available', price: whipUpgradePrice(whipLevel + 1, tuning) }
+  const next = whipLevel + 1
+  return { kind: 'available', price: whipUpgradePrice(next, tuning), unlocks: moveUnlockedAt(next, tuning) }
 }
 
 /**

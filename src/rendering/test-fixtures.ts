@@ -1,4 +1,4 @@
-import { Clod, DmcaAgent, GameState, Office, PortProgress, Player, Shop, Subagent, Troll } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll } from '../core'
 import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
 import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
@@ -34,6 +34,7 @@ export const TEST_CONFIG: RenderConfig = {
   motivationCapacity: TEST_CAPACITY,
   subagentLimits: TEST_SUBAGENT_LIMITS,
   subagentsLimited: true,
+  whip: { snapProgress: 0.4, chargedSeconds: 0.45, overchargedSeconds: 1.3, overchargeUnlockLevel: 4 },
 }
 
 /** A Haiku of `clod-1` with some life left. */
@@ -123,6 +124,7 @@ export function makeState(): GameState {
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({
@@ -130,7 +132,7 @@ export function makeState(): GameState {
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
@@ -154,6 +156,7 @@ export function makeRecordingSurface(viewport: Viewport): RecordingSurface {
     fillCircle: (...args) => calls.push({ method: 'fillCircle', args }),
     fillWedge: (...args) => calls.push({ method: 'fillWedge', args }),
     strokeLine: (...args) => calls.push({ method: 'strokeLine', args }),
+    strokeArc: (...args) => calls.push({ method: 'strokeArc', args }),
     fillText: (...args) => calls.push({ method: 'fillText', args }),
   }
 }

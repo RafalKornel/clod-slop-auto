@@ -1,4 +1,4 @@
-import { Clod, GameState, Office, PortProgress, Player, Shop } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
 import type { ClodId, DeskId, DeskSpotId, GameStateData, Vec2 } from '../core'
 
 export type Where =
@@ -69,6 +69,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 50,
     tokenRemainder: 0,
     shop: new Shop({
@@ -76,7 +77,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0.3, completedStages: [] }),

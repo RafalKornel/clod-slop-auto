@@ -35,7 +35,33 @@ describe('createInputState', () => {
   it('returns a facing whip once per press', () => {
     const input = createInputState(toWorld)
     input.keyDown('Space')
+    input.keyUp('Space')
     expect(input.takeActions()).toEqual([{ kind: 'whip', aim: { kind: 'facing' } }])
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('reports the whip as held every step while Space or the mouse button is down', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('Space')
+    expect(input.takeActions()).toEqual([{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'whip-held' }])
+    expect(input.takeActions()).toEqual([{ kind: 'whip-held' }])
+    input.keyUp('Space')
+    expect(input.takeActions()).toEqual([])
+    input.mouseDown(0, { x: 0, y: 0 })
+    input.takeActions()
+    expect(input.takeActions()).toEqual([{ kind: 'whip-held' }])
+    input.mouseUp(2)
+    expect(input.takeActions()).toEqual([{ kind: 'whip-held' }])
+    input.mouseUp(0)
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('lets go of a held whip when everything is released', () => {
+    const input = createInputState(toWorld)
+    input.keyDown('Space')
+    input.mouseDown(0, { x: 0, y: 0 })
+    input.takeActions()
+    input.releaseAll()
     expect(input.takeActions()).toEqual([])
   })
 
@@ -53,6 +79,7 @@ describe('createInputState', () => {
   it('converts a primary click to a world point aim at press time', () => {
     const input = createInputState(toWorld)
     input.mouseDown(0, { x: 100, y: 40 })
+    input.mouseUp(0)
     expect(input.takeActions()).toEqual([
       { kind: 'whip', aim: { kind: 'point', target: { x: 50, y: 20 } } },
     ])
@@ -71,6 +98,7 @@ describe('createInputState', () => {
     input.mouseDown(0, { x: 2, y: 2 })
     expect(input.takeActions()).toEqual([
       { kind: 'whip', aim: { kind: 'point', target: { x: 1, y: 1 } } },
+      { kind: 'whip-held' },
     ])
   })
 
@@ -79,7 +107,7 @@ describe('createInputState', () => {
     input.keyDown('KeyS')
     input.keyDown('Space')
     input.keyDown('KeyE')
-    expect(input.takeActions().map((a) => a.kind)).toEqual(['move', 'whip', 'interact'])
+    expect(input.takeActions().map((a) => a.kind)).toEqual(['move', 'whip', 'whip-held', 'interact'])
   })
 
   it('releaseAll stops held movement', () => {

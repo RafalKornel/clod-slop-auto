@@ -1,4 +1,4 @@
-import { Clod, DmcaAgent, GameState, Office, PortProgress, Player, Shop, Subagent } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent } from '../core'
 import type { GameEvent } from '../core'
 import type {
   ClodData,
@@ -70,7 +70,7 @@ export function makeShop(overrides: Partial<ShopData> = {}): Shop {
     deskPrice: 50,
     tierUpgradePrices: { free: 40, pro: 80, max: 160 },
     officeUpgrade: { kind: 'locked' },
-    whipUpgrade: { kind: 'available', price: 40 },
+    whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
     unlockedOfficeLevel: 1,
     ...overrides,
   })
@@ -113,6 +113,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: makeShop(),

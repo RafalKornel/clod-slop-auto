@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_WHIP_LAB } from './state/whip-lab'
 import {
   listInteractables,
   nearestInteractable,
@@ -67,6 +68,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     progressMode: 'clods',
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
+    whipLab: DEFAULT_WHIP_LAB,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({
@@ -74,7 +76,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       deskPrice: 50,
       tierUpgradePrices: { free: 40, pro: 80, max: 160 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40 },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
