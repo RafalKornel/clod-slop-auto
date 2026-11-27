@@ -68,13 +68,13 @@ Built:
 - **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
 - Tokens scale with how low motivation was. Every paying hit gives at least 1 token.
 - Whipping a full (or almost full) Clod triggers **"Rate limited"**: it freezes where it is for a cooldown and pays nothing.
+- **Rate limit by tier:** 1 s on Free, 0.7 s on Plus, 0.4 s on Pro and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the Maestro's desk: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 
 Planned or open:
 
 - **Critical hits** (TODO H1, needs design): see section 13d.
-- **Rate limit by tier** (TODO J3): about 1 s on a Free Clod down to 0.1 s on Ultra, configurable (section 13e).
 - **Whip look and feel** (TODO A8, needs design): it is "not really whipping" yet.
 - 💡 Combo bonus for whipping at just the right moment, like keeping tempo.
 - Open: the token curve and all other numbers (tune by playtest, TODO C3). The main question is still whether whipping and juggling is fun.
@@ -130,7 +130,7 @@ Built:
 
 Planned or open:
 - Higher game levels bring more and stronger trolls: troll levels told apart by stats and size (section 13f, TODO K1).
-- Troll attacks need a visible animation (TODO A9).
+- Each troll hit is visible: the troll lunges, and the Clod shakes and flashes.
 - The escape cascade is to be removed: troll hits should no longer pull Clods away (section 13c, TODO F3).
 - 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
@@ -185,13 +185,12 @@ Rule: reference the joke, never name or picture the real person.
 
 Built:
 - Motivation bars over Clods, health bars over enemies, tooltips on both
-- Port progress on the TV (detail view when near) and tokens on the Maestro's computer
-- One interaction panel, pinned to the top-right corner
+- Port progress on the TV (detail view when near)
+- GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner
+- One interaction panel, in the top-right corner under the token counter
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, and each working Clod's progress share at the TV. Bigger values show bigger numbers.
 
 Planned:
-- Yellow token counter as a UI element, replacing the count on the Maestro's computer (section 13e, TODO J1)
-- GTA-style HUD (section 13c, TODO F6)
 - Tutorial (TODO A5)
 - Announcement channel panel
 - Alerts for raid, takedown and spam
@@ -239,7 +238,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with more desk spots.
   - Desks are bought one by one within the current level.
   - Work needed and prices grow exponentially, so to progress well the player must invest in more Clods and better subscriptions.
-- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *To be replaced by a UI counter (section 13e).*
+- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e).*
 - **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13b. Feedback from the second playtest (2026-11-26)
@@ -258,7 +257,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Walls stop it. It does not bounce off them.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
-  - *Not built (A9):* the troll attack animation, on Clods and on the player. Each hit should show a swing or lunge, timed to the motivation drop.
+  - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
 - *Not built (A5):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, tokens and office upgrades. Open: a step-by-step first run, contextual hints, or both.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
@@ -278,11 +277,11 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
 - **Power-ups (F5):**
   - A fully fed Clod (motivation at maximum) drops a power-up, or killing an enemy drops one.
   - Open: which power-ups exist and how long they last.
-- **GTA-style HUD (F6, idea):**
+- **GTA-style HUD (F6, built):**
   - Tokens sit in the top-right corner, like money.
   - Progress sits in the top-left corner, like health.
   - Both are shown on screen, and the TV panel stays for the detail.
-  - The token counter is now decided (section 13e, TODO J1). The top-right corner is also where the interaction panel sits now.
+  - The token counter is built (section 13e). The interaction panel sits under it in the top-right corner.
 - **Stars: heat from the forces and the community (F7, idea):**
   - Stars (in the sense of heat, the "HEAD" the user wrote about) rise as the player reaches later levels.
   - Higher stars raise the troll rate and the DMCA (takedown) rate, and may bring more channel attention.
@@ -305,11 +304,11 @@ Recorded only, nothing built. Tasks are listed in `TODO.md`. All need design.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
-Recorded only, nothing built. Tasks are listed in `TODO.md`.
+Tasks are listed in `TODO.md`. Built except J4.
 
-- **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. Open: whether the Maestro's desk keeps showing the count too.
+- **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count.
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
-- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Plus and Pro are still to be picked.
+- **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Plus is 0.7 s and Pro 0.4 s.
 - **Troll kills pay (J4):** killing a troll yields tokens. Open: the amount and whether it scales.
 
 ## 13f. Token flow, enemy levels and errands (2026-11-27)

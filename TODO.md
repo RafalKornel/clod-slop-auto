@@ -17,18 +17,13 @@ Lower phases are better defined and come first. Do not spawn agents for a task u
 
 Statuses: `todo` (ready), `needs design`, `needs brainstorm`, `in progress`, `blocked`, `done`.
 
-## Phase 1: HUD and playtest fixes (ready to implement)
+## Phase 1: HUD and playtest fixes (playtest left)
 
 Details: [`tasks/phase-1.md`](tasks/phase-1.md)
 
 | ID | Task | Module | Depends on | Status | Owner |
 |---|---|---|---|---|---|
-| J1 | Yellow tokens in a UI element | `ui`, `rendering` | none | todo | |
-| F6 | Progress in the HUD, top left | `ui` | none | todo | |
-| J2 | More compact desk layout | `scenes` | none | todo | |
-| J3 | Rate limit duration by Clod tier | `game` | none | todo | |
-| A9 | Troll attack animation | `rendering` | none | todo | |
-| C3 | Playtest and tune: is whipping and juggling fun? | tuning files | none | todo | |
+| C3 | Playtest and tune: is whipping and juggling fun? | tuning files | none | blocked: needs a human playtest | |
 
 ## Phase 2: tokens and tiers (small decisions needed)
 
@@ -80,6 +75,11 @@ Details and handoff notes: [`tasks/done.md`](tasks/done.md). Earlier phases are 
 
 | ID | Task | Owner |
 |---|---|---|
+| J1 | Yellow tokens in a UI element | haiku agent (J1) |
+| F6 | Progress in the HUD, top left | haiku agent (F6) |
+| J2 | More compact desk layout | haiku agent (J2) |
+| J3 | Rate limit duration by Clod tier | haiku agent (J3) |
+| A9 | Troll attack animation | haiku agent (A9) |
 | A1 | Interaction panel in a fixed corner | agent (A1) |
 | A2 | Spammable whip | agent (A2) |
 | A3 | Wider whip arc and whip upgrades | agent (A3) |

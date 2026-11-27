@@ -41,7 +41,42 @@ See the handoff note.
 ### R2: Generic enemies
 See the handoff note.
 
+### J1: Yellow tokens in the UI
+- Tokens are yellow. Assumption: this covers the counter and the token pop-ups.
+- Show the count in a UI element on screen, not on the Maestro's computer or any other in-world object. This replaces the "no token counter in the HUD" decision (`GAME_DESIGN.md` section 13a).
+- Top-right corner, like money (from the GTA-style HUD idea). The interaction panel (A1) sits there now, so the two must not overlap.
+- The desk stays the place to buy upgrades. Open: whether it keeps showing the count too. Default if not answered: remove it.
+
+### F6: Progress in the HUD
+- Progress sits in the top-left corner, like health in a GTA-style HUD.
+- The TV and its detail panel stay.
+- The token half of the original idea is J1. Build the two so they fit together.
+
+### J2: Compact desk layout
+- Desks sit closer together so that a swing hits more Clods at once.
+- Layouts are in `scenes/office-levels.ts`. Check every office level, and that the player can still walk between desks and reach each interaction.
+- A tighter layout also makes it easier to rate-limit motivated Clods. Check by playing (C3).
+
+### J3: Rate limit by tier
+- The duration depends on the Clod's tier and stays configurable (`tiers.*.rateLimitSeconds` in `game/tuning.ts`).
+- Starting values from the user: Free about 1 s, Ultra 0.1 s. Today: Free 3, Plus 2.5, Pro 2, Ultra 1.
+- Plus and Pro were not given. Default: Plus 0.7 s, Pro 0.4 s. Tune in C3.
+
+### A9: Troll attack animation
+- A spamming troll hits its Clod about once a second (`enemies.troll.hitIntervalSeconds`), but the only cue is the `@#!?` label in `troll-figure.ts`.
+- Show each hit: a short swing or lunge on the troll, and a flash or shake on the Clod. Tie it to the hit timer so the animation matches the motivation drop.
+- Placeholder art only.
+
 ## Handoff notes
+
+- **Phase 1 (J1, F6, J2, J3, A9), 2026-11-27.** Worktree `.claude/worktrees/phase-1`, branch `phase-1-hud-and-playtest`, one commit per task, not merged. Haiku agents implemented; the coordinator reviewed.
+  - J1: `ui/TokenCounter` (yellow, top right) sits in one column with the interaction panel under it, so they cannot overlap. The count is gone from the Maestro's computer and his panel.
+  - F6: `ui/ProgressHud` (top left): stage name, percent and bar. The TV and its panel are unchanged.
+  - J2: desk columns 80 apart (was 120), rows 70 (was 90). Room sizes, TV, Maestro's desk and player start are unchanged, so the larger levels have empty floor on the right.
+  - J3: rate limit 1 / 0.7 / 0.4 / 0.1 s from Free to Ultra. Below 1 s the label shows tenths.
+  - A9: `rendering/hit-effect*`, driven by `clod-drained` and `player-repelled`: the troll lunges, a hit Clod shakes and flashes red. The final hit that makes a Clod flee shows too.
+  - Seen in a headless Chromium screenshot: HUD, layout and one hit frame. Not checked in motion. With the tighter grid, several Clod tooltips show at once and crowd each other.
+  - Checks: `npm run check` passes (tsc, oxlint, vitest 638 passing, vite build).
 
 - **A7, 2026-11-26.** Trolls repel the player. Worked in worktree `/home/nerqus/Work/fgr-game-a7` on branch `a7-troll-repels` from `master`. Not committed.
   - `core`: `Player.repel` (`Repel`: `none` or `pushed` with `from` and `distance`) and `Player.withRepel`. `Enemy.secondsUntilAttack` (every enemy kind; `withSecondsUntilAttack`). Event `player-repelled` (`enemyId`, `enemyKind`). Contract: `game` starts a push (writes `player.repel`); `physics` slides the player and clears the push.
