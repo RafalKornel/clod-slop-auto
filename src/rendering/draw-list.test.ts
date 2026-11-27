@@ -59,6 +59,33 @@ describe('buildDrawList', () => {
     expect(texts(list)).toContain('3s')
   })
 
+  it('labels rate-limit time in whole seconds rounded up, or tenths below one second', () => {
+    const labelFor = (remainingSeconds: number): string[] => {
+      const base = makeState()
+      const state = new GameState({
+        ...base,
+        clods: [
+          new Clod({
+            id: 'clod-1',
+            deskId: 'desk-1',
+            tier: 'free',
+            motivation: 0,
+            activity: { kind: 'rate-limited', remainingSeconds, position: null },
+          }),
+        ],
+      })
+      return texts(build(state, 0))
+    }
+    expect(labelFor(2.2)).toContain('3s')
+    expect(labelFor(1)).toContain('1s')
+    expect(labelFor(0.7)).toContain('0.7s')
+    expect(labelFor(0.35)).toContain('0.4s')
+    expect(labelFor(0.05)).toContain('0.1s')
+    expect(labelFor(0.1 * 3)).toContain('0.3s')
+    expect(labelFor(0.4)).toContain('0.4s')
+    expect(labelFor(0.1)).toContain('0.1s')
+  })
+
   it('skips a Clod whose desk is missing', () => {
     const base = makeState()
     const state = base.withOffice(new Office({ ...base.office, desks: [] }))

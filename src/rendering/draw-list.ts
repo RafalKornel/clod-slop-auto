@@ -81,6 +81,14 @@ function clodSprite(clod: Clod): SpriteId {
   }
 }
 
+/** Whole seconds rounded up from 1s, one decimal rounded up below 1s (0.35 -> "0.4s"). */
+function secondsLabel(seconds: number): string {
+  if (seconds >= 1) return `${Math.ceil(seconds)}s`
+  // The epsilon stops float noise (0.1 * 3 * 10 is 3.0000000000000004) from rounding up a tenth.
+  const tenths = Math.ceil(seconds * 10 - 1e-9)
+  return `${tenths / 10}s`
+}
+
 function clodLabel(clod: Clod): string {
   switch (clod.activity.kind) {
     case 'working':
@@ -90,7 +98,7 @@ function clodLabel(clod: Clod): string {
     case 'returning':
       return ''
     case 'rate-limited':
-      return `${Math.ceil(clod.activity.remainingSeconds)}s`
+      return secondsLabel(clod.activity.remainingSeconds)
   }
 }
 

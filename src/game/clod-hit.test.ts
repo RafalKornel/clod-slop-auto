@@ -134,6 +134,14 @@ describe('tier effects on a hit', () => {
     })
     expect(tiers.ultra.rateLimitSeconds).toBeLessThan(tiers.free.rateLimitSeconds)
   })
+
+  it('rate-limits for strictly less time on each better tier', () => {
+    const seconds = ALL_TIERS.map((tier) => tiers[tier].rateLimitSeconds)
+    expect(seconds).toEqual([1, 0.7, 0.4, 0.1])
+    for (let i = 1; i < seconds.length; i += 1) {
+      expect(seconds[i]).toBeLessThan(seconds[i - 1] ?? Infinity)
+    }
+  })
 })
 
 describe('hitClod randomness', () => {

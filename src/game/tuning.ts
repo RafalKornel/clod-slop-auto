@@ -158,7 +158,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       drainMultiplier: 1,
       refillPerHit: 0.2,
       rateLimitFrom: 0.98,
-      rateLimitSeconds: 3,
+      rateLimitSeconds: 1,
       tokenMultiplier: 1,
     },
     plus: {
@@ -166,7 +166,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       drainMultiplier: 0.8,
       refillPerHit: 0.25,
       rateLimitFrom: 0.985,
-      rateLimitSeconds: 2.5,
+      rateLimitSeconds: 0.7,
       tokenMultiplier: 1.5,
     },
     pro: {
@@ -174,7 +174,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       drainMultiplier: 0.6,
       refillPerHit: 0.3,
       rateLimitFrom: 0.99,
-      rateLimitSeconds: 2,
+      rateLimitSeconds: 0.4,
       tokenMultiplier: 2.25,
     },
     ultra: {
@@ -182,7 +182,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       drainMultiplier: 0.4,
       refillPerHit: 0.4,
       rateLimitFrom: 1,
-      rateLimitSeconds: 1,
+      rateLimitSeconds: 0.1,
       tokenMultiplier: 3.5,
     },
   },
