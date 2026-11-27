@@ -66,9 +66,9 @@ Built:
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
 - **Spammable:** a new press cancels the swing in progress and starts another. The cancelled swing's untravelled part hits nothing.
-- Tokens scale with how low motivation was. Every paying hit gives at least 1 token.
-- Whipping a full (or almost full) Clod triggers **"Rate limited"**: it freezes where it is for a cooldown and pays nothing.
-- **Rate limit by tier:** 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
+- Tokens follow the whip level, not motivation (#31). Every paying hit gives at least 1 token.
+- 💡 **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time: more passive tokens and more tokens per whip hit, both by a static multiplier. Frenzy is shown visually (section 13g).
+- *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the Maestro's desk: each level adds range, motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
 
@@ -301,6 +301,16 @@ Tasks are listed in `TODO.md`. G1 and I2 are built; the rest is recorded only an
   - Each is `base * mod`: `base` comes from config, `mod` from game state. For example, a better whip yields more criticals and higher values.
   - Open: the base numbers, what feeds `mod` for each event type, how often one action rolls, and what counts as one progress tick.
 - **Number size follows progression (#12):** values keep growing without the numbers growing on screen. Open: a baseline per stage, per tier or rolling, and whether the size cap changes.
+
+## 13g. Motivation rework and frenzy (2026-11-27)
+
+Tasks are listed in `TODO.md`. Recorded only, needs info (#31).
+
+- **Token yield follows whip level (#31):** tokens per paying whip hit come from the whip level, not from how low motivation was. Critical hits (#11) apply to this yield once #11 is built.
+- **Rate limit unplugged (#31):** a full Clod no longer freezes as "Rate limited". The rate-limit mechanic is kept in the code, unplugged from motivation, for a later use.
+- **Frenzy (#31):** a Clod that reaches full motivation enters frenzy for a set time. In frenzy it produces more passive tokens and pays more tokens per whip hit, both by a static multiplier. The multiplier and the duration are configurable in tuning.
+- **Frenzy look (#31):** the Clod vibrates and glows. Placeholder: a shake plus a tint or outline. See `ART_AUDIO.md`.
+- Open: the numbers, whether re-triggering refreshes the timer, and whether motivation still drains in frenzy. Full list in the ticket.
 
 ## 13e. Economy, layout and tokens (2026-11-27)
 
