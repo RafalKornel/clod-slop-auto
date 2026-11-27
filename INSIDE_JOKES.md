@@ -4,6 +4,24 @@ Reddit forum jokes relevant to this project. Add new entries at the top of the l
 
 ## Entries
 
+### Whiplash (film) - tempo lines
+
+#### "not my fucking tempo"
+
+> not my fucking tempo
+
+- **Source:** Movie dialogue, quoted as a joke reference.
+- **Joke for the game:** A strict drum-teacher-style NPC who rejects the player's pace in a rhythm minigame or a tempo-based task.
+- **Note:** The character must not look or sound like the film's actor or character (see `CLAUDE.md`). Use an original sprite and an original voice line.
+
+#### "were you underwording or overwording"
+
+> were you underwording or overwording
+
+- **Source:** Online content creator gag, not strictly from the movie. Quoted as a joke reference.
+- **Joke for the game:** A critic NPC who judges the player's work as too little or too much, a parody of Whiplash-style tempo critique.
+- **Note:** Keep it as a joke reference only. Do not attribute the line to the film in game text.
+
 ### u/nazikillingvampire - dad took his PC and iPad
 #### Dad took the PC over the Mandy drawer (user's description, no source saved)
 
