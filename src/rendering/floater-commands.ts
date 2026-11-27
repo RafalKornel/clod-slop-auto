@@ -13,9 +13,6 @@ const FLOATER_RGB: Readonly<Record<FloaterKind, readonly [number, number, number
   progress: [94, 200, 255],
 }
 
-/** Colour of a critical number, whatever its kind. */
-const CRITICAL_RGB: readonly [number, number, number] = [255, 110, 255]
-
 /** Share of the lifetime during which a floater is fully opaque. */
 const HOLD_FRACTION = 0.6
 
@@ -59,7 +56,7 @@ export function floaterCommands(
     const alpha = floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
     const text = floater.critical ? `${floater.text}!` : floater.text
     const size = LOOK.floaterSize * floater.scale * (floater.critical ? LOOK.floaterCriticalScale : 1)
-    const rgb = floater.critical ? CRITICAL_RGB : FLOATER_RGB[floater.kind]
+    const rgb = FLOATER_RGB[floater.kind]
     commands.push(
       {
         kind: 'text',

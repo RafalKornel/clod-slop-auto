@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { floaterAlpha, floaterCommands, floaterOffset } from './floater-commands'
-import type { Floater } from './floater'
+import type { Floater, FloaterKind } from './floater'
 import { FLOATER_LIFETIME_SECONDS } from './floater-store'
 import { LOOK } from './palette'
 
@@ -57,21 +57,30 @@ describe('floaterCommands', () => {
     expect(right.position.x).toBeGreaterThan(100)
   })
 
-  it('draws a critical number in magenta, larger, with a trailing "!"', () => {
+  it('draws a critical number larger, with a trailing "!"', () => {
     const [shadow, text] = floaterCommands([{ ...floater, critical: true }], 5)
     if (text?.kind !== 'text' || shadow?.kind !== 'text') throw new Error('expected text')
     expect(text.text).toBe('+3 T!')
     expect(shadow.text).toBe('+3 T!')
-    expect(text.color).toBe('rgba(255, 110, 255, 1.000)')
     expect(text.size).toBeCloseTo(LOOK.floaterSize * LOOK.floaterCriticalScale)
   })
 
-  it('applies the critical colour to every kind of number', () => {
-    const kinds = ['damage', 'motivation-gain', 'motivation-loss', 'progress'] as const
+  it('keeps the colour of its kind for a critical number', () => {
+    const colours: Record<FloaterKind, string> = {
+      damage: 'rgba(255, 77, 77, 1.000)',
+      'motivation-gain': 'rgba(76, 217, 100, 1.000)',
+      'motivation-loss': 'rgba(255, 77, 77, 1.000)',
+      tokens: 'rgba(255, 225, 77, 1.000)',
+      progress: 'rgba(94, 200, 255, 1.000)',
+    }
+    const kinds: readonly FloaterKind[] = ['damage', 'motivation-gain', 'motivation-loss', 'tokens', 'progress']
     for (const kind of kinds) {
       const [, text] = floaterCommands([{ ...floater, kind, critical: true }], 5)
       if (text?.kind !== 'text') throw new Error('expected text')
-      expect(text.color).toBe('rgba(255, 110, 255, 1.000)')
+      expect(text.color).toBe(colours[kind])
+      const [, regular] = floaterCommands([{ ...floater, kind }], 5)
+      if (regular?.kind !== 'text') throw new Error('expected text')
+      expect(regular.color).toBe(text.color)
     }
   })
 

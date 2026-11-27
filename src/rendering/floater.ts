@@ -15,7 +15,7 @@ export type Floater = {
   readonly anchor: Vec2
   /** Size multiplier against the kind's baseline (see `sizeScale`). 1 is a regular size. */
   readonly scale: number
-  /** A critical hit or refill: drawn in its own colour, larger and with a trailing "!" (see `floater-commands.ts`). */
+  /** A critical hit or refill: drawn in its kind's colour, larger and with a trailing "!" (see `floater-commands.ts`). */
   readonly critical: boolean
   /** Simulation clock seconds when it becomes visible: the spawn time plus a random delay. */
   readonly bornAt: number
