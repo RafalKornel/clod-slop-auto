@@ -583,17 +583,17 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         },
       },
       {
-        maxSimultaneous: 3,
+        maxSimultaneous: 2,
         minIntervalSeconds: 9,
         maxIntervalSeconds: 14,
         wave: {
           kind: 'random',
           groupSizeWeights: [3, 1],
-          levelWeights: { 1: 2, 2: 1, 3: 0, 4: 0 },
+          levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 },
         },
       },
       {
-        maxSimultaneous: 4,
+        maxSimultaneous: 3,
         minIntervalSeconds: 10,
         maxIntervalSeconds: 15,
         wave: {
@@ -637,7 +637,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     randomness: { tokens: 0.2, motivationGain: 0.15 },
     upgrade: {
       maxLevel: 4,
-      prices: [150_000, 5_000_000, 200_000_000, 6_000_000_000],
+      prices: [30_000, 1_000_000, 30_000_000, 3_000_000_000],
       rangeStep: 12,
       arcStep: 0.25,
       swingSecondsStep: 0.075,
@@ -713,23 +713,23 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     baseShare: 0.25,
     maxTokenFactor: 2,
     stages: {
-      'it-boots': { seconds: 110, tokenScale: 3e3 },
-      'it-runs': { seconds: 140, tokenScale: 1e6 },
-      'it-renders': { seconds: 140, tokenScale: 3e7 },
-      'it-performs': { seconds: 140, tokenScale: 1e9 },
-      'native-pc': { seconds: 140, tokenScale: 3e10 },
-      modding: { seconds: 140, tokenScale: 1e12 },
+      'it-boots': { seconds: 120, tokenScale: 3e3 },
+      'it-runs': { seconds: 130, tokenScale: 1e6 },
+      'it-renders': { seconds: 155, tokenScale: 3e7 },
+      'it-performs': { seconds: 165, tokenScale: 1e9 },
+      'native-pc': { seconds: 185, tokenScale: 3e10 },
+      modding: { seconds: 190, tokenScale: 1e12 },
     },
   },
   income: {
     whipLevelMultipliers: [1, 3, 9, 27, 81],
-    officeLevelMultipliers: [1, 8, 12, 25, 180, 4500],
+    officeLevelMultipliers: [1, 40, 80, 200, 1200, 36000],
   },
-  office: { upgradePrices: [1_500, 400_000, 12_000_000, 400_000_000, 15_000_000_000] },
+  office: { upgradePrices: [1_500, 600_000, 18_000_000, 600_000_000, 18_000_000_000] },
   shop: {
-    clodPrices: [200, 40_000, 2_000_000, 60_000_000, 3_000_000_000, 80_000_000_000],
+    clodPrices: [200, 15_000, 500_000, 15_000_000, 1_500_000_000, 80_000_000_000],
     deskPrices: [30, 60, 120, 240, 480],
-    tierUpgradePrices: { free: 60_000, pro: 1_500_000, max: 50_000_000 },
+    tierUpgradePrices: { free: 50_000, pro: 1_200_000, max: 35_000_000 },
     newClodMotivation: 0.6,
   },
 }

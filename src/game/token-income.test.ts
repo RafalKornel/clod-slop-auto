@@ -64,9 +64,9 @@ describe('createTokenIncomeRule', () => {
     const state = base
       .withOffice(new Office({ ...base.office, level: 6 }))
       .earn(1e13)
-    // 320 * 81 * 4500 a second.
+    // 320 * 81 * 36000 a second.
     const earned = run(state, 60).tokens - 1e13
-    expect(earned).toBe(116_640_000)
+    expect(earned).toBe(933_120_000)
   })
 
   it('pays only working Clods', () => {

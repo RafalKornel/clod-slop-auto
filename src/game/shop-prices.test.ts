@@ -17,14 +17,14 @@ describe('withShopPrices', () => {
     const shop = withShopPrices(atLevel(1), tuning).shop
     expect(shop.clodPrice).toBe(200)
     expect(shop.deskPrice).toBe(30)
-    expect(shop.tierUpgradePrices).toEqual({ free: 60e3, pro: 1.5e6, max: 50e6 })
+    expect(shop.tierUpgradePrices).toEqual({ free: 50e3, pro: 1.2e6, max: 35e6 })
   })
 
   it.each([
-    [2, 40e3, 60],
-    [3, 2e6, 120],
-    [4, 60e6, 240],
-    [5, 3e9, 480],
+    [2, 15e3, 60],
+    [3, 500e3, 120],
+    [4, 15e6, 240],
+    [5, 1.5e9, 480],
     [6, 80e9, 480],
   ])('sets the prices of office level %i', (level, clodPrice, deskPrice) => {
     const shop = withShopPrices(atLevel(level), tuning).shop

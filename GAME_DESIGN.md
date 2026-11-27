@@ -150,8 +150,8 @@ Built:
   | Office level | Most at once | Seconds between spawns | Group | Troll levels |
   |---|---|---|---|---|
   | 1 | 2 | 9-14 | 1 troll | level 1 |
-  | 2 | 3 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 2, 1) |
-  | 3 | 4 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
+  | 2 | 2 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 3, 1) |
+  | 3 | 3 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
   | 4 | 5 | 11-16 | 1 to 3 (weights 1, 2, 1) | levels 1, 2, 3 (weights 1, 2, 2) |
   | 5 | 8 | 25-35 | swarm of 8 | one level 4, two level 2, five level 1 |
   | 6 | 8 | 20-30 | swarm of 8 | one level 4, two level 3, five level 1 |
@@ -203,7 +203,7 @@ The player keeps a channel open and clean so progress can be communicated.
 | Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
 | Whip level multiplier | ×1 | ×3 | ×9 | ×27 | ×81 | | |
-| Office level multiplier | | ×1 | ×8 | ×12 | ×25 | ×180 | ×4500 |
+| Office level multiplier | | ×1 | ×40 | ×80 | ×200 | ×1200 | ×36000 |
 
 Steady income (J5): only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up; no sound. The HUD shows the current total rate, multipliers included.
 
@@ -213,13 +213,13 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 
 | Office level | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Clod (at this office level) | 200 | 40K | 2M | 60M | 3B | 80B |
-| Office upgrade to this level | | 1.5K | 400K | 12M | 400M | 15B |
+| Clod (at this office level) | 200 | 15K | 500K | 15M | 1.5B | 80B |
+| Office upgrade to this level | | 1.5K | 600K | 18M | 600M | 18B |
 
 | Upgrade | Price |
 |---|---|
-| Tier: Free → Pro, Pro → Max, Max → Ultra | 60K, 1.5M, 50M |
-| Whip to level 1, 2, 3, 4 | 150K, 5M, 200M, 6B |
+| Tier: Free → Pro, Pro → Max, Max → Ultra | 50K, 1.2M, 35M |
+| Whip to level 1, 2, 3, 4 | 30K, 1M, 30M, 3B |
 
 **Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
 
@@ -271,7 +271,7 @@ Planned:
 Goal: find out whether whipping and juggling is fun.
 
 Built, and since extended to all six stages:
-- One room, 1–4 Clods
+- One room, 1–4 Clods (since extended to six desks, section 7)
 - Player movement and whip
 - Motivation drain and token reward
 - One progress bar for Stage 1 only
@@ -408,7 +408,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 
 Built. It is the only way the port advances. Start values, to be playtested; they are in `tuning.progress`.
 
-- **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds are 110 for stage 1 and 140 for stages 2 to 6. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
+- **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
 - **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
 - **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3.
 - **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) under the progress bar in the top-left corner (`0%/s` while nothing advances).

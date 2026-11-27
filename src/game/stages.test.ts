@@ -88,16 +88,16 @@ describe('stage progress values', () => {
     expect(scales).toEqual([3e3, 1e6, 3e7, 1e9, 3e10, 1e12])
   })
 
-  it('takes 110 s for the first stage and 140 s for the others at the token scale', () => {
+  it('gives each stage a longer time at the token scale', () => {
     const seconds = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stages[stage].seconds)
-    expect(seconds).toEqual([110, 140, 140, 140, 140, 140])
+    expect(seconds).toEqual([120, 130, 155, 165, 185, 190])
   })
 })
 
 describe('whip upgrade unlock', () => {
   it('offers the first whip level when the first stage is finished', () => {
     const locked = at('it-boots', 0.9999, { shop: makeShop({ whipUpgrade: { kind: 'locked', stage: 'it-boots' } }) })
-    expect(advance(locked).state.shop.whipUpgrade).toMatchObject({ kind: 'available', price: 150_000 })
+    expect(advance(locked).state.shop.whipUpgrade).toMatchObject({ kind: 'available', price: 30_000 })
   })
 })
 

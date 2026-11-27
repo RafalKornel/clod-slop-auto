@@ -241,7 +241,7 @@ describe('spawnForOfficeLevel', () => {
   it('picks the entry of each office level, with the last entry for levels above the list', () => {
     const byLevel = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     const maxima = [1, 2, 3, 4, 5, 6, 9].map((level) => spawnForOfficeLevel(byLevel, level).maxSimultaneous)
-    expect(maxima).toEqual([2, 3, 4, 5, 8, 8, 8])
+    expect(maxima).toEqual([2, 2, 3, 5, 8, 8, 8])
     expect(spawnForOfficeLevel(byLevel, 9)).toBe(spawnForOfficeLevel(byLevel, 6))
   })
 })

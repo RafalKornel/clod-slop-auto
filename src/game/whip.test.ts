@@ -303,8 +303,8 @@ describe('sweep', () => {
     })
     const result = swingOut(base.withOffice(new Office({ ...base.office, level: 2 })))
     const { defeatTokens } = DEFAULT_GAME_TUNING.enemies.troll[1]
-    expect(result.state.tokens).toBe((10 + defeatTokens) * 3 * 8)
-    expect(result.events.at(-1)).toMatchObject({ kind: 'enemy-defeated', tokensEarned: defeatTokens * 3 * 8 })
+    expect(result.state.tokens).toBe((10 + defeatTokens) * 3 * 40)
+    expect(result.events.at(-1)).toMatchObject({ kind: 'enemy-defeated', tokensEarned: defeatTokens * 3 * 40 })
   })
 })
 

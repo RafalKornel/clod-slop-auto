@@ -27,7 +27,7 @@ describe('createOfficeState', () => {
 
   it('starts with the documented prices and locked upgrades', () => {
     expect(state.shop.clodPrice).toBe(200)
-    expect(state.shop.tierUpgradePrices).toEqual({ free: 60_000, pro: 1_500_000, max: 50_000_000 })
+    expect(state.shop.tierUpgradePrices).toEqual({ free: 50_000, pro: 1_200_000, max: 35_000_000 })
     expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
     expect(state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-boots' })
   })
@@ -171,7 +171,7 @@ describe('createOfficeScene', () => {
     if (desk === undefined) throw new Error('no new desk')
     expect(upgraded.office.desks).toHaveLength(2)
     const buy = { ...baseInput, actions: [{ kind: 'buy-clod', deskId: desk.id }] } as const
-    const far = new GameState({ ...upgraded, tokens: 40_000 })
+    const far = new GameState({ ...upgraded, tokens: 15_000 })
     expect(withoutTickEvents(scene.step(far, buy).events)).toEqual([
       { kind: 'purchase-rejected', reason: 'out-of-range' },
     ])

@@ -57,7 +57,7 @@ describe('a scripted session', () => {
     play(testGame(sink), SCRIPT)
     expect(sink.lines.actions).toHaveLength(10)
     expect(sink.lines.events).toContainEqual(
-      expect.objectContaining({ price: 40_000, event: expect.objectContaining({ kind: 'clod-purchased' }) }),
+      expect.objectContaining({ price: 15_000, event: expect.objectContaining({ kind: 'clod-purchased' }) }),
     )
     expect(sink.lines.samples.length).toBeGreaterThan(5)
     expect(sink.summaries.at(-1)).toMatchObject({ seed: 7, status: 'running', actions: 10 })

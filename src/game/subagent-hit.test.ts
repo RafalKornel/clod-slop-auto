@@ -56,7 +56,7 @@ describe('hitSubagent', () => {
     const owner = makeClod()
     const base = makeState({ clods: [owner], subagents: [sonnet], player: makePlayer({ whipLevel: 2 }) })
     const state = base.withOffice(new Office({ ...base.office, level: 3 }))
-    expect(hit(owner, PLAIN, state, 2).state.tokens).toBe(9 * 12)
+    expect(hit(owner, PLAIN, state, 2).state.tokens).toBe(9 * 80)
   })
 
   it('scales the critical by the whip level', () => {

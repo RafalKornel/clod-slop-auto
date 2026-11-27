@@ -15,16 +15,16 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(Object.values(tiers).map((tier) => tier.tokenMultiplier)).toEqual([1, 4, 16, 64])
     expect(whip.tokensPerHit).toBe(10)
     expect(income.whipLevelMultipliers).toEqual([1, 3, 9, 27, 81])
-    expect(income.officeLevelMultipliers).toEqual([1, 8, 12, 25, 180, 4500])
+    expect(income.officeLevelMultipliers).toEqual([1, 40, 80, 200, 1200, 36000])
   })
 
   it('gives a price for every Clod, tier, whip and office purchase', () => {
     const { shop, whip, office } = DEFAULT_GAME_TUNING
-    expect(shop.clodPrices).toEqual([200, 40e3, 2e6, 60e6, 3e9, 80e9])
-    expect(shop.tierUpgradePrices).toEqual({ free: 60e3, pro: 1.5e6, max: 50e6 })
-    expect(whip.upgrade.prices).toEqual([150e3, 5e6, 200e6, 6e9])
+    expect(shop.clodPrices).toEqual([200, 15e3, 500e3, 15e6, 1.5e9, 80e9])
+    expect(shop.tierUpgradePrices).toEqual({ free: 50e3, pro: 1.2e6, max: 35e6 })
+    expect(whip.upgrade.prices).toEqual([30e3, 1e6, 30e6, 3e9])
     expect(whip.upgrade.prices).toHaveLength(whip.upgrade.maxLevel)
-    expect(office.upgradePrices).toEqual([1.5e3, 400e3, 12e6, 400e6, 15e9])
+    expect(office.upgradePrices).toEqual([1.5e3, 600e3, 18e6, 600e6, 18e9])
   })
 
   it('has the frenzy values, with a whole-number passive multiplier', () => {
@@ -55,8 +55,8 @@ describe('DEFAULT_GAME_TUNING', () => {
     const entries = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     expect(entries).toHaveLength(6)
     expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } } })
-    expect(entries[1]).toEqual({ maxSimultaneous: 3, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [3, 1], levelWeights: { 1: 2, 2: 1, 3: 0, 4: 0 } } })
-    expect(entries[2]).toEqual({ maxSimultaneous: 4, minIntervalSeconds: 10, maxIntervalSeconds: 15, wave: { kind: 'random', groupSizeWeights: [2, 2], levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } } })
+    expect(entries[1]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [3, 1], levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 } } })
+    expect(entries[2]).toEqual({ maxSimultaneous: 3, minIntervalSeconds: 10, maxIntervalSeconds: 15, wave: { kind: 'random', groupSizeWeights: [2, 2], levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } } })
     expect(entries[3]).toEqual({ maxSimultaneous: 5, minIntervalSeconds: 11, maxIntervalSeconds: 16, wave: { kind: 'random', groupSizeWeights: [1, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 } } })
     expect(entries[4]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 25, maxIntervalSeconds: 35, wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } } })
     expect(entries[5]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 20, maxIntervalSeconds: 30, wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } } })

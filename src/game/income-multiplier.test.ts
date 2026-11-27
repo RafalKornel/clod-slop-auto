@@ -17,11 +17,11 @@ describe('globalMultiplier', () => {
   })
 
   it('multiplies the whip level by the office level', () => {
-    expect(globalMultiplier(at(2, 3), income)).toBe(9 * 12)
-    expect(globalMultiplier(at(4, 6), income)).toBe(81 * 4500)
+    expect(globalMultiplier(at(2, 3), income)).toBe(9 * 80)
+    expect(globalMultiplier(at(4, 6), income)).toBe(81 * 36000)
   })
 
   it('keeps the last values above the lists', () => {
-    expect(globalMultiplier(at(9, 9), income)).toBe(81 * 4500)
+    expect(globalMultiplier(at(9, 9), income)).toBe(81 * 36000)
   })
 })
