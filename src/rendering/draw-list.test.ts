@@ -156,7 +156,7 @@ describe('buildDrawList', () => {
     expect(texts(build(state, 0))).toContain('ETA?? guy')
   })
 
-  it('draws the TV stage label, the Maestro token count and ghost desks', () => {
+  it('draws the TV stage label and ghost desks, but not the token count', () => {
     const base = makeState()
     const state = new GameState({
       ...base,
@@ -167,7 +167,8 @@ describe('buildDrawList', () => {
       }),
     })
     const list = build(state, 0)
-    expect(texts(list)).toEqual(expect.arrayContaining(['It boots', '1234']))
+    expect(texts(list)).toContain('It boots')
+    expect(texts(list)).not.toContain('1234')
     expect(list).toContainEqual(expect.objectContaining({ color: 'rgba(255, 255, 255, 0.06)' }))
   })
 

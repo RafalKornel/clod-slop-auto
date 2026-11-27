@@ -61,11 +61,10 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('shows tokens and a locked office upgrade at the Maestro desk', () => {
+  it('shows a locked office upgrade and the whip upgrade at the Maestro desk', () => {
     const prompt = derivePrompt(makeState('maestro-desk', {}), RANGE)
     expect(prompt).toEqual({
       kind: 'maestro',
-      tokensLabel: 'Tokens: 50',
       office: { kind: 'info', text: 'Finish It boots to unlock' },
       whip: {
         kind: 'action',

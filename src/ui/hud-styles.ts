@@ -10,9 +10,8 @@ export const hudStyles = {
     fontFamily: 'monospace',
     color: '#f4f1e8',
   },
-  /** In-world panel. Only the panel takes pointer events, never the root. */
+  /** Panel box. Only the panel takes pointer events, never the root. */
   panel: {
-    position: 'absolute',
     background: 'rgba(20, 20, 30, 0.9)',
     border: '2px solid #f4f1e8',
     padding: 8,
@@ -20,11 +19,28 @@ export const hudStyles = {
     fontSize: 13,
     whiteSpace: 'nowrap',
   },
-  /** Fixed screen corner for the interaction panel. */
-  corner: { right: 12, top: 12 },
+  /** Top-right column holding the token counter and the interaction panel. */
+  corner: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  /** Money-counter look. Inherits `pointer-events: none` from the root. */
+  tokenCounter: {
+    background: 'rgba(20, 20, 30, 0.9)',
+    border: '2px solid #f4f1e8',
+    padding: '4px 8px',
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#ffe14d',
+    whiteSpace: 'nowrap',
+  },
   tvPanel: { minWidth: 220 },
   heading: { fontSize: 12, marginBottom: 4, opacity: 0.8 },
-  tokens: { fontSize: 16, marginBottom: 6 },
   info: { fontSize: 13 },
   actionButton: {
     display: 'flex',

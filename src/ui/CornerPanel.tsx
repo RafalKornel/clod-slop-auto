@@ -15,9 +15,10 @@ function stopMouseDown(event: {
 }
 
 /**
- * The interaction panel, pinned to the top-right corner of the screen so it
- * never covers the Clods' tooltips and health bars. Pointer events stop here,
- * so a click never reaches the canvas (where a mousedown is a whip).
+ * The interaction panel. Hud places it in the top-right column under the token
+ * counter, so it never covers the Clods' tooltips and health bars. It takes
+ * pointer events and stops them here, so a click never reaches the canvas
+ * (where a mousedown is a whip).
  */
 export function CornerPanel({
   style,
@@ -30,7 +31,6 @@ export function CornerPanel({
     <div
       style={{
         ...hudStyles.panel,
-        ...hudStyles.corner,
         ...style,
       }}
       onPointerDown={stopPointer}

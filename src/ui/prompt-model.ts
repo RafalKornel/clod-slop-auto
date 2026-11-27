@@ -36,7 +36,6 @@ export type PromptView =
   | { readonly kind: 'info'; readonly text: string }
   | {
       readonly kind: 'maestro'
-      readonly tokensLabel: string
       readonly office: OfficeRow
       readonly whip: OfficeRow
     }
@@ -150,7 +149,6 @@ export function derivePrompt(
       if (offer.kind !== 'action') return null
       return {
         kind: 'maestro',
-        tokensLabel: `Tokens: ${state.tokens}`,
         office: officeRow(state, offer.action),
         whip: whipRow(state, { kind: 'upgrade-whip' }),
       }

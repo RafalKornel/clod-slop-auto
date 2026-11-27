@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PortProgress, Player } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import { highlightedInteractable } from './highlight'
-import { formatTokens, maestroDeskCommands } from './maestro-desk'
+import { maestroDeskCommands } from './maestro-desk'
 import { floorColor } from './office-commands'
 import { dashedOutlineCommands } from './outline'
 import { makeState } from './test-fixtures'
@@ -52,14 +52,10 @@ describe('TV', () => {
 })
 
 describe('Maestro desk', () => {
-  it('formats the token count', () => {
-    expect(formatTokens(0)).toBe('0')
-    expect(formatTokens(123.9)).toBe('123')
-    expect(formatTokens(12500)).toBe('12k')
-  })
-  it('shows the tokens on the screen', () => {
-    const commands = maestroDeskCommands({ bounds: { x: 0, y: 0, width: 64, height: 32 } }, 42)
-    expect(commands).toContainEqual(expect.objectContaining({ kind: 'text', text: '42' }))
+  it('draws no text, so the token count is not on the screen', () => {
+    const commands = maestroDeskCommands({ bounds: { x: 0, y: 0, width: 64, height: 32 } })
+    expect(commands.some((c) => c.kind === 'text')).toBe(false)
+    expect(commands.length).toBeGreaterThan(4)
   })
 })
 

@@ -188,7 +188,7 @@ export function buildDrawList(
     ...floorCommands(state),
     ...state.office.deskSpots.flatMap(deskSpotCommands),
     ...tvCommands(state.office.tv, state.progress),
-    ...maestroDeskCommands(state.office.maestroDesk, state.tokens),
+    ...maestroDeskCommands(state.office.maestroDesk),
     ...state.office.desks.flatMap(deskCommands),
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
