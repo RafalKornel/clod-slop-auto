@@ -56,6 +56,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [clod],
     enemies,

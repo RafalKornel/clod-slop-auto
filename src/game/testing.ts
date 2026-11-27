@@ -46,6 +46,7 @@ export function makePlayer(overrides: Partial<PlayerData> = {}): Player {
     whip: { kind: 'ready' },
     whipLevel: 0,
     repel: { kind: 'none' },
+    speedBoost: { kind: 'none' },
     ...overrides,
   })
 }

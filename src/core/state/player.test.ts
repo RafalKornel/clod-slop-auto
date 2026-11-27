@@ -9,6 +9,7 @@ const data: PlayerData = {
   whip: { kind: 'ready' },
   whipLevel: 0,
   repel: { kind: 'none' },
+  speedBoost: { kind: 'none' },
 }
 
 const swingingWhip = {
@@ -105,5 +106,42 @@ describe('Player', () => {
     expect(repelled.repel).toEqual({ kind: 'pushed', from: { x: 1, y: 2 }, distance: 40 })
     expect(repelled).toMatchObject({ position: data.position, whipLevel: 2 })
     expect(repelled.withRepel({ kind: 'none' }).repel).toEqual({ kind: 'none' })
+  })
+
+  describe('speed boost', () => {
+    const boosted = {
+      kind: 'boosted' as const,
+      stacks: 2,
+      multiplier: 1.3,
+      secondsLeft: 0.5,
+    }
+
+    it('walks at normal speed with no boost', () => {
+      expect(playerWith({}).speedMultiplier).toBe(1)
+    })
+
+    it('walks at the boost multiplier while boosted', () => {
+      expect(playerWith({ speedBoost: boosted }).speedMultiplier).toBe(1.3)
+    })
+
+    it('sets the boost and keeps everything else', () => {
+      const player = playerWith({ radius: 12, whipLevel: 2 })
+      const withBoost = player.withSpeedBoost(boosted)
+      expect(withBoost).toMatchObject({ radius: 12, whipLevel: 2, speedBoost: boosted })
+      expect(withBoost.speedMultiplier).toBe(1.3)
+    })
+
+    it('clears the boost with a none boost', () => {
+      const cleared = playerWith({ speedBoost: boosted }).withSpeedBoost({ kind: 'none' })
+      expect(cleared.speedBoost).toEqual({ kind: 'none' })
+      expect(cleared.speedMultiplier).toBe(1)
+    })
+
+    it('keeps the boost through movement, swings and pushes', () => {
+      const player = playerWith({ speedBoost: boosted })
+      expect(player.movedTo({ x: 1, y: 2 }, 'down', 'walking').speedBoost).toEqual(boosted)
+      expect(player.startSwing({ aimAngle: 0, startAngle: 0, arcWidth: 1, range: 56 }).speedBoost).toEqual(boosted)
+      expect(player.withRepel({ kind: 'none' }).speedBoost).toEqual(boosted)
+    })
   })
 })

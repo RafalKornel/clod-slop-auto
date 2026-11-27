@@ -43,6 +43,22 @@ export type Whip =
 /** What a new swing needs. Its progress starts at 0. */
 export type SwingStart = Omit<Extract<Whip, { readonly kind: 'swinging' }>, 'kind' | 'progress'>
 
+/**
+ * A movement speed boost from whip swings. Each swing adds a stack (up to a cap), and all stacks expire
+ * together `secondsLeft` after the last swing. `multiplier` applies to walking speed.
+ */
+export type SpeedBoost =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'boosted'
+      /** Swings in a row that are still counting, from 1 up to the cap. */
+      readonly stacks: number
+      /** Walking speed multiplier, 1 plus the stacks' bonus. Above 1. */
+      readonly multiplier: number
+      /** Seconds until the boost expires. Above 0 while boosted. */
+      readonly secondsLeft: number
+    }
+
 /** The data of the player. Build a `Player` from it with `new Player(data)`. */
 export type PlayerData = {
   /** Center of the player's circular body. */
@@ -54,6 +70,8 @@ export type PlayerData = {
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
   readonly repel: Repel
+  /** Walking speed boost from whip swings. `none` when there is no boost. */
+  readonly speedBoost: SpeedBoost
 }
 
 /** The player. Immutable: every change returns a new `Player`. */
@@ -67,6 +85,8 @@ export class Player {
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
   readonly repel: Repel
+  /** Walking speed boost from whip swings. `none` when there is no boost. */
+  readonly speedBoost: SpeedBoost
 
   constructor(data: PlayerData) {
     this.position = data.position
@@ -76,6 +96,18 @@ export class Player {
     this.whip = data.whip
     this.whipLevel = data.whipLevel
     this.repel = data.repel
+    this.speedBoost = data.speedBoost
+  }
+
+  /** Walking speed multiplier from the speed boost. 1 when there is no boost. */
+  get speedMultiplier(): number {
+    const { speedBoost } = this
+    return speedBoost.kind === 'boosted' ? speedBoost.multiplier : 1
+  }
+
+  /** This player with its speed boost set to `boost`. Everything else is unchanged. */
+  withSpeedBoost(boost: SpeedBoost): Player {
+    return this.with({ speedBoost: boost })
   }
 
   /** This player with `repel` set. Everything else is unchanged. */
@@ -118,6 +150,7 @@ export class Player {
       whip: this.whip,
       whipLevel: this.whipLevel,
       repel: this.repel,
+      speedBoost: this.speedBoost,
       ...changes,
     })
   }

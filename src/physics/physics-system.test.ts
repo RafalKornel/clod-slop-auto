@@ -34,6 +34,7 @@ function makeState(
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [],
     enemies,
@@ -98,6 +99,15 @@ describe('player movement', () => {
       next.player.position.y - 50,
     )
     expect(travelled).toBeCloseTo(DEFAULT_PHYSICS_TUNING.playerSpeed / 2)
+  })
+
+  it('moves faster while the speed boost multiplies walking speed', () => {
+    const base = makeState(50, 50)
+    const boosted = base.withPlayer(
+      base.player.withSpeedBoost({ kind: 'boosted', stacks: 2, multiplier: 1.5, secondsLeft: 1 }),
+    )
+    const next = run(boosted, [move(1, 0)], 60)
+    expect(next.player.position.x).toBeCloseTo(50 + DEFAULT_PHYSICS_TUNING.playerSpeed * 1.5)
   })
 
   it('keeps facing when stopping', () => {

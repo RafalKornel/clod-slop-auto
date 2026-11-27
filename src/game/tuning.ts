@@ -125,6 +125,17 @@ export type GameTuning = {
        */
       readonly refillStep: number
     }
+    /** Walking speed boost from whip swings. Each swing adds a stack. */
+    readonly speedBoost: {
+      /** Most stacks a boost holds. Swings past the cap keep the stacks at the cap and renew the timer. */
+      readonly maxStacks: number
+      /** Seconds the boost lasts after the last swing. All stacks expire together. */
+      readonly durationSeconds: number
+      /** Speed bonus per stack, as a fraction (0.05 is 5% faster per stack), at the starting whip. */
+      readonly bonusPerStack: number
+      /** Extra speed bonus per stack for each whip level (0.015 is 1.5% more per stack per level). */
+      readonly bonusPerStackPerLevel: number
+    }
   }
   readonly progress: {
     /** Stage completion gained per second by each working Clod. */
@@ -246,6 +257,12 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       priceGrowth: 2,
       rangeStep: 8,
       refillStep: 0.05,
+    },
+    speedBoost: {
+      maxStacks: 3,
+      durationSeconds: 0.8,
+      bonusPerStack: 0.05,
+      bonusPerStackPerLevel: 0.015,
     },
   },
   progress: {

@@ -57,6 +57,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
     }),
     clods: [clod1, clod2],
     enemies: [],
