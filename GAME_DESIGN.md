@@ -71,7 +71,7 @@ Built:
 - *Not active (#31):* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations still apply: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra, configurable.
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, each costing twice the one before.
-- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 0.8 s after the last swing. A stack is +5% at whip level 0 and +1.5% more per level, so full stacks give +15% to +33%.
+- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +66%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
 - **Critical hits:** see section 13d.
 
 Planned or open:

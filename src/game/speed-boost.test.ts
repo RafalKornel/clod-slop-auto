@@ -45,9 +45,11 @@ describe('speed boost rule', () => {
   })
 
   it('grows the multiplier with stacks, and with the whip level', () => {
-    const level4 = fresh(4)
-    const three = [1, 2, 3].reduce((state) => swing(state).state, level4)
-    expect(three.player.speedMultiplier).toBeCloseTo(1.33)
+    const full = [1.3, 1.39, 1.48, 1.57, 1.66]
+    full.forEach((multiplier, level) => {
+      const three = [1, 2, 3].reduce((state) => swing(state).state, fresh(level))
+      expect(three.player.speedMultiplier).toBeCloseTo(multiplier)
+    })
   })
 
   it('treats whip levels above the maximum as the maximum', () => {

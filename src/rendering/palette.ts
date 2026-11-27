@@ -63,6 +63,39 @@ export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
 /** Sweep colour as rgb, so alpha can vary per slice. */
 export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
 
+/** Wind swoosh lines behind a boosted, walking player, as rgb so alpha can vary per line. */
+export const WIND_RGB = { r: 232, g: 247, b: 255 } as const
+
+/**
+ * Look of the wind lines. Pairs of `Weak` and `Strong` values are blended by the boost's strength:
+ * its speed bonus divided by `fullBonus` (0 to 1). Lengths are in world units.
+ */
+export const WIND = {
+  /** Speed bonus (multiplier minus 1) at which the effect is at its strongest. */
+  fullBonus: 0.66,
+  countWeak: 2,
+  countStrong: 7,
+  lengthWeak: 10,
+  lengthStrong: 28,
+  alphaWeak: 0.5,
+  alphaStrong: 0.95,
+  width: 1.5,
+  /** Gap behind the player's centre where a line appears, as a multiple of the body radius. */
+  startRadiusFactor: 1,
+  /** How far to each side of the player the lines spread, as a multiple of the body radius. */
+  spreadRadiusFactor: 1.2,
+  /** How far a line travels backwards before it starts over. */
+  drift: 14,
+  /** Times per second each line starts over. */
+  hertz: 2.5,
+  /** The thinner end of a swoosh: its length as a share of the line, and how far it curls outwards. */
+  tailShare: 0.4,
+  tailCurl: 2.5,
+  tailAlpha: 0.5,
+  /** The lines fade out over this many last seconds of the boost. */
+  fadeSeconds: 0.6,
+} as const
+
 /** Flash over a Clod that an enemy just hit, as rgb so alpha can fade. */
 export const HIT_FLASH_RGB = { r: 255, g: 40, b: 40 } as const
 
