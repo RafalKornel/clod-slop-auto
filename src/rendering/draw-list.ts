@@ -237,7 +237,7 @@ export function buildDrawList(
 
   return [
     ...floorCommands(state),
-    ...state.office.deskSpots.flatMap(deskSpotCommands),
+    ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvCommands(state.office.tv, state.progress),
     ...maestroDeskCommands(state.office.maestroDesk),
     ...drumKitCommands(state.office.drumKit),

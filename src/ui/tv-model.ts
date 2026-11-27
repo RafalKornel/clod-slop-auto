@@ -3,6 +3,7 @@ import {
   STAGE_NAMES,
   STAGE_ORDER,
   clamp,
+  nextMilestone,
 } from '../core'
 import type { GameState, StageStatus } from '../core'
 
@@ -22,6 +23,8 @@ export type TvView = {
   /** Whole percent, 0 to 100. */
   readonly percent: number
   readonly percentLabel: string
+  /** Label of the milestone being worked towards, or `Complete` after the last one. */
+  readonly subStageLabel: string
   readonly milestones: readonly MilestoneRow[]
 }
 
@@ -29,6 +32,7 @@ export type TvView = {
 export function deriveTv(state: GameState): TvView {
   const { progress } = state
   const percent = Math.round(clamp(progress.completion, 0, 1) * 100)
+  const next = nextMilestone(progress.stage, progress.completion)
   return {
     stages: STAGE_ORDER.map((stage, index) => ({
       label: `${index + 1}. ${STAGE_NAMES[stage]}`,
@@ -37,6 +41,7 @@ export function deriveTv(state: GameState): TvView {
     currentLabel: STAGE_NAMES[progress.stage],
     percent,
     percentLabel: `${percent}%`,
+    subStageLabel: next.kind === 'pending' ? next.milestone.label : 'Complete',
     milestones: STAGE_MILESTONES[progress.stage].map((m) => ({
       label: m.label,
       reached: progress.completion >= m.reachedAt,

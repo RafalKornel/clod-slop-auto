@@ -26,7 +26,7 @@ function makeDesk(number: number, place: DeskPlace): Desk {
 }
 
 /**
- * Level 1: one room, two desks (a Clod at the first), four empty desk spots,
+ * Level 1: one room, two desks (a Clod at the first), four locked desk spots,
  * no tokens, the office upgrade locked. Ids share one counter
  * (`nextEntityNumber`): desks 1-2, spots 3-6, next 7.
  */

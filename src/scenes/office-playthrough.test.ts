@@ -127,6 +127,12 @@ describe('scripted office playthrough', () => {
     earn(run, desk1, 30)
     const spot = run.state().office.deskSpots[0]
     if (spot === undefined) throw new Error('no spot')
+    // The first spot opens at the first milestone.
+    run.patch((state) =>
+      state.withProgress(
+        state.progress.withCompletion(Math.max(0.25, state.progress.completion)),
+      ),
+    )
     run.teleport(below(spot))
     run.step([{ kind: 'buy-desk', spotId: spot.id }])
     expect(run.state().office.desks).toHaveLength(3)

@@ -4,8 +4,8 @@ import { deriveTv } from './tv-model'
 
 /**
  * Port progress in the top-left corner, always visible: the current stage's
- * name, a bar for that stage and the whole percent. Same box as the token
- * counter. It takes no pointer events (the root is `pointer-events: none` and
+ * name, a bar for that stage and the whole percent. Same box as the status
+ * box. It takes no pointer events (the root is `pointer-events: none` and
  * this sets nothing), so clicks pass through to the canvas.
  */
 export function ProgressHud({ state }: { readonly state: GameState }) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PortProgress, Player } from '../core'
+import { PortProgress, Player, STAGE_MILESTONES, STAGE_ORDER } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import { drumKitCommands } from './drum-kit'
 import { highlightedInteractable } from './highlight'
@@ -7,7 +7,7 @@ import { maestroDeskCommands } from './maestro-desk'
 import { floorColor } from './office-commands'
 import { dashedOutlineCommands } from './outline'
 import { makeState } from './test-fixtures'
-import { tvBarFraction, tvCommands, tvLabel } from './tv'
+import { tvBarFraction, tvCommands, tvPercent, tvSubStage } from './tv'
 
 describe('highlight selection', () => {
   const base = makeState()
@@ -22,14 +22,35 @@ describe('highlight selection', () => {
 })
 
 describe('desk spots', () => {
+  const spot = {
+    id: 'spot-1',
+    bounds: { x: 0, y: 0, width: 64, height: 32 },
+    seat: { x: 32, y: 40 },
+    gate: { kind: 'none' },
+  } as const
+  const start = new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] })
   it('draws a ghost fill and dashed edges', () => {
-    const commands = deskSpotCommands({
-      id: 'spot-1',
-      bounds: { x: 0, y: 0, width: 64, height: 32 },
-      seat: { x: 32, y: 40 },
-      gate: { kind: 'none' },
-    })
-    expect(commands.length).toBeGreaterThan(8)
+    expect(deskSpotCommands(spot, start).length).toBeGreaterThan(8)
+  })
+  it('draws a dim locked placeholder until the milestone is reached', () => {
+    const gated = { ...spot, gate: { kind: 'milestone', number: 1 } } as const
+    const locked = deskSpotCommands(gated, start)
+    const buyable = deskSpotCommands(gated, start.withCompletion(0.25))
+    expect(buyable).toEqual(deskSpotCommands(spot, start))
+    expect(locked.length).toBeGreaterThan(1)
+    const rects = (commands: typeof locked) =>
+      commands.map((command) => {
+        if (command.kind !== 'rect') throw new Error('expected rects only')
+        return command
+      })
+    const colors = new Set(rects(buyable).map((command) => command.color))
+    for (const command of rects(locked)) {
+      expect(colors.has(command.color)).toBe(false)
+      expect(command.bounds.x).toBeGreaterThanOrEqual(spot.bounds.x)
+      expect(command.bounds.y).toBeGreaterThanOrEqual(spot.bounds.y)
+      expect(command.bounds.x + command.bounds.width).toBeLessThanOrEqual(spot.bounds.width)
+      expect(command.bounds.y + command.bounds.height).toBeLessThanOrEqual(spot.bounds.height)
+    }
   })
   it('leaves gaps along an edge', () => {
     const dashes = dashedOutlineCommands({ x: 0, y: 0, width: 28, height: 4 }, 4, 3, 1, '#fff')
@@ -41,15 +62,37 @@ describe('desk spots', () => {
 describe('TV', () => {
   const tv = { bounds: { x: 0, y: 0, width: 80, height: 24 } }
   const progress = new PortProgress({ stage: 'it-runs', completion: 0.25, completedStages: ['it-boots'] })
-  it('shows the stage label and a bar filled to completion', () => {
-    expect(tvLabel(progress, 74)).toBe('It runs')
-    expect(tvBarFraction(progress)).toBe(0.25)
-    const fill = tvCommands(tv, progress).filter((c) => c.kind === 'rect' && c.color === '#5ec8ff')
+  const texts = (commands: ReturnType<typeof tvCommands>) =>
+    commands.flatMap((c) => (c.kind === 'text' ? [c] : []))
+  it('shows a large percent, the sub-stage and a bar filled to completion', () => {
+    const commands = tvCommands(tv, progress)
+    const [percent, subStage] = texts(commands)
+    expect(percent?.text).toBe('25%')
+    expect(subStage?.text).toBe('Player model')
+    expect(percent?.size).toBeGreaterThan(subStage?.size ?? Infinity)
+    const fill = commands.filter((c) => c.kind === 'rect' && c.color === '#5ec8ff')
     expect(fill[0]).toMatchObject({ bounds: { width: 66 * 0.25 } })
+    expect(tvBarFraction(progress)).toBe(0.25)
   })
-  it('drops the label when it does not fit', () => {
-    const master = new PortProgress({ stage: 'master-race', completion: 0.25, completedStages: ['it-boots'] })
-    expect(tvLabel(master, 20)).toBe('')
+  it('fits every sub-stage and keeps the text inside the screen', () => {
+    for (const stage of STAGE_ORDER) {
+      for (const milestone of STAGE_MILESTONES[stage]) {
+        const at = new PortProgress({ stage, completion: milestone.reachedAt - 0.01, completedStages: [] })
+        expect(tvSubStage(at, 74)).toBe(milestone.label)
+        for (const { position, size } of texts(tvCommands(tv, at))) {
+          expect(position.y - size / 2).toBeGreaterThanOrEqual(3)
+          expect(position.y + size / 2).toBeLessThanOrEqual(21)
+        }
+      }
+    }
+  })
+  it('says complete once the last milestone is reached', () => {
+    const done = new PortProgress({ stage: 'master-race', completion: 1, completedStages: STAGE_ORDER })
+    expect(tvSubStage(done, 74)).toBe('Complete')
+    expect(tvPercent(done)).toBe('100%')
+  })
+  it('drops the sub-stage when it does not fit', () => {
+    expect(tvSubStage(progress, 20)).toBe('')
   })
 })
 

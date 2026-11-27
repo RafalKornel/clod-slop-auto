@@ -189,6 +189,27 @@ describe('buy-desk', () => {
     expect(result.events).toEqual([{ kind: 'desk-purchased', deskId: 'desk-10', spotId: 'spot-3' }])
   })
 
+  it('rejects a locked spot, before range and tokens, until its milestone is reached', () => {
+    const base = stateWith({ tokens: 0 })
+    const gated = { ...NEAR_SPOT, gate: { kind: 'milestone', number: 2 } } as const
+    const state = base.withOffice(new Office({ ...base.office, deskSpots: [gated] }))
+    const locked = rejection('desk-spot-locked')
+    expect(act(state, buy)).toEqual({ state, events: locked })
+    expect(act(playerAt(state, { x: 300, y: 250 }), buy).events).toEqual(locked)
+
+    const open = new GameState({ ...state, tokens: 1000 }).withProgress(
+      state.progress.withCompletion(0.5),
+    )
+    expect(act(open, buy).events).toMatchObject([{ kind: 'desk-purchased', spotId: 'spot-3' }])
+  })
+
+  it('does nothing on interact next to a locked spot', () => {
+    const base = playerAt(stateWith({ tokens: 1000 }), { x: 76, y: 220 })
+    const gated = { ...NEAR_SPOT, gate: { kind: 'milestone', number: 1 } } as const
+    const state = base.withOffice(new Office({ ...base.office, deskSpots: [gated] }))
+    expect(act(state, { kind: 'interact' })).toEqual({ state, events: [] })
+  })
+
   it('rejects when tokens are short', () => {
     const state = stateWith({ tokens: 49, shop: makeShop({ deskPrice: 50 }) })
     expect(act(state, buy)).toEqual({ state, events: rejection('not-enough-tokens') })
@@ -343,6 +364,21 @@ describe('upgrade-office', () => {
   it('rejects when there are not enough tokens', () => {
     const state = new GameState({ ...atMaestro(available), tokens: 149 })
     expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
+  })
+
+  it('gives each new spot the gate of its layout place', () => {
+    const gate = { kind: 'milestone', number: 7 } as const
+    const levels = TEST_OFFICE_LEVELS.map((layout) => ({
+      ...layout,
+      newSpots: layout.newSpots.map((place) => ({ ...place, gate })),
+    }))
+    const result = createShopRule(tuning, levels)(atMaestro(available), makeInput({ actions: [upgrade] }))
+    expect(result.state.office.deskSpots.map((spot) => spot.gate)).toEqual([
+      { kind: 'none' },
+      { kind: 'none' },
+      gate,
+      gate,
+    ])
   })
 
   it('charges, raises the level, applies the layout and refreshes the offer', () => {

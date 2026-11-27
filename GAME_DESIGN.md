@@ -187,6 +187,8 @@ The player keeps a channel open and clean so progress can be communicated.
 
 Tier upgrades cost 40 (Free → Pro), 120 (Pro → Max) and 360 (Max → Ultra).
 
+**Desk spots:** each office level has 4, 20 in total, and all start locked: the game begins with 2 desks and 4 locked spots. One spot opens per reached milestone (section 5), so every 25% of a stage, in layout order. Level 1 spots open during stage 1, the 4th as stage 2 starts, together with the offer of the level 2 office upgrade; each later level's 4 spots open during the matching stage, and the very last one when the port is finished. A locked spot shows on the floor as a dim placeholder with a padlock: no prompt, not solid, not buyable. A spot whose milestone is already reached when its level is bought is open at once.
+
 **Direction for balancing:** the current doubling per level is a first pass. The curve should be **more exponential**: each upgrade gets clearly harder to reach, and also clearly more rewarding.
 
 | Upgrade | Effect | Status |
@@ -219,9 +221,9 @@ Rule: reference the joke, never name or picture the real person.
 
 Built:
 - Motivation bars over Clods, health bars over enemies, tooltips on both
-- Port progress on the TV (detail view when near)
-- GTA-style HUD: progress in the top-left corner, a yellow token counter in the top-right corner, with the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5)
-- One interaction panel, in the top-right corner under the token counter
+- Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
+- GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
+- One interaction panel, in the top-right corner under that box
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, each working Clod's progress share at the TV (every 0.5 s), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!".
 
 Planned:
@@ -274,7 +276,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Desks are bought one by one within the current level.
   - Work needed grows exponentially and prices rise with the office level, so to progress well the player must invest in more Clods and better subscriptions.
 - **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e).*
-- **Progress is on a TV in the office:** its screen shows a small progress bar. Standing near it opens a detailed view of all stages and milestones.
+- **Progress is on a TV in the office:** its screen shows the percent, the current sub-stage and a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13b. Feedback from the second playtest (2026-11-26)
 
