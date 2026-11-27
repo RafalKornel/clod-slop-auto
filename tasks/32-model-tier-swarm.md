@@ -47,3 +47,24 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 4. Walk-around: radius and speed around the desk; how fast a scared model runs away and returns.
 5. Does the tooltip or HUD show the model mix per Clod?
 6. Do the model counts scale with the tier's base stats, or are they fixed per tier?
+
+## Brainstorm (open, awaiting answers)
+
+Facts from the current build that constrain the design:
+
+- Desks are 80 apart across and 70 apart down. A Clod is drawn 36 wide.
+- 20 Ultra Clods at the top of the table are 660 models (33 each), in a room of at most 960x540.
+- Frenzy lasts 6 s, followed by a 6 s pause.
+- Steady income per working Clod per second: Free 1, Pro 2, Max 4, Ultra 8.
+
+Questions, each with the proposed default:
+
+1. **The Clod at the desk.** Default: it stays seated as today; the models are extra small figures around it.
+2. **Spawn rule.** Default: both, switchable in tuning: a permanent crew that arrives one by one (A) plus extra Haiku during frenzy (B).
+3. **When the models run.** Default: with their Clod only. It flees, they scatter; it is whipped back, they return.
+4. **Whip and trolls.** Default: both pass through models. They have no motivation or health.
+5. **Income.** Default: added on top of the Clod's own. Per second: Haiku 0.25, Sonnet 1, Opus 3, Fable 10 (an average Ultra crew adds about 27 to the Clod's 8). Progress is added in the same proportion.
+6. **Counts.** Default: fixed per Clod: Free 1 Haiku; Pro 1 Sonnet, 2 Haiku; Max 1 Opus, 2 Sonnet, 5 Haiku; Ultra 1 Fable, 2 Opus, 6 Sonnet, 12 Haiku.
+7. **Crowd limit.** Default: 150 models drawn. Over it, small models are hidden first and still earn.
+8. **Movement.** Default: loose wandering within about one desk of their own desk, passing over desks and each other without stacking; fast scatter, slower return.
+9. **Information.** Default: the Clod tooltip lists its crew; one income pop-up per Clod, including the crew.
