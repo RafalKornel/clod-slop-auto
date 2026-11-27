@@ -1,7 +1,13 @@
-import type { HitBoxSize, SubscriptionTier, TrollLevel } from '../core'
+import type { HitBoxSize, ModelKind, SubscriptionTier, TrollLevel, Vec2 } from '../core'
 
 /** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
 export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
+
+/** Most subagents of each model one Clod can have alive. */
+export type ModelLimits = Readonly<Record<ModelKind, number>>
+
+/** The subagent limits of a Clod, per tier. */
+export type SubagentLimits = Readonly<Record<SubscriptionTier, ModelLimits>>
 
 /** Values the renderer needs from outside (`game` tuning is passed in by `engine`). */
 export type RenderConfig = {
@@ -11,18 +17,26 @@ export type RenderConfig = {
   readonly hitBoxes: HitBoxes
   /** Motivation capacity per tier: sizes the bar over a Clod and the points in its tooltip. */
   readonly motivationCapacity: MotivationCapacity
+  /** Subagent limits per tier, for the Clod tooltip. */
+  readonly subagentLimits: SubagentLimits
+  /** Whether `subagentLimits` caps the alive subagents; the tooltip then shows the maximum. */
+  readonly subagentsLimited: boolean
 }
 
 /**
- * Whip hit rectangles of the entities that have one: a Clod (on its seat) and each enemy
- * (on its body). A troll's rectangle depends on its level.
+ * Whip hit rectangles of the entities that have one: a Clod (on its seat), and each enemy
+ * and subagent (on its body). A troll's rectangle depends on its level, a subagent's on its model.
  */
 export type HitBoxes = {
   readonly clod: HitBoxSize
+  readonly subagent: Readonly<Record<ModelKind, HitBoxSize>>
   readonly enemy: {
     readonly troll: Readonly<Record<TrollLevel, HitBoxSize>>
   }
 }
+
+/** The point in the world the mouse is over, if it is over the canvas. */
+export type Hover = { readonly kind: 'none' } | { readonly kind: 'at'; readonly point: Vec2 }
 
 /** Debug overlays, decided per frame by the renderer (see `hitbox-flag.ts`). */
 export type DebugView = {

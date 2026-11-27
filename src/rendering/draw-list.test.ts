@@ -4,12 +4,25 @@ import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
 import { COLORS, FRENZY_RGB, LOOK } from './palette'
-import { TEST_CAPACITY, makeState } from './test-fixtures'
+import type { Hover } from './render-config'
+import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
 import { windLineCommands } from './wind-lines'
 
-const CONFIG = { interactionRange: 48, hitBoxes: { clod: { width: 40, height: 40 }, enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } } }, motivationCapacity: TEST_CAPACITY }
-const build = (state: GameState, time: number, hits: readonly HitEffect[] = []): readonly DrawCommand[] =>
-  buildDrawList(state, time, CONFIG, { showHitboxes: false }, hits)
+const build = (
+  state: GameState,
+  time: number,
+  hits: readonly HitEffect[] = [],
+  hover: Hover = { kind: 'none' },
+): readonly DrawCommand[] => buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, hits, hover)
+
+/** The mouse over the first Clod of `state`. */
+function overClod(state: GameState): Hover {
+  const [clod] = state.clods
+  if (clod === undefined) throw new Error('no clod')
+  const point = state.office.positionOf(clod)
+  if (point === null) throw new Error('no position')
+  return { kind: 'at', point }
+}
 
 function sprites(commands: readonly DrawCommand[]): string[] {
   return commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
@@ -158,13 +171,19 @@ describe('buildDrawList', () => {
     expect(widths).toEqual([8])
   })
 
-  it('shows tooltips only near the player, never for the player', () => {
+  it('shows a Clod tooltip only under the mouse, however near the player is', () => {
+    const state = makeState()
+    expect(texts(build(state, 0))).not.toContain('Clod (Free)')
+    const hovered = texts(build(state, 0, [], overClod(state)))
+    expect(hovered).toEqual(expect.arrayContaining(['Clod (Free)', 'working, 50/100']))
+    const away = texts(build(state, 0, [], { kind: 'at', point: { x: 5, y: 5 } }))
+    expect(away).not.toContain('Clod (Free)')
+  })
+
+  it('hides a troll name when the player is far', () => {
     const base = makeState()
-    const near = texts(build(base, 0))
-    expect(near).toEqual(expect.arrayContaining(['Clod (Free)', 'working, 50/100']))
-    const farPlayer = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
-    expect(texts(build(farPlayer, 0))).not.toContain('Clod (Free)')
-    expect(texts(build(farPlayer, 0))).not.toContain('ETA?? guy')
+    const far = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
+    expect(texts(build(far, 0))).not.toContain('ETA?? guy')
   })
 
   it('shows a troll variant name when the player is close', () => {
@@ -353,5 +372,20 @@ describe('buildDrawList wind lines', () => {
     )
     expect(wind).toBeGreaterThanOrEqual(0)
     expect(wind).toBeLessThan(sprite)
+  })
+})
+
+describe('subagents', () => {
+  it('draws them among the other figures, back to front', () => {
+    const state = makeState().withSubagents([makeSubagent({ model: 'fable', position: { x: 150, y: 100 } })])
+    const commands = build(state, 0)
+    const order = commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
+    // Clod feet at y=98, troll at 112, Fable at 120, player at 132.
+    expect(order).toEqual(['clod-working', 'troll', 'subagent-fable', 'player-down'])
+  })
+
+  it('lists them in the tooltip of a hovered Clod', () => {
+    const state = makeState().withSubagents([makeSubagent()])
+    expect(texts(build(state, 0, [], overClod(state)))).toContain('H 1/1')
   })
 })

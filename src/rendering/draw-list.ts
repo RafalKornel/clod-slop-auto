@@ -1,6 +1,6 @@
 import type { SpriteId } from '../assets'
-import { add, closestPointInRect, distance } from '../core'
-import type { Clod, Desk, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
+import { add, closestPointInRect, distance, rectAround } from '../core'
+import type { Clod, Desk, HitBoxSize, Direction, DrumKit, GameState, Player, Vec2 } from '../core'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
@@ -10,8 +10,10 @@ import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
 import { maestroDeskCommands } from './maestro-desk'
 import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
-import type { DebugView, MotivationCapacity, RenderConfig } from './render-config'
+import type { DebugView, Hover, RenderConfig } from './render-config'
 import { sweepCommands } from './sweep'
+import { subagentFigure } from './subagent-figure'
+import { subagentLine } from './subagent-line'
 import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
 import type { Figure } from './figure'
 import { enemyFigure } from './enemy-figure'
@@ -129,15 +131,16 @@ function hitFlashCommands(center: Vec2, alpha: number): readonly DrawCommand[] {
 }
 
 function clodFigure(
+  state: GameState,
   clod: Clod,
   position: Vec2,
   timeSeconds: number,
-  near: boolean,
   hit: ClodHitMotion,
-  capacities: MotivationCapacity,
+  config: RenderConfig,
+  hovered: boolean,
 ): Figure {
-  const capacity = capacities[clod.tier]
-  const barWidth = LOOK.barWidth * (capacity / capacities.free)
+  const capacity = config.motivationCapacity[clod.tier]
+  const barWidth = LOOK.barWidth * (capacity / config.motivationCapacity.free)
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
@@ -152,6 +155,7 @@ function clodFigure(
         sprite: clodSprite(clod),
         bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
         flipX: false,
+        alpha: 1,
       },
       ...tierBadgeCommands(clod.tier, center),
     ],
@@ -160,7 +164,7 @@ function clodFigure(
       ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
-    tooltip: near ? tooltipCommands(clodTooltip(clod, capacity), { x: position.x, y: tagBottom }) : [],
+    tooltip: hovered ? clodTag(state, clod, config, { x: position.x, y: tagBottom }) : [],
   }
 }
 
@@ -188,7 +192,12 @@ function playerFigure(player: Player, timeSeconds: number): Figure {
     body: [
       ...windLineCommands(player, timeSeconds),
       shadow(player.position, player.radius),
-      { kind: 'sprite', ...playerSprite(player.facing), bounds: centeredRect(center, size, size) },
+      {
+        kind: 'sprite',
+        ...playerSprite(player.facing),
+        bounds: centeredRect(center, size, size),
+        alpha: 1,
+      },
     ],
     overlay: whip,
     tooltip: [],
@@ -197,6 +206,23 @@ function playerFigure(player: Player, timeSeconds: number): Figure {
 
 function isNear(state: GameState, point: Vec2): boolean {
   return distance(state.player.position, point) <= LOOK.tooltipRange
+}
+
+/** Whether the mouse is inside the box of `size` around `center`. */
+function isHovered(hover: Hover, center: Vec2, size: HitBoxSize): boolean {
+  if (hover.kind === 'none') return false
+  const box = rectAround(center, size.width, size.height)
+  return distance(hover.point, closestPointInRect(box, hover.point)) === 0
+}
+
+/** A Clod's tooltip, with its alive subagents against the limits of its tier. */
+function clodTag(state: GameState, clod: Clod, config: RenderConfig, anchor: Vec2): readonly DrawCommand[] {
+  const subagents = subagentLine(
+    state.subagentsOf(clod.id),
+    config.subagentLimits[clod.tier],
+    config.subagentsLimited,
+  )
+  return tooltipCommands(clodTooltip(clod, config.motivationCapacity[clod.tier], subagents), anchor)
 }
 
 /** The drum kit's name above it, when the player is close to any part of it. */
@@ -217,6 +243,7 @@ export function buildDrawList(
   config: RenderConfig,
   debug: DebugView,
   hits: readonly HitEffect[],
+  hover: Hover,
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -228,10 +255,10 @@ export function buildDrawList(
       shake: add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)),
       flash: flashAlpha(hits, clod.id, timeSeconds),
     }
-    figures.push(
-      clodFigure(clod, position, timeSeconds, isNear(state, position), hit, config.motivationCapacity),
-    )
+    const hovered = isHovered(hover, position, config.hitBoxes.clod)
+    figures.push(clodFigure(state, clod, position, timeSeconds, hit, config, hovered))
   }
+  for (const subagent of state.subagents) figures.push(subagentFigure(subagent, timeSeconds))
   for (const enemy of state.enemies) {
     const lunge = lungeOffset(hits, enemy.id, timeSeconds)
     figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position)), lunge))

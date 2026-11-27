@@ -1,5 +1,5 @@
-import type { GameState, Rect, ScreenToWorld, WorldToScreen } from '../core'
-import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
+import type { GameState, Pointer, Rect, ScreenToWorld, WorldToScreen } from '../core'
+import { IDENTITY_CAMERA, chooseZoom, clientToWorld, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
 import { floaterCommands } from './floater-commands'
@@ -9,7 +9,7 @@ import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
 import { COLORS, LOOK } from './palette'
-import type { RenderConfig } from './render-config'
+import type { Hover, RenderConfig } from './render-config'
 import type { DrawingSurface } from './surface'
 
 export type RenderFrame = {
@@ -25,6 +25,8 @@ export type RenderFrame = {
   readonly floaters: readonly Floater[]
   /** Enemy hit effects still running (see `hit-effect-store.ts`). */
   readonly hits: readonly HitEffect[]
+  /** The mouse over the canvas: a Clod under it shows its tooltip. */
+  readonly pointer: Pointer
 }
 
 export type Renderer = {
@@ -63,8 +65,12 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       )
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
+      const hover: Hover =
+        frame.pointer.kind === 'over'
+          ? { kind: 'at', point: clientToWorld(camera, surface.viewport(), frame.pointer.client) }
+          : { kind: 'none' }
       runDrawList(surface, camera, [
-        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits),
+        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, hover),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
       ])
     },

@@ -1,6 +1,16 @@
 import { rectAround, sweepFraction } from '../core'
 import type { HitBoxSize } from '../core'
-import type { Clod, Enemy, GameEvent, GameState, RandomSource, StepInput, StepResult, Vec2 } from '../core'
+import type {
+  Clod,
+  Enemy,
+  GameEvent,
+  GameState,
+  RandomSource,
+  StepInput,
+  StepResult,
+  Subagent,
+  Vec2,
+} from '../core'
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import { hitClod } from './clod-hit'
@@ -13,6 +23,8 @@ import type { WhipStats } from './whip-stats'
 import { damageEnemy } from './enemies'
 import { enemyTuning } from './enemy-tuning'
 import { spreadBy } from './randomness'
+import { hitSubagent } from './subagent-hit'
+import { spawnSubagent } from './subagent-spawn'
 import type { GameTuning } from './tuning'
 
 /**
@@ -26,11 +38,13 @@ type SweptRange = { readonly from: number; readonly to: number }
 const BEFORE_START = -1
 
 /**
- * Hits every Clod and enemy in the sector that the leading edge reaches within
- * `swept`: Clods first, then enemies, in state order. `stats` are the whip's
- * current upgrade stats (refill per Clod hit, damage per enemy hit). Targets the
- * swing already hit are skipped, and new hits are recorded on the swing: targets
- * and the player move, so one can enter a later part of the arc again.
+ * Hits every Clod, enemy and subagent in the sector that the leading edge reaches
+ * within `swept`: Clods first, then enemies, then subagents, in state order. `stats`
+ * are the whip's current upgrade stats (refill per Clod hit, damage per enemy hit).
+ * Targets the swing already hit are skipped, and new hits are recorded on the swing:
+ * targets and the player move, so one can enter a later part of the arc again.
+ * Subagents spawned during this step are recorded as hit too, so the swing that made
+ * them never hits them.
  */
 function sweep(
   state: GameState,
@@ -47,7 +61,8 @@ function sweep(
   const reachedBox = (center: Vec2, size: HitBoxSize): boolean =>
     inSweep(sweepEntryForRect(sector, rectAround(center, size.width, size.height)))
   const alreadyHit = state.player.whip.kind === 'swinging' ? state.player.whip.hitIds : []
-  const hitIds: (Clod['id'] | Enemy['id'])[] = []
+  const hitIds: (Clod['id'] | Enemy['id'] | Subagent['id'])[] = []
+  const spawners: { readonly owner: Clod; readonly origin: Vec2 }[] = []
   let current = state
   const events: GameEvent[] = []
   let tokens = 0
@@ -59,13 +74,22 @@ function sweep(
     hitIds.push(clod.id)
     const tier = fullTuning.tiers[clod.tier]
     const effects = { ...tier, refillPerHit: tier.refillPerHit + stats.refillBonus }
-    const { critical, frenzy } = fullTuning
-    const hit = hitClod(clod, tuning, effects, critical, frenzy, whipSteps, random)
+    const { critical, frenzy, subagents } = fullTuning
+    const hit = hitClod(clod, tuning, effects, critical, frenzy, subagents, whipSteps, random)
     events.push(...hit.events)
     tokens += hit.tokens
+    for (let spawn = 0; spawn < hit.subagentsToSpawn; spawn += 1) {
+      spawners.push({ owner: hit.clod, origin: at })
+    }
     return hit.clod
   })
   current = current.withClods(clods).earn(tokens)
+  for (const { owner, origin } of spawners) {
+    const spawn = spawnSubagent(current, owner, origin, fullTuning, random)
+    current = spawn.state
+    events.push(...spawn.events)
+    hitIds.push(...spawn.spawnedIds)
+  }
   for (const enemy of state.enemies) {
     if (alreadyHit.includes(enemy.id)) continue
     const body = enemyTuning(fullTuning, enemy)
@@ -79,6 +103,19 @@ function sweep(
     const damaged = damageEnemy(current, enemy.id, damage, roll.critical, defeatTokens)
     current = damaged.state
     events.push(...damaged.events)
+  }
+  // The incoming state's list: subagents spawned during this step are not targets.
+  for (const subagent of state.subagents) {
+    if (alreadyHit.includes(subagent.id)) continue
+    const { hitBox } = fullTuning.subagents.models[subagent.model]
+    if (!reachedBox(subagent.position, hitBox)) continue
+    const owner = current.clodById(subagent.ownerId)
+    if (owner === null) continue
+    hitIds.push(subagent.id)
+    const hit = hitSubagent(current, subagent, owner, fullTuning, whipSteps, random)
+    current = hit.state
+    events.push(...hit.events)
+    hitIds.push(...hit.spawnedIds)
   }
   return { state: current.withPlayer(current.player.recordSwingHits(hitIds)), events }
 }

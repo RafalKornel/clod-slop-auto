@@ -19,6 +19,7 @@ export function trollFigure(troll: Troll, near: boolean): Figure {
         sprite: 'troll',
         bounds: centeredRect(troll.position, size, size),
         flipX: false,
+        alpha: 1,
       },
     ],
     overlay: [

@@ -21,6 +21,9 @@ const LIBRARY: Readonly<Record<SpriteId, SpriteImage>> = {
   'clod-slacking': buildImage('clod-slacking'),
   'clod-rate-limited': buildImage('clod-rate-limited'),
   troll: buildImage('troll'),
+  'subagent-haiku': buildImage('subagent-haiku'),
+  'subagent-sonnet': buildImage('subagent-sonnet'),
+  'subagent-fable': buildImage('subagent-fable'),
 }
 
 /** Ready-to-draw pixel runs for a sprite. Built once at module load. */

@@ -1,6 +1,7 @@
 import type { ClodId, GameEvent, GameState, StepInput } from '../core'
 import { unchanged } from './step-result'
 import type { Rule } from './step-result'
+import { subagentTokensPerSecond } from './subagent-rate'
 import type { GameTuning } from './tuning'
 
 /**
@@ -21,7 +22,7 @@ export function splitTokenIncome(
 
 /**
  * Steady token income: each working Clod earns its tier's tokens per second for this step,
- * times `frenzy.passiveMultiplier` while frenzied.
+ * plus those of its subagents, all times `frenzy.passiveMultiplier` while frenzied.
  * Runs after the motivation rule, so a Clod that runs out this step (and starts fleeing)
  * does not earn for it. Each earning Clod emits a `clod-income` event with its own fractional
  * share. The payment is whole tokens: income that does not complete a whole token stays in
@@ -54,7 +55,8 @@ function incomeShares(
     .map((clod) => ({
       clodId: clod.id,
       tokens:
-        tuning.tiers[clod.tier].tokensPerSecond *
+        (tuning.tiers[clod.tier].tokensPerSecond +
+          subagentTokensPerSecond(state, clod.id, tuning)) *
         (clod.isFrenzied ? tuning.frenzy.passiveMultiplier : 1) *
         input.stepSeconds,
       seconds: input.stepSeconds,

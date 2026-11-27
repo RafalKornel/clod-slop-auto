@@ -6,6 +6,9 @@ export const SPRITE_IDS = [
   'clod-slacking',
   'clod-rate-limited',
   'troll',
+  'subagent-haiku',
+  'subagent-sonnet',
+  'subagent-fable',
 ] as const
 
 /** Game logic refers to sprites by id only, never by pixel data. */

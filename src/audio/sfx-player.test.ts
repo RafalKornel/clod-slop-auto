@@ -74,6 +74,19 @@ describe('recipes', () => {
 })
 
 describe('createSfxPlayer', () => {
+  it('plays one sound each for many subagent events in a step, keeping the Clod hit pitch', () => {
+    const clodHit: GameEvent = { kind: 'clod-whipped', clodId: 'clod-1', tokensEarned: 5, motivationGained: 0, tokensCritical: false, motivationCritical: false }
+    const swarm = Array.from({ length: 50 }, (_, index): GameEvent[] => [
+      { kind: 'subagent-spawned', subagentId: `subagent-${index}`, ownerId: 'clod-1', model: 'haiku' },
+      { kind: 'subagent-whipped', subagentId: `subagent-${index}`, ownerId: 'clod-1', tokensEarned: 10, critical: false },
+    ]).flat()
+    const { player, played } = setup()
+    player.handleEvents([clodHit, ...swarm])
+    expect(played.map((p) => p.id)).toEqual(['clod-smack', 'subagent-spawn'])
+    const smack = SOUND_RECIPES['clod-smack'].voices[0]?.startHz ?? 0
+    expect(played[0]?.hz).toBeCloseTo(smack * smackPitch(5))
+  })
+
   it('plays a sound per event, in order', () => {
     const { player, played } = setup()
     player.handleEvents([whip, denied])

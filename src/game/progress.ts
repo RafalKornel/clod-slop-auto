@@ -12,6 +12,7 @@ import { rollCritical, tierSteps } from './critical'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
 import type { Rule } from './step-result'
+import { subagentTokensPerSecond } from './subagent-rate'
 import type { GameTuning } from './tuning'
 
 /** A tick this close to its length still counts as complete, so float error never drops a tick. */
@@ -119,10 +120,11 @@ function advanceTick(
 
 /**
  * Working Clods advance the stage every step, and report it once per progress tick (see
- * `advanceTick`) as `clod-progressed`. Milestones and stage events fire when crossed.
- * Completing a stage starts the next one at once (events: milestones, `stage-completed`,
- * `stage-started`), resets every Clod's tick, and unlocks the next office level. After
- * the last stage the game is won: completion stays at 1 and nothing more fires.
+ * `advanceTick`) as `clod-progressed`. A Clod's subagents speed it up in proportion to the
+ * steady tokens they add to its own (frenzy does not count). Milestones and stage events fire
+ * when crossed. Completing a stage starts the next one at once (events: milestones,
+ * `stage-completed`, `stage-started`), resets every Clod's tick, and unlocks the next office
+ * level. After the last stage the game is won: completion stays at 1 and nothing more fires.
  */
 export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Rule {
   return (state, input) => {
@@ -135,9 +137,14 @@ export function createProgressRule(tuning: GameTuning, levels: OfficeLevels): Ru
     const ticks: { readonly clodId: ClodId; readonly share: number; readonly critical: boolean }[] = []
     const clods = state.clods.map((clod) => {
       if (!clod.isWorking) return clod
-      // Each working Clod contributes its tier's work speed to the stage this step.
+      // Each working Clod contributes its tier's work speed to the stage this step,
+      // raised by its subagents' share of extra income.
+      const tier = tuning.tiers[clod.tier]
+      const subagentBoost =
+        1 + subagentTokensPerSecond(state, clod.id, tuning) / tier.tokensPerSecond
       const stepShare =
-        (tuning.tiers[clod.tier].workSpeed *
+        (tier.workSpeed *
+          subagentBoost *
           tuning.progress.perWorkingClodPerSecond *
           input.stepSeconds) /
         tuning.progress.stageWork[stage]

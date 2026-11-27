@@ -3,7 +3,7 @@ import type { InputState } from './input-state'
 
 /**
  * Thin DOM adapter: attaches browser listeners that feed `state`.
- * Keyboard and blur listen on `target` (the window); clicks only on `canvas`,
+ * Keyboard and blur listen on `target` (the window); the mouse only on `canvas`,
  * so clicks on HUD panels (which sit above it) never whip.
  * Returns a function that removes the listeners.
  */
@@ -14,11 +14,15 @@ export function bindInput(target: Window, canvas: HTMLElement, state: InputState
   target.addEventListener('keyup', handlers.keyUp)
   target.addEventListener('blur', handlers.blur)
   canvas.addEventListener('mousedown', handlers.mouseDown)
+  canvas.addEventListener('mousemove', handlers.mouseMove)
+  canvas.addEventListener('mouseleave', handlers.mouseLeave)
 
   return () => {
     target.removeEventListener('keydown', handlers.keyDown)
     target.removeEventListener('keyup', handlers.keyUp)
     target.removeEventListener('blur', handlers.blur)
     canvas.removeEventListener('mousedown', handlers.mouseDown)
+    canvas.removeEventListener('mousemove', handlers.mouseMove)
+    canvas.removeEventListener('mouseleave', handlers.mouseLeave)
   }
 }

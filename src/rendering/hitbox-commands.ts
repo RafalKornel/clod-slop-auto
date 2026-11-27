@@ -26,8 +26,8 @@ function swingCommands(state: GameState): readonly DrawCommand[] {
 }
 
 /**
- * The hit areas, drawn translucent: a rectangle for each Clod (on its seat) and
- * each enemy (on its body), the same rectangles `game` checks; the player's body
+ * The hit areas, drawn translucent: a rectangle for each Clod (on its seat), each
+ * enemy and each subagent (on its body), the same rectangles `game` checks; the player's body
  * circle (physics collides with it, nothing hits it); and the sector of a swing
  * in progress. A ready whip has no sector to show.
  */
@@ -42,11 +42,14 @@ export function hitboxCommands(state: GameState, boxes: HitBoxes): readonly Draw
     if (!(enemy instanceof Troll)) return []
     return [rectCommand(enemy.position, boxes.enemy.troll[enemy.level], HITBOX.enemy)]
   })
+  const subagents = state.subagents.map((subagent) =>
+    rectCommand(subagent.position, boxes.subagent[subagent.model], HITBOX.subagent),
+  )
   const player: DrawCommand = {
     kind: 'circle',
     center: state.player.position,
     radius: state.player.radius,
     color: HITBOX.player,
   }
-  return [...clods, ...enemies, player, ...swingCommands(state)]
+  return [...clods, ...enemies, ...subagents, player, ...swingCommands(state)]
 }

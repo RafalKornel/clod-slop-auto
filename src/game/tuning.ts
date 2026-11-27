@@ -1,4 +1,4 @@
-import type { HitBoxSize, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
+import type { HitBoxSize, ModelKind, StageId, SubscriptionTier, TrollLevel, UpgradableTier } from '../core'
 
 /** What a subscription tier changes for one Clod. The free tier is the baseline. */
 export type TierEffects = {
@@ -99,6 +99,17 @@ export type CriticalMod = {
   readonly multiplierPerStep: number
 }
 
+/** One model size of subagent. */
+export type ModelTuning = {
+  /** Steady income per second while its Clod works. A whole number, at least 1. */
+  readonly tokensPerSecond: number
+  /** Tokens for one whip hit on it, before multipliers. A whole number, at least 1. */
+  readonly hitTokens: number
+  /** Seconds it lives after spawning. */
+  readonly lifetimeSeconds: number
+  readonly hitBox: HitBoxSize
+}
+
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
   readonly interaction: {
@@ -108,6 +119,32 @@ export type GameTuning = {
      * purchase, with the same semantics as `core`'s `nearestInteractable`.
      */
     readonly range: number
+  }
+  /**
+   * Subagents: spawned by chance on a whip hit on a frenzied Clod (and, when recursion is on, on
+   * one of its subagents).
+   */
+  readonly subagents: {
+    readonly models: Readonly<Record<ModelKind, ModelTuning>>
+    /**
+     * The models a Clod of a tier spawns, and the most of each it can have alive while
+     * `limitAlive` is on. With it off, the numbers only weigh which model is picked.
+     */
+    readonly maxPerTier: Readonly<Record<SubscriptionTier, Readonly<Record<ModelKind, number>>>>
+    /**
+     * Subagents a whip hit on a frenzied Clod spawns on average, per whip level (index 0 is the
+     * starting whip), before the tier multiplier. Independent of criticals. The whole part always
+     * spawns and the fraction is the chance of one more.
+     */
+    readonly spawnsPerHitByWhipLevel: readonly [number, ...number[]]
+    /** Multiplies `spawnsPerHitByWhipLevel` by the Clod's tier. */
+    readonly tierSpawnMultiplier: Readonly<Record<SubscriptionTier, number>>
+    /** Chance that a whip hit on a subagent spawns another, when recursive spawning is on. */
+    readonly recursiveSpawnChance: number
+    /** Whether `maxPerTier` caps the alive subagents. Off, a Clod can have any number. */
+    readonly limitAlive: boolean
+    /** Whether recursive spawning is on in a new game. */
+    readonly recursiveByDefault: boolean
   }
   /** Per-tier effects, worst to best. */
   readonly tiers: Readonly<Record<SubscriptionTier, TierEffects>>
@@ -427,6 +464,25 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       bonusPerStack: 0.1,
       bonusPerStackPerLevel: 0.03,
     },
+  },
+  subagents: {
+    models: {
+      haiku: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 3, hitBox: { width: 16, height: 16 } },
+      sonnet: { tokensPerSecond: 1, hitTokens: 1, lifetimeSeconds: 5, hitBox: { width: 22, height: 22 } },
+      opus: { tokensPerSecond: 3, hitTokens: 3, lifetimeSeconds: 8, hitBox: { width: 28, height: 28 } },
+      fable: { tokensPerSecond: 10, hitTokens: 10, lifetimeSeconds: 12, hitBox: { width: 40, height: 40 } },
+    },
+    maxPerTier: {
+      free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
+      pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
+      max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
+      ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
+    },
+    spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25],
+    tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2 },
+    recursiveSpawnChance: 0.2,
+    limitAlive: false,
+    recursiveByDefault: true,
   },
   frenzy: {
     durationSeconds: 6,

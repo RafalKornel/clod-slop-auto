@@ -1,7 +1,7 @@
 import type { GameState, System, TierRates } from '../core'
 import { DEFAULT_GAME_TUNING, createGameSystem, whipStats } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
-import type { FloaterBaselines, HitBoxes, MotivationCapacity } from '../rendering'
+import type { FloaterBaselines, HitBoxes, MotivationCapacity, SubagentLimits } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -18,6 +18,10 @@ export type SceneConfig = {
   readonly floaterBaselines: FloaterBaselines
   /** Motivation a full bar holds per tier, in points; for the bar and the tooltip. */
   readonly motivationCapacity: MotivationCapacity
+  /** Most subagents of each model a Clod of each tier can have; for the Clod tooltip. */
+  readonly subagentLimits: SubagentLimits
+  /** Whether those limits are enforced. */
+  readonly subagentsLimited: boolean
   /** Steady token income per tier, in tokens per second; for the HUD's income line. */
   readonly tokenRates: TierRates
   /** Multiplier on a frenzied Clod's steady income; for the HUD's income line. */
@@ -38,6 +42,12 @@ export function createOfficeScene(): Scene {
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
+      subagent: {
+        haiku: DEFAULT_GAME_TUNING.subagents.models.haiku.hitBox,
+        sonnet: DEFAULT_GAME_TUNING.subagents.models.sonnet.hitBox,
+        opus: DEFAULT_GAME_TUNING.subagents.models.opus.hitBox,
+        fable: DEFAULT_GAME_TUNING.subagents.models.fable.hitBox,
+      },
       enemy: {
         troll: {
           1: DEFAULT_GAME_TUNING.enemies.troll[1].hitBox,
@@ -58,6 +68,8 @@ export function createOfficeScene(): Scene {
       max: DEFAULT_GAME_TUNING.tiers.max.motivationCapacity,
       ultra: DEFAULT_GAME_TUNING.tiers.ultra.motivationCapacity,
     },
+    subagentLimits: DEFAULT_GAME_TUNING.subagents.maxPerTier,
+    subagentsLimited: DEFAULT_GAME_TUNING.subagents.limitAlive,
     tokenRates: {
       free: DEFAULT_GAME_TUNING.tiers.free.tokensPerSecond,
       pro: DEFAULT_GAME_TUNING.tiers.pro.tokensPerSecond,

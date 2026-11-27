@@ -2,6 +2,11 @@ import type { Vec2 } from '../math/vec2'
 import type { GameState } from '../state/game-state'
 import type { GameAction } from './actions'
 
+/** Where the mouse is over the game canvas, in browser client space. */
+export type Pointer =
+  | { readonly kind: 'away' }
+  | { readonly kind: 'over'; readonly client: Vec2 }
+
 /** Pulled once per simulation step (implemented by `input`). */
 export type ActionSource = {
   /**

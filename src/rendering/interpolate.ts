@@ -1,4 +1,4 @@
-import type { Enemy, GameState, Vec2 } from '../core'
+import type { Enemy, GameState, Subagent, Vec2 } from '../core'
 
 function lerp(from: number, to: number, alpha: number): number {
   return from + (to - from) * alpha
@@ -14,10 +14,20 @@ function interpolateEnemy(previous: GameState, current: Enemy, alpha: number): E
   return current.movedTo(lerpPoint(before.position, current.position, alpha))
 }
 
+/** Blends subagent positions. Looks them up by id once, as there can be hundreds. */
+function interpolateSubagents(previous: GameState, current: GameState, alpha: number): readonly Subagent[] {
+  const before = new Map(previous.subagents.map((subagent) => [subagent.id, subagent.position]))
+  return current.subagents.map((subagent) => {
+    const from = before.get(subagent.id)
+    if (from === undefined) return subagent
+    return subagent.movedTo(lerpPoint(from, subagent.position, alpha), subagent.target)
+  })
+}
+
 /**
  * State to draw between two simulation steps. Only positions of moving things
- * (player, enemies) are blended; everything else comes from `current`.
- * Enemies that did not exist in `previous` are drawn where they are.
+ * (player, enemies, subagents) are blended; everything else comes from `current`.
+ * Enemies and subagents that did not exist in `previous` are drawn where they are.
  */
 export function interpolateState(
   previous: GameState,
@@ -32,4 +42,5 @@ export function interpolateState(
   return current
     .withPlayer(player)
     .withEnemies(current.enemies.map((enemy) => interpolateEnemy(previous, enemy, alpha)))
+    .withSubagents(interpolateSubagents(previous, current, alpha))
 }

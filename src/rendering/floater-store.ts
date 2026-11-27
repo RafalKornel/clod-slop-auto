@@ -5,6 +5,7 @@ import { floatersForEvents, launchFloater } from './floater'
 import type { Floater, FloaterBaselines, NewFloater } from './floater'
 import { incomePops } from './income-pops'
 import type { IncomeTally } from './income-pops'
+import { subagentPops } from './subagent-pops'
 
 /** How long a floating number stays on screen, in seconds, counted from when it appears. */
 export const FLOATER_LIFETIME_SECONDS = 1.2
@@ -31,13 +32,16 @@ export function createFloaterStore(random: RandomSource, baselines: FloaterBasel
   let floaters: readonly Floater[] = []
   const incomeTallies = new Map<ClodId, IncomeTally>()
   const tracker = createBaselineTracker(baselines)
+  // Their own averages, so many small subagent hits do not enlarge the Clods' token numbers.
+  const subagentTracker = createBaselineTracker(baselines)
 
   return {
     record(events, previous, current, nowSeconds) {
       const created = floatersForEvents(events, previous, current, tracker)
       const pops = progressPops(events, current, tracker)
       const income = incomePops(events, current, incomeTallies, tracker)
-      const all = [...created, ...pops, ...income]
+      const swarm = subagentPops(events, previous, current, subagentTracker)
+      const all = [...created, ...pops, ...income, ...swarm]
       floaters = [...floaters, ...all.map((floater) => launchFloater(floater, nowSeconds, random))]
     },
     live(nowSeconds) {

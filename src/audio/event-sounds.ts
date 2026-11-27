@@ -111,6 +111,12 @@ export function cueForEvent(event: GameEvent): SoundCue | null {
       return null
     case 'clod-frenzy-started':
       return cue('frenzy-start')
+    case 'subagent-spawned':
+      return cue('subagent-spawn')
+    // The Clod smack at its base pitch: it merges with a Clod hit in the same step without
+    // changing that hit's pitch, and its cooldown keeps a swing through a swarm from stacking.
+    case 'subagent-whipped':
+      return cue('clod-smack')
   }
 }
 

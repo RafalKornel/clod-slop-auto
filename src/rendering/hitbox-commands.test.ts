@@ -3,10 +3,11 @@ import { Player, Troll, type GameState } from '../core'
 import { hitboxCommands } from './hitbox-commands'
 import { HITBOX } from './palette'
 import type { HitBoxes } from './render-config'
-import { makeState } from './test-fixtures'
+import { TEST_CONFIG, makeState, makeSubagent } from './test-fixtures'
 
 const BOXES: HitBoxes = {
   clod: { width: 40, height: 40 },
+  subagent: TEST_CONFIG.hitBoxes.subagent,
   enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 36, height: 36 }, 3: { width: 36, height: 36 } } },
 }
 
@@ -54,6 +55,7 @@ describe('hitboxCommands', () => {
   it('draws each troll hit rectangle at the size of its level', () => {
     const boxes: HitBoxes = {
       clod: { width: 40, height: 40 },
+      subagent: TEST_CONFIG.hitBoxes.subagent,
       enemy: { troll: { 1: { width: 36, height: 36 }, 2: { width: 42, height: 42 }, 3: { width: 48, height: 48 } } },
     }
     const troll = new Troll({
@@ -71,6 +73,15 @@ describe('hitboxCommands', () => {
       kind: 'rect',
       bounds: { x: 26, y: 36, width: 48, height: 48 },
       color: HITBOX.enemy,
+    })
+  })
+
+  it('draws each subagent hit rectangle at the size of its model', () => {
+    const state = makeState().withSubagents([makeSubagent({ model: 'opus', position: { x: 50, y: 60 } })])
+    expect(hitboxCommands(state, BOXES)).toContainEqual({
+      kind: 'rect',
+      bounds: { x: 40, y: 50, width: 20, height: 20 },
+      color: HITBOX.subagent,
     })
   })
 

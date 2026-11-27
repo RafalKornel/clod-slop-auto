@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { Office, Player, Troll, type GameState, type StepInput, type StepResult } from '../core'
-import { makeClod, makeInput, makePlayer, makeState, withoutCriticals } from './testing'
+import {
+  Office,
+  Player,
+  Troll,
+  type GameState,
+  type RandomSource,
+  type StepInput,
+  type StepResult,
+} from '../core'
+import { makeClod, makeInput, makePlayer, makeState, makeSubagent, withoutCriticals } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { spreadBy } from './randomness'
 import { createWhipRule } from './whip'
@@ -459,5 +467,115 @@ describe('whip against troll levels', () => {
       enemyKind: 'troll',
       tokensEarned: DEFAULT_GAME_TUNING.enemies.troll[2].defeatTokens,
     })
+  })
+})
+
+describe('whip and subagents', () => {
+  const frenzied = { kind: 'frenzied', remainingSeconds: 6 } as const
+  /** Every roll critical, and the first free slot picked. */
+  const critical = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }], random: () => 0 })
+  /** A whole swing with `random` for both of its steps. */
+  const swing = (state: GameState, random: RandomSource = () => 0): StepResult => {
+    const cracked = rule(state, makeInput({ ...critical, random }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
+    return { state: done.state, events: [...cracked.events, ...done.events] }
+  }
+  const ids = (result: StepResult) => result.state.subagents.map((subagent) => subagent.id)
+  const kinds = (result: StepResult) => result.events.map((event) => event.kind)
+  /** A subagent in reach of the default player's swing, away from the Clod's seat. */
+  const inReach = makeSubagent({ id: 'subagent-1', model: 'sonnet', position: { x: 100, y: 112 } })
+
+  it('spawns subagents at the Clod on a frenzied hit, which that swing cannot hit', () => {
+    const state = makeState({ clods: [makeClod({ tier: 'ultra', frenzy: frenzied })], nextEntityNumber: 5 })
+    const result = swing(state)
+    // Ultra at whip level 0 averages 0.75, so the lowest roll spawns one.
+    expect(ids(result)).toEqual(['subagent-5'])
+    expect(result.state.subagents[0]).toMatchObject({ id: 'subagent-5', ownerId: 'clod-1', position: { x: 100, y: 100 } })
+    expect(kinds(result)).toEqual([
+      'whip-cracked',
+      'clod-whipped',
+      'subagent-spawned',
+    ])
+  })
+
+  it('records the spawned subagent on the swing', () => {
+    const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
+    const cracked = rule(state, critical)
+    const stepped = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.9, random: () => 0 }))
+    expect(stepped.state.subagents).toHaveLength(1)
+    expect(stepped.state.player.whip).toMatchObject({ hitIds: ['clod-1', 'subagent-2'] })
+  })
+
+  it('hits the spawned subagent with the next swing', () => {
+    const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
+    const next = swing(swing(state).state)
+    expect(kinds(next)).toContain('subagent-whipped')
+  })
+
+  it('spawns nothing from the hit that starts the frenzy', () => {
+    const result = swing(makeState({ clods: [makeClod({ motivation: 1 })] }))
+    expect(kinds(result)).toContain('clod-frenzy-started')
+    expect(result.state.subagents).toEqual([])
+  })
+
+  it('spawns on a non-critical hit when the spawn roll is under the chance', () => {
+    // Every draw is 0.3: no critical (the chance is below it), and the spawn roll is under 0.375.
+    const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
+    const result = swing(state, () => 0.3)
+    expect(result.state.subagents).toHaveLength(1)
+    expect(kinds(result)).toContain('subagent-spawned')
+  })
+
+  it('spawns nothing when the spawn roll misses, even on a critical hit', () => {
+    const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
+    const result = swing(state, () => 0.99)
+    expect(result.state.subagents).toEqual([])
+  })
+
+  it('hits a subagent once per swing, pays for it and leaves it there', () => {
+    // Desk 2's Clod is out of reach: only its subagent is hit.
+    const owner = makeClod({ id: 'clod-2', deskId: 'desk-2' })
+    const own = makeSubagent({ ownerId: 'clod-2', model: 'sonnet', position: { x: 100, y: 112 } })
+    let state = rule(makeState({ clods: [owner], subagents: [own] }), whipInput).state
+    const events: string[] = []
+    while (state.player.whip.kind === 'swinging') {
+      const step = rule(state, makeInput())
+      events.push(...step.events.map((event) => event.kind))
+      state = step.state
+    }
+    expect(events).toEqual(['subagent-whipped'])
+    expect(state.tokens).toBe(1)
+    expect(state.subagents).toEqual([own])
+  })
+
+  it('ignores a subagent whose Clod no longer exists', () => {
+    const result = swingOut(makeState({ clods: [], subagents: [inReach] }))
+    expect(kinds(result)).toEqual(['whip-cracked'])
+  })
+
+  it('does not hit a subagent out of reach', () => {
+    const far = makeSubagent({ position: { x: 300, y: 250 } })
+    const result = swingOut(makeState({ subagents: [far] }))
+    expect(kinds(result)).not.toContain('subagent-whipped')
+  })
+
+  it('hits Clods, then enemies, then subagents', () => {
+    const state = makeState({
+      clods: [makeClod({ motivation: 0.2 })],
+      enemies: [makeTroll('enemy-7', 100, 90)],
+      subagents: [inReach],
+    })
+    const result = rule(rule(state, whipInput).state, makeInput({ stepSeconds: tuning.swingSeconds }))
+    expect(kinds(result)).toEqual(['clod-whipped', 'enemy-hit', 'subagent-whipped'])
+  })
+
+  it('chains a recursive spawn that the same swing cannot hit', () => {
+    const owner = makeClod({ id: 'clod-2', deskId: 'desk-2', tier: 'ultra', frenzy: frenzied })
+    const parent = makeSubagent({ ownerId: 'clod-2', position: { x: 100, y: 112 } })
+    const state = makeState({ clods: [owner], subagents: [parent], recursiveSubagents: true })
+    const result = swing(state)
+    expect(ids(result)).toEqual(['subagent-1', 'subagent-2'])
+    expect(result.state.subagents[1]?.position).toEqual(parent.position)
+    expect(kinds(result)).toEqual(['whip-cracked', 'subagent-whipped', 'subagent-spawned'])
   })
 })

@@ -3,12 +3,15 @@ import type { Clod, GameEvent, RandomSource } from '../core'
 import { capacityUnits } from './capacity'
 import { rollCritical } from './critical'
 import { spreadBy } from './randomness'
+import { spawnCount } from './subagent-spawn'
 import type { GameTuning, TierEffects } from './tuning'
 
 export type ClodHit = {
   readonly clod: Clod
   readonly events: readonly GameEvent[]
   readonly tokens: number
+  /** A spawn roll on a Clod that was already frenzied before the hit. */
+  readonly subagentsToSpawn: number
 }
 
 /**
@@ -38,6 +41,9 @@ export function tokensForHit(
  *   A fleeing Clod starts walking back to its seat (a returning Clod keeps walking).
  * - A hit that leaves a calm Clod's motivation full starts its frenzy. That hit pays the
  *   normal amount.
+ * - A Clod already frenzied before the hit spawns a subagent (see `subagent-spawn.ts`) with
+ *   `subagents.spawnChance`, rolled after the critical rolls. Criticals do not affect it, and the
+ *   hit that starts a frenzy never does.
  *
  * Hits no longer rate-limit: the rate-limited state and the tier's `rateLimitFrom` and
  * `rateLimitSeconds` are unused, kept for a later mechanic.
@@ -48,11 +54,12 @@ export function hitClod(
   effects: TierEffects,
   critical: GameTuning['critical'],
   frenzy: GameTuning['frenzy'],
+  subagents: GameTuning['subagents'],
   whipSteps: number,
   random: RandomSource,
 ): ClodHit {
   if (clod.isRateLimited) {
-    return { clod, events: [], tokens: 0 }
+    return { clod, events: [], tokens: 0, subagentsToSpawn: 0 }
   }
   const frenzyMultiplier = clod.isFrenzied ? frenzy.whipMultiplier : 1
   const payout = tokensForHit(whipSteps, tuning, effects.tokenMultiplier * frenzyMultiplier)
@@ -82,12 +89,16 @@ export function hitClod(
     tokensCritical: tokensRoll.critical,
     motivationCritical: motivationRoll.critical,
   }
+  const subagentsToSpawn = clod.isFrenzied
+    ? spawnCount(subagents, clod.tier, whipSteps, random)
+    : 0
   if (motivation < 1 || clod.frenzy.kind !== 'calm') {
-    return { clod: hit, events: [whipped], tokens }
+    return { clod: hit, events: [whipped], tokens, subagentsToSpawn }
   }
   return {
     clod: hit.startFrenzy(frenzy.durationSeconds),
     events: [whipped, { kind: 'clod-frenzy-started', clodId: clod.id }],
     tokens,
+    subagentsToSpawn,
   }
 }

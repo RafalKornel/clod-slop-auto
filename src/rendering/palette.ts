@@ -1,4 +1,4 @@
-import type { SubscriptionTier } from '../core'
+import type { ModelKind, SubscriptionTier } from '../core'
 
 /** Placeholder colors and drawing sizes (world units). Tuning for looks only. */
 export const COLORS = {
@@ -59,6 +59,21 @@ export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
   max: '#b36bff',
   ultra: '#ff8c1a',
 }
+
+/** Drawn width and height of a subagent's sprite per model, in world units. */
+export const SUBAGENT_SIZES: Readonly<Record<ModelKind, number>> = {
+  haiku: 16,
+  sonnet: 22,
+  opus: 28,
+  fable: 40,
+}
+
+export const SUBAGENT_LOOK = {
+  /** A subagent fades out over this many last seconds of its life. */
+  fadeSeconds: 1,
+  /** Opacity it fades down to, so it stays visible until it is gone. */
+  fadeAlphaLow: 0.15,
+} as const
 
 /** Sweep colour as rgb, so alpha can vary per slice. */
 export const SWEEP_RGB = { r: 255, g: 225, b: 77 } as const
@@ -124,6 +139,7 @@ export const HIT_FLASH_RGB = { r: 255, g: 40, b: 40 } as const
 export const HITBOX = {
   clod: 'rgba(0, 220, 255, 0.35)',
   enemy: 'rgba(255, 60, 60, 0.35)',
+  subagent: 'rgba(80, 255, 120, 0.35)',
   whip: 'rgba(255, 0, 255, 0.3)',
   player: 'rgba(255, 255, 255, 0.35)',
 } as const
@@ -159,7 +175,9 @@ export const LOOK = {
   enemyBarWidth: 24,
   enemyBarHeight: 3,
   /** Floating numbers (damage, tokens, progress). Base size; scaled by the value shown. */
-  floaterSize: 12,
+  floaterSize: 9,
+  /** Opacity of a floating number before it starts to fade, so what is under it shows through. */
+  floaterOpacity: 0.7,
   /** Gap above the anchor where a floating number starts. */
   floaterStart: 18,
   floaterShadow: 1,

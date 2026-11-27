@@ -1,4 +1,4 @@
-import type { ActionSource, GameAction, ScreenToWorld, Vec2, WhipAim } from '../core'
+import type { ActionSource, GameAction, Pointer, ScreenToWorld, Vec2, WhipAim } from '../core'
 import { ZERO, add, normalize } from '../core'
 import { INTERACT_KEYS, MOVE_BINDINGS, WHIP_FACING_KEYS, WHIP_MOUSE_BUTTON } from './bindings'
 
@@ -7,6 +7,10 @@ export type InputState = ActionSource & {
   readonly keyUp: (code: string) => void
   /** `button` follows `MouseEvent.button`; `clientPoint` is in browser client space. */
   readonly mouseDown: (button: number, clientPoint: Vec2) => void
+  readonly mouseMove: (clientPoint: Vec2) => void
+  readonly mouseLeave: () => void
+  /** Where the mouse is over the canvas now. */
+  readonly pointer: () => Pointer
   /** Releases everything held, for example when the window loses focus. */
   readonly releaseAll: () => void
 }
@@ -19,6 +23,7 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
   const held = new Set<string>()
   let pendingWhip: WhipAim | null = null
   let pendingInteract = false
+  let pointer: Pointer = { kind: 'away' }
 
   function movement(): Vec2 {
     let sum = ZERO
@@ -44,8 +49,16 @@ export function createInputState(screenToWorld: ScreenToWorld): InputState {
       if (button !== WHIP_MOUSE_BUTTON) return
       pendingWhip = { kind: 'point', target: screenToWorld(clientPoint) }
     },
+    mouseMove(clientPoint) {
+      pointer = { kind: 'over', client: clientPoint }
+    },
+    mouseLeave() {
+      pointer = { kind: 'away' }
+    },
+    pointer: () => pointer,
     releaseAll() {
       held.clear()
+      pointer = { kind: 'away' }
     },
     takeActions() {
       const actions: GameAction[] = []

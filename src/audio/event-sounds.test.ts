@@ -17,6 +17,8 @@ const EVENTS: readonly { readonly event: GameEvent; readonly sound: SoundId }[] 
   { event: { kind: 'purchase-rejected', reason: 'out-of-range' }, sound: 'denied-blocked' },
   { event: { kind: 'purchase-rejected', reason: 'tier-locked' }, sound: 'denied-blocked' },
   { event: { kind: 'clod-frenzy-started', clodId: 'clod-1' }, sound: 'frenzy-start' },
+  { event: { kind: 'subagent-spawned', subagentId: 'subagent-1', ownerId: 'clod-1', model: 'haiku' }, sound: 'subagent-spawn' },
+  { event: { kind: 'subagent-whipped', subagentId: 'subagent-1', ownerId: 'clod-1', tokensEarned: 3, critical: false }, sound: 'clod-smack' },
   { event: { kind: 'enemy-arrived', enemyId: 'enemy-1', enemyKind: 'troll' }, sound: 'troll-ping' },
   { event: { kind: 'enemy-hit', enemyId: 'enemy-1', enemyKind: 'troll', damage: 1 , critical: false}, sound: 'troll-hit' },
   { event: { kind: 'enemy-defeated', enemyId: 'enemy-1', enemyKind: 'troll', tokensEarned: 25 }, sound: 'troll-defeat' },

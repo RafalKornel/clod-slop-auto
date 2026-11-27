@@ -39,6 +39,9 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.fillStyle = color
       context.fillRect(x, y, width, height)
     },
+    setAlpha(alpha) {
+      context.globalAlpha = alpha
+    },
     fillCircle(x, y, radius, color) {
       context.fillStyle = color
       context.beginPath()

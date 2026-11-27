@@ -33,6 +33,8 @@ export type DrawCommand =
       /** Where the whole sprite is stretched to. */
       readonly bounds: Rect
       readonly flipX: boolean
+      /** Opacity from 0 (invisible) to 1 (opaque). */
+      readonly alpha: number
     }
   | {
       readonly kind: 'text'

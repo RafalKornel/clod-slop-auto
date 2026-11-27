@@ -31,6 +31,7 @@ function drawSprite(
   const image = getSpriteImage(command.sprite)
   const pixelWidth = command.bounds.width / image.size.width
   const pixelHeight = command.bounds.height / image.size.height
+  surface.setAlpha(command.alpha)
   for (const run of image.runs) {
     const column = command.flipX ? image.size.width - run.x - run.width : run.x
     fillWorldRect(
@@ -45,6 +46,7 @@ function drawSprite(
       run.color,
     )
   }
+  surface.setAlpha(1)
 }
 
 /** Draws the commands in order, converting world units to screen pixels. */

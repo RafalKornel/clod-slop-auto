@@ -67,6 +67,8 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     clods: [clod1, clod2],
     enemies: [],
     trollSchedule: { secondsUntilNext: 30 },
+    subagents: [],
+    recursiveSubagents: false,
     tokens: 10,
     tokenRemainder: 0,
     shop: new Shop({

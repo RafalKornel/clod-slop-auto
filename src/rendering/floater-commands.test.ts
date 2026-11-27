@@ -49,7 +49,7 @@ describe('floaterCommands', () => {
     if (text?.kind !== 'text') throw new Error('expected text')
     expect(text.text).toBe('+3 T')
     expect(text.position.x).toBeCloseTo(100 + 10)
-    expect(text.color).toBe('rgba(255, 225, 77, 1.000)')
+    expect(text.color).toBe('rgba(255, 225, 77, 0.700)')
   })
 
   it('sizes the text by the scale', () => {
@@ -76,9 +76,9 @@ describe('floaterCommands', () => {
 
   it('keeps the colour of its kind for a critical number', () => {
     const colours: Record<FloaterKind, string> = {
-      damage: 'rgba(255, 77, 77, 1.000)',
-      tokens: 'rgba(255, 225, 77, 1.000)',
-      progress: 'rgba(94, 200, 255, 1.000)',
+      damage: 'rgba(255, 77, 77, 0.700)',
+      tokens: 'rgba(255, 225, 77, 0.700)',
+      progress: 'rgba(94, 200, 255, 0.700)',
     }
     const kinds: readonly FloaterKind[] = ['damage', 'tokens', 'progress']
     for (const kind of kinds) {

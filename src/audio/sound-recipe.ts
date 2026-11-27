@@ -14,6 +14,7 @@ export type SoundId =
   | 'troll-defeat'
   | 'troll-removed'
   | 'frenzy-start'
+  | 'subagent-spawn'
   | 'milestone'
   | 'stage-start'
   | 'stage-complete'

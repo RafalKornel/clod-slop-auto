@@ -64,6 +64,8 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     clods: [clod],
     enemies,
     trollSchedule: { secondsUntilNext: 10 },
+    subagents: [],
+    recursiveSubagents: false,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

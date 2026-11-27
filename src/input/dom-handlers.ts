@@ -19,6 +19,8 @@ export type DomHandlers = {
   readonly keyDown: (event: KeyEventLike) => void
   readonly keyUp: (event: KeyEventLike) => void
   readonly mouseDown: (event: MouseEventLike) => void
+  readonly mouseMove: (event: MouseEventLike) => void
+  readonly mouseLeave: () => void
   readonly blur: () => void
 }
 
@@ -67,6 +69,12 @@ export function createDomHandlers(state: InputState): DomHandlers {
     },
     mouseDown(event) {
       state.mouseDown(event.button, { x: event.clientX, y: event.clientY })
+    },
+    mouseMove(event) {
+      state.mouseMove({ x: event.clientX, y: event.clientY })
+    },
+    mouseLeave() {
+      state.mouseLeave()
     },
     blur() {
       state.releaseAll()

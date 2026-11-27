@@ -11,11 +11,12 @@ import { createShopRule } from './shop'
 import { chainRules } from './step-result'
 import type { GameTuning } from './tuning'
 import { createSpeedBoostRule } from './speed-boost'
+import { createSubagentRule } from './subagents'
 import { createWhipRule } from './whip'
 
 /**
  * The `game` system. Order: purchases, speed boost (it reads the whip before this step's swing), whip, trolls (spawn, enemies, then their attacks on the player), motivation,
- * token income, progress, frenzy timers, so a whip lands before this step's drain and a revived Clod works this step,
+ * token income, progress, subagent lifetimes (after both, so a subagent earns for its whole life), frenzy timers, so a whip lands before this step's drain and a revived Clod works this step,
  * a Clod that runs out this step does not pay for it, and a frenzy that starts this step already pays this step.
  * `levels` is the office level layouts, plain data supplied by `scenes`.
  */
@@ -30,6 +31,7 @@ export function createGameSystem(tuning: GameTuning, levels: OfficeLevels): Syst
     createMotivationRule(tuning),
     createTokenIncomeRule(tuning),
     createProgressRule(tuning, levels),
+    createSubagentRule(),
     createFrenzyRule(tuning),
   ])
 }

@@ -146,6 +146,12 @@ export const SOUND_RECIPES: Readonly<Record<SoundId, SoundRecipe>> = {
       voice('triangle', 1568, 1568, 0.12, 0.12, 0.2),
     ],
   },
+  'subagent-spawn': {
+    id: 'subagent-spawn',
+    // Many can spawn close together: at most about 7 pops a second.
+    cooldownSeconds: 0.15,
+    voices: [voice('sine', 420, 880, 0, 0.06, 0.1)],
+  },
   milestone: {
     id: 'milestone',
     cooldownSeconds: 0.5,

@@ -11,39 +11,32 @@ Each Clod already has a tier (Free, Pro, Max, Ultra) that changes its base stats
 - Build it on its own branch (for example `model-swarm`) in its own worktree under `.claude/worktrees/`, with its own build. `master` stays untouched until the values and the spawn rule are chosen.
 - Tuning values live in `tuning`, not in code, so they can be changed without touching logic.
 
-## Ticket
+## Decisions (2026-11-27, revised)
 
-- **Model mix per tier (starting proposal, to tune):**
+Built on branch `model-swarm`, awaiting playtest. These replace all earlier proposals, including the crew that appeared with frenzy, the sprite cap and the spawn rules A and B.
 
-  | Tier | Models per Clod |
-  |---|---|
-  | Free | Haiku only (1 to 2) |
-  | Pro | Sonnet, plus up to 2 Haiku |
-  | Max | Opus, 2 to 3 Sonnet, about 5 Haiku |
-  | Ultra | Fable, 2 Opus, 5 to 10 Sonnet, 10 to 20 Haiku |
+- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375 / 0.5 / 0.75 / 1 / 1.25 subagents at whip levels 0 to 4, times 1 / 1.25 / 1.5 / 2 on Free / Pro / Max / Ultra, with no maximum. Independent of criticals. The hit that starts the frenzy spawns none.
+- **No maximum alive** (`tuning.subagents.limitAlive` is off). With it on, these are the maximums; with it off, they set which models a tier spawns and how often:
 
-- **The existing rules still hold.** Everything a Clod does today keeps working as is: tier base stats, motivation, whip hits, fleeing, rate limits, income. The swarm adds to a Clod; it does not replace its numbers. The values are tuned on top.
-- **Yield per model size.** Each model type has its own yield rate for tokens and progress. Haiku is low, Fable is very high. Values are tuned in `tuning`, not in code.
-- **Yield applies to tokens and progress.** Each working model contributes to the Clod's token income and to its progress.
-- **Models outnumber desks, so they do not sit on the desk.**
-  - In the working state, models hover around the desk and walk around it.
-  - When scared, they run away from the desk (the flee behaviour), then return.
-  - They must not stack on one spot.
-- **Visual size.** Haiku is drawn visually smaller than Sonnet, Sonnet smaller than Opus, and so on up to Fable. Placeholder art and shapes only (see `ART_AUDIO.md`).
-- **Spawn: two options to test.**
-  - **A. Flat rate:** a Clod spawns its models at a steady rate up to its tier's cap.
-  - **B. Frenzy spawn (uses frenzy, built: `GAME_DESIGN.md` section 13g):** during frenzy, a Clod spawns extra smaller models. They are timed and disappear after a set time, so the crowd grows with frenzy and fades afterwards.
-- **Performance.** A hard cap on total sprites on screen, set in tuning. The headless and browser builds must both stay within it.
+  | Tier | Fable | Opus | Sonnet | Haiku | Total |
+  |---|---|---|---|---|---|
+  | Free | 0 | 0 | 0 | 1 | 1 |
+  | Pro | 0 | 0 | 1 | 3 | 4 |
+  | Max | 0 | 1 | 3 | 6 | 10 |
+  | Ultra | 1 | 2 | 6 | 12 | 21 |
+
+- **Which model:** random, weighted by the numbers in the table, so Haiku is the most likely.
+- **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent stays after the frenzy ends or is cancelled, until its time runs out.
+- **Yield per model:** Haiku 1, Sonnet 1, Opus 3, Fable 10. No tier multiplier.
+  - Tokens per second while the Clod works, added to its income, tripled while it is in frenzy.
+  - The same number per whip hit, once per swing, tripled in frenzy, doubled or more on a critical, rounded to a whole number (at least 1).
+  - Progress rises in proportion to the added tokens per second, without the frenzy tripling.
+- **Recursion (switch, on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in `tuning.subagents.recursiveByDefault` or in the debug menu (O).
+- **Trolls** ignore subagents. They have no motivation or health.
+- **Movement:** wander 40 to 120 units (about half a desk to one and a half) from the Clod's desk without stacking; hurry while the Clod is not working.
+- **No sprite cap** in this experiment.
+- **Information:** the Clod tooltip, shown only while the mouse is over the Clod, lists alive subagents per model (against the maximum when there is one); the debug menu shows live counts.
 
 ## Module
 
-`core` (model types, tier mix and yield in tuning, a contract change that needs its own step), `game` (spawning, yield, the timed frenzy spawns), `physics` (walk-around and flee steering), `rendering` (per-model size and placement), `ui` (only if the tooltip shows the model mix).
-
-## Open
-
-1. Values: the number of each model per tier (the table above is a starting proposal); the yield per model; the spawn rate or frenzy spawn count; the sprite cap.
-2. Spawn rule: A (flat rate) or B (frenzy-timed), or both as a comparison in the experiment branch?
-3. Timing for option B: how long spawned models last, and do they respawn while frenzy continues?
-4. Walk-around: radius and speed around the desk; how fast a scared model runs away and returns.
-5. Does the tooltip or HUD show the model mix per Clod?
-6. Do the model counts scale with the tier's base stats, or are they fixed per tier?
+`core` (model types, crew and yield in tuning, a contract change that needs its own step), `game` (crew spawning, yield, model hits), `physics` (wandering), `rendering` (model size, placement, tooltip).
