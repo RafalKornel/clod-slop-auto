@@ -19,9 +19,7 @@ function trollAt(position: Vec2, radius = 10): Troll {
     position,
     radius,
     health: 100,
-    maxHealth: 100,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 100,    push: { kind: 'none' },
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
   })
 }

@@ -43,9 +43,7 @@ describe('hitboxCommands', () => {
       position: { x: 50, y: 60 },
       radius: 10,
       health: 3,
-      maxHealth: 3,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: 3,      push: { kind: 'none' },
       activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
     })
     const state = base.withEnemies([troll])
@@ -72,9 +70,7 @@ describe('hitboxCommands', () => {
       position: { x: 50, y: 60 },
       radius: 16,
       health: 3,
-      maxHealth: 3,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: 3,      push: { kind: 'none' },
       activity: { kind: 'walking', target: { x: 50, y: 60 }, clodId: 'clod-1' },
     })
     expect(hitboxCommands(makeState().withEnemies([troll]), boxes)).toContainEqual({

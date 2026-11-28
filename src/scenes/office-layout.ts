@@ -52,6 +52,7 @@ export function createOfficeState(): GameState {
       whip: { kind: 'ready' },
       whipLevel: 0,
       repel: { kind: 'none' },
+      repelCooldownSeconds: 0,
       speedBoost: { kind: 'none' },
     }),
     clods: [

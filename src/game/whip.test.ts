@@ -56,9 +56,7 @@ function makeTroll(id: Troll['id'], x: number, y: number, health = TROLL_HEALTH)
     position: { x, y },
     radius: 10,
     health,
-    maxHealth: TROLL_HEALTH,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: TROLL_HEALTH,    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }
@@ -413,7 +411,8 @@ describe('swing timing', () => {
 describe('whip randomness', () => {
   it('a critical whip hit deals the scattered damage times the critical multiplier', () => {
     const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
-    const low = () => 0.05
+    // A draw of 0.02 is under every critical chance (enemy damage 0.05), so the hit is critical.
+    const low = () => 0.02
     const cracked = rule(state, makeInput({ actions: whipInput.actions, random: low }))
     const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random: low }))
     const hit = [...cracked.events, ...done.events].find((event) => event.kind === 'enemy-hit')
@@ -465,9 +464,7 @@ describe('whip against troll levels', () => {
       position: { x: 100, y: 90 },
       radius: body.radius,
       health: health ?? body.maxHealth,
-      maxHealth: body.maxHealth,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: body.maxHealth,      push: { kind: 'none' },
       activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
     })
   }

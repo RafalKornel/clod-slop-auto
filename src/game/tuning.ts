@@ -64,9 +64,10 @@ export type EnemyTuning = {
   readonly hitMotivationLoss: number
   /** Centre-to-centre distance at which the enemy can repel the player. */
   readonly attackReach: number
-  /** Seconds between an enemy's repels of the player. A repel is due at once when the player is in reach. */
-  readonly attackIntervalSeconds: number
-  /** Centre-to-centre distance the player is pushed to. Keep it beyond `attackReach`. */
+  /**
+   * Centre-to-centre distance the player is pushed to. It may be inside `attackReach`; a player
+   * already this far away is not pushed.
+   */
   readonly repelDistance: number
   /**
    * How far a whip hit that does not defeat this enemy pushes it back, away from the player
@@ -199,6 +200,8 @@ export type StageProgress = {
 
 /** Tuning values for the rules in `game`. Seconds, world units and 0..1 fractions. */
 export type GameTuning = {
+  /** Seconds after an enemy pushes the player before any enemy can push them again. */
+  readonly repelCooldownSeconds: number
   readonly interaction: {
     /**
      * Largest distance from the player's centre to the nearest point of an
@@ -435,7 +438,6 @@ export const POINTS_PER_UNIT = 100
 const TROLL_SHARED = {
   arrivalDistance: 3,
   hitIntervalSeconds: 1,
-  attackIntervalSeconds: 0.5,
   pushSeconds: 0.25,
   randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
 } as const
@@ -452,6 +454,7 @@ const DMCA_SHARED = {
 const INTERACTION_RANGE = 48
 
 export const DEFAULT_GAME_TUNING: GameTuning = {
+  repelCooldownSeconds: 2,
   interaction: { range: INTERACTION_RANGE },
   tiers: {
     free: {
@@ -530,7 +533,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 20,
         hitMotivationLoss: 0.1,
         attackReach: 26,
-        repelDistance: 64,
+        repelDistance: 32,
         pushDistance: 14,
         hitBox: { width: 36, height: 36 },
       },
@@ -542,7 +545,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 23,
         hitMotivationLoss: 0.15,
         attackReach: 29,
-        repelDistance: 67,
+        repelDistance: 33.5,
         pushDistance: 12,
         hitBox: { width: 42, height: 42 },
       },
@@ -554,7 +557,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 26,
         hitMotivationLoss: 0.2,
         attackReach: 32,
-        repelDistance: 70,
+        repelDistance: 35,
         pushDistance: 10,
         hitBox: { width: 48, height: 48 },
       },
@@ -566,7 +569,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 36,
         hitMotivationLoss: 0.25,
         attackReach: 42,
-        repelDistance: 80,
+        repelDistance: 40,
         pushDistance: 6,
         hitBox: { width: 68, height: 68 },
       },
@@ -578,7 +581,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         // Unused, like the hit values: the agent never spams a Clod.
         spamDistance: 21,
         attackReach: 29,
-        repelDistance: 67,
+        repelDistance: 33.5,
         pushDistance: 8,
         hitBox: { width: 38, height: 38 },
       },
@@ -587,7 +590,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         radius: 13,
         spamDistance: 23,
         attackReach: 31,
-        repelDistance: 69,
+        repelDistance: 34.5,
         pushDistance: 7,
         hitBox: { width: 42, height: 42 },
       },
@@ -596,7 +599,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         radius: 15,
         spamDistance: 25,
         attackReach: 33,
-        repelDistance: 71,
+        repelDistance: 35.5,
         pushDistance: 6,
         hitBox: { width: 46, height: 46 },
       },
@@ -605,7 +608,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         radius: 17,
         spamDistance: 27,
         attackReach: 35,
-        repelDistance: 73,
+        repelDistance: 36.5,
         pushDistance: 5,
         hitBox: { width: 50, height: 50 },
       },
@@ -755,11 +758,11 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     whipMultiplier: 3,
   },
   critical: {
-    clodTokens: { chance: 0.1, multiplier: 2 },
-    clodMotivation: { chance: 0.1, multiplier: 1.5 },
-    enemyDamage: { chance: 0.1, multiplier: 2 },
-    progress: { chance: 0.05, multiplier: 3 },
-    trollDrain: { chance: 0.1, multiplier: 1.5 },
+    clodTokens: { chance: 0.05, multiplier: 2 },
+    clodMotivation: { chance: 0.05, multiplier: 1.5 },
+    enemyDamage: { chance: 0.05, multiplier: 2 },
+    progress: { chance: 0.025, multiplier: 3 },
+    trollDrain: { chance: 0.05, multiplier: 1.5 },
     whipLevelMod: { chancePerStep: 0.25, multiplierPerStep: 0.1 },
   },
   progress: {

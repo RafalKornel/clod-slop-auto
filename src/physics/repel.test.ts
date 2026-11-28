@@ -54,6 +54,7 @@ function playerAt(x: number, y: number, repel: Player['repel']): Player {
     whipLevel: 0,
     repel,
     speedBoost: { kind: 'none' },
+    repelCooldownSeconds: 0,
   })
 }
 

@@ -81,6 +81,7 @@ function makeState(
       whipLevel: 0,
       repel: { kind: 'none' },
       speedBoost: { kind: 'none' },
+      repelCooldownSeconds: 0,
     }),
     clods,
     enemies: [],

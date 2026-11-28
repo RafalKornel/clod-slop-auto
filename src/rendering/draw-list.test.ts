@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Clod, GameState, Office, Player } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
+import { CLOD_HIT_SECONDS } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { COLORS, FRENZY, HIT_TINT_COLOR, LOOK } from './palette'
 import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
@@ -142,6 +143,7 @@ describe('buildDrawList', () => {
       whipLevel: 0,
       repel: { kind: 'none' },
       speedBoost: { kind: 'none' },
+      repelCooldownSeconds: 0,
     })
     const state = base.withPlayer(swinging)
     const whip = whipCommands(swinging, state.whipLab.look, TEST_CONFIG.whip)
@@ -195,7 +197,25 @@ describe('buildDrawList', () => {
     const at = (time: number): string[] =>
       sprites(buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, [], [impact]))
     expect(at(0.1)).toContain('clod-whipped')
-    expect(at(LOOK.clodWhippedSeconds + 0.01)).toContain('clod-working')
+    expect(at(CLOD_HIT_SECONDS + 0.01)).toContain('clod-working')
+  })
+
+  it('plays the whipped animation once from the hit, holding the first frame for 0.3 s', () => {
+    const state = makeState()
+    const impact = {
+      at: { x: 96, y: 80 },
+      direction: { x: 1, y: 0 },
+      target: { kind: 'clod', clodId: 'clod-1' },
+      weight: 'light',
+      startedAt: 5,
+    } as const
+    const frameAt = (age: number): string[] =>
+      buildDrawList(state, 5 + age, TEST_CONFIG, { showHitboxes: false }, [], [impact]).flatMap((c) =>
+        c.kind === 'sprite' && c.sprite.startsWith('clod-whipped') ? [c.sprite] : [],
+      )
+    expect([0, 0.15, 0.29, 0.35, 0.45, 0.55].map(frameAt)).toEqual(
+      [0, 0, 0, 1, 2, 3].map((frame) => [`clod-whipped-${frame}`]),
+    )
   })
 
   it('picks Clod sprites and labels from activity', () => {
@@ -400,19 +420,24 @@ describe('buildDrawList hit effects', () => {
   })
 
   it('shakes the hit Clod sprite during its effect', () => {
-    // Progress 0.25: the shake is at its trough, 2 * -1 * 0.75 = -1.5 units.
-    const still = build(state, 0.0625)
-    const shaken = build(state, 0.0625, [clodHit()])
-    expect(clodX(shaken)).toEqual(clodX(still).map((x) => Math.round((x - 1.5) * 1000) / 1000))
+    // The peak of the first swing, a quarter of a cycle in, already decayed a little.
+    const quarter = 1 / (4 * LOOK.hitShakeCycles)
+    const time = CLOD_HIT_SECONDS * quarter
+    const still = clodX(build(state, time))
+    const shaken = clodX(build(state, time, [clodHit()]))
+    expect(shaken).toHaveLength(still.length)
+    shaken.forEach((x, index) => {
+      expect(x - (still[index] ?? 0)).toBeCloseTo(LOOK.hitShakeDistance * (1 - quarter), 2)
+    })
   })
 
   it('leaves the Clod still once the shake is over', () => {
-    expect(clodX(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual(clodX(build(state, LOOK.hitEffectSeconds)))
+    expect(clodX(build(state, CLOD_HIT_SECONDS, [clodHit()]))).toEqual(clodX(build(state, CLOD_HIT_SECONDS)))
   })
 
   it('reddens the hit Clod during its effect and not after it', () => {
-    expect(flashes(build(state, MID, [clodHit()]))).toEqual([LOOK.hitFlashAlpha / 2])
-    expect(flashes(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual([])
+    expect(flashes(build(state, CLOD_HIT_SECONDS / 2, [clodHit()]))).toEqual([LOOK.hitFlashAlpha / 2])
+    expect(flashes(build(state, CLOD_HIT_SECONDS, [clodHit()]))).toEqual([])
     expect(flashes(build(state, MID))).toEqual([])
   })
 

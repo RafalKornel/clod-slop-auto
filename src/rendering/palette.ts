@@ -150,8 +150,6 @@ export const LOOK = {
   wallMargin: 32,
   /** Drawn side of a Clod's 32x32 sprite: one world unit per pixel, like the player and Jayson. */
   clodSize: 32,
-  /** A whipped Clod shows its whipped animation for this many seconds after the hit. */
-  clodWhippedSeconds: 0.3,
   /** Gap from the top of a Clod's sprite to its label. */
   clodLabelGap: 4,
   /** Sprite height as a multiple of a body radius times two. */
@@ -171,8 +169,10 @@ export const LOOK = {
   enemyBarHeight: 3,
   /** Floating numbers (damage, tokens, progress). Base size; scaled by the value shown. */
   floaterSize: 9,
-  /** Opacity of a floating number before it starts to fade, so what is under it shows through. */
-  floaterOpacity: 0.7,
+  /** Opacity of a regular floating number before it starts to fade, so what is under it shows through. */
+  floaterOpacity: 0.3,
+  /** Opacity of a critical floating number before it starts to fade. Nearly solid, so a crit reads at a glance. */
+  floaterCriticalOpacity: 0.85,
   /** Gap above the anchor where a floating number starts. */
   floaterStart: 18,
   floaterShadow: 1,
@@ -200,14 +200,14 @@ export const LOOK = {
   floaterSpeedMax: 45,
   /** Pull towards the floor, world units per second squared. Makes the path an arc. */
   floaterGravity: 40,
-  /** Enemy hit effects (lunge, Clod shake and flash). Each lasts `hitEffectSeconds`. */
+  /** Seconds an enemy's lunge lasts. A hit Clod reacts for `CLOD_HIT_SECONDS` (`hit-effect.ts`). */
   hitEffectSeconds: 0.25,
   /** Peak lunge of an enemy towards its target, world units. */
   hitLungeDistance: 6,
   /** Peak sideways shake of a hit Clod, world units. */
   hitShakeDistance: 2,
-  /** Full side-to-side swings of the shake within one hit effect. */
-  hitShakeCycles: 3,
+  /** Side-to-side swings of the shake within one Clod hit reaction. */
+  hitShakeCycles: 7,
   /** Opacity of the red tint at the moment of the hit; fades to 0 over the effect. */
   hitFlashAlpha: 0.6,
   dashLength: 4,
@@ -226,8 +226,11 @@ export const WHIP_SHAKE = {
   baseDistance: 0.6,
   baseDropPerLevel: 0.2,
   critRisePerLevel: 0.05,
-  /** 1.5 is 25% less than the old 2: a crit shakes 1.5 times the level-0 base. */
-  critMultiplier: 1.5,
+  /**
+   * 0.75 is half the old 1.5: a crit shakes 0.75 times the level-0 base. So at whip levels 0 and 1
+   * a crit shakes less than a normal hit; from level 2 up it shakes more.
+   */
+  critMultiplier: 0.75,
   /** Seconds one normal kick lasts. */
   seconds: 0.12,
   critSecondsMultiplier: 2,

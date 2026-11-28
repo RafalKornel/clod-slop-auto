@@ -52,6 +52,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       whipLevel: 0,
       repel: { kind: 'none' },
       speedBoost: { kind: 'none' },
+      repelCooldownSeconds: 0,
     }),
     clods: [
       new Clod({

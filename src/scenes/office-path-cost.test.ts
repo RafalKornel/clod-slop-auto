@@ -53,9 +53,7 @@ function crowdedState(): GameState {
       position: { x: 40 + index * 60, y: 505 },
       radius,
       health: 100,
-      maxHealth: 100,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: 100,      push: { kind: 'none' },
       activity: { kind: 'walking', target: { x: seat.x, y: seat.y - 36 }, clodId: `clod-${(index % desks.length) + 1}` },
     })
   })
@@ -65,9 +63,7 @@ function crowdedState(): GameState {
     position: { x: 600 + index * 40, y: 505 },
     radius: 17,
     health: 200,
-    maxHealth: 200,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 200,    push: { kind: 'none' },
     activity: { kind: 'walking-to-tv', target: { x: 380, y: 40 } },
     stealTick: { seconds: 0, share: 0 },
   }))

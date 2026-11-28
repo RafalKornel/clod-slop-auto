@@ -8,9 +8,7 @@ const data: DmcaAgentData = {
   radius: 10,
   level: 2,
   health: 3,
-  maxHealth: 3,
-  secondsUntilAttack: 0,
-  push: { kind: 'none' },
+  maxHealth: 3,  push: { kind: 'none' },
   activity: { kind: 'walking-to-tv', target: { x: 300, y: 40 } },
   stealTick: { seconds: 0.5, share: 0.02 },
 }

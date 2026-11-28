@@ -135,7 +135,7 @@ Built:
 - A troll walks to its Clod wherever it is, and spams it from just beside it. A Clod that walks back is chased, not spammed.
 - Walls stop trolls: a troll walks round them through the doors by the shortest way, and always spams from the Clod's side of a wall, never through one (#48).
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
-- A troll with the player in reach pushes them back out of it.
+- A troll with the player in reach gives them a short push away (to 32 to 40 units, by troll level). After a push, no enemy can push again for 2 s (#61).
 - A whip hit that does not defeat a troll pushes it back, away from the player. The push eases out over a quarter of a second and stops at a wall. A pushed troll that was spamming stops and walks back to its Clod. Distance drops with troll level (14 to 6 units) and rises 20% per whip level. A DMCA agent is pushed off its TV spot the same way (8 to 5 units) and walks back (#41).
 - Trolls have health. Whip them to remove them (about five hits on a level 1 troll with the starting whip).
 - **Troll levels:** there are four. A higher level is bigger and has more health, drains more and pays more. Level 4 is the "Huge troll", with its own look and name:
@@ -173,7 +173,7 @@ A publisher agent who goes for the progress TV instead of the Clods. Built (the 
 - While an agent is near the TV (the range at which the player can use it), progress adds nothing. Tokens and motivation are unaffected.
 - A near agent also removes progress, whether or not the Clods are working. The rate is its level's share of the office's progress rate from the tokens held (section 13i, criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
 - Every 0.5 s of stealing shows an amber `-N.N%` pop-up at the TV.
-- It has 200 health on every level. Whipping it out pays no tokens. Like a troll, it pushes the player out of its reach.
+- It has 200 health on every level. Whipping it out pays no tokens. Like a troll, it pushes the player away, with the same shared cooldown.
 - All values are in `tuning.dmca` and `tuning.enemies.dmcaAgent` (one entry per level); its walking speed is in the physics tuning.
 
 ### 6.3 Takedown notice
@@ -275,7 +275,7 @@ Built:
 - Two HUD styles with the same layout and type: boxed (the column box has background, edge and glow) and plain (default: no box or edge; outlined text over one soft dark shadow behind the whole column). A debug menu button switches them; the choice is kept for the browser session. The debug menu keeps its own box in both.
 - Action wording: upgrades name what changes, with the price: `Upgrade Free → Pro`, `Upgrade office Lv 1 → 2`, `Upgrade whip Lv 0 → 1` (whip upgrades add the unlocked move on a second line). A locked upgrade is plain dim text, `Clod upgrade locked` (or `Building`, `Whip`), with the condition on a second line: `Finish current phase to unlock`, or the phase by number and name when it is another one. Buying reads `Buy Clod` or `Buy desk`. At the highest level: `Clod fully upgraded`, `Building fully upgraded` or `Whip fully upgraded`.
 - Action buttons have no border. The E key is a solid keycap, greyed when the player lacks the tokens, and the price turns pink.
-- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
+- Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". Regular numbers are small and mostly see-through (opacity 0.3), criticals nearly solid (0.85), and each whip hit on a subagent shows one too (section 13h).
 - Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
 Planned:
@@ -345,7 +345,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Walls stop it. It does not bounce off them. Pinned against a wall while running from a threat, it runs along the wall instead of standing still (#48).
   - Walking back, it goes round the walls through the openings.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
-- **Trolls act on the player:** a troll pushes the Maestro out of its reach.
+- **Trolls act on the player:** a troll pushes the Maestro away, at most once every 2 s across all enemies.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
 - *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, Jayson, the drum kit, tokens, office and whip upgrades. Open: a step-by-step first run, contextual hints, or both.
 
@@ -385,13 +385,13 @@ Tasks are listed in `TODO.md`. Built.
 
   | Event | Chance | Multiplier | Scales with |
   |---|---|---|---|
-  | Whip tokens | 10% | ×2 | Whip level |
-  | Whip motivation refill | 10% | ×1.5 | Whip level |
-  | Whip damage to an enemy | 10% | ×2 | Whip level |
-  | Progress tick | 5% | ×3 | Nothing |
-  | Troll drain on a Clod | 10% | ×1.5 | Nothing |
+  | Whip tokens | 5% | ×2 | Whip level |
+  | Whip motivation refill | 5% | ×1.5 | Whip level |
+  | Whip damage to an enemy | 5% | ×2 | Whip level |
+  | Progress tick | 2.5% | ×3 | Nothing |
+  | Troll drain on a Clod | 5% | ×1.5 | Nothing |
 
-  - Each whip level step adds 25% to the base chance and 10% to the base multiplier. At whip level 4, token criticals are 20% for ×2.8.
+  - Each whip level step adds 25% to the base chance and 10% to the base multiplier. At whip level 4, token criticals are 10% for ×2.8.
   - Tokens and motivation roll separately for each Clod hit. Progress rolls once per 0.5 s office tick, and a critical multiplies that tick.
   - Steady income and troll defeat tokens never crit.
 - **Number size follows progression (built):** each kind of number is sized against a rolling average of recent values, never below its starting baseline. The size cap is unchanged.
@@ -429,7 +429,7 @@ Built. It is the only way the port advances. Start values, to be playtested; the
 
 - **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
 - **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
-- **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3.
+- **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 2.5% critical for ×3.
 - **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the pulse on the progress bar in the top-right corner, which runs faster at a higher rate and is gone while nothing advances (section 9).
 - **DMCA agent:** it blocks progress while near the TV, and its level's share of the rate is removed (section 6.2a).
 

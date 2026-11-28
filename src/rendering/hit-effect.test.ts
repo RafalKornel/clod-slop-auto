@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HitEffect } from './hit-effect'
-import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
+import { CLOD_HIT_SECONDS, clodHitAge, flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import { LOOK } from './palette'
 
 const DURATION = LOOK.hitEffectSeconds
@@ -45,22 +45,33 @@ describe('shakeOffset', () => {
 
   it('starts at 0 and decays to 0 with a horizontal swing', () => {
     expect(shakeOffset([clodHit], 'clod-1', 10)).toEqual({ x: 0, y: 0 })
-    // A quarter of the effect is a trough of 3 cycles per effect: -(distance) * (1 - 0.25).
-    expect(shakeOffset([clodHit], 'clod-1', 10 + DURATION / 4).x).toBeCloseTo(-LOOK.hitShakeDistance * 0.75)
-    expect(shakeOffset([clodHit], 'clod-1', 10 + DURATION)).toEqual({ x: 0, y: 0 })
+    // A quarter of the way into the first swing is its peak, which has decayed a little by then.
+    const quarter = 1 / (4 * LOOK.hitShakeCycles)
+    const peak = shakeOffset([clodHit], 'clod-1', 10 + CLOD_HIT_SECONDS * quarter)
+    expect(peak.x).toBeCloseTo(LOOK.hitShakeDistance * (1 - quarter))
+    expect(shakeOffset([clodHit], 'clod-1', 10 + CLOD_HIT_SECONDS + 0.001)).toEqual({ x: 0, y: 0 })
   })
 
   it('never moves more than the shake distance', () => {
     for (let step = 0; step <= 100; step += 1) {
-      const time = 10 + (DURATION * step) / 100
+      const time = 10 + (CLOD_HIT_SECONDS * step) / 100
       expect(Math.abs(shakeOffset([clodHit], 'clod-1', time).x)).toBeLessThanOrEqual(LOOK.hitShakeDistance)
     }
   })
 
   it('shakes only the Clod it targets, and only horizontally', () => {
-    expect(shakeOffset([clodHit], 'clod-2', 10 + DURATION / 4)).toEqual({ x: 0, y: 0 })
-    expect(shakeOffset([{ ...clodHit, target: { kind: 'player' } }], 'clod-1', 10 + DURATION / 4)).toEqual({ x: 0, y: 0 })
-    expect(shakeOffset([clodHit], 'clod-1', 10 + DURATION / 4).y).toBe(0)
+    const early = 10 + CLOD_HIT_SECONDS / (4 * LOOK.hitShakeCycles)
+    expect(shakeOffset([clodHit], 'clod-2', early)).toEqual({ x: 0, y: 0 })
+    expect(shakeOffset([{ ...clodHit, target: { kind: 'player' } }], 'clod-1', early)).toEqual({ x: 0, y: 0 })
+    expect(shakeOffset([clodHit], 'clod-1', early).y).toBe(0)
+  })
+})
+
+describe('clodHitAge', () => {
+  it('lasts 0.6 seconds, longer than the enemy lunge', () => {
+    expect(CLOD_HIT_SECONDS).toBeCloseTo(0.6)
+    expect(clodHitAge([trollLunge()], 'clod-1', 10.59)).toBeCloseTo(0.59)
+    expect(clodHitAge([trollLunge()], 'clod-1', 10.601)).toBeNull()
   })
 })
 
@@ -69,13 +80,13 @@ describe('flashAlpha', () => {
 
   it('starts at the flash alpha, fades to 0 by the end', () => {
     expect(flashAlpha([clodHit], 'clod-1', 10)).toBeCloseTo(0.6)
-    expect(flashAlpha([clodHit], 'clod-1', 10 + DURATION / 2)).toBeCloseTo(0.3)
-    expect(flashAlpha([clodHit], 'clod-1', 10 + DURATION)).toBe(0)
+    expect(flashAlpha([clodHit], 'clod-1', 10 + CLOD_HIT_SECONDS / 2)).toBeCloseTo(0.3)
+    expect(flashAlpha([clodHit], 'clod-1', 10 + CLOD_HIT_SECONDS + 0.001)).toBe(0)
   })
 
   it('is 0 before, after and for other Clods', () => {
     expect(flashAlpha([clodHit], 'clod-1', 9.9)).toBe(0)
-    expect(flashAlpha([clodHit], 'clod-1', 10 + DURATION + 0.1)).toBe(0)
+    expect(flashAlpha([clodHit], 'clod-1', 10 + CLOD_HIT_SECONDS + 0.1)).toBe(0)
     expect(flashAlpha([clodHit], 'clod-2', 10)).toBe(0)
   })
 })

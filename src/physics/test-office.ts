@@ -56,6 +56,7 @@ export function houseState(house: HouseLayout, bodies: Partial<Bodies> = {}): Ga
       whipLevel: 0,
       repel: { kind: 'none' },
       speedBoost: { kind: 'none' },
+      repelCooldownSeconds: 0,
     }),
     clods: bodies.clods ?? [],
     enemies: bodies.enemies ?? [],

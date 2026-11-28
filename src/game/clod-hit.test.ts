@@ -158,7 +158,7 @@ describe('frenzy on a hit', () => {
     expect(hitClod(running(), tuning, free, critical, frenzy, subagents, 0, 1, middle).tokens).toBe(30)
     // Pro in frenzy: 10 * 160 * 3.
     expect(hitClod(running(), tuning, tiers.pro, critical, frenzy, subagents, 1, 1, middle).tokens).toBe(4800)
-    const crit = hitClod(running(), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.05, 0.5))
+    const crit = hitClod(running(), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.02, 0.5))
     expect(crit.tokens).toBe(60)
   })
 
@@ -191,21 +191,21 @@ function draws(...values: readonly number[]): () => number {
 
 describe('critical hits on a Clod', () => {
   it('a critical token roll doubles the tokens and leaves the refill alone', () => {
-    const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.05, 0.5))
+    const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.02, 0.5))
     expect(result.tokens).toBe(20)
     expect(result.clod.motivation).toBeCloseTo(0.4)
     expect(result.events[0]).toMatchObject({ tokensEarned: 20, tokensCritical: true, motivationCritical: false })
   })
 
   it('a critical motivation roll multiplies the refill and leaves the tokens alone', () => {
-    const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.5, 0.05))
+    const result = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.5, 0.02))
     expect(result.tokens).toBe(10)
     expect(result.clod.motivation).toBeCloseTo(0.2 + 0.2 * critical.clodMotivation.multiplier)
     expect(result.events[0]).toMatchObject({ tokensEarned: 10, tokensCritical: false, motivationCritical: true })
   })
 
   it('rolls tokens and motivation separately: both critical, or neither', () => {
-    const both = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.05, 0.05))
+    const both = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.02, 0.02))
     expect(both.events[0]).toMatchObject({ tokensCritical: true, motivationCritical: true })
     const neither = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.5, 0.5))
     expect(neither.events[0]).toMatchObject({ tokensCritical: false, motivationCritical: false })
@@ -222,18 +222,18 @@ describe('critical hits on a Clod', () => {
   })
 
   it('scales the critical chance by the whip level', () => {
-    const roll = draws(0.5, 0.5, 0.15, 0.5)
+    const roll = draws(0.5, 0.5, 0.07, 0.5)
     const base = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 0, 1, roll)
     expect(base.events[0]).toMatchObject({ tokensCritical: false })
-    // At the top whip level (4 steps) the chance is 0.1 * (1 + 0.25 * 4) = 0.2, so 0.15 is critical.
-    const top = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 4, 1, draws(0.5, 0.5, 0.15, 0.5))
+    // At the top whip level (4 steps) the chance is 0.05 * (1 + 0.25 * 4) = 0.1, so 0.07 is critical.
+    const top = hitClod(makeClod({ motivation: 0.2 }), tuning, free, critical, frenzy, subagents, 4, 1, draws(0.5, 0.5, 0.07, 0.5))
     expect(top.events[0]).toMatchObject({ tokensCritical: true })
     // The multiplier grows too: 2 * (1 + 0.1 * 4) = 2.8, so 10 tokens become 28.
     expect(top.tokens).toBe(28)
   })
 
   it('keeps a critical refill at a full bar', () => {
-    const result = hitClod(makeClod({ motivation: 0.9 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.5, 0.05))
+    const result = hitClod(makeClod({ motivation: 0.9 }), tuning, free, critical, frenzy, subagents, 0, 1, draws(0.5, 0.5, 0.5, 0.02))
     expect(result.clod.motivation).toBe(1)
     expect(result.events[0]).toMatchObject({ motivationCritical: true })
     const gained = result.events[0]?.kind === 'clod-whipped' ? result.events[0].motivationGained : NaN
@@ -298,7 +298,7 @@ describe('hitClod subagent spawning', () => {
     const plain = hitWith(makeClod({ frenzy: frenzied }), draws(0.5, 0.5, 0.5, 0.5, 0.1))
     expect(plain.events[0]).toMatchObject({ tokensCritical: false, motivationCritical: false })
     expect(plain.subagentsToSpawn).toBe(1)
-    const crit = hitWith(makeClod({ frenzy: frenzied }), draws(0.05, 0.05, 0.05, 0.05, 0.9))
+    const crit = hitWith(makeClod({ frenzy: frenzied }), draws(0.02, 0.02, 0.02, 0.02, 0.9))
     expect(crit.events[0]).toMatchObject({ tokensCritical: true, motivationCritical: true })
     expect(crit.subagentsToSpawn).toBe(0)
   })

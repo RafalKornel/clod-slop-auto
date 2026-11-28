@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../core'
-import { IMPACT_LOOK, cameraShake, impactCommands, knockOffset, struckWithin } from './impact'
+import { IMPACT_LOOK, cameraShake, impactCommands, knockOffset, struckAge } from './impact'
+import { CLOD_HIT_SECONDS } from './hit-effect'
 import type { Impact } from './impact'
 import { impactsForEvents } from './impact-events'
 import { createImpactStore } from './impact-store'
@@ -30,19 +31,23 @@ describe('knockOffset', () => {
   })
 })
 
-describe('struckWithin', () => {
+describe('struckAge', () => {
   const target = { kind: 'enemy', enemyId: 'enemy-1' } as const
 
-  it('is true from the hit until the given seconds have passed', () => {
-    expect(struckWithin([heavy], target, 9.99, 0.3)).toBe(false)
-    expect(struckWithin([heavy], target, 10, 0.3)).toBe(true)
-    expect(struckWithin([heavy], target, 10.29, 0.3)).toBe(true)
-    expect(struckWithin([heavy], target, 10.3, 0.3)).toBe(false)
+  it('is the age of the hit until the given seconds have passed', () => {
+    expect(struckAge([heavy], target, 9.99, 0.3)).toBeNull()
+    expect(struckAge([heavy], target, 10, 0.3)).toBe(0)
+    expect(struckAge([heavy], target, 10.29, 0.3)).toBeCloseTo(0.29)
+    expect(struckAge([heavy], target, 10.3, 0.3)).toBeNull()
+  })
+
+  it('counts from the latest hit', () => {
+    expect(struckAge([{ ...heavy, startedAt: 10.1 }, heavy], target, 10.15, 0.3)).toBeCloseTo(0.05)
   })
 
   it('ignores hits on other targets', () => {
-    expect(struckWithin([heavy], { kind: 'enemy', enemyId: 'enemy-2' }, 10, 0.3)).toBe(false)
-    expect(struckWithin([], target, 10, 0.3)).toBe(false)
+    expect(struckAge([heavy], { kind: 'enemy', enemyId: 'enemy-2' }, 10, 0.3)).toBeNull()
+    expect(struckAge([], target, 10, 0.3)).toBeNull()
   })
 })
 
@@ -57,6 +62,17 @@ describe('cameraShake', () => {
 
   it('leaves hits to the whip kicks, so enemy hits do not shake here', () => {
     expect(cameraShake([heavy], 10.02)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('shakes an overcharged release at its peak: 1.3 world units, half the old 2.6', () => {
+    const overcharged: Impact = { ...heavy, weight: 'huge', target: { kind: 'none' } }
+    expect(IMPACT_LOOK.huge.shake).toBeCloseTo(1.3)
+    const peak = cameraShake([overcharged], 10)
+    expect(Math.hypot(peak.x, peak.y)).toBeCloseTo(1.3)
+  })
+
+  it('keeps the normal hit shake (heavy) as it was', () => {
+    expect(IMPACT_LOOK.heavy.shake).toBeCloseTo(1.2)
   })
 })
 
@@ -107,5 +123,21 @@ describe('createImpactStore', () => {
     store.record([{ kind: 'whip-spun', power: 'charged' }], state, state, 1)
     expect(store.live(1.05)).toHaveLength(1)
     expect(store.live(5)).toEqual([])
+  })
+
+  it('keeps a Clod hit for its whole reaction, past the spark', () => {
+    const store = createImpactStore()
+    const state = makeState()
+    const event: GameEvent = {
+      kind: 'clod-whipped',
+      clodId: 'clod-1',
+      tokensEarned: 2,
+      motivationGained: 0.2,
+      tokensCritical: false,
+      motivationCritical: false,
+    }
+    store.record([event], state, state, 1)
+    expect(store.live(1 + CLOD_HIT_SECONDS - 0.01)).toHaveLength(1)
+    expect(store.live(1 + CLOD_HIT_SECONDS)).toEqual([])
   })
 })

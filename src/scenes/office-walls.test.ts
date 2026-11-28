@@ -148,9 +148,7 @@ describe('a troll chasing across the apartment', () => {
       position: { x: 300, y: 50 },
       radius: body.radius,
       health: body.maxHealth,
-      maxHealth: body.maxHealth,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: body.maxHealth,      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 10 },
     })
     state = state

@@ -26,9 +26,7 @@ const data: EnemyData = {
   position: { x: 50, y: 60 },
   radius: 10,
   health: 3,
-  maxHealth: 3,
-  secondsUntilAttack: 0,
-  push: { kind: 'none' },
+  maxHealth: 3,  push: { kind: 'none' },
   activity: { kind: 'walking', target: { x: 80, y: 60 }, clodId: 'clod-1' },
 }
 

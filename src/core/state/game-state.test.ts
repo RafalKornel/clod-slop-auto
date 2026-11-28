@@ -33,9 +33,7 @@ function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Trol
     position: { x: 0, y: 0 },
     radius: 10,
     health: 3,
-    maxHealth: 3,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 3,    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
@@ -66,6 +64,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       whipLevel: 0,
       repel: { kind: 'none' },
       speedBoost: { kind: 'none' },
+      repelCooldownSeconds: 0,
     }),
     clods: [clod1, clod2],
     enemies: [],

@@ -43,9 +43,7 @@ function trollWith(id: Troll['id'], activity: Troll['activity']): Troll {
     position: { x: 0, y: 0 },
     radius: 10,
     health: 100,
-    maxHealth: 100,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 100,    push: { kind: 'none' },
     activity,
   })
 }

@@ -19,9 +19,7 @@ function troll(position: Vec2, activity: Enemy['activity']): Troll {
     position,
     radius: 10,
     health: 100,
-    maxHealth: 100,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 100,    push: { kind: 'none' },
     activity,
   })
 }
@@ -110,9 +108,7 @@ describe('a whip hit that does not defeat an enemy', () => {
       position: { x: 100, y: 120 },
       radius: 10,
       health: 1,
-      maxHealth: 100,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: 100,      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
     })
     const state = makeState({ player: makePlayer({ position: { x: 100, y: 140 } }), enemies: [frail] })

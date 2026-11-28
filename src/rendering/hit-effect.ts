@@ -1,3 +1,4 @@
+import { ANIMATIONS } from '../assets'
 import type { ClodId, EnemyId, Vec2 } from '../core'
 import { LOOK } from './palette'
 
@@ -16,36 +17,43 @@ export type HitEffect = {
 
 const NO_OFFSET: Vec2 = { x: 0, y: 0 }
 
-/** Share of the effect that has passed (0 at the hit, 1 at the end), or null when the effect is not running at `time`. */
-function progressOf(effect: HitEffect, time: number): number | null {
-  const age = time - effect.startedAt
-  if (age < 0 || age >= LOOK.hitEffectSeconds) return null
-  return age / LOOK.hitEffectSeconds
+/**
+ * Seconds a hit Clod reacts (whipped animation, shake and red flash): one play of the whipped
+ * animation, so `ANIMATION_DATA` is the only place the duration is set.
+ */
+export const CLOD_HIT_SECONDS = ANIMATIONS['clod-whipped'].frames.length / ANIMATIONS['clod-whipped'].fps
+
+/** Seconds an effect is needed for: the Clod's reaction, or the enemy's shorter lunge. */
+export function hitEffectLifetime(effect: HitEffect): number {
+  return effect.target.kind === 'clod' ? Math.max(CLOD_HIT_SECONDS, LOOK.hitEffectSeconds) : LOOK.hitEffectSeconds
 }
 
-/** Progress of the most recently started running effect that matches, or null if none is running. */
-function latestProgress(
+/** The most recently started matching effect that is less than `duration` seconds old at `time`, with its age, or null. */
+function latestRunning(
   effects: readonly HitEffect[],
   matches: (effect: HitEffect) => boolean,
   time: number,
-): { readonly effect: HitEffect; readonly progress: number } | null {
-  let latest: { readonly effect: HitEffect; readonly progress: number } | null = null
+  duration: number,
+): { readonly effect: HitEffect; readonly age: number } | null {
+  let latest: { readonly effect: HitEffect; readonly age: number } | null = null
   for (const effect of effects) {
     if (!matches(effect)) continue
-    const progress = progressOf(effect, time)
-    if (progress === null) continue
-    if (latest === null || effect.startedAt > latest.effect.startedAt) latest = { effect, progress }
+    const age = time - effect.startedAt
+    if (age < 0 || age >= duration) continue
+    if (latest === null || age < latest.age) latest = { effect, age }
   }
   return latest
 }
 
-function clodHitProgress(effects: readonly HitEffect[], clodId: ClodId, time: number): number | null {
-  const hit = latestProgress(
+/** Seconds since the latest enemy hit still showing on a Clod at `time`, or null if none is. */
+export function clodHitAge(effects: readonly HitEffect[], clodId: ClodId, time: number): number | null {
+  const hit = latestRunning(
     effects,
     (effect) => effect.target.kind === 'clod' && effect.target.clodId === clodId,
     time,
+    CLOD_HIT_SECONDS,
   )
-  return hit === null ? null : hit.progress
+  return hit === null ? null : hit.age
 }
 
 /**
@@ -54,26 +62,27 @@ function clodHitProgress(effects: readonly HitEffect[], clodId: ClodId, time: nu
  * effect, or when the direction is zero.
  */
 export function lungeOffset(effects: readonly HitEffect[], enemyId: EnemyId, time: number): Vec2 {
-  const hit = latestProgress(effects, (effect) => effect.enemyId === enemyId, time)
+  const hit = latestRunning(effects, (effect) => effect.enemyId === enemyId, time, LOOK.hitEffectSeconds)
   if (hit === null) return NO_OFFSET
-  const amount = LOOK.hitLungeDistance * Math.sin(Math.PI * hit.progress)
+  const amount = LOOK.hitLungeDistance * Math.sin((Math.PI * hit.age) / LOOK.hitEffectSeconds)
   return { x: hit.effect.direction.x * amount, y: hit.effect.direction.y * amount }
 }
 
 /**
  * Sideways shake of a Clod hit at `time`: a horizontal oscillation of `hitShakeDistance`
- * that decays to 0 over the effect. Zero when no effect is running on it.
+ * that decays to 0 over the reaction. Zero when no hit is showing on it.
  */
 export function shakeOffset(effects: readonly HitEffect[], clodId: ClodId, time: number): Vec2 {
-  const progress = clodHitProgress(effects, clodId, time)
-  if (progress === null) return NO_OFFSET
+  const age = clodHitAge(effects, clodId, time)
+  if (age === null) return NO_OFFSET
+  const progress = age / CLOD_HIT_SECONDS
   const swing = Math.sin(2 * Math.PI * LOOK.hitShakeCycles * progress)
   return { x: LOOK.hitShakeDistance * swing * (1 - progress), y: 0 }
 }
 
 /** Opacity of the red flash over a Clod hit at `time`: `hitFlashAlpha` at the hit, fading to 0. */
 export function flashAlpha(effects: readonly HitEffect[], clodId: ClodId, time: number): number {
-  const progress = clodHitProgress(effects, clodId, time)
-  if (progress === null) return 0
-  return LOOK.hitFlashAlpha * (1 - progress)
+  const age = clodHitAge(effects, clodId, time)
+  if (age === null) return 0
+  return LOOK.hitFlashAlpha * (1 - age / CLOD_HIT_SECONDS)
 }

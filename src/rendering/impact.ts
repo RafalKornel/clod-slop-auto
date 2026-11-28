@@ -1,5 +1,6 @@
 import type { ClodId, EnemyId, SubagentId, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
+import { CLOD_HIT_SECONDS } from './hit-effect'
 
 /** How hard a whip hit lands, for its spark, knock and screen shake. */
 export type ImpactWeight = 'light' | 'heavy' | 'huge'
@@ -39,13 +40,15 @@ type WeightLook = {
 export const IMPACT_LOOK: Readonly<Record<ImpactWeight, WeightLook>> = {
   light: { seconds: 0.16, size: 2, rays: 4, knock: 2, shake: 0, shakeSeconds: 0 },
   heavy: { seconds: 0.22, size: 3, rays: 6, knock: 5, shake: 1.2, shakeSeconds: 0.18 },
-  huge: { seconds: 0.3, size: 4.5, rays: 8, knock: 8, shake: 2.6, shakeSeconds: 0.32 },
+  huge: { seconds: 0.3, size: 4.5, rays: 8, knock: 8, shake: 1.3, shakeSeconds: 0.32 },
 }
 
 /** Seconds after which an impact does nothing any more. */
 export function impactLifetime(impact: Impact): number {
   const look = IMPACT_LOOK[impact.weight]
-  return Math.max(look.seconds, look.shakeSeconds)
+  // A Clod's whipped animation outlasts the spark and knock.
+  const reaction = impact.target.kind === 'clod' ? CLOD_HIT_SECONDS : 0
+  return Math.max(look.seconds, look.shakeSeconds, reaction)
 }
 
 const NO_OFFSET: Vec2 = { x: 0, y: 0 }
@@ -82,13 +85,15 @@ export function knockOffset(impacts: readonly Impact[], target: ImpactTarget, ti
   return { x: latest.direction.x * amount, y: latest.direction.y * amount }
 }
 
-/** Whether a whip hit landed on `target` less than `seconds` before `time`. */
-export function struckWithin(impacts: readonly Impact[], target: ImpactTarget, time: number, seconds: number): boolean {
-  return impacts.some((impact) => {
-    if (!sameTarget(impact.target, target)) return false
+/** Seconds since the latest whip hit on `target` less than `seconds` before `time`, or null if there is none. */
+export function struckAge(impacts: readonly Impact[], target: ImpactTarget, time: number, seconds: number): number | null {
+  let latest: number | null = null
+  for (const impact of impacts) {
+    if (!sameTarget(impact.target, target)) continue
     const age = time - impact.startedAt
-    return age >= 0 && age < seconds
-  })
+    if (age >= 0 && age < seconds && (latest === null || age < latest)) latest = age
+  }
+  return latest
 }
 
 /**

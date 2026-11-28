@@ -1,7 +1,7 @@
 import type { GameEvent, GameState } from '../core'
+import { hitEffectLifetime } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { hitEffectsForEvents } from './hit-effect-events'
-import { LOOK } from './palette'
 
 export type HitEffectStore = {
   /** Adds the hit effects for one simulation step. `nowSeconds` is the clock the renderer reads. */
@@ -35,7 +35,7 @@ export function createHitEffectStore(): HitEffectStore {
     },
     live(nowSeconds) {
       const running = [...effects.values()].filter(
-        (effect) => nowSeconds - effect.startedAt < LOOK.hitEffectSeconds,
+        (effect) => nowSeconds - effect.startedAt < hitEffectLifetime(effect),
       )
       effects = new Map(running.map((effect) => [keyOf(effect), effect]))
       return running

@@ -15,9 +15,7 @@ function pushedTroll(position: Vec2, direction: Vec2, distance: number, duration
     position,
     radius: 10,
     health: 100,
-    maxHealth: 100,
-    secondsUntilAttack: 0,
-    push: { kind: 'pushed', origin: position, direction, distance, duration, elapsed: 0 },
+    maxHealth: 100,    push: { kind: 'pushed', origin: position, direction, distance, duration, elapsed: 0 },
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
   })
 }

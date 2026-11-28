@@ -58,9 +58,7 @@ export function makeDmcaAgent(overrides: Partial<DmcaAgentData> = {}): DmcaAgent
     level: 1,
     health: 200,
     maxHealth: 200,
-    activity: { kind: 'at-tv' },
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    activity: { kind: 'at-tv' },    push: { kind: 'none' },
     stealTick: { seconds: 0, share: 0 },
     ...overrides,
   })
@@ -97,6 +95,7 @@ export function makePlayer(overrides: Partial<PlayerData> = {}): Player {
     whip: { kind: 'ready' },
     whipLevel: 0,
     repel: { kind: 'none' },
+    repelCooldownSeconds: 0,
     speedBoost: { kind: 'none' },
     ...overrides,
   })

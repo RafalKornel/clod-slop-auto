@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Clod } from '../core'
+import { CLOD_HIT_SECONDS } from './hit-effect'
 import { createHitEffectStore } from './hit-effect-store'
 import { LOOK } from './palette'
 import { makeState } from './test-fixtures'
@@ -46,12 +47,19 @@ describe('createHitEffectStore', () => {
     expect(store.live(5)[0]?.target).toEqual({ kind: 'clod', clodId: 'clod-1' })
   })
 
-  it('drops an effect once it has run for its duration', () => {
+  it('keeps a Clod hit for the whole Clod reaction', () => {
     const store = createHitEffectStore()
     store.record(drained, state, state, 5)
+    expect(store.live(5 + CLOD_HIT_SECONDS - 0.01)).toHaveLength(1)
+    expect(store.live(5 + CLOD_HIT_SECONDS + 0.001)).toHaveLength(0)
+    expect(store.live(5)).toHaveLength(0)
+  })
+
+  it('drops a push on the player once the lunge is over', () => {
+    const store = createHitEffectStore()
+    store.record(repelled, state, state, 5)
     expect(store.live(5 + LOOK.hitEffectSeconds - 0.01)).toHaveLength(1)
     expect(store.live(5 + LOOK.hitEffectSeconds)).toHaveLength(0)
-    expect(store.live(5)).toHaveLength(0)
   })
 
   it('replaces the running effect of the same enemy and target with a newer one', () => {

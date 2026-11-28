@@ -49,7 +49,32 @@ describe('floaterCommands', () => {
     if (text?.kind !== 'text') throw new Error('expected text')
     expect(text.text).toBe('+3 T')
     expect(text.position.x).toBeCloseTo(100 + 10)
-    expect(text.color).toBe('rgba(255, 225, 77, 0.700)')
+    expect(text.color).toBe('rgba(255, 225, 77, 0.300)')
+  })
+
+  it('draws a regular number at the regular opacity, and its shadow at a share of it', () => {
+    const [shadow, text] = floaterCommands([floater], 5)
+    if (text?.kind !== 'text' || shadow?.kind !== 'text') throw new Error('expected text')
+    expect(LOOK.floaterOpacity).toBeCloseTo(0.3)
+    expect(text.color).toBe('rgba(255, 225, 77, 0.300)')
+    expect(shadow.color).toBe('rgba(0, 0, 0, 0.210)')
+  })
+
+  it('draws a critical number at the critical opacity, and its shadow at a share of it', () => {
+    const [shadow, text] = floaterCommands([{ ...floater, critical: true }], 5)
+    if (text?.kind !== 'text' || shadow?.kind !== 'text') throw new Error('expected text')
+    expect(LOOK.floaterCriticalOpacity).toBeCloseTo(0.85)
+    expect(text.color).toBe('rgba(255, 225, 77, 0.850)')
+    expect(shadow.color).toBe('rgba(0, 0, 0, 0.595)')
+  })
+
+  it('fades a regular and a critical number over the same time, each from its own opacity', () => {
+    const fadeAt = floater.bornAt + FLOATER_LIFETIME_SECONDS * 0.8
+    const [, regular] = floaterCommands([floater], fadeAt)
+    const [, critical] = floaterCommands([{ ...floater, critical: true }], fadeAt)
+    if (regular?.kind !== 'text' || critical?.kind !== 'text') throw new Error('expected text')
+    expect(regular.color).toBe('rgba(255, 225, 77, 0.150)')
+    expect(critical.color).toBe('rgba(255, 225, 77, 0.425)')
   })
 
   it('sizes the text by the scale', () => {
@@ -75,20 +100,20 @@ describe('floaterCommands', () => {
   })
 
   it('keeps the colour of its kind for a critical number', () => {
-    const colours: Record<FloaterKind, string> = {
-      damage: 'rgba(255, 77, 77, 0.700)',
-      tokens: 'rgba(255, 225, 77, 0.700)',
-      progress: 'rgba(94, 200, 255, 0.700)',
-      stolen: 'rgba(255, 150, 30, 0.700)',
+    const rgbs: Record<FloaterKind, string> = {
+      damage: '255, 77, 77',
+      tokens: '255, 225, 77',
+      progress: '94, 200, 255',
+      stolen: '255, 150, 30',
     }
     const kinds: readonly FloaterKind[] = ['damage', 'tokens', 'progress', 'stolen']
     for (const kind of kinds) {
       const [, text] = floaterCommands([{ ...floater, kind, critical: true }], 5)
       if (text?.kind !== 'text') throw new Error('expected text')
-      expect(text.color).toBe(colours[kind])
+      expect(text.color).toBe(`rgba(${rgbs[kind]}, 0.850)`)
       const [, regular] = floaterCommands([{ ...floater, kind }], 5)
       if (regular?.kind !== 'text') throw new Error('expected text')
-      expect(regular.color).toBe(text.color)
+      expect(regular.color).toBe(`rgba(${rgbs[kind]}, 0.300)`)
     }
   })
 

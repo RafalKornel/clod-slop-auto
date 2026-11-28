@@ -26,9 +26,7 @@ function walkingTroll(position = SPOT, id: Troll['id'] = 'enemy-7'): Troll {
     position,
     radius: 10,
     health: 3,
-    maxHealth: 3,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 3,    push: { kind: 'none' },
     activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
   })
 }
@@ -40,9 +38,7 @@ function spammingTroll(clodId: ClodId): Troll {
     position: SPOT,
     radius: 10,
     health: 3,
-    maxHealth: 3,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    maxHealth: 3,    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
@@ -356,9 +352,7 @@ describe('enemy behaviour override', () => {
       position: base.position,
       radius: base.radius,
       health: base.health,
-      maxHealth: base.maxHealth,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: base.maxHealth,      push: { kind: 'none' },
       activity: base.activity,
     })
     const result = rule(makeState({ enemies: [standoff] }), makeInput())
@@ -383,20 +377,17 @@ describe('enemy randomness', () => {
 
   it('a critical drain multiplies the motivation lost, after the spread', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [walkingTroll()] })
-    const result = rule(state, makeInput({ random: () => 0.05 }))
+    const result = rule(state, makeInput({ random: () => 0.02 }))
     const drained = result.events.find((event) => event.kind === 'clod-drained')
     const body = DEFAULT_GAME_TUNING.enemies.troll[1]
-    const scattered = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, () => 0.05)
-    expect(drained).toMatchObject({
-      kind: 'clod-drained',
-      critical: true,
-      motivationLost: scattered * DEFAULT_GAME_TUNING.critical.trollDrain.multiplier,
-    })
+    const scattered = spreadBy(body.hitMotivationLoss, body.randomness.motivationLoss, () => 0.02)
+    expect(drained).toMatchObject({ kind: 'clod-drained', critical: true })
+    expect(drained?.kind === 'clod-drained' ? drained.motivationLost : NaN).toBeCloseTo(scattered * DEFAULT_GAME_TUNING.critical.trollDrain.multiplier)
   })
 
   it('a critical drain is still floored at 0 motivation', () => {
     const state = makeState({ clods: [makeClod({ motivation: 0.05 })], enemies: [walkingTroll()] })
-    const result = rule(state, makeInput({ random: () => 0.05 }))
+    const result = rule(state, makeInput({ random: () => 0.02 }))
     expect(result.state.clods[0]?.motivation).toBe(0)
     const drained = result.events.find((event) => event.kind === 'clod-drained')
     expect(drained).toMatchObject({ kind: 'clod-drained', critical: true })
@@ -431,9 +422,7 @@ describe('troll spawns by office level', () => {
       position: { x: 0, y: 0 },
       radius: 10,
       health: 3,
-      maxHealth: 3,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: 3,      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
     })
   }
@@ -499,9 +488,7 @@ describe('troll level drain', () => {
       position: { x: SEAT.x, y: SEAT.y + body.spamDistance },
       radius: body.radius,
       health: body.maxHealth,
-      maxHealth: body.maxHealth,
-      secondsUntilAttack: 0,
-      push: { kind: 'none' },
+      maxHealth: body.maxHealth,      push: { kind: 'none' },
       activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
     })
     const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [level3] })

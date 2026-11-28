@@ -31,21 +31,28 @@ describe('hitShakeStrength', () => {
     expect(hitShakeStrength(10, false)).toBeGreaterThan(0)
   })
 
-  it('keeps the critical shake as it was: the base times the level rise and the crit multiplier', () => {
+  it('builds the critical shake from the base, the level rise and the crit multiplier', () => {
     expect(hitShakeStrength(0, true)).toBeCloseTo(WHIP_SHAKE.baseDistance * WHIP_SHAKE.critMultiplier)
     expect(hitShakeStrength(3, true)).toBeCloseTo(WHIP_SHAKE.baseDistance * (1 + WHIP_SHAKE.critRisePerLevel * 3) * WHIP_SHAKE.critMultiplier)
   })
 
-  it('makes a critical hit 25% softer than the old crit shake: 1.5 times the base at level 0', () => {
-    expect(hitShakeStrength(0, true)).toBeCloseTo(WHIP_SHAKE.baseDistance * 1.5)
+  it('halves the critical shake: 0.75 times the base at level 0, half the old 1.5', () => {
+    expect(WHIP_SHAKE.critMultiplier).toBeCloseTo(0.75)
+    expect(hitShakeStrength(0, true)).toBeCloseTo(WHIP_SHAKE.baseDistance * 0.75)
   })
 
   it('makes a critical hit last twice as long as a normal one', () => {
     expect(hitShakeSeconds(true)).toBeCloseTo(hitShakeSeconds(false) * 2)
   })
 
-  it('makes a critical hit stronger than a normal one at the same level', () => {
-    for (let level = 0; level <= 6; level += 1) {
+  it('makes a critical hit shake less than a normal one at whip levels 0 and 1', () => {
+    for (let level = 0; level <= 1; level += 1) {
+      expect(hitShakeStrength(level, true)).toBeLessThan(hitShakeStrength(level, false))
+    }
+  })
+
+  it('makes a critical hit shake more than a normal one from whip level 2 up', () => {
+    for (let level = 2; level <= 6; level += 1) {
       expect(hitShakeStrength(level, true)).toBeGreaterThan(hitShakeStrength(level, false))
     }
   })

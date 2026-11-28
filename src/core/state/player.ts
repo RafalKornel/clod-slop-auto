@@ -50,6 +50,8 @@ export type PlayerData = {
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
   readonly repel: Repel
+  /** Seconds until any enemy can push the player again. 0 when a push can start. Never negative. */
+  readonly repelCooldownSeconds: number
   /** Walking speed boost from whip swings. `none` when there is no boost. */
   readonly speedBoost: SpeedBoost
 }
@@ -65,6 +67,8 @@ export class Player {
   /** Whip upgrades bought so far. 0 is the starting whip. Never negative. */
   readonly whipLevel: number
   readonly repel: Repel
+  /** Seconds until any enemy can push the player again. 0 when a push can start. Never negative. */
+  readonly repelCooldownSeconds: number
   /** Walking speed boost from whip swings. `none` when there is no boost. */
   readonly speedBoost: SpeedBoost
 
@@ -76,6 +80,7 @@ export class Player {
     this.whip = data.whip
     this.whipLevel = data.whipLevel
     this.repel = data.repel
+    this.repelCooldownSeconds = data.repelCooldownSeconds
     this.speedBoost = data.speedBoost
   }
 
@@ -95,6 +100,11 @@ export class Player {
   /** This player with `repel` set. Everything else is unchanged. */
   withRepel(repel: Repel): Player {
     return this.with({ repel })
+  }
+
+  /** This player with the next push by an enemy possible in `seconds`. */
+  withRepelCooldown(seconds: number): Player {
+    return this.with({ repelCooldownSeconds: seconds })
   }
 
   /** This player at `position`, facing `facing`, walking or standing still as `motion` says. */
@@ -172,6 +182,7 @@ export class Player {
       whip: this.whip,
       whipLevel: this.whipLevel,
       repel: this.repel,
+      repelCooldownSeconds: this.repelCooldownSeconds,
       speedBoost: this.speedBoost,
       ...changes,
     })

@@ -33,12 +33,16 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(Number.isInteger(frenzy.passiveMultiplier)).toBe(true)
   })
 
+  it('sets the repel cooldown to 2 seconds', () => {
+    expect(DEFAULT_GAME_TUNING.repelCooldownSeconds).toBe(2)
+  })
+
   it('gives each troll level its own body values, with level 1 as the base', () => {
     const { troll } = DEFAULT_GAME_TUNING.enemies
-    expect(troll[1]).toMatchObject({ radius: 10, maxHealth: 100, defeatTokens: 25, spamDistance: 20, hitMotivationLoss: 0.1, attackReach: 26, repelDistance: 64, hitBox: { width: 36, height: 36 } })
-    expect(troll[2]).toMatchObject({ radius: 13, maxHealth: 200, defeatTokens: 50, spamDistance: 23, hitMotivationLoss: 0.15, attackReach: 29, repelDistance: 67, hitBox: { width: 42, height: 42 } })
-    expect(troll[3]).toMatchObject({ radius: 16, maxHealth: 350, defeatTokens: 90, spamDistance: 26, hitMotivationLoss: 0.2, attackReach: 32, repelDistance: 70, hitBox: { width: 48, height: 48 } })
-    expect(troll[4]).toMatchObject({ radius: 26, maxHealth: 900, defeatTokens: 600, spamDistance: 36, hitMotivationLoss: 0.25, attackReach: 42, repelDistance: 80, hitBox: { width: 68, height: 68 } })
+    expect(troll[1]).toMatchObject({ radius: 10, maxHealth: 100, defeatTokens: 25, spamDistance: 20, hitMotivationLoss: 0.1, attackReach: 26, repelDistance: 32, hitBox: { width: 36, height: 36 } })
+    expect(troll[2]).toMatchObject({ radius: 13, maxHealth: 200, defeatTokens: 50, spamDistance: 23, hitMotivationLoss: 0.15, attackReach: 29, repelDistance: 33.5, hitBox: { width: 42, height: 42 } })
+    expect(troll[3]).toMatchObject({ radius: 16, maxHealth: 350, defeatTokens: 90, spamDistance: 26, hitMotivationLoss: 0.2, attackReach: 32, repelDistance: 35, hitBox: { width: 48, height: 48 } })
+    expect(troll[4]).toMatchObject({ radius: 26, maxHealth: 900, defeatTokens: 600, spamDistance: 36, hitMotivationLoss: 0.25, attackReach: 42, repelDistance: 40, hitBox: { width: 68, height: 68 } })
   })
 
   it('keeps the timing and randomness the same on every troll level', () => {
@@ -46,7 +50,6 @@ describe('DEFAULT_GAME_TUNING', () => {
     for (const level of [2, 3, 4] as const) {
       expect(troll[level].arrivalDistance).toBe(troll[1].arrivalDistance)
       expect(troll[level].hitIntervalSeconds).toBe(troll[1].hitIntervalSeconds)
-      expect(troll[level].attackIntervalSeconds).toBe(troll[1].attackIntervalSeconds)
       expect(troll[level].randomness).toEqual(troll[1].randomness)
     }
   })
@@ -64,14 +67,14 @@ describe('DEFAULT_GAME_TUNING', () => {
 
   it('gives each DMCA agent level its body values, with the same health and no tokens for a defeat', () => {
     const { dmcaAgent } = DEFAULT_GAME_TUNING.enemies
-    expect(dmcaAgent[1]).toMatchObject({ radius: 11, spamDistance: 21, attackReach: 29, repelDistance: 67, hitBox: { width: 38, height: 38 } })
-    expect(dmcaAgent[2]).toMatchObject({ radius: 13, spamDistance: 23, attackReach: 31, repelDistance: 69, hitBox: { width: 42, height: 42 } })
-    expect(dmcaAgent[3]).toMatchObject({ radius: 15, spamDistance: 25, attackReach: 33, repelDistance: 71, hitBox: { width: 46, height: 46 } })
-    expect(dmcaAgent[4]).toMatchObject({ radius: 17, spamDistance: 27, attackReach: 35, repelDistance: 73, hitBox: { width: 50, height: 50 } })
+    expect(dmcaAgent[1]).toMatchObject({ radius: 11, spamDistance: 21, attackReach: 29, repelDistance: 33.5, hitBox: { width: 38, height: 38 } })
+    expect(dmcaAgent[2]).toMatchObject({ radius: 13, spamDistance: 23, attackReach: 31, repelDistance: 34.5, hitBox: { width: 42, height: 42 } })
+    expect(dmcaAgent[3]).toMatchObject({ radius: 15, spamDistance: 25, attackReach: 33, repelDistance: 35.5, hitBox: { width: 46, height: 46 } })
+    expect(dmcaAgent[4]).toMatchObject({ radius: 17, spamDistance: 27, attackReach: 35, repelDistance: 36.5, hitBox: { width: 50, height: 50 } })
     for (const level of [1, 2, 3, 4] as const) {
       expect(dmcaAgent[level]).toMatchObject({ maxHealth: 200, defeatTokens: 0 })
       expect(dmcaAgent[level].attackReach).toBe(dmcaAgent[level].radius + 18)
-      expect(dmcaAgent[level].repelDistance).toBe(dmcaAgent[level].radius + 56)
+      expect(dmcaAgent[level].repelDistance).toBe((dmcaAgent[level].radius + 56) / 2)
     }
   })
 

@@ -70,9 +70,11 @@ export const ANIMATION_DATA = {
     frames: ['clod-fleeing-0', 'clod-fleeing-1', 'clod-fleeing-2', 'clod-fleeing-3', 'clod-fleeing-4', 'clod-fleeing-5'],
     fps: 10,
   },
+  // Played once from the hit, and its length is how long a hit reaction lasts. A repeated frame is
+  // held: the turn to the player shows for 0.3 s, the others for 0.1 s each.
   'clod-whipped': {
-    frames: ['clod-whipped-0', 'clod-whipped-1', 'clod-whipped-2', 'clod-whipped-3'],
-    fps: 8,
+    frames: ['clod-whipped-0', 'clod-whipped-0', 'clod-whipped-0', 'clod-whipped-1', 'clod-whipped-2', 'clod-whipped-3'],
+    fps: 10,
   },
   'subagent-haiku': {
     frames: ['subagent-haiku-0', 'subagent-haiku-1', 'subagent-haiku-2', 'subagent-haiku-3', 'subagent-haiku-4', 'subagent-haiku-5'],

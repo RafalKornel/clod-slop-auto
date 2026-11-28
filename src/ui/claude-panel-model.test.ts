@@ -34,9 +34,7 @@ function enemyData(activity: EnemyActivity): EnemyData {
     radius: 8,
     health: 1,
     maxHealth: 1,
-    activity,
-    secondsUntilAttack: 0,
-    push: { kind: 'none' },
+    activity,    push: { kind: 'none' },
   }
 }
 

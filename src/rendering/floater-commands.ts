@@ -65,7 +65,8 @@ export function floaterCommands(
     if (age < 0 || age >= FLOATER_LIFETIME_SECONDS) continue
     const offset = floaterOffset(floater.velocity, age)
     const position = { x: floater.anchor.x + offset.x, y: floater.anchor.y + offset.y }
-    const alpha = LOOK.floaterOpacity * floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
+    const opacity = floater.critical ? LOOK.floaterCriticalOpacity : LOOK.floaterOpacity
+    const alpha = opacity * floaterAlpha(age / FLOATER_LIFETIME_SECONDS)
     const text = floater.critical ? `${floater.text}!` : floater.text
     const size = LOOK.floaterSize * floater.scale * (floater.critical ? LOOK.floaterCriticalScale : 1)
     const rgb = FLOATER_RGB[floater.kind]

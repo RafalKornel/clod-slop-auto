@@ -20,7 +20,7 @@ import { HIT_TINT_COLOR, LOOK } from './palette'
 import { spriteTintCommands } from './sprite-tint'
 import type { SpriteCommand } from './sprite-tint'
 import type { DebugView, RenderConfig } from './render-config'
-import { impactCommands, knockOffset, struckWithin } from './impact'
+import { impactCommands, knockOffset, struckAge } from './impact'
 import type { Impact } from './impact'
 import type { WhipTimings } from './render-config'
 import { whipCommands } from './whip-commands'
@@ -28,7 +28,7 @@ import { subagentFigure } from './subagent-figure'
 import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
 import type { Figure } from './figure'
 import { enemyFigure } from './enemy-figure'
-import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
+import { CLOD_HIT_SECONDS, clodHitAge, flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { drumKitTooltip, tooltipCommands } from './tooltip'
 import { tvCommands } from './tv'
@@ -68,13 +68,19 @@ function clodLabel(clod: Clod): string {
 }
 
 /**
- * Hit reaction of a Clod at this frame: sprite shake, red tint opacity, and whether a recent
- * whip or enemy hit still shows (the whipped animation).
+ * Hit reaction of a Clod at this frame: sprite shake, red tint opacity, and the seconds since a
+ * whip or enemy hit that still shows (null when none does), which drives the whipped animation.
  */
 type ClodHitMotion = {
   readonly shake: Vec2
   readonly flash: number
-  readonly struck: boolean
+  readonly age: number | null
+}
+
+/** The age of the more recent of two hits, either of which may be absent (null). */
+function latestAge(a: number | null, b: number | null): number | null {
+  if (a === null) return b
+  return b === null ? a : Math.min(a, b)
 }
 
 function clodFigure(
@@ -84,13 +90,18 @@ function clodFigure(
   timeSeconds: number,
   hit: ClodHitMotion,
 ): Figure {
-  const look = clodAnimation(clod.activity, hit.struck, seat)
+  const look = clodAnimation(clod.activity, hit.age !== null, seat)
+  const animation = ANIMATIONS[look.animation]
+  const frame =
+    hit.age === null
+      ? animationFrame(animation, timeSeconds, animationPhase(clod.id))
+      : animationFrame(animation, hit.age, 0)
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
   const sprite: SpriteCommand = {
     kind: 'sprite',
-    sprite: animationFrame(ANIMATIONS[look.animation], timeSeconds, animationPhase(clod.id)),
+    sprite: frame,
     bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
     flipX: look.flipX,
     alpha: 1,
@@ -167,12 +178,12 @@ export function buildDrawList(
     if (seat === undefined) continue
     const position = clod.positionAt(seat)
     const knock = knockOffset(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds)
-    const flash = flashAlpha(hits, clod.id, timeSeconds)
-    const whipped = struckWithin(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds, LOOK.clodWhippedSeconds)
+    const whipped = struckAge(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds, CLOD_HIT_SECONDS)
+    const drained = clodHitAge(hits, clod.id, timeSeconds)
     const hit = {
       shake: add(add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)), knock),
-      flash,
-      struck: whipped || flash > 0,
+      flash: flashAlpha(hits, clod.id, timeSeconds),
+      age: latestAge(whipped, drained),
     }
     figures.push(clodFigure(clod, position, seat, timeSeconds, hit))
   }
