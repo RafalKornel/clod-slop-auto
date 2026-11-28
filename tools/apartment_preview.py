@@ -43,6 +43,8 @@ TV_STAND_RISE = 4          # tv-stand.ts
 JAYSON_SHADOW = 8          # jayson-figure.ts
 LOCKED = (26, 16, 35, 178)  # apartment-colors.ts, 70 %
 SHADOW = (0, 0, 0, 64)      # palette.ts COLORS.shadow
+DROP_SHADOW = (26, 16, 35, 77)  # drop-shadow.ts, ink at 30 %
+DROP_SHADOW_OFFSET = (2, 3)      # drop-shadow.ts
 TV_FRAME, TV_SCREEN = "#14161c", "#0e2a33"
 GLASS_ALONG, GLASS_ACROSS, MULLION = 3, 3, 2  # window-commands.ts
 
@@ -109,6 +111,21 @@ class Canvas:
                     continue
                 r, g, b, a = pixel
                 self.blend(x + dx, y + dy, (r, g, b, round(a * alpha)))
+
+    def shadow(self, image, x, y, size=None):
+        """The image's silhouette as a drop shadow (src/rendering/drop-shadow.ts), offset down-right."""
+        rows = image
+        sw, sh = len(rows[0]), len(rows)
+        dw, dh = size if size else (sw, sh)
+        for dy in range(int(dh)):
+            for dx in range(int(dw)):
+                if rows[dy * sh // int(dh)][dx * sw // int(dw)] is not None:
+                    self.blend(x + dx + DROP_SHADOW_OFFSET[0], y + dy + DROP_SHADOW_OFFSET[1], DROP_SHADOW)
+
+    def standing(self, image, x, y, size=None):
+        """A piece standing on the floor: its drop shadow, then the piece."""
+        self.shadow(image, x, y, size)
+        self.sprite(image, x, y, size=size)
 
     def save(self, path, scale):
         raw = path + ".pam"
@@ -342,7 +359,11 @@ def main():
     for layer in ("rug", "furniture"):
         for piece_layer, kind, sprite_id, x, y in furniture:
             if piece_layer == layer:
-                canvas.sprite(img(sprite_id + "-0" if kind == "animated" else sprite_id), x, y)
+                image = img(sprite_id + "-0" if kind == "animated" else sprite_id)
+                if layer == "rug":
+                    canvas.sprite(image, x, y)
+                else:
+                    canvas.standing(image, x, y)
         if layer == "rug":
             for window in windows:
                 for piece in sunlight_strips(window, rooms, house, outer_wall, interior_wall, sweep, strip):
@@ -359,7 +380,9 @@ def main():
         for point in (start, end):
             x, y, w, h = axis_rect(axis, point - side / 2, side, at - side / 2, side)
             canvas.fill(x, y, w, h, color["O"])
-            canvas.fill(x + 1, y + 1, w - 2, h - 2, color["F"])
+            canvas.fill(x + 1, y + 1, w - 2, h - 2, color["C"])
+            canvas.fill(x + 1, y + 1, w - 3, h - 3, color["F"])
+            canvas.fill(x + 2, y + 2, w - 4, h - 4, color["E"])
     for window in windows:
         for box, key in window_rects(window, outer_wall):
             canvas.fill(*box, color[key])
@@ -391,13 +414,13 @@ def main():
         canvas.fill(*area, LOCKED)
     # Fixed game objects: TV on its stand, Maestro desk, drum kit, the Clod desks of every level.
     stand = img("tv-stand")
-    canvas.sprite(stand, tv[0] + tv[2] / 2 - len(stand[0]) / 2, tv[1] - TV_STAND_RISE)
+    canvas.standing(stand, tv[0] + tv[2] / 2 - len(stand[0]) / 2, tv[1] - TV_STAND_RISE)
     canvas.fill(*tv, sprite_preview.parse_color(TV_FRAME))
     canvas.fill(tv[0] + 3, tv[1] + 3, tv[2] - 6, tv[3] - 6, sprite_preview.parse_color(TV_SCREEN))
-    canvas.sprite(img("maestro-desk"), maestro[0], maestro[1], size=(maestro[2], maestro[3]))
-    canvas.sprite(img("drum-kit"), drum[0], drum[1], size=(drum[2], drum[3]))
+    canvas.standing(img("maestro-desk"), maestro[0], maestro[1], size=(maestro[2], maestro[3]))
+    canvas.standing(img("drum-kit"), drum[0], drum[1], size=(drum[2], drum[3]))
     for number, (center_x, desk_top) in enumerate(desks[:args.level], start=1):
-        canvas.sprite(img("work-desk-0"), center_x - 24, desk_top, size=(48, 32))
+        canvas.standing(img("work-desk-0"), center_x - 24, desk_top, size=(48, 32))
     # Jayson (frame 0, with his shadow), then the ceiling fan above the figures.
     canvas.circle(jayson[0] + 16, jayson[1] + 31, JAYSON_SHADOW * 0.9, SHADOW)
     canvas.sprite(img("jayson-idle-0"), *jayson)

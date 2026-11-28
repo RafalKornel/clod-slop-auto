@@ -166,6 +166,7 @@ export function makeRecordingSurface(viewport: Viewport): RecordingSurface {
     strokeArc: (...args) => calls.push({ method: 'strokeArc', args }),
     drawPixelImage: (...args) => calls.push({ method: 'drawPixelImage', args }),
     drawPixelImagePart: (...args) => calls.push({ method: 'drawPixelImagePart', args }),
+    drawPixelSilhouette: (...args) => calls.push({ method: 'drawPixelSilhouette', args }),
     fillText: (...args) => calls.push({ method: 'fillText', args }),
   }
 }

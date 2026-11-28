@@ -3,6 +3,7 @@ import type { SpriteId } from '../../assets'
 import type { Vec2 } from '../../core'
 import { animationFrame } from '../animation-frame'
 import type { DrawCommand } from '../draw-command'
+import { dropShadow } from '../drop-shadow'
 import type { FurnitureLook, Placement } from './furniture'
 
 /** The sprite of a look at this moment; `phaseSeconds` keeps copies of one animation out of step. */
@@ -25,4 +26,11 @@ export function spriteAt(sprite: SpriteId, at: Vec2, alpha: number): DrawCommand
 export function placementCommand(placement: Placement, timeSeconds: number): DrawCommand {
   const phaseSeconds = ((placement.x + placement.y) % 97) / 97
   return spriteAt(lookSprite(placement.look, timeSeconds, phaseSeconds), placement, 1)
+}
+
+/** One piece of furniture standing on the floor: its drop shadow, then the piece. */
+export function standingPieceCommands(placement: Placement, timeSeconds: number): readonly DrawCommand[] {
+  const piece = placementCommand(placement, timeSeconds)
+  if (piece.kind !== 'sprite') return [piece]
+  return [dropShadow(piece.sprite, piece.bounds), piece]
 }

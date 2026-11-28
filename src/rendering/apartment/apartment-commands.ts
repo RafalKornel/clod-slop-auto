@@ -4,7 +4,7 @@ import type { DrawCommand } from '../draw-command'
 import { LOOK } from '../palette'
 import { doorCommands } from './door-commands'
 import { CEILING_FAN_SPOT, FURNITURE } from './furniture'
-import { placementCommand, spriteAt } from './furniture-commands'
+import { placementCommand, spriteAt, standingPieceCommands } from './furniture-commands'
 import { growRect } from './grow-rect'
 import { rectDifference } from './rect-difference'
 import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS } from './rooms'
@@ -46,9 +46,9 @@ export function apartmentFloorCommands(timeSeconds: number): readonly DrawComman
   return [...FLOORS, ...RUGS.map((rug) => placementCommand(rug, timeSeconds)), ...SUNLIGHT]
 }
 
-/** Every piece of furniture, animated ones at this moment. Drawn before the walls. */
+/** Every piece of furniture with its drop shadow, animated ones at this moment. Drawn before the walls. */
 export function apartmentFurnitureCommands(timeSeconds: number): readonly DrawCommand[] {
-  return PIECES.map((piece) => placementCommand(piece, timeSeconds))
+  return PIECES.flatMap((piece) => standingPieceCommands(piece, timeSeconds))
 }
 
 /** Walls, door leaves, deck railings and stairs. Decoration only: none of it blocks movement. */
