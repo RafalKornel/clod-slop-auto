@@ -34,7 +34,7 @@ import sprite_preview  # noqa: E402  (same folder)
 
 ART_FILES = ["floors.ts", "furniture-living.ts", "furniture-kitchen-bath.ts",
              "furniture-outdoor-bedroom.ts", "props-office.ts", "jayson.ts", "clutter.ts",
-             "waterfront.ts", "aquarium.ts", "sofa-back.ts"]
+             "water.ts", "waterfront.ts", "aquarium.ts", "sofa-back.ts"]
 
 # Mirrors of the constants in src/rendering (keep in step).
 WALL_MARGIN = 32           # palette.ts LOOK.wallMargin: sand shown around the house
@@ -378,7 +378,7 @@ def main():
 
     # Floors: sand around the house, the water above it, then each room.
     tiles(canvas, img("floor-sand"), (view[0], house[1], view[2], house[3] + WALL_MARGIN), (0, 0))
-    tiles(canvas, img("floor-water"), (view[0], water[1], view[2], water[3]), (0, 0))
+    tiles(canvas, img("floor-water-0"), (view[0], water[1], view[2], water[3]), (0, 0))
     for floor, bounds in rooms:
         tiles(canvas, img(floor), bounds, (0, 0))
     # Rugs, then the rest of the furniture (animations at frame 0).

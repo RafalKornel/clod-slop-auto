@@ -124,9 +124,9 @@ describe('Office', () => {
       },
     })
 
-    it('blocks the player with the walls and the drum kit, everyone else with the walls', () => {
+    it('blocks with the wall pieces only, not with furniture', () => {
       expect(walled.wallRects()).toHaveLength(2)
-      expect(walled.solidRects()).toEqual([...walled.wallRects(), data.drumKit.bounds])
+      expect(new Office(data).wallRects()).toEqual([])
     })
 
     it('leaves out walls outside the floor, so a smaller level has fewer', () => {
@@ -155,21 +155,6 @@ describe('Office', () => {
 
     it('moves a spot inside a wall out to the nearest face', () => {
       expect(walled.clearSpotNear({ x: 198, y: 200 }, 10)).toEqual({ x: 185, y: 200 })
-    })
-  })
-
-  describe('solidRects', () => {
-    it('is the drum kit only', () => {
-      expect(new Office(data).solidRects()).toEqual([{ x: 500, y: 0, width: 48, height: 32 }])
-    })
-
-    it('does not include desks, desk spots, the TV or Jayson', () => {
-      const rects = new Office(data).solidRects()
-      expect(rects).not.toContainEqual(desk1.bounds)
-      expect(rects).not.toContainEqual(desk2.bounds)
-      expect(rects).not.toContainEqual(spot.bounds)
-      expect(rects).not.toContainEqual({ x: 400, y: 0, width: 32, height: 32 })
-      expect(rects).not.toContainEqual(data.jayson.bounds)
     })
   })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_HOUSE, segmentRectDistance } from '../core'
+import { segmentRectDistance } from '../core'
 import type { HouseLayout, Office, Vec2 } from '../core'
 import { findPath } from './find-path'
 import { buildNavGraph } from './nav-graph'
@@ -33,7 +33,7 @@ function crossings(from: Vec2, path: readonly Vec2[]): readonly number[] {
 describe('findRoute', () => {
   it('goes straight when nothing is in the way', () => {
     const office = officeWith(splitHouse())
-    expect(findRoute(office, { x: 50, y: 50 }, { x: 150, y: 250 }, 10, 'walls', CLEARANCE)).toEqual([
+    expect(findRoute(office, { x: 50, y: 50 }, { x: 150, y: 250 }, 10, CLEARANCE)).toEqual([
       { x: 150, y: 250 },
     ])
   })
@@ -42,7 +42,7 @@ describe('findRoute', () => {
     const office = officeWith(splitHouse())
     const from = { x: 100, y: 40 }
     const goal = { x: 300, y: 40 }
-    const path = findRoute(office, from, goal, 26, 'walls', CLEARANCE)
+    const path = findRoute(office, from, goal, 26, CLEARANCE)
     expect(path).not.toBeNull()
     if (path === null) return
     expect(path.at(-1)).toEqual(goal)
@@ -56,7 +56,7 @@ describe('findRoute', () => {
 
   it('finds no route through a wall without a door', () => {
     const office = officeWith(splitHouse([]))
-    expect(findRoute(office, { x: 100, y: 40 }, { x: 300, y: 40 }, 6, 'walls', CLEARANCE)).toBeNull()
+    expect(findRoute(office, { x: 100, y: 40 }, { x: 300, y: 40 }, 6, CLEARANCE)).toBeNull()
   })
 
   it('finds no route through a door narrower than the body, but one for a body that fits', () => {
@@ -64,8 +64,8 @@ describe('findRoute', () => {
     const office = officeWith(splitHouse([door(120, 160)]))
     const from = { x: 100, y: 40 }
     const goal = { x: 300, y: 40 }
-    expect(findRoute(office, from, goal, 16, 'walls', CLEARANCE)).toBeNull()
-    const small = findRoute(office, from, goal, 10, 'walls', CLEARANCE)
+    expect(findRoute(office, from, goal, 16, CLEARANCE)).toBeNull()
+    const small = findRoute(office, from, goal, 10, CLEARANCE)
     expect(small).not.toBeNull()
     if (small !== null) expect(walkable(office, from, small, 10)).toBe(true)
   })
@@ -80,7 +80,7 @@ describe('findRoute', () => {
     const office = officeWith(house)
     const from = { x: 100, y: 60 }
     const goal = { x: 300, y: 200 }
-    const path = findRoute(office, from, goal, 10, 'walls', CLEARANCE)
+    const path = findRoute(office, from, goal, 10, CLEARANCE)
     expect(path).not.toBeNull()
     if (path === null) return
     expect(walkable(office, from, path, 10)).toBe(true)
@@ -92,30 +92,20 @@ describe('findRoute', () => {
   it('moves a goal inside a wall out to where the body fits', () => {
     const office = officeWith(splitHouse())
     // On the wall line: the nearest spot is against the wall face (195) on the near side.
-    const path = findRoute(office, { x: 100, y: 40 }, { x: 200, y: 40 }, 10, 'walls', CLEARANCE)
+    const path = findRoute(office, { x: 100, y: 40 }, { x: 200, y: 40 }, 10, CLEARANCE)
     expect(path).toEqual([{ x: 185, y: 40 }])
-    const across = findRoute(office, { x: 300, y: 260 }, { x: 201, y: 40 }, 10, 'walls', CLEARANCE)
+    const across = findRoute(office, { x: 300, y: 260 }, { x: 201, y: 40 }, 10, CLEARANCE)
     expect(across).not.toBeNull()
     const end = across?.at(-1)
     expect(end === undefined ? false : office.isClear(end, 10)).toBe(true)
-  })
-
-  it('goes around the drum kit only for the player', () => {
-    const office = officeWith(EMPTY_HOUSE)
-    // The drum kit is at x 20..60, y 200..230.
-    const from = { x: 40, y: 180 }
-    const goal = { x: 40, y: 260 }
-    expect(findRoute(office, from, goal, 10, 'walls', CLEARANCE)).toEqual([goal])
-    const around = findRoute(office, from, goal, 10, 'walls-and-drum-kit', CLEARANCE)
-    expect(around?.length).toBeGreaterThan(1)
   })
 
   it('is deterministic and the same with a freshly built graph', () => {
     const office = officeWith(splitHouse())
     const from = { x: 100, y: 40 }
     const goal = { x: 300, y: 280 }
-    const first = findRoute(office, from, goal, 13, 'walls', CLEARANCE)
-    const again = findRoute(office, from, goal, 13, 'walls', CLEARANCE)
+    const first = findRoute(office, from, goal, 13, CLEARANCE)
+    const again = findRoute(office, from, goal, 13, CLEARANCE)
     const fresh = findPath(buildNavGraph(office.wallRects(), office.bounds, 13, CLEARANCE), from, goal)
     expect(again).toEqual(first)
     expect(fresh).toEqual(first)

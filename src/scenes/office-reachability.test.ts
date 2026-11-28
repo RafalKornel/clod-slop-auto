@@ -3,7 +3,6 @@ import { Troll } from '../core'
 import type { GameState, Office, Rect, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, engageSpot, groupPosition } from '../game'
 import { DEFAULT_PHYSICS_TUNING, findRoute } from '../physics'
-import type { Blockers } from '../physics'
 import { createOfficeState } from './office-layout'
 import { OFFICE_LEVELS } from './office-levels'
 
@@ -34,20 +33,16 @@ function troll(position: Vec2, radius: number): Troll {
     health: 1,
     maxHealth: 1,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
   })
 }
 
 /** Every pair of `points` that a body of `radius` cannot walk between, as a readable list. */
-function unreachable(
-  office: Office,
-  points: readonly Vec2[],
-  radius: number,
-  blockers: Blockers = 'walls',
-): readonly string[] {
+function unreachable(office: Office, points: readonly Vec2[], radius: number): readonly string[] {
   return points.flatMap((from, index) =>
     points.slice(index + 1).flatMap((to) =>
-      findRoute(office, from, to, radius, blockers, pathCornerClearance) === null
+      findRoute(office, from, to, radius, pathCornerClearance) === null
         ? [`r${radius} ${JSON.stringify(from)} -> ${JSON.stringify(to)}`]
         : [],
     ),
@@ -136,7 +131,7 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
         standBelow(office.drumKit.bounds, office),
       ]
       expect(blocked(office, goals, radius)).toEqual([])
-      expect(unreachable(office, goals, radius, 'walls-and-drum-kit')).toEqual([])
+      expect(unreachable(office, goals, radius)).toEqual([])
     })
   })
 }

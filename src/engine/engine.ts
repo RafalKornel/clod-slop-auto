@@ -8,6 +8,7 @@ import {
   createHitEffectStore,
   createImpactStore,
   createRenderer,
+  createWhipKickStore,
   installHitboxFlag,
 } from '../rendering'
 import { createOfficeScene } from '../scenes'
@@ -62,6 +63,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const hitEffects = createHitEffectStore()
   const impacts = createImpactStore()
+  const whipKicks = createWhipKickStore()
   /** Clock seconds until which the simulation is frozen by a hit-stop. */
   let frozenUntil = 0
   const sfx = createSfxPlayer({
@@ -88,6 +90,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
         floaters.record(events, previous, current, now)
         hitEffects.record(events, previous, current, now)
         impacts.record(events, previous, current, now)
+        whipKicks.record(events, current, now)
         if (current.whipLab.hitStop) frozenUntil = Math.max(frozenUntil, now + hitStopSeconds(events))
       },
       render: (alpha) => {
@@ -102,6 +105,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
           floaters: floaters.live(timeSeconds),
           hits: hitEffects.live(timeSeconds),
           impacts: impacts.live(timeSeconds),
+          whipKicks: whipKicks.live(timeSeconds),
         })
       },
     },

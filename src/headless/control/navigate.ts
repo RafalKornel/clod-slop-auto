@@ -7,18 +7,11 @@ const ON_CORNER = 1
 
 /**
  * The move direction (length 1, or 0 when there) that walks the player towards `goal`: along the
- * shortest path around the walls, the railings and the drum kit, through the doors.
+ * shortest path around the walls and the railings, through the doors.
  */
 export function directionTo(state: GameState, goal: Vec2): Vec2 {
   const { player, office } = state
-  const path = routeTo(
-    office,
-    player.position,
-    goal,
-    player.radius,
-    'walls-and-drum-kit',
-    DEFAULT_PHYSICS_TUNING.pathCornerClearance,
-  )
+  const path = routeTo(office, player.position, goal, player.radius, DEFAULT_PHYSICS_TUNING.pathCornerClearance)
   const waypoint = path.find((point) => distance(point, player.position) > ON_CORNER) ?? goal
   return normalize(subtract(waypoint, player.position))
 }

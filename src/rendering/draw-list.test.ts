@@ -5,6 +5,7 @@ import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
 import { COLORS, FRENZY_RGB, LOOK } from './palette'
 import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
+import { whipCommands } from './whip-commands'
 import { windLineCommands } from './wind-lines'
 
 const build = (
@@ -65,14 +66,12 @@ describe('buildDrawList', () => {
     expect(desks).toHaveLength(1)
   })
 
-  it('draws Jayson among the figures and the ceiling fan above them, half see-through', () => {
+  it('draws Jayson among the figures and the Maestro over him', () => {
     const list = build(makeState(), 0)
     const jayson = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('jayson-idle-'))
     const player = list.findIndex((c) => isFrameOf(c, 'maestro-down-idle'))
-    const fan = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('ceiling-fan-'))
     expect(jayson).toBeGreaterThanOrEqual(0)
-    expect(fan).toBeGreaterThan(Math.max(jayson, player))
-    expect(list[fan]).toMatchObject({ alpha: 0.5 })
+    expect(player).toBeGreaterThan(jayson)
   })
 
   it("draws Jayson over his bounds in the office, and no Maestro's desk", () => {
@@ -92,6 +91,56 @@ describe('buildDrawList', () => {
   it('orders figures back to front by their feet', () => {
     // Clod feet at y=96, troll at 112, player at 132.
     expect(sprites(build(makeState(), 0))).toEqual(['clod-working', 'troll-walk', 'maestro-down-idle'])
+  })
+
+  it('draws the Maestro over a Clod whose feet are lower on screen', () => {
+    const base = makeState()
+    const low = base.withClods([
+      new Clod({
+        id: 'clod-1',
+        deskId: 'desk-1',
+        tier: 'free',
+        motivation: 0,
+        activity: { kind: 'fleeing', position: { x: 100, y: 200 }, heading: 0, secondsUntilTurn: 1 },
+        frenzy: { kind: 'calm' },
+      }),
+    ])
+    const list = build(low, 0)
+    const clod = list.findIndex((c) => isFrameOf(c, 'clod-fleeing'))
+    const player = list.findIndex((c) => isFrameOf(c, 'maestro-down-idle'))
+    expect(clod).toBeGreaterThanOrEqual(0)
+    expect(player).toBeGreaterThan(clod)
+  })
+
+  it('draws the whip over every Clod bar and label', () => {
+    const base = makeState()
+    const swinging = new Player({
+      position: { x: 100, y: 120 },
+      radius: 12,
+      facing: 'down',
+      motion: 'still',
+      whip: {
+        kind: 'swinging',
+        aimAngle: 0,
+        startAngle: -0.8,
+        arcWidth: 1.6,
+        direction: 1,
+        range: 56,
+        progress: 0.25,
+        hitIds: [],
+      },
+      whipLevel: 0,
+      repel: { kind: 'none' },
+      speedBoost: { kind: 'none' },
+    })
+    const state = base.withPlayer(swinging)
+    const whip = whipCommands(swinging, state.whipLab.look, TEST_CONFIG.whip)
+    const [firstWhip] = whip
+    if (firstWhip === undefined) throw new Error('no whip commands')
+    const list = build(state, 0)
+    const whipAt = list.findIndex((c) => JSON.stringify(c) === JSON.stringify(firstWhip))
+    const lastBar = list.reduce((found, c, index) => (c.kind === 'rect' && c.color === COLORS.barBack ? index : found), -1)
+    expect(whipAt).toBeGreaterThan(lastBar)
   })
 
   it('animates the player walking and turns him furious while an enemy pushes him', () => {

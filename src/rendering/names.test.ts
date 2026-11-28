@@ -14,6 +14,7 @@ function troll(variant: TrollVariant, level: TrollLevel = 1): Troll {
     health: 100,
     maxHealth: 100,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 },
   })
 }

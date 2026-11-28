@@ -162,35 +162,10 @@ describe('player movement', () => {
 })
 
 describe('drum kit', () => {
-  it('blocks the player', () => {
-    // Heading right along y=56 from x=250 into the drum kit at x=340.
+  it('does not block the player', () => {
+    // Heading right along y=56 from x=250, through the drum kit at x=340, to the wall.
     const next = run(makeState(250, 56), [move(1, 0)], 120)
-    expect(next.player.position.x).toBeCloseTo(340 - next.player.radius)
-  })
-
-  it('lets the player slide along it', () => {
-    // Heading down and right into the top of the drum kit at y=40.
-    const next = run(makeState(340, 25), [move(1, 1)], 15)
-    expect(next.player.position.y).toBeCloseTo(40 - next.player.radius)
-    expect(next.player.position.x).toBeGreaterThan(350)
-  })
-
-  it('cannot be tunnelled through at high speed', () => {
-    const system = createPhysicsSystem({
-      ...DEFAULT_PHYSICS_TUNING,
-      playerSpeed: 6000,
-    })
-    const { state } = system(makeState(300, 56), {
-      actions: [move(1, 0)],
-      stepSeconds: 0.1,
-      random: () => 0,
-    })
-    expect(state.player.position.x).toBeLessThanOrEqual(340 - 10 + 1e-6)
-  })
-
-  it('pushes a player that starts inside it out', () => {
-    const next = run(makeState(364, 45), [], 1)
-    expect(next.player.position.y).toBeCloseTo(40 - next.player.radius)
+    expect(next.player.position.x).toBeCloseTo(400 - next.player.radius)
   })
 })
 
@@ -212,6 +187,7 @@ describe('troll movement', () => {
       health: 3,
       maxHealth: 3,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity,
     })
   const walkingTo = (x: number, y: number): Troll =>
@@ -260,6 +236,7 @@ describe('troll movement', () => {
       health: 3,
       maxHealth: 3,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
     })
     const next = run(makeState(50, 50, [spamming, roaming]), [], 10)
@@ -285,6 +262,7 @@ describe('DMCA agent movement', () => {
       maxHealth: 200,
       activity,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       stealTick: { seconds: 0, share: 0 },
     })
     const system = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)

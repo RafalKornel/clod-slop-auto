@@ -98,6 +98,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
       health: body.maxHealth,
       maxHealth: body.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 0 },
     })
     const taken = takeFreeClod(clodRoll, free)

@@ -231,6 +231,13 @@ describe('createOfficeScene', () => {
     const events: string[] = []
     // Enough swings to take the troll's health: 100 at 20 damage per hit.
     for (let swing = 0; swing < 5; swing += 1) {
+      // Each hit pushes the troll back, so the player follows it up to 30 below it, as before.
+      const foe = current.enemies[0]
+      if (foe !== undefined) {
+        current = current.withPlayer(
+          new Player({ ...current.player, position: { x: foe.position.x, y: foe.position.y + 30 } }),
+        )
+      }
       // Crack, then let the swing run out, collecting events from both steps.
       const cracked = scene.step(current, {
         ...baseInput,

@@ -120,13 +120,13 @@ describe('player repel (physics)', () => {
     expect(settled.player.repel).toEqual({ kind: 'none' })
   })
 
-  it('stops at the drum kit and ends the push there', () => {
+  it('slides through the drum kit', () => {
     const state = stateWithPlayer(
       playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
       { drumKit: { bounds: { x: 130, y: 80, width: 40, height: 40 } } },
     )
     const settled = stepUntilSettled(state)
-    expect(settled.player.position.x).toBeCloseTo(120, 6)
+    expect(settled.player.position.x).toBeCloseTo(140, 6)
     expect(settled.player.repel).toEqual({ kind: 'none' })
   })
 

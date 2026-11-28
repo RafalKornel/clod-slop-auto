@@ -69,3 +69,22 @@ describe('runDrawList sprite shadows', () => {
     ])
   })
 })
+
+describe('runDrawList rotated groups', () => {
+  it('draws the inner commands turned about the pivot in screen pixels', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    const camera: Camera = { scale: 2, offset: { x: 10, y: 0 } }
+    runDrawList(surface, camera, [
+      {
+        kind: 'rotated',
+        pivot: { x: 5, y: 6 },
+        angle: 0.1,
+        commands: [{ kind: 'rect', bounds: { x: 0, y: 0, width: 4, height: 4 }, color: '#000' }],
+      },
+    ])
+    expect(surface.calls).toEqual([
+      { method: 'drawRotated', args: [20, 12, 0.1] },
+      { method: 'fillRect', args: [10, 0, 8, 8, '#000'] },
+    ])
+  })
+})

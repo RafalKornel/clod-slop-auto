@@ -27,7 +27,7 @@ export type RepelStep = {
 
 /**
  * One step of the slide a push gives the player (see `Player.repel`): it moves
- * towards the push's goal at `repelSpeed`, stopped by walls and the drum kit.
+ * towards the push's goal at `repelSpeed`, stopped by walls.
  * The push ends (`none`) when the player reaches the goal or cannot move any
  * further.
  */
@@ -49,7 +49,7 @@ export function repelStep(
     player.radius,
     delta,
     state.office.bounds,
-    state.office.solidRects(),
+    state.office.wallRects(),
     tuning.maxSubstepRadiusFraction,
   )
   const blocked = distance(position, player.position) < travel - 1e-9

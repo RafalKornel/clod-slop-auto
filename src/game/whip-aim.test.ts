@@ -24,6 +24,7 @@ function troll(id: Troll['id'], x: number, y: number): Troll {
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }

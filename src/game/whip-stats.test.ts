@@ -13,6 +13,7 @@ describe('whipStats', () => {
       swingSeconds: whip.swingSeconds,
       refillBonus: 0,
       enemyDamage: 20,
+      pushScale: 1,
     })
   })
 

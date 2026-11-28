@@ -35,6 +35,7 @@ function makeTroll(id: 'enemy-1' | 'enemy-2', clodId: 'clod-1' | 'clod-2'): Trol
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }

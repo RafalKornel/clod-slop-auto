@@ -38,8 +38,8 @@ function apart(a: Rect, b: Rect): boolean {
 }
 
 /**
- * Furniture the layout keeps walkable space around. Only the drum kit blocks
- * movement; counting desks and spots too keeps the layout open.
+ * Furniture the layout keeps walkable space around. None of it blocks
+ * movement; counting it keeps the layout open.
  */
 function solids(state: GameState): readonly Rect[] {
   return [
@@ -256,6 +256,7 @@ describe('office levels data', () => {
             health: 1,
             maxHealth: 1,
             secondsUntilAttack: 0,
+            push: { kind: 'none' },
             activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
           })
           const target = engageSpot(below, desk.seat, trollTuning.spamDistance, office)

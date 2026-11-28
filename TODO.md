@@ -17,17 +17,12 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | ready | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
-| [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
 | [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | in progress | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) | Claude (hud-51) |
 | [52](tasks/ready/52-hover-outline-and-status-overlays.md) | Hover outline instead of box; damage and frenzy as overlays | ready | — | Outline and overlay colours | `rendering` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
-| [54](tasks/ready/54-whip-shake-scales-with-level-and-crit.md) | Whip shake on every swing, scaled by level and crit | ready | — | Base strength and per-level and crit values | `rendering`, `game` (read) |  |
-| [55](tasks/ready/55-remove-ceiling-fan-rotate-bed.md) | Remove ceiling fan, rotate bed 180° | ready | — | — | `rendering`, `assets` |  |
-| [56](tasks/ready/56-dim-non-interactable-environment.md) | Dim non-interactable environment | ready | — | Dim strength; interactable list if unclear | `rendering` |  |
-| [57](tasks/ready/57-animated-water-and-boat-bob.md) | Animated water and boat bobbing on waves | ready | — | Frame count, speed, bob amount | `rendering`, `assets` |  |
+| [58](tasks/ready/58-clod-tier-box-and-longer-hit-animation.md) | Clod tier box removed, longer hit animation | ready | — | Hit animation duration; tier label position without the box | `rendering`, `assets`? |  |
 
 ## Backlog
 
@@ -44,6 +39,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [26](tasks/backlog/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | backlog | 21, 23 | Scope left after #21 and #23 | TBD |  |
 | [27](tasks/backlog/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | backlog | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/backlog/28-final-art-style.md) | Final art style | in progress | — | User review of the "Vice sunset" experiment (branch `art-style-28`); artist, budget | art | Claude (art-style) |
+| [59](tasks/backlog/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: top corners of the wooden deck, the boat for the concrete deck | backlog | — | Spawn point on office levels 1 and 2 (upper deck still locked); whether the porch counts as wooden deck | `game` |  |
+| [60](tasks/backlog/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | backlog | — | Base delay and random range per office level (playtest) | `game` |  |
 
 ## Handoff protocol
 

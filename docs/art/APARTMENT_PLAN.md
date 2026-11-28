@@ -10,8 +10,8 @@ Walls, railings and locked rooms **block every character** (#48): the Maestro, C
 and DMCA agents. Openings are gaps they walk through (there are no doors), and characters find paths
 round the walls. Walls, railings and openings are one data source,
 `src/core/house/apartment-house.ts`, read by drawing, collision and this plan's preview tool. Floors,
-windows and furniture are **decoration**: no collision and no game logic (the drum kit still blocks
-the Maestro, and Jayson is the exception for game logic, see below).
+windows and furniture are **decoration**: no collision and no game logic (Jayson is the exception
+for game logic, see below).
 
 The whole apartment is always drawn. Each office level opens the next room; the rooms still closed
 (`src/scenes/office-rooms.ts`) are covered with a dark translucent "locked" overlay (dusk purple

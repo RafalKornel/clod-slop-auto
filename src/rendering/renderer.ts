@@ -1,3 +1,4 @@
+import { add } from '../core'
 import type { GameState, ScreenToWorld, Vec2, WorldToScreen } from '../core'
 import { cameraArea } from './apartment'
 import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
@@ -8,6 +9,8 @@ import type { Floater } from './floater'
 import type { HitEffect } from './hit-effect'
 import { cameraShake } from './impact'
 import type { Impact } from './impact'
+import { whipShakeOffset } from './whip-shake'
+import type { WhipKick } from './whip-shake'
 import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
@@ -30,6 +33,8 @@ export type RenderFrame = {
   readonly hits: readonly HitEffect[]
   /** Whip impacts still running (see `impact-store.ts`). */
   readonly impacts: readonly Impact[]
+  /** Whip kicks still running (see `whip-kick-store.ts`). */
+  readonly whipKicks: readonly WhipKick[]
 }
 
 export type Renderer = {
@@ -67,7 +72,8 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
         state.player.position,
         chooseZoom(viewport),
       )
-      camera = state.whipLab.shake ? shaken(followed, cameraShake(frame.impacts, frame.timeSeconds)) : followed
+      const shake = add(cameraShake(frame.impacts, frame.timeSeconds), whipShakeOffset(frame.whipKicks, frame.timeSeconds))
+      camera = state.whipLab.shake ? shaken(followed, shake) : followed
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
       runDrawList(surface, camera, [

@@ -39,6 +39,26 @@ export type EnemyActivity =
   /** Standing beside the TV, removing progress. */
   | { readonly kind: 'at-tv' }
 
+/**
+ * The whip push an enemy is sliding under (see `EnemyTuning.pushDistance`). While pushed, the enemy
+ * does not walk or pursue; it eases out from `origin` along `direction` and stops at `duration`,
+ * or earlier when a wall stops it.
+ */
+export type EnemyPush =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'pushed'
+      /** The enemy's position when the push started. */
+      readonly origin: Vec2
+      /** Unit vector, away from the whip hit. */
+      readonly direction: Vec2
+      /** How far the push takes the enemy from `origin`, in world units. */
+      readonly distance: number
+      readonly duration: number
+      /** Seconds of the push so far. */
+      readonly elapsed: number
+    }
+
 /** The data every enemy has. A subclass adds its own fields to this. */
 export type EnemyData = {
   readonly id: EnemyId
@@ -51,6 +71,8 @@ export type EnemyData = {
   readonly activity: EnemyActivity
   /** Seconds until the enemy can repel the player again. At 0 or below it repels the player in reach. */
   readonly secondsUntilAttack: number
+  /** The whip push the enemy is under, if any. */
+  readonly push: EnemyPush
 }
 
 /**
@@ -74,6 +96,7 @@ export abstract class Enemy {
   readonly maxHealth: number
   readonly activity: EnemyActivity
   readonly secondsUntilAttack: number
+  readonly push: EnemyPush
 
   constructor(data: EnemyData) {
     this.id = data.id
@@ -83,6 +106,7 @@ export abstract class Enemy {
     this.maxHealth = data.maxHealth
     this.activity = data.activity
     this.secondsUntilAttack = data.secondsUntilAttack
+    this.push = data.push
   }
 
   /** Health left as a share of max, from 0 to 1. */
@@ -134,6 +158,11 @@ export abstract class Enemy {
 
   movedTo(position: Vec2): Enemy {
     return this.with({ position })
+  }
+
+  /** This enemy with `push` as its whip push (`none` ends it). */
+  withPush(push: EnemyPush): Enemy {
+    return this.with({ push })
   }
 
   /** This enemy with its next attack on the player due in `seconds`. */
@@ -194,6 +223,7 @@ export abstract class Enemy {
       maxHealth: this.maxHealth,
       activity: this.activity,
       secondsUntilAttack: this.secondsUntilAttack,
+      push: this.push,
     }
   }
 

@@ -205,6 +205,7 @@ describe('charge spin', () => {
       health: 1000,
       maxHealth: 1000,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
     })
     const held = lashAndHold(atLevel(2, 1))

@@ -125,6 +125,11 @@ export function runDrawList(
       case 'tooltip':
         drawTooltip(surface, command.lines, worldToScreen(camera, command.anchor))
         break
+      case 'rotated': {
+        const pivot = worldToScreen(camera, command.pivot)
+        surface.drawRotated(pivot.x, pivot.y, command.angle, () => runDrawList(surface, camera, command.commands))
+        break
+      }
       case 'text': {
         const position = worldToScreen(camera, command.position)
         surface.fillText(command.text, position.x, position.y, command.size * camera.scale, command.color)

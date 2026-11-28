@@ -17,7 +17,6 @@ export type SpriteAnimation = {
  * picks the `SpriteId` for a sprite draw command.
  */
 export const ANIMATION_DATA = {
-  'ceiling-fan': { frames: ['ceiling-fan-0', 'ceiling-fan-1', 'ceiling-fan-2', 'ceiling-fan-3'], fps: 8 },
   'fan-standing': {
     frames: ['fan-standing-0', 'fan-standing-1', 'fan-standing-2', 'fan-standing-3'],
     fps: 8,
@@ -103,6 +102,13 @@ export const ANIMATION_DATA = {
   'dmca-agent-walk': {
     frames: ['dmca-agent-walk-0', 'dmca-agent-walk-1', 'dmca-agent-walk-2', 'dmca-agent-walk-3', 'dmca-agent-walk-4', 'dmca-agent-walk-5'],
     fps: 9,
+  },
+  'floor-water': {
+    frames: [
+      'floor-water-0', 'floor-water-1', 'floor-water-2', 'floor-water-3',
+      'floor-water-4', 'floor-water-5', 'floor-water-6', 'floor-water-7',
+    ],
+    fps: 2,
   },
   'dmca-agent-stand': {
     frames: ['dmca-agent-stand-0', 'dmca-agent-stand-1', 'dmca-agent-stand-2', 'dmca-agent-stand-3'],

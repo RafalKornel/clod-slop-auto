@@ -28,6 +28,7 @@ function troll(position: Vec2): Troll {
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'walking', target: position, clodId: 'clod-1' },
   })
 }

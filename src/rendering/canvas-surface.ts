@@ -95,6 +95,14 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.imageSmoothingEnabled = false
       context.drawImage(silhouette(image, color), x, y, width, height)
     },
+    drawRotated(x, y, angle, draw) {
+      context.save()
+      context.translate(x, y)
+      context.rotate(angle)
+      context.translate(-x, -y)
+      draw()
+      context.restore()
+    },
     fillText(text, x, y, sizePx, color) {
       context.fillStyle = color
       context.font = `bold ${sizePx}px monospace`

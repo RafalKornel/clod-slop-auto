@@ -1,5 +1,4 @@
 import type { AnimationId, SpriteId } from '../../assets'
-import type { Vec2 } from '../../core'
 
 /** A still sprite, or an animation played from the frame clock. */
 export type FurnitureLook =
@@ -84,6 +83,3 @@ export const FURNITURE: readonly Placement[] = [
 export const AFLOAT: readonly Placement[] = [
   { layer: 'furniture', look: { kind: 'still', sprite: 'boat' }, x: 300, y: -52 },
 ]
-
-/** Top-left of the main room's ceiling fan; drawn above the characters. */
-export const CEILING_FAN_SPOT: Vec2 = { x: 288, y: 384 }

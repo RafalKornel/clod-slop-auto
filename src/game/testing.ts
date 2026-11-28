@@ -60,6 +60,7 @@ export function makeDmcaAgent(overrides: Partial<DmcaAgentData> = {}): DmcaAgent
     maxHealth: 200,
     activity: { kind: 'at-tv' },
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     stealTick: { seconds: 0, share: 0 },
     ...overrides,
   })

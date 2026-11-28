@@ -64,6 +64,7 @@ describe('frenzy in the game system', () => {
     maxHealth: 100,
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
     secondsUntilAttack: 10,
+    push: { kind: 'none' },
     variant: 'eta-guy',
     level: 1,
   })

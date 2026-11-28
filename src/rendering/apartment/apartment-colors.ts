@@ -20,6 +20,8 @@ export const APARTMENT_COLORS = {
   windowShine: ART_PALETTE.A,
   /** Ink (`O`, #1a1023) at 60 %, over every room's floor tiles so characters stand out. */
   floorShade: 'rgba(26, 16, 35, 0.6)',
+  /** Ink (`O`, #1a1023) at 40 %, over walls, furniture and rugs so the interactable things stand out. Tune here. */
+  sceneryShade: 'rgba(26, 16, 35, 0.4)',
   /** Warm sunset light (peach `N`, #ffcf9e, at 20 %) cast on the floor by the windows. */
   sunlight: 'rgba(255, 207, 158, 0.2)',
   /** Dusk purple (`O`, #1a1023) at 70 %, over rooms the office has not reached yet. */

@@ -8,7 +8,7 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - **He can be whipped.** A whip hit on him shows the normal hit feedback (white burst and hit sound) but no floating reward number.
 - **No gameplay reward.** A hit on him gives no tokens, no motivation, no progress and no frenzy. He has no health bar and cannot be removed.
 - **He is not an enemy.** He is not spammed, does not chase, and is not in `EnemyKind`.
-- **Drum kit rules are unchanged.** The drum kit still blocks only the player (`Office.solidRects()`), and buying whip upgrades at the kit still works.
+- **Drum kit rules are unchanged.** The drum kit blocks nobody, and buying whip upgrades at the kit still works.
 
 ## Missing
 
