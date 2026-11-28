@@ -47,12 +47,16 @@ describe('struckWithin', () => {
 })
 
 describe('cameraShake', () => {
-  it('shakes for heavy hits only, and stops when they are over', () => {
-    const light: Impact = { ...heavy, weight: 'light' }
-    expect(cameraShake([light], 10.01)).toEqual({ x: 0, y: 0 })
-    const shake = cameraShake([heavy], 10.02)
+  const release: Impact = { ...heavy, target: { kind: 'none' } }
+
+  it('shakes for a spin release, and stops when it is over', () => {
+    const shake = cameraShake([release], 10.02)
     expect(Math.hypot(shake.x, shake.y)).toBeGreaterThan(0)
-    expect(cameraShake([heavy], 10 + IMPACT_LOOK.heavy.shakeSeconds + 0.01)).toEqual({ x: 0, y: 0 })
+    expect(cameraShake([release], 10 + IMPACT_LOOK.heavy.shakeSeconds + 0.01)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('leaves hits to the whip kicks, so enemy hits do not shake here', () => {
+    expect(cameraShake([heavy], 10.02)).toEqual({ x: 0, y: 0 })
   })
 })
 
