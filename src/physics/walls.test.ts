@@ -27,6 +27,7 @@ function troll(position: Vec2, activity: Enemy['activity'], radius = 10): Troll 
     health: 100,
     maxHealth: 100,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity,
   })
 }
@@ -141,6 +142,7 @@ describe('chasing across a wall', () => {
       health: 200,
       maxHealth: 200,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'walking-to-tv', target: { x: 90, y: 30 } },
       stealTick: { seconds: 0, share: 0 },
     })

@@ -17,6 +17,7 @@ function troll(id: Enemy['id'], position: { x: number; y: number }, secondsUntil
     maxHealth: body.maxHealth,
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
     secondsUntilAttack,
+    push: { kind: 'none' },
   })
 }
 

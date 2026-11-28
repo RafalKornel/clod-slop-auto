@@ -29,6 +29,7 @@ function enemyData(activity: EnemyActivity): EnemyData {
     maxHealth: 1,
     activity,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
   }
 }
 

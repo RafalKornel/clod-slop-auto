@@ -68,6 +68,13 @@ export type EnemyTuning = {
   readonly attackIntervalSeconds: number
   /** Centre-to-centre distance the player is pushed to. Keep it beyond `attackReach`. */
   readonly repelDistance: number
+  /**
+   * How far a whip hit that does not defeat this enemy pushes it back, away from the player
+   * (world units). 0 means the enemy does not move.
+   */
+  readonly pushDistance: number
+  /** Seconds the whip push takes. It eases out and ends early at a wall. */
+  readonly pushSeconds: number
   /** Random spread (a fraction, 0.2 is ±20%) on this enemy's values in play. */
   readonly randomness: {
     /** On the motivation a hit takes off the Clod it spams. */
@@ -301,6 +308,8 @@ export type GameTuning = {
        * It also adds the same amount of damage to an enemy hit, since damage is the refill.
        */
       readonly refillStep: number
+      /** Extra whip push per level, as a fraction of the enemy's push distance (0.2 is +20% per level). */
+      readonly pushStep: number
     }
     /** Lash progress (0..1) at which the tip snaps: the crack sound and spark. */
     readonly snapProgress: number
@@ -427,6 +436,7 @@ const TROLL_SHARED = {
   arrivalDistance: 3,
   hitIntervalSeconds: 1,
   attackIntervalSeconds: 0.5,
+  pushSeconds: 0.25,
   randomness: { motivationLoss: 0.2, damageTaken: 0.25 },
 } as const
 
@@ -521,6 +531,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         hitMotivationLoss: 0.1,
         attackReach: 26,
         repelDistance: 64,
+        pushDistance: 14,
         hitBox: { width: 36, height: 36 },
       },
       2: {
@@ -532,6 +543,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         hitMotivationLoss: 0.15,
         attackReach: 29,
         repelDistance: 67,
+        pushDistance: 12,
         hitBox: { width: 42, height: 42 },
       },
       3: {
@@ -543,6 +555,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         hitMotivationLoss: 0.2,
         attackReach: 32,
         repelDistance: 70,
+        pushDistance: 10,
         hitBox: { width: 48, height: 48 },
       },
       4: {
@@ -554,6 +567,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         hitMotivationLoss: 0.25,
         attackReach: 42,
         repelDistance: 80,
+        pushDistance: 6,
         hitBox: { width: 68, height: 68 },
       },
     },
@@ -565,6 +579,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 21,
         attackReach: 29,
         repelDistance: 67,
+        pushDistance: 8,
         hitBox: { width: 38, height: 38 },
       },
       2: {
@@ -573,6 +588,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 23,
         attackReach: 31,
         repelDistance: 69,
+        pushDistance: 7,
         hitBox: { width: 42, height: 42 },
       },
       3: {
@@ -581,6 +597,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 25,
         attackReach: 33,
         repelDistance: 71,
+        pushDistance: 6,
         hitBox: { width: 46, height: 46 },
       },
       4: {
@@ -589,6 +606,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         spamDistance: 27,
         attackReach: 35,
         repelDistance: 73,
+        pushDistance: 5,
         hitBox: { width: 50, height: 50 },
       },
     },
@@ -675,6 +693,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       arcStep: 0.25,
       swingSecondsStep: 0.075,
       refillStep: 0.05,
+      pushStep: 0.2,
     },
     snapProgress: 0.4,
     backhand: { unlockLevel: 1, windowStart: 0.5 },

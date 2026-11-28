@@ -212,6 +212,7 @@ describe('troll movement', () => {
       health: 3,
       maxHealth: 3,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity,
     })
   const walkingTo = (x: number, y: number): Troll =>
@@ -260,6 +261,7 @@ describe('troll movement', () => {
       health: 3,
       maxHealth: 3,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 5 },
     })
     const next = run(makeState(50, 50, [spamming, roaming]), [], 10)
@@ -285,6 +287,7 @@ describe('DMCA agent movement', () => {
       maxHealth: 200,
       activity,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       stealTick: { seconds: 0, share: 0 },
     })
     const system = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)

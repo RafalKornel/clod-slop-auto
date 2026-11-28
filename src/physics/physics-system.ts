@@ -10,6 +10,7 @@ import { moveCircle } from './collision'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { facingFor } from './facing'
 import { moveIntent } from './move-intent'
+import { pushStep } from './enemy-push'
 import { repelStep } from './repel'
 import { roamStep } from './roam'
 import { moveSubagents } from './subagent-movement'
@@ -23,6 +24,8 @@ function moveEnemy(
   random: RandomSource,
   tuning: PhysicsTuning,
 ): Enemy {
+  // A whip push owns the enemy's position until it ends; its walk resumes afterwards.
+  if (enemy.push.kind === 'pushed') return pushStep(enemy, state, stepSeconds, tuning)
   if (enemy.activity.kind === 'roaming') {
     const roamed = roamStep(
       { position: enemy.position, ...enemy.activity },

@@ -28,6 +28,7 @@ function walkingTroll(position = SPOT, id: Troll['id'] = 'enemy-7'): Troll {
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
   })
 }
@@ -41,6 +42,7 @@ function spammingTroll(clodId: ClodId): Troll {
     health: 3,
     maxHealth: 3,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId, secondsUntilHit: 0 },
   })
 }
@@ -356,6 +358,7 @@ describe('enemy behaviour override', () => {
       health: base.health,
       maxHealth: base.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: base.activity,
     })
     const result = rule(makeState({ enemies: [standoff] }), makeInput())
@@ -430,6 +433,7 @@ describe('troll spawns by office level', () => {
       health: 3,
       maxHealth: 3,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
     })
   }
@@ -497,6 +501,7 @@ describe('troll level drain', () => {
       health: body.maxHealth,
       maxHealth: body.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'walking', target: SEAT, clodId: 'clod-1' },
     })
     const state = makeState({ clods: [makeClod({ motivation: 0.5 })], enemies: [level3] })

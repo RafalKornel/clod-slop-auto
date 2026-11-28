@@ -102,6 +102,8 @@ function pursue(
     events.push({ kind: 'enemy-removed', enemyId: enemy.id, enemyKind: enemy.kind })
     return null
   }
+  // A pushed enemy is sliding away from a whip hit; it resumes pursuit once the push ends.
+  if (enemy.push.kind === 'pushed') return enemy
   const clod =
     kept !== null && kept.activity.kind !== 'fleeing' ? kept : nearestFreeClod(enemy, others, state)
   if (clod === null) return enemy.activity.kind === 'roaming' ? enemy : enemy.startRoaming()

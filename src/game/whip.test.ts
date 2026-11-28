@@ -58,6 +58,7 @@ function makeTroll(id: Troll['id'], x: number, y: number, health = TROLL_HEALTH)
     health,
     maxHealth: TROLL_HEALTH,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }
@@ -466,6 +467,7 @@ describe('whip against troll levels', () => {
       health: health ?? body.maxHealth,
       maxHealth: body.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
     })
   }

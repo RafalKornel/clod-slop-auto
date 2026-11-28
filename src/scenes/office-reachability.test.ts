@@ -34,6 +34,7 @@ function troll(position: Vec2, radius: number): Troll {
     health: 1,
     maxHealth: 1,
     secondsUntilAttack: 0,
+    push: { kind: 'none' },
     activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
   })
 }

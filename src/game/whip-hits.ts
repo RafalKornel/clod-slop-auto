@@ -11,6 +11,7 @@ import { hitClod } from './clod-hit'
 import { rollCritical, whipLevelSteps } from './critical'
 import { damageEnemy } from './enemies'
 import { enemyTuning } from './enemy-tuning'
+import { pushEnemy } from './enemy-push'
 import { spreadBy } from './randomness'
 import { defeatMultiplier, globalMultiplier } from './income-multiplier'
 import { hitSubagent } from './subagent-hit'
@@ -109,6 +110,10 @@ export function hitWhipTargets(
     const damaged = damageEnemy(current, enemy.id, damage, roll.critical, reward)
     current = damaged.state
     events.push(...damaged.events)
+    const survivor = current.enemyById(enemy.id)
+    if (survivor !== null) {
+      current = current.withEnemy(pushEnemy(survivor, state.player.position, body, stats.pushScale))
+    }
   }
   // The incoming state's list: subagents spawned during this step are not targets.
   for (const subagent of state.subagents) {

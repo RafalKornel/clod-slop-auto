@@ -38,6 +38,7 @@ function spawnAgent(state: GameState, random: RandomSource, tuning: GameTuning):
       health: body.maxHealth,
       maxHealth: body.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'walking-to-tv', target },
       stealTick: { seconds: 0, share: 0 },
     }),

@@ -136,6 +136,7 @@ Built:
 - Walls stop trolls: a troll walks round them through the doors by the shortest way, and always spams from the Clod's side of a wall, never through one (#48).
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - A troll with the player in reach pushes them back out of it.
+- A whip hit that does not defeat a troll pushes it back, away from the player. The push eases out over a quarter of a second and stops at a wall. A pushed troll that was spamming stops and walks back to its Clod. Distance drops with troll level (14 to 6 units) and rises 20% per whip level. A DMCA agent is pushed off its TV spot the same way (8 to 5 units) and walks back (#41).
 - Trolls have health. Whip them to remove them (about five hits on a level 1 troll with the starting whip).
 - **Troll levels:** there are four. A higher level is bigger and has more health, drains more and pays more. Level 4 is the "Huge troll", with its own look and name:
 

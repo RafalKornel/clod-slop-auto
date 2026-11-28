@@ -10,6 +10,7 @@ const data: DmcaAgentData = {
   health: 3,
   maxHealth: 3,
   secondsUntilAttack: 0,
+  push: { kind: 'none' },
   activity: { kind: 'walking-to-tv', target: { x: 300, y: 40 } },
   stealTick: { seconds: 0.5, share: 0.02 },
 }

@@ -13,6 +13,8 @@ export type WhipStats = {
   readonly refillBonus: number
   /** Health a hit takes off an enemy, in points: the whip's motivation refill, as points. */
   readonly enemyDamage: number
+  /** Multiplier on the push a hit gives an enemy (1 at the starting whip). */
+  readonly pushScale: number
 }
 
 /**
@@ -31,5 +33,6 @@ export function whipStats(tuning: GameTuning, level: number): WhipStats {
     swingSeconds: whip.swingSeconds - steps * whip.upgrade.swingSecondsStep,
     refillBonus,
     enemyDamage: Math.round(refill * POINTS_PER_UNIT),
+    pushScale: 1 + steps * whip.upgrade.pushStep,
   }
 }

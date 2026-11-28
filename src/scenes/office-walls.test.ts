@@ -143,6 +143,7 @@ describe('a troll chasing across the apartment', () => {
       health: body.maxHealth,
       maxHealth: body.maxHealth,
       secondsUntilAttack: 0,
+      push: { kind: 'none' },
       activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 10 },
     })
     state = state
