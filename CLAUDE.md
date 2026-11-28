@@ -14,6 +14,11 @@ A 2D top-down parody game about porting a console game to PC. TypeScript, React,
 - Never assume the answer to an open question. Exceptions: the answer is obvious, the prompt already answers it, or the question no longer applies. In those cases, state the answer you are using.
 - Wait for the answers before doing work that depends on them. Work that does not depend on them can go ahead.
 
+## Numbered tickets
+
+- When you start work on a numbered ticket, first own it: set its status to `in progress` in `TODO.md` and fill in the owner.
+- When the user tells you to commit that work, close the ticket: remove its row from `TODO.md`, remove its ID from other tickets' dependencies, and delete its file in `tasks/`. Do this in the same commit.
+
 ## Non-negotiables
 
 - Modular code, one responsibility per file.
