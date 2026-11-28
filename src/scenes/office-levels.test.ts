@@ -101,20 +101,13 @@ function reachable(state: GameState): readonly Vec2[] {
   return found
 }
 
-function distanceToRect(point: Vec2, rect: Rect): number {
-  return distance(point, closestPointInRect(rect, point))
+/** A seated Clod's body, 32x32 around its seat (`LOOK.clodSize` in rendering). */
+function clodBody(seat: Vec2): Rect {
+  return { x: seat.x - 16, y: seat.y - 16, width: 32, height: 32 }
 }
 
-/** Consecutive pairs of `items` once sorted by `sortBy`. */
-function adjacentPairs<T>(items: readonly T[], sortBy: (item: T) => number): [T, T][] {
-  const sorted = [...items].sort((a, b) => sortBy(a) - sortBy(b))
-  const pairs: [T, T][] = []
-  for (let index = 1; index < sorted.length; index += 1) {
-    const prev = sorted[index - 1]
-    const next = sorted[index]
-    if (prev !== undefined && next !== undefined) pairs.push([prev, next])
-  }
-  return pairs
+function distanceToRect(point: Vec2, rect: Rect): number {
+  return distance(point, closestPointInRect(rect, point))
 }
 
 describe('office levels data', () => {
@@ -154,32 +147,30 @@ describe('office levels data', () => {
     }
   })
 
-  it('leaves a player-width gap between neighbouring desks when fully built', () => {
+  it('leaves more than a player-width gap between any two desks when fully built', () => {
     const desks = stateAt(OFFICE_LEVELS.length).office.desks
     const diameter = RADIUS * 2
-    const maxSeatSpacing = 80
-    let rowPairs = 0
-    let columnPairs = 0
+    expect(desks).toHaveLength(6)
+    for (const [index, desk] of desks.entries()) {
+      for (const other of desks.slice(index + 1)) {
+        const gapX = Math.max(other.bounds.x - (desk.bounds.x + desk.bounds.width), desk.bounds.x - (other.bounds.x + other.bounds.width))
+        const gapY = Math.max(other.bounds.y - (desk.bounds.y + desk.bounds.height), desk.bounds.y - (other.bounds.y + other.bounds.height))
+        expect(Math.max(gapX, gapY)).toBeGreaterThan(diameter)
+      }
+    }
+  })
 
-    for (const row of new Set(desks.map((desk) => desk.bounds.y))) {
-      const sameRow = desks.filter((desk) => desk.bounds.y === row)
-      for (const [left, right] of adjacentPairs(sameRow, (desk) => desk.bounds.x)) {
-        rowPairs += 1
-        expect(right.bounds.x - (left.bounds.x + left.bounds.width)).toBeGreaterThanOrEqual(diameter)
-        expect(right.seat.x - left.seat.x).toBeLessThanOrEqual(maxSeatSpacing)
-      }
-    }
-    for (const column of new Set(desks.map((desk) => desk.seat.x))) {
-      const sameColumn = desks.filter((desk) => desk.seat.x === column)
-      for (const [upper, lower] of adjacentPairs(sameColumn, (desk) => desk.bounds.y)) {
-        columnPairs += 1
-        expect(lower.bounds.y - (upper.bounds.y + upper.bounds.height)).toBeGreaterThanOrEqual(
-          diameter,
-        )
-      }
-    }
-    expect(rowPairs).toBeGreaterThan(0)
-    expect(columnPairs).toBeGreaterThan(0)
+  it('puts each new desk in the room its level adds of the apartment', () => {
+    const seats = OFFICE_LEVELS.flatMap((layout) => layout.newDesks.map((desk) => desk.seat))
+    const previousBounds = OFFICE_LEVELS.slice(0, -1).map((layout) => layout.bounds)
+    seats.forEach((seat, index) => {
+      // Outside the office of the level before: the desk is in the newly added strip.
+      const before = previousBounds[index]
+      if (before === undefined) throw new Error(`no level ${index + 1}`)
+      const insideBefore =
+        seat.x < before.x + before.width && seat.y < before.y + before.height
+      expect(insideBefore).toBe(false)
+    })
   })
 
   for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
@@ -200,7 +191,14 @@ describe('office levels data', () => {
           for (const other of rects.slice(index + 1)) expect(apart(rect, other)).toBe(true)
         }
         for (const place of places) {
-          expect(distanceToRect(place.seat, place.bounds)).toBe(0)
+          // The Clod sits centred just below its desk, inside the room and clear of everything else.
+          expect(place.seat.x).toBe(place.bounds.x + place.bounds.width / 2)
+          expect(place.seat.y).toBeGreaterThan(place.bounds.y + place.bounds.height)
+          const clod = clodBody(place.seat)
+          expect(inside(clod, office.bounds)).toBe(true)
+          for (const other of rects.filter((rect) => rect !== place.bounds)) {
+            expect(apart(clod, other)).toBe(true)
+          }
         }
       })
 

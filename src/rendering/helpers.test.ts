@@ -4,10 +4,11 @@ import { deskSpotCommands } from './desk-spots'
 import { drumKitCommands } from './drum-kit'
 import { highlightedInteractable } from './highlight'
 import { maestroDeskCommands } from './maestro-desk'
-import { floorColor } from './office-commands'
 import { dashedOutlineCommands } from './outline'
 import { makeState } from './test-fixtures'
 import { tvBarFraction, tvCommands, tvPercent, tvSubStage } from './tv'
+import { tvStandBounds } from './tv-stand'
+import { workDeskCommands } from './work-desk'
 
 describe('highlight selection', () => {
   const base = makeState()
@@ -97,32 +98,46 @@ describe('TV', () => {
 })
 
 describe('Maestro desk', () => {
-  it('draws no text, so the token count is not on the screen', () => {
-    const commands = maestroDeskCommands({ bounds: { x: 0, y: 0, width: 64, height: 32 } })
+  it('draws its sprite over the desk bounds and no text, so the token count is not on the screen', () => {
+    const bounds = { x: 40, y: 280, width: 64, height: 32 }
+    const commands = maestroDeskCommands({ bounds })
     expect(commands.some((c) => c.kind === 'text')).toBe(false)
-    expect(commands.length).toBeGreaterThan(4)
+    expect(commands).toEqual([{ kind: 'sprite', sprite: 'maestro-desk', bounds, flipX: false, alpha: 1 }])
   })
 })
 
 describe('drum kit', () => {
-  it('draws basic shapes inside its bounds', () => {
+  it('draws its sprite over the kit bounds', () => {
     const bounds = { x: 10, y: 20, width: 64, height: 40 }
-    const commands = drumKitCommands({ bounds })
-    const circles = commands.flatMap((c) => (c.kind === 'circle' ? [c] : []))
-    expect(circles.length).toBeGreaterThan(4)
-    for (const { center, radius } of circles) {
-      expect(center.x - radius).toBeGreaterThanOrEqual(bounds.x)
-      expect(center.x + radius).toBeLessThanOrEqual(bounds.x + bounds.width)
-      expect(center.y - radius).toBeGreaterThanOrEqual(bounds.y)
-      expect(center.y + radius).toBeLessThanOrEqual(bounds.y + bounds.height)
-    }
+    expect(drumKitCommands({ bounds })).toEqual([
+      { kind: 'sprite', sprite: 'drum-kit', bounds, flipX: false, alpha: 1 },
+    ])
   })
 })
 
-describe('office level floors', () => {
-  it('tints per level and reuses the last past the table', () => {
-    expect(floorColor(1)).not.toBe(floorColor(2))
-    expect(floorColor(99)).toBe(floorColor(5))
-    expect(floorColor(0)).toBe(floorColor(1))
+describe('work desk', () => {
+  const desk = { id: 'desk-1', bounds: { x: 216, y: 100, width: 48, height: 32 }, seat: { x: 240, y: 140 } } as const
+  const sprite = (time: number): string => {
+    const [command] = workDeskCommands(desk, time)
+    return command?.kind === 'sprite' ? command.sprite : ''
+  }
+
+  it('fills the desk bounds with the animated desk sprite', () => {
+    expect(workDeskCommands(desk, 0)).toEqual([
+      expect.objectContaining({ kind: 'sprite', bounds: desk.bounds, alpha: 1 }),
+    ])
+    expect(sprite(0)).toMatch(/^work-desk-[01]$/)
+  })
+
+  it('flickers between both frames', () => {
+    const frames = new Set([0, 0.25, 0.5, 0.75, 1].map(sprite))
+    expect(frames).toEqual(new Set(['work-desk-0', 'work-desk-1']))
+  })
+})
+
+describe('TV stand', () => {
+  it('sits centred under the TV, just above its top edge', () => {
+    const stand = tvStandBounds({ bounds: { x: 280, y: 16, width: 80, height: 24 } })
+    expect(stand).toEqual({ x: 272, y: 12, width: 96, height: 32 })
   })
 })

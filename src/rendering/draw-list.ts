@@ -1,6 +1,16 @@
-import type { SpriteId } from '../assets'
+import { ANIMATIONS } from '../assets'
 import { add, closestPointInRect, distance, rectAround } from '../core'
-import type { Clod, Desk, HitBoxSize, Direction, DrumKit, GameState, Player, Vec2, WhipLook } from '../core'
+import type { Clod, HitBoxSize, DrumKit, GameState, Player, Vec2, WhipLook } from '../core'
+import { animationFrame } from './animation-frame'
+import {
+  apartmentFloorCommands,
+  apartmentFurnitureCommands,
+  apartmentStructureCommands,
+  ceilingFanCommands,
+  jaysonFigure,
+  lockedOverlayCommands,
+} from './apartment'
+import { animationPhase, clodAnimation, maestroAnimation } from './character-animations'
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
@@ -8,10 +18,9 @@ import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
 import { maestroDeskCommands } from './maestro-desk'
-import { floorCommands } from './office-commands'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
 import type { DebugView, Hover, RenderConfig } from './render-config'
-import { impactCommands, knockOffset } from './impact'
+import { impactCommands, knockOffset, struckWithin } from './impact'
 import type { Impact } from './impact'
 import type { WhipTimings } from './render-config'
 import { whipCommands } from './whip-commands'
@@ -25,7 +34,9 @@ import type { HitEffect } from './hit-effect'
 import { clodTooltip, drumKitTooltip, tooltipCommands } from './tooltip'
 import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
+import { tvStandCommands } from './tv-stand'
 import { windLineCommands } from './wind-lines'
+import { workDeskCommands } from './work-desk'
 
 function bob(timeSeconds: number, phase: number): number {
   return Math.sin((timeSeconds * LOOK.bobHertz + phase) * Math.PI) * LOOK.bobHeight
@@ -35,29 +46,6 @@ function phaseOf(entityKey: string): number {
   let sum = 0
   for (const char of entityKey) sum += char.charCodeAt(0)
   return sum % 7
-}
-
-function deskCommands(desk: Desk): readonly DrawCommand[] {
-  const { bounds } = desk
-  const monitor = centeredRect(
-    { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.3 },
-    bounds.width * 0.4,
-    bounds.height * 0.25,
-  )
-  return [
-    { kind: 'rect', bounds, color: COLORS.desk },
-    { kind: 'rect', bounds: { ...bounds, height: 2 }, color: COLORS.deskEdge },
-    { kind: 'rect', bounds: monitor, color: COLORS.monitor },
-    {
-      kind: 'rect',
-      bounds: centeredRect(
-        { x: monitor.x + monitor.width / 2, y: monitor.y + monitor.height / 2 },
-        monitor.width - 4,
-        monitor.height - 4,
-      ),
-      color: COLORS.monitorGlow,
-    },
-  ]
 }
 
 function motivationColor(motivation: number): string {
@@ -77,19 +65,6 @@ function motivationBar(center: Vec2, motivation: number, width: number): readonl
       color: motivationColor(fraction),
     },
   ]
-}
-
-function clodSprite(clod: Clod): SpriteId {
-  switch (clod.activity.kind) {
-    case 'working':
-      return 'clod-working'
-    case 'fleeing':
-      return 'clod-slacking'
-    case 'returning':
-      return 'clod-working'
-    case 'rate-limited':
-      return 'clod-rate-limited'
-  }
 }
 
 /** Whole seconds rounded up from 1s, one decimal rounded up below 1s (0.35 -> "0.4s"). */
@@ -113,10 +88,14 @@ function clodLabel(clod: Clod): string {
   }
 }
 
-/** Hit reaction of a Clod at this frame: sprite shake and red flash opacity. */
+/**
+ * Hit reaction of a Clod at this frame: sprite shake, red flash opacity, and whether a recent
+ * whip or enemy hit still shows (the whipped animation).
+ */
 type ClodHitMotion = {
   readonly shake: Vec2
   readonly flash: number
+  readonly struck: boolean
 }
 
 /** The flash circle over a hit Clod. Nothing once the flash has faded out. */
@@ -137,11 +116,13 @@ function clodFigure(
   state: GameState,
   clod: Clod,
   position: Vec2,
+  seat: Vec2,
   timeSeconds: number,
   hit: ClodHitMotion,
   config: RenderConfig,
   hovered: boolean,
 ): Figure {
+  const look = clodAnimation(clod.activity, hit.struck, seat)
   const capacity = config.motivationCapacity[clod.tier]
   const barWidth = LOOK.barWidth * (capacity / config.motivationCapacity.free)
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
@@ -155,9 +136,9 @@ function clodFigure(
       ...frenzyGlowCommands(clod, center, timeSeconds),
       {
         kind: 'sprite',
-        sprite: clodSprite(clod),
+        sprite: animationFrame(ANIMATIONS[look.animation], timeSeconds, animationPhase(clod.id)),
         bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
-        flipX: false,
+        flipX: look.flipX,
         alpha: 1,
       },
       ...tierBadgeCommands(clod.tier, center),
@@ -171,23 +152,10 @@ function clodFigure(
   }
 }
 
-function playerSprite(facing: Direction): { sprite: SpriteId; flipX: boolean } {
-  switch (facing) {
-    case 'up':
-      return { sprite: 'player-up', flipX: false }
-    case 'down':
-      return { sprite: 'player-down', flipX: false }
-    case 'left':
-      return { sprite: 'player-side', flipX: true }
-    case 'right':
-      return { sprite: 'player-side', flipX: false }
-  }
-}
-
+/** The Maestro. His walk cycle bobs on its own, so the sprite stays centred on his body. */
 function playerFigure(player: Player, timeSeconds: number, look: WhipLook, timings: WhipTimings): Figure {
   const size = bodySize(player.radius)
-  const lift = player.motion === 'walking' ? bob(timeSeconds, 0) : 0
-  const center = { x: player.position.x, y: player.position.y + lift }
+  const animation = maestroAnimation(player.facing, player.motion, player.repel.kind === 'pushed')
   const whip = whipCommands(player, look, timings)
   return {
     sortY: player.position.y + player.radius,
@@ -196,8 +164,9 @@ function playerFigure(player: Player, timeSeconds: number, look: WhipLook, timin
       shadow(player.position, player.radius),
       {
         kind: 'sprite',
-        ...playerSprite(player.facing),
-        bounds: centeredRect(center, size, size),
+        sprite: animationFrame(ANIMATIONS[animation.animation], timeSeconds, 0),
+        bounds: centeredRect(player.position, size, size),
+        flipX: animation.flipX,
         alpha: 1,
       },
     ],
@@ -255,12 +224,15 @@ export function buildDrawList(
     if (seat === undefined) continue
     const position = clod.positionAt(seat)
     const knock = knockOffset(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds)
+    const flash = flashAlpha(hits, clod.id, timeSeconds)
+    const whipped = struckWithin(impacts, { kind: 'clod', clodId: clod.id }, timeSeconds, LOOK.clodWhippedSeconds)
     const hit = {
       shake: add(add(shakeOffset(hits, clod.id, timeSeconds), frenzyShake(clod, timeSeconds)), knock),
-      flash: flashAlpha(hits, clod.id, timeSeconds),
+      flash,
+      struck: whipped || flash > 0,
     }
     const hovered = isHovered(hover, position, config.hitBoxes.clod)
-    figures.push(clodFigure(state, clod, position, timeSeconds, hit, config, hovered))
+    figures.push(clodFigure(state, clod, position, seat, timeSeconds, hit, config, hovered))
   }
   for (const subagent of state.subagents) {
     const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)
@@ -269,20 +241,27 @@ export function buildDrawList(
   for (const enemy of state.enemies) {
     const lunge = lungeOffset(hits, enemy.id, timeSeconds)
     const knock = knockOffset(impacts, { kind: 'enemy', enemyId: enemy.id }, timeSeconds)
-    figures.push(shiftBody(enemyFigure(enemy, isNear(state, enemy.position), state.office.tv), add(lunge, knock)))
+    const figure = enemyFigure(enemy, isNear(state, enemy.position), state.office.tv, timeSeconds)
+    figures.push(shiftBody(figure, add(lunge, knock)))
   }
   figures.push(playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip))
+  figures.push(jaysonFigure(timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)
 
   return [
-    ...floorCommands(state),
+    ...apartmentFloorCommands(timeSeconds),
+    ...apartmentFurnitureCommands(timeSeconds),
+    ...apartmentStructureCommands(),
+    ...lockedOverlayCommands(state.office.bounds),
     ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
+    ...tvStandCommands(state.office.tv),
     ...tvCommands(state.office.tv, state.progress),
     ...maestroDeskCommands(state.office.maestroDesk),
     ...drumKitCommands(state.office.drumKit),
-    ...state.office.desks.flatMap(deskCommands),
+    ...state.office.desks.flatMap((desk) => workDeskCommands(desk, timeSeconds)),
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
+    ...ceilingFanCommands(timeSeconds),
     ...figures.flatMap((figure) => figure.overlay),
     ...impactCommands(impacts, timeSeconds),
     ...(debug.showHitboxes ? hitboxCommands(state, config.hitBoxes) : []),

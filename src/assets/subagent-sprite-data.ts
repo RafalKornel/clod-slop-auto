@@ -1,6 +1,5 @@
 import { CLOD_PALETTE } from './clod-palette'
 import type { PixelSprite } from './pixel-sprite'
-import type { SpriteId } from './sprite-ids'
 
 /** Lighter body for the smallest one. */
 const HAIKU_PALETTE = { ...CLOD_PALETTE, O: '#ffb35c', D: '#c8701c' }
@@ -23,7 +22,7 @@ const FABLE_PALETTE = {
  * seated Clod's `clod-working`.
  */
 export const SUBAGENT_SPRITE_DATA: Readonly<
-  Record<Extract<SpriteId, `subagent-${string}`>, PixelSprite>
+  Record<'subagent-haiku' | 'subagent-sonnet' | 'subagent-fable', PixelSprite>
 > = {
   /** 8x8: a body, two eyes and feet. */
   'subagent-haiku': {

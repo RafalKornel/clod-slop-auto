@@ -164,6 +164,8 @@ export function makeRecordingSurface(viewport: Viewport): RecordingSurface {
     fillWedge: (...args) => calls.push({ method: 'fillWedge', args }),
     strokeLine: (...args) => calls.push({ method: 'strokeLine', args }),
     strokeArc: (...args) => calls.push({ method: 'strokeArc', args }),
+    drawPixelImage: (...args) => calls.push({ method: 'drawPixelImage', args }),
+    drawPixelImagePart: (...args) => calls.push({ method: 'drawPixelImagePart', args }),
     fillText: (...args) => calls.push({ method: 'fillText', args }),
   }
 }

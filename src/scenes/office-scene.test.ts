@@ -6,7 +6,7 @@ import {
   circleOverlapsRect,
   distance,
 } from '../core'
-import type { GameEvent, System } from '../core'
+import type { Desk, GameEvent, System, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING } from '../game'
 import { withoutTickEvents } from '../game/testing'
 import { chainSystems } from './chain-systems'
@@ -14,6 +14,14 @@ import { createOfficeState } from './office-layout'
 import { createOfficeScene } from './office-scene'
 
 const baseInput = { actions: [], stepSeconds: 1 / 60, random: () => 0.5 } as const
+
+/**
+ * Where the player stands to use a desk: just below its seated Clod, outside the Clod's hit box
+ * (20 around the seat), so a whip sweeps onto it rather than starting inside it.
+ */
+function belowClod(desk: Desk): Vec2 {
+  return { x: desk.seat.x, y: desk.seat.y + 30 }
+}
 
 describe('createOfficeState', () => {
   const state = createOfficeState()
@@ -73,25 +81,23 @@ describe('createOfficeState', () => {
     }
   })
 
-  it('has unique desk ids and seats inside their desks', () => {
+  it('has unique desk ids and seats centred just below their desks', () => {
     const ids = state.office.desks.map((desk) => desk.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const desk of state.office.desks) {
-      expect(desk.seat.x).toBeGreaterThan(desk.bounds.x)
-      expect(desk.seat.x).toBeLessThan(desk.bounds.x + desk.bounds.width)
-      expect(desk.seat.y).toBeGreaterThan(desk.bounds.y)
-      expect(desk.seat.y).toBeLessThan(desk.bounds.y + desk.bounds.height)
+      expect(desk.seat.x).toBe(desk.bounds.x + desk.bounds.width / 2)
+      expect(desk.seat.y).toBeGreaterThan(desk.bounds.y + desk.bounds.height)
     }
   })
 
-  it('lets the player stand within whip reach of every desk', () => {
-    // Standing just below a desk, the seat is inside the whip range.
+  it('lets the player stand within whip reach and interaction range of every desk', () => {
+    // Standing just below the seated Clod, its seat is inside the whip range and the desk in reach.
     for (const desk of state.office.desks) {
-      const standing = {
-        x: desk.seat.x,
-        y: desk.bounds.y + desk.bounds.height + state.player.radius + 8,
-      }
+      const standing = belowClod(desk)
       expect(distance(standing, desk.seat)).toBeLessThanOrEqual(DEFAULT_GAME_TUNING.whip.range)
+      expect(standing.y - (desk.bounds.y + desk.bounds.height)).toBeLessThanOrEqual(
+        DEFAULT_GAME_TUNING.interaction.range,
+      )
     }
   })
 
@@ -145,7 +151,7 @@ describe('createOfficeScene', () => {
     const start = scene.initialState.withPlayer(
       new Player({
         ...scene.initialState.player,
-        position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
+        position: belowClod(desk),
       }),
     )
     const cracked = scene.step(start, {
@@ -176,7 +182,7 @@ describe('createOfficeScene', () => {
       { kind: 'purchase-rejected', reason: 'out-of-range' },
     ])
     const near = far.withPlayer(
-      new Player({ ...far.player, position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 } }),
+      new Player({ ...far.player, position: belowClod(desk) }),
     )
     const result = scene.step(near, { ...baseInput, actions: [{ kind: 'interact' }] })
     expect(result.state.clods).toHaveLength(2)
@@ -194,7 +200,7 @@ describe('createOfficeScene', () => {
       progress: new PortProgress({ stage: 'it-runs', completion: 0, completedStages: [] }),
       player: new Player({
         ...scene.initialState.player,
-        position: { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 },
+        position: belowClod(desk),
       }),
     })
     const upgraded = scene.step(start, { ...baseInput, actions: [{ kind: 'interact' }] })

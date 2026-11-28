@@ -1,3 +1,34 @@
+/*
+ * HUD theme: "Vice sunset" (docs/art/STYLE_GUIDE.md). Colours come from ART_PALETTE in
+ * src/assets/art/art-palette.ts. src/ui/hud-styles.ts reads these through var(--hud-*).
+ */
+:root {
+  /* Ink and dusk purples. */
+  --hud-ink: #1a1023;
+  --hud-dusk-mid: #46305f;
+  --hud-panel-bg: rgba(46, 31, 62, 0.88);
+  /* Text. */
+  --hud-text: #fbf6ef;
+  --hud-text-locked: #857a8e;
+  /* Accents. */
+  --hud-number: #ffd35c;
+  --hud-pink: #e0559a;
+  --hud-pink-light: #f58cbc;
+  --hud-orange: #ff9f6e;
+  --hud-aqua: #57d0c6;
+  --hud-sunset: linear-gradient(90deg, #e0559a 0%, #f0744a 60%, #ff9f6e 100%);
+  /* Edges and glow. */
+  --hud-radius: 3px;
+  --hud-edge: 2px solid var(--hud-pink);
+  --hud-glow: inset 0 0 0 1px rgba(87, 208, 198, 0.55), 0 0 10px rgba(224, 85, 154, 0.55);
+  --hud-button-glow: 0 0 6px rgba(240, 116, 74, 0.6);
+  --hud-number-shadow: 2px 2px 0 #1a1023, 0 0 8px rgba(255, 211, 92, 0.45);
+  --hud-text-shadow: 1px 1px 0 #1a1023;
+  /* Chunky, offline font stack: system monospace only, no web fonts. */
+  --hud-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono',
+    monospace;
+}
+
 html,
 body,
 #root {
@@ -5,5 +36,5 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #14141e;
+  background: var(--hud-ink);
 }

@@ -8,11 +8,11 @@ import { LOOK, SUBAGENT_LOOK, SUBAGENT_SIZES } from './palette'
 /** Spreads the phases of consecutive ids, which `phaseOfId` places close together. */
 const PHASE_SPREAD = 997
 
-/** Opus looks like the seated Clod; the other models have their own sprite. */
+/** Opus looks like the seated Clod (its first working frame); the other models have their own sprite. */
 const SUBAGENT_SPRITES: Readonly<Record<ModelKind, SpriteId>> = {
   haiku: 'subagent-haiku',
   sonnet: 'subagent-sonnet',
-  opus: 'clod-working',
+  opus: 'clod-working-0',
   fable: 'subagent-fable',
 }
 

@@ -48,6 +48,17 @@ export type DrawCommand =
       readonly alpha: number
     }
   | {
+      /**
+       * Part of a sprite, unstretched: the `source` rectangle (in sprite pixels) is drawn into
+       * `bounds`, which has the same size (one world unit per sprite pixel). Used for floor
+       * tiles that a room edge cuts. Always opaque.
+       */
+      readonly kind: 'sprite-part'
+      readonly sprite: SpriteId
+      readonly source: Rect
+      readonly bounds: Rect
+    }
+  | {
       readonly kind: 'text'
       readonly text: string
       /** Middle of the text. */

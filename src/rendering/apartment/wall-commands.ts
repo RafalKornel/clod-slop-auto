@@ -1,0 +1,52 @@
+import type { DrawCommand } from '../draw-command'
+import { APARTMENT_COLORS } from './apartment-colors'
+import { axisRect } from './axis-rect'
+import { wallSegments } from './wall-segments'
+import type { Door, WallLine } from './walls'
+
+/** Width of the light trim along each face of a wall. */
+const TRIM = 2
+
+/** The wall band in `color`, shrunk by `inset` on both faces. */
+function band(segment: WallLine, inset: number, color: string): DrawCommand {
+  return {
+    kind: 'rect',
+    bounds: axisRect(
+      segment.axis,
+      segment.from,
+      segment.to - segment.from,
+      segment.at - segment.thickness / 2 + inset,
+      segment.thickness - inset * 2,
+    ),
+    color,
+  }
+}
+
+/** A square post cap, a little wider than the wall, on each end of a segment. */
+function postCommands(segment: WallLine): readonly DrawCommand[] {
+  const side = segment.thickness + 2
+  return [segment.from, segment.to].flatMap((end): DrawCommand[] => {
+    const box = axisRect(segment.axis, end - side / 2, side, segment.at - side / 2, side)
+    return [
+      { kind: 'rect', bounds: box, color: APARTMENT_COLORS.outline },
+      {
+        kind: 'rect',
+        bounds: { x: box.x + 1, y: box.y + 1, width: box.width - 2, height: box.height - 2 },
+        color: APARTMENT_COLORS.post,
+      },
+    ]
+  })
+}
+
+/**
+ * Every wall, cut at the door gaps: first all light trims, then all dark cores, so that crossing
+ * walls join cleanly, then a post cap at every end and door jamb.
+ */
+export function wallCommands(walls: readonly WallLine[], doors: readonly Door[]): readonly DrawCommand[] {
+  const segments = walls.flatMap((wall) => wallSegments(wall, doors))
+  return [
+    ...segments.map((segment) => band(segment, 0, APARTMENT_COLORS.wallTrim)),
+    ...segments.map((segment) => band(segment, TRIM, APARTMENT_COLORS.wallCore)),
+    ...segments.flatMap(postCommands),
+  ]
+}

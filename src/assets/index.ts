@@ -1,7 +1,11 @@
 /** Placeholder sprites (pixel grids in code). */
 export { TRANSPARENT, spriteRuns, spriteSize } from './pixel-sprite'
 export type { PixelRun, PixelSprite, SpriteSize } from './pixel-sprite'
+export { ANIMATIONS, ANIMATION_DATA } from './animations'
+export { ART_PALETTE } from './art/art-palette'
+export type { SpriteAnimation, AnimationId } from './animations'
 export { SPRITE_DATA } from './sprite-data'
+export { spriteFrame } from './sprite-frame'
 export { SPRITE_IDS } from './sprite-ids'
 export type { SpriteId } from './sprite-ids'
 export { getSpriteImage } from './sprite-library'

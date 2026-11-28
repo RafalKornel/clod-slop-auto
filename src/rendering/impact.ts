@@ -82,6 +82,15 @@ export function knockOffset(impacts: readonly Impact[], target: ImpactTarget, ti
   return { x: latest.direction.x * amount, y: latest.direction.y * amount }
 }
 
+/** Whether a whip hit landed on `target` less than `seconds` before `time`. */
+export function struckWithin(impacts: readonly Impact[], target: ImpactTarget, time: number, seconds: number): boolean {
+  return impacts.some((impact) => {
+    if (!sameTarget(impact.target, target)) return false
+    const age = time - impact.startedAt
+    return age >= 0 && age < seconds
+  })
+}
+
 /** Camera shake at `time`, in world units: the running impacts' shakes added up, each dying out. */
 export function cameraShake(impacts: readonly Impact[], time: number): Vec2 {
   let x = 0
