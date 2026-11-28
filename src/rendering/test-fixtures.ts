@@ -171,6 +171,10 @@ export function makeRecordingSurface(viewport: Viewport): RecordingSurface {
     drawPixelImage: (...args) => calls.push({ method: 'drawPixelImage', args }),
     drawPixelImagePart: (...args) => calls.push({ method: 'drawPixelImagePart', args }),
     drawPixelSilhouette: (...args) => calls.push({ method: 'drawPixelSilhouette', args }),
+    drawRotated: (x, y, angle, draw) => {
+      calls.push({ method: 'drawRotated', args: [x, y, angle] })
+      draw()
+    },
     fillText: (...args) => calls.push({ method: 'fillText', args }),
   }
 }

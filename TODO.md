@@ -22,7 +22,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | ready | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) |  |
 | [52](tasks/ready/52-hover-outline-and-status-overlays.md) | Hover outline instead of box; damage and frenzy as overlays | ready | — | Outline and overlay colours | `rendering` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
-| [57](tasks/ready/57-animated-water-and-boat-bob.md) | Animated water and boat bobbing on waves | ready | — | Frame count, speed, bob amount | `rendering`, `assets` |  |
 | [58](tasks/ready/58-clod-tier-box-and-longer-hit-animation.md) | Clod tier box removed, longer hit animation | ready | — | Hit animation duration; tier label position without the box | `rendering`, `assets`? |  |
 
 ## Backlog

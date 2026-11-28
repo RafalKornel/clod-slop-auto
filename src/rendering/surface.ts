@@ -78,6 +78,8 @@ export type DrawingSurface = {
     height: number,
     color: string,
   ) => void
+  /** Runs `draw` with everything it draws turned by `angle` radians (clockwise) about x, y. */
+  readonly drawRotated: (x: number, y: number, angle: number, draw: () => void) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
 }

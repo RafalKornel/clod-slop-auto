@@ -103,6 +103,13 @@ export const ANIMATION_DATA = {
     frames: ['dmca-agent-walk-0', 'dmca-agent-walk-1', 'dmca-agent-walk-2', 'dmca-agent-walk-3', 'dmca-agent-walk-4', 'dmca-agent-walk-5'],
     fps: 9,
   },
+  'floor-water': {
+    frames: [
+      'floor-water-0', 'floor-water-1', 'floor-water-2', 'floor-water-3',
+      'floor-water-4', 'floor-water-5', 'floor-water-6', 'floor-water-7',
+    ],
+    fps: 2,
+  },
   'dmca-agent-stand': {
     frames: ['dmca-agent-stand-0', 'dmca-agent-stand-1', 'dmca-agent-stand-2', 'dmca-agent-stand-3'],
     fps: 4,

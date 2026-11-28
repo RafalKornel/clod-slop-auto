@@ -12,7 +12,8 @@ import {
 } from './art/clutter'
 import { AQUARIUM } from './art/aquarium'
 import { SOFA_BACK } from './art/sofa-back'
-import { BOAT, FLOOR_WATER } from './art/waterfront'
+import { FLOOR_WATER } from './art/water'
+import { BOAT } from './art/waterfront'
 import {
   CLAUDE_FACE_ATTACKED,
   CLAUDE_FACE_EMPTY,
@@ -228,7 +229,14 @@ export const SPRITE_DATA = {
   'rug-stripes': RUG_STRIPES,
   'rug-round': RUG_ROUND,
   // Water and boat (art/waterfront.ts), the aquarium and the sofa seen from behind.
-  'floor-water': FLOOR_WATER,
+  'floor-water-0': spriteFrame(FLOOR_WATER, 0),
+  'floor-water-1': spriteFrame(FLOOR_WATER, 1),
+  'floor-water-2': spriteFrame(FLOOR_WATER, 2),
+  'floor-water-3': spriteFrame(FLOOR_WATER, 3),
+  'floor-water-4': spriteFrame(FLOOR_WATER, 4),
+  'floor-water-5': spriteFrame(FLOOR_WATER, 5),
+  'floor-water-6': spriteFrame(FLOOR_WATER, 6),
+  'floor-water-7': spriteFrame(FLOOR_WATER, 7),
   boat: BOAT,
   aquarium: AQUARIUM,
   'sofa-back': SOFA_BACK,

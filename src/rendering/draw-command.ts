@@ -69,6 +69,14 @@ export type DrawCommand =
       readonly color: string
     }
   | {
+      /** `commands` turned as a group about `pivot`. */
+      readonly kind: 'rotated'
+      readonly pivot: Vec2
+      /** Radians, positive turns clockwise on screen. */
+      readonly angle: number
+      readonly commands: readonly DrawCommand[]
+    }
+  | {
       readonly kind: 'text'
       readonly text: string
       /** Middle of the text. */

@@ -1,45 +1,6 @@
 import type { PixelSprite } from '../pixel-sprite'
 import { ART_PALETTE } from './art-palette'
 
-/** 32x32: dark water with short wave glints. */
-export const FLOOR_WATER: PixelSprite = {
-  palette: ART_PALETTE,
-  rows: [
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbsssbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbBBBBBBBbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbsssssbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbBBBBBBBBBbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbssbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbBBBBBBbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbssbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbBBBBBBbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbssssbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbBBBBBBBBbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbsssbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbBBBBBBBbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-  ],
-}
-
 /** 96x40: a small moored boat seen from above, outboard on the left, bow on the right. */
 export const BOAT: PixelSprite = {
   palette: ART_PALETTE,
