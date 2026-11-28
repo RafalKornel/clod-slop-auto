@@ -1,6 +1,6 @@
 import { ANIMATIONS } from '../assets'
-import { add, closestPointInRect, distance, rectAround } from '../core'
-import type { Clod, HitBoxSize, DrumKit, GameState, Player, Rect, Vec2, WhipLook } from '../core'
+import { add, closestPointInRect, distance } from '../core'
+import type { Clod, DrumKit, GameState, Player, Rect, Vec2, WhipLook } from '../core'
 import { animationFrame } from './animation-frame'
 import {
   apartmentFloorCommands,
@@ -18,19 +18,18 @@ import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
-import type { DebugView, Hover, RenderConfig } from './render-config'
+import type { DebugView, RenderConfig } from './render-config'
 import { impactCommands, knockOffset, struckWithin } from './impact'
 import type { Impact } from './impact'
 import type { WhipTimings } from './render-config'
 import { whipCommands } from './whip-commands'
 import { subagentFigure } from './subagent-figure'
-import { subagentLine } from './subagent-line'
 import { bodySize, centeredRect, labelCommands, shadow, shiftBody } from './figure'
 import type { Figure } from './figure'
 import { enemyFigure } from './enemy-figure'
 import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import type { HitEffect } from './hit-effect'
-import { clodTooltip, drumKitTooltip, tooltipCommands } from './tooltip'
+import { drumKitTooltip, tooltipCommands } from './tooltip'
 import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
 import { tvStandCommands } from './tv-stand'
@@ -112,14 +111,12 @@ function hitFlashCommands(center: Vec2, alpha: number): readonly DrawCommand[] {
 }
 
 function clodFigure(
-  state: GameState,
   clod: Clod,
   position: Vec2,
   seat: Vec2,
   timeSeconds: number,
   hit: ClodHitMotion,
   config: RenderConfig,
-  hovered: boolean,
 ): Figure {
   const look = clodAnimation(clod.activity, hit.struck, seat)
   const capacity = config.motivationCapacity[clod.tier]
@@ -127,8 +124,6 @@ function clodFigure(
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
-  const labelled = clodLabel(clod) !== ''
-  const tagBottom = top - (labelled ? LOOK.clodTagGapLabelled : LOOK.clodTagGap)
   return {
     sortY: position.y + LOOK.clodSize / 2,
     body: [
@@ -147,7 +142,7 @@ function clodFigure(
       ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],
-    tooltip: hovered ? clodTag(state, clod, config, { x: position.x, y: tagBottom }) : [],
+    tooltip: [],
   }
 }
 
@@ -178,23 +173,6 @@ function isNear(state: GameState, point: Vec2): boolean {
   return distance(state.player.position, point) <= LOOK.tooltipRange
 }
 
-/** Whether the mouse is inside the box of `size` around `center`. */
-function isHovered(hover: Hover, center: Vec2, size: HitBoxSize): boolean {
-  if (hover.kind === 'none') return false
-  const box = rectAround(center, size.width, size.height)
-  return distance(hover.point, closestPointInRect(box, hover.point)) === 0
-}
-
-/** A Clod's tooltip, with its alive subagents against the limits of its tier. */
-function clodTag(state: GameState, clod: Clod, config: RenderConfig, anchor: Vec2): readonly DrawCommand[] {
-  const subagents = subagentLine(
-    state.subagentsOf(clod.id),
-    config.subagentLimits[clod.tier],
-    config.subagentsLimited,
-  )
-  return tooltipCommands(clodTooltip(clod, config.motivationCapacity[clod.tier], subagents), anchor)
-}
-
 /** Whether the player is close to any part of `bounds`, so its name shows. */
 function isNearRect(state: GameState, bounds: Rect): boolean {
   return isNear(state, closestPointInRect(bounds, state.player.position))
@@ -218,7 +196,6 @@ export function buildDrawList(
   config: RenderConfig,
   debug: DebugView,
   hits: readonly HitEffect[],
-  hover: Hover,
   impacts: readonly Impact[],
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
@@ -235,8 +212,7 @@ export function buildDrawList(
       flash,
       struck: whipped || flash > 0,
     }
-    const hovered = isHovered(hover, position, config.hitBoxes.clod)
-    figures.push(clodFigure(state, clod, position, seat, timeSeconds, hit, config, hovered))
+    figures.push(clodFigure(clod, position, seat, timeSeconds, hit, config))
   }
   for (const subagent of state.subagents) {
     const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)

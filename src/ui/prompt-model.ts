@@ -38,7 +38,12 @@ export type ActionRow = {
 
 export type OfficeRow =
   | { readonly kind: 'action'; readonly row: ActionRow }
-  | { readonly kind: 'locked'; readonly upgrade: string; readonly condition: string }
+  | {
+      readonly kind: 'locked'
+      /** What cannot be upgraded yet. */
+      readonly subject: 'Clod' | 'Building' | 'Whip'
+      readonly condition: string
+    }
   | { readonly kind: 'info'; readonly text: string }
 
 /** What the interaction panel shows. It is drawn in a fixed screen corner, so no anchor. */
@@ -72,14 +77,14 @@ function clodPrompt(
 ): PromptView | null {
   const clod = state.clods.find((c) => c.id === interactable.clodId)
   if (clod === undefined) return null
-  if (clod.tier === 'agi') return { kind: 'info', text: 'Top tier' }
+  if (clod.tier === 'agi') return { kind: 'info', text: 'Clod fully upgraded' }
   const next = nextTier(clod.tier)
-  if (next.kind === 'maxed') return { kind: 'info', text: 'Top tier' }
+  if (next.kind === 'maxed') return { kind: 'info', text: 'Clod fully upgraded' }
   const upgrade = changeLabel(TIER_LABELS[clod.tier], TIER_LABELS[next.tier])
   if (!isTierUnlocked(next.tier, state.progress.stage)) {
     return {
       kind: 'locked',
-      upgrade,
+      subject: 'Clod',
       condition: startCondition(state.progress.stage, TIER_UNLOCK_STAGE[next.tier]),
     }
   }
@@ -118,11 +123,11 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
     case 'locked':
       return {
         kind: 'locked',
-        upgrade: change,
+        subject: 'Building',
         condition: finishCondition(state.progress.stage, state.progress.stage),
       }
     case 'max-level':
-      return { kind: 'info', text: 'Office maxed' }
+      return { kind: 'info', text: 'Building fully upgraded' }
   }
 }
 
@@ -152,11 +157,11 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
     case 'locked':
       return {
         kind: 'locked',
-        upgrade: change,
+        subject: 'Whip',
         condition: finishCondition(state.progress.stage, upgrade.stage),
       }
     case 'max-level':
-      return { kind: 'info', text: 'Whip maxed' }
+      return { kind: 'info', text: 'Whip fully upgraded' }
   }
 }
 

@@ -12,7 +12,7 @@ describe('deriveStatus', () => {
       tokensCaption: 'Tokens:',
       tokensCount: '50',
       tokensRateLabel: '+8/s',
-      phaseTitle: 'Phase 1: It boots',
+      phaseTitle: 'Phase: 1 - It boots',
       percentLabel: '30%',
       progressRateLabel: '+0.40%/s',
       subStageLabel: 'Black screen',
@@ -27,7 +27,7 @@ describe('deriveStatus', () => {
         completedStages: ['it-boots', 'it-runs'],
       }),
     })
-    expect(deriveStatus(state, RATES, 3, 8, 0.004).phaseTitle).toBe('Phase 3: It renders')
+    expect(deriveStatus(state, RATES, 3, 8, 0.004).phaseTitle).toBe('Phase: 3 - It renders')
   })
 
   it('shows zero income and zero progress rate when nothing works or advances', () => {

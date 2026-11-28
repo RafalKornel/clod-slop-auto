@@ -16,8 +16,6 @@ export function bindInput(target: Window, canvas: HTMLElement, state: InputState
   target.addEventListener('blur', handlers.blur)
   canvas.addEventListener('mousedown', handlers.mouseDown)
   target.addEventListener('mouseup', handlers.mouseUp)
-  canvas.addEventListener('mousemove', handlers.mouseMove)
-  canvas.addEventListener('mouseleave', handlers.mouseLeave)
 
   return () => {
     target.removeEventListener('keydown', handlers.keyDown)
@@ -25,7 +23,5 @@ export function bindInput(target: Window, canvas: HTMLElement, state: InputState
     target.removeEventListener('blur', handlers.blur)
     canvas.removeEventListener('mousedown', handlers.mouseDown)
     target.removeEventListener('mouseup', handlers.mouseUp)
-    canvas.removeEventListener('mousemove', handlers.mouseMove)
-    canvas.removeEventListener('mouseleave', handlers.mouseLeave)
   }
 }

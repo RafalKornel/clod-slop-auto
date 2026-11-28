@@ -1,4 +1,4 @@
-import type { ActionSink, IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
+import type { ActionSink, GameState, IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -23,6 +23,8 @@ export type Engine = {
   readonly worldToScreen: WorldToScreen
   /** For HUD prompts: the range the game uses to resolve `interact`. */
   readonly interactionRange: number
+  /** For the HUD's nearest Clod mark: how far the whip reaches a Clod now. */
+  readonly clodReach: (state: GameState) => number
   /** For the HUD's token income line: tokens per second of a working Clod, per tier. */
   readonly tokenRates: TierRates
   /** For the HUD's token income line: multiplier on all income. */
@@ -48,8 +50,6 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     interactionRange: scene.config.interactionRange,
     hitBoxes: scene.config.hitBoxes,
     motivationCapacity: scene.config.motivationCapacity,
-    subagentLimits: scene.config.subagentLimits,
-    subagentsLimited: scene.config.subagentsLimited,
     whip: scene.config.whipTimings,
   })
   const input = createInputState(renderer.screenToWorld)
@@ -102,7 +102,6 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
           floaters: floaters.live(timeSeconds),
           hits: hitEffects.live(timeSeconds),
           impacts: impacts.live(timeSeconds),
-          pointer: input.pointer(),
         })
       },
     },
@@ -114,6 +113,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     dispatch: simulation.dispatch,
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
+    clodReach: scene.config.clodReach,
     tokenRates: scene.config.tokenRates,
     incomeMultiplier: scene.config.incomeMultiplier,
     frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,

@@ -1,5 +1,6 @@
-import { TIER_ORDER } from '../core'
+import { TIER_ORDER, distance } from '../core'
 import type { Clod, ClodId, Enemy, GameState } from '../core'
+import type { ClaudeTone } from './claude-fill'
 
 /** What a Claude's face shows: its activity, plus `being-attacked` and `frenzy`. */
 export type ClaudeFace =
@@ -18,8 +19,12 @@ export type ClaudeSlot =
       readonly face: ClaudeFace
       /** The subscription tier as a number, from 1 to `CLAUDE_LEVELS`. */
       readonly level: number
-      /** Also true while another face wins over the frenzy one. */
-      readonly frenzied: boolean
+      /** From 0 (none) to 1 (full). */
+      readonly motivation: number
+      /** `frenzy` also while another face wins over the frenzy one. */
+      readonly tone: ClaudeTone
+      /** The Claude closest to the player among those within reach. */
+      readonly nearest: boolean
     }
 
 /** Slots always shown: one per desk of the fully upgraded office. */
@@ -47,13 +52,40 @@ function claudeFace(clod: Clod, enemies: readonly Enemy[]): ClaudeFace {
   }
 }
 
-function claudeSlot(clod: Clod, enemies: readonly Enemy[]): ClaudeSlot {
+/** Running wins over frenzy. */
+function claudeTone(clod: Clod): ClaudeTone {
+  if (clod.activity.kind === 'fleeing') return 'running'
+  return clod.isFrenzied ? 'frenzy' : 'regular'
+}
+
+/**
+ * The Clod closest to the player, no further than `reach` (inclusive), or null. Equal distances
+ * go to the earlier one.
+ */
+function nearestClodId(state: GameState, reach: number): ClodId | null {
+  let nearest: ClodId | null = null
+  let nearestDistance = Infinity
+  for (const clod of state.clods) {
+    const position = state.office.positionOf(clod)
+    if (position === null) continue
+    const away = distance(state.player.position, position)
+    if (away <= reach && away < nearestDistance) {
+      nearest = clod.id
+      nearestDistance = away
+    }
+  }
+  return nearest
+}
+
+function claudeSlot(clod: Clod, enemies: readonly Enemy[], nearest: ClodId | null): ClaudeSlot {
   return {
     kind: 'claude',
     id: clod.id,
     face: claudeFace(clod, enemies),
     level: TIER_ORDER.indexOf(clod.tier) + 1,
-    frenzied: clod.isFrenzied,
+    motivation: clod.motivation,
+    tone: claudeTone(clod),
+    nearest: clod.id === nearest,
   }
 }
 
@@ -61,8 +93,9 @@ function claudeSlot(clod: Clod, enemies: readonly Enemy[]): ClaudeSlot {
  * The Claude row: the Clods in the order they were bought, then the empty slots. Subagents
  * take no slot.
  */
-export function deriveClaudePanel(state: GameState): readonly ClaudeSlot[] {
-  const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies))
+export function deriveClaudePanel(state: GameState, reach: number): readonly ClaudeSlot[] {
+  const nearest = nearestClodId(state, reach)
+  const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies, nearest))
   const free = Math.max(0, CLAUDE_SLOTS - taken.length)
   return [...taken, ...Array.from({ length: free }, (): ClaudeSlot => ({ kind: 'empty' }))]
 }

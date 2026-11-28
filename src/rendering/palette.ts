@@ -178,9 +178,6 @@ export const LOOK = {
   enemyBarGap: 3,
   /** Gap from an enemy's health bar, or the label over it, to the bottom of its tooltip. */
   enemyTagGap: 1,
-  /** Gap from a Clod's top to the bottom of its tooltip. */
-  clodTagGap: 8,
-  clodTagGapLabelled: 21,
   labelSize: 10,
   whipWidth: 3,
   bobHeight: 1.5,

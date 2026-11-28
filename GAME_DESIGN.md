@@ -258,20 +258,20 @@ Rule: reference the joke, never name or picture the real person.
 ## 9. HUD and feedback
 
 Built:
-- Motivation bars over Clods, health bars over enemies, tooltips on both (a Clod's shows only under the mouse, section 13h)
+- Motivation bars over Clods, health bars over enemies, tooltips over enemies. Clods have no tooltip
 - Tooltips look like the plain top-right HUD in both HUD styles: outlined HUD-font text over a soft dark shadow, with a bold title and dimmer lines under it, at the HUD's text size whatever the zoom.
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
-- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy; a frenzied Clod also glows gold. Six pips under each face show the subscription tier. Subagents are not shown.
+- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
 - GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
   - The Claude icons.
   - Tokens and income on one line: `Tokens: 1.25K · +3/s`. The count is in the big number style, the income smaller (whole number; `0/s` when no Clod works; J5).
-  - Phase on the first progress line: `Phase 1: It boots` (the stage's place in the order, then its name).
-  - Percent, progress rate and sub-stage on the second line: `30% · +0.40%/s · Black screen`. The sub-stage is smaller and dim. `0%/s` while nothing advances.
+  - Phase, percent and progress rate on the first progress line: `Phase: 1 - It boots · 30% · +0.40%/s` (the stage's place in the order, then its name). `0%/s` while nothing advances.
+  - The sub-stage on the second line, smaller and dim: `Black screen`.
   - A DMCA line, `DMCA stealing -0.40%/s`, only while an agent at the TV is removing progress (section 6.2a).
   - The interaction panel.
 - The stat lines have no box of their own. Only the interaction panel and the debug menu take clicks; the rest of the column passes them to the canvas.
 - Two HUD styles with the same layout and type: boxed (default: the column box has background, edge and glow) and plain (no box or edge; outlined text over one soft dark shadow behind the whole column). A debug menu button switches them; the choice is kept for the browser session. The debug menu keeps its own box in both.
-- Action wording: upgrades name what changes, with the price: `Upgrade Free → Pro`, `Upgrade office Lv 1 → 2`, `Upgrade whip Lv 0 → 1` (whip upgrades add the unlocked move on a second line). A locked upgrade is plain dim text, `Locked: Free → Pro`, with the condition on a second line: `Finish current phase to unlock`, or the phase by number and name when it is another one. Buying reads `Buy Clod` or `Buy desk`.
+- Action wording: upgrades name what changes, with the price: `Upgrade Free → Pro`, `Upgrade office Lv 1 → 2`, `Upgrade whip Lv 0 → 1` (whip upgrades add the unlocked move on a second line). A locked upgrade is plain dim text, `Clod upgrade locked` (or `Building`, `Whip`), with the condition on a second line: `Finish current phase to unlock`, or the phase by number and name when it is another one. Buying reads `Buy Clod` or `Buy desk`. At the highest level: `Clod fully upgraded`, `Building fully upgraded` or `Whip fully upgraded`.
 - Action buttons have no border. The E key is a solid keycap, greyed when the player lacks the tokens, and the price turns pink.
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
 - Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
@@ -311,7 +311,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
 - **Whip is a sweep:** a melee range attack that sweeps an arc from the Maestro out to max range, with a swing effect. It hits everything in the arc: Clods, so a sloppy sweep can rate-limit motivated ones, and trolls.
 - **A whip refills only part of the bar:** a Clod needs several hits to get back to full, so whipping feels clicky and satisfying. Each hit pays tokens, more when motivation was lower. Over-whipping a Clod that is already full still rate-limits it.
 - **Enemies have health:** a health bar shows above each troll, and a troll takes several hits.
-- **Tooltips:** above Clods and enemies, but not the player, so it is clear what everything is.
+- **Tooltips:** above enemies, but not Clods or the player, so it is clear what everything is.
 - **All interaction is in the room:** there are no shop buttons in the HUD. Walk near something and a prompt appears above it. Press E or click the prompt.
   - At a Clod: upgrade its subscription.
   - At an empty desk: buy a Clod.
@@ -377,8 +377,8 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
 Tasks are listed in `TODO.md`. Built.
 
 - **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra, green for Mythical and red for AGI.
-- **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra, Native PC unlocks Mythical and Modding unlocks AGI, so all six are open in the last stage. Upgrades stop at the highest unlocked tier. A locked next tier shows as locked with its condition, not as maxed, and the top tier is labelled "Top tier".
-- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150, Ultra 200, Mythical 225 and AGI 250. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max, 0.4 on Ultra, 0.3 on Mythical and 0.25 on AGI, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30, 40, 45 and 50 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide), and the tooltip shows points, for example "working, 90/150".
+- **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra, Native PC unlocks Mythical and Modding unlocks AGI, so all six are open in the last stage. Upgrades stop at the highest unlocked tier. A locked next tier shows as locked with its condition, not as maxed, and a top-tier Clod reads "Clod fully upgraded".
+- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150, Ultra 200, Mythical 225 and AGI 250. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max, 0.4 on Ultra, 0.3 on Mythical and 0.25 on AGI, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30, 40, 45 and 50 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide).
 - **Critical hits (built):** a critical multiplies the result and shows a larger floating number in the same colour, ending with "!". There is no separate sound. All values are in `tuning.critical`.
 
   | Event | Chance | Multiplier | Scales with |
@@ -403,7 +403,7 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 - **Frenzy:** a whip hit that leaves a Clod's bar full starts a 6 s frenzy. That hit pays the normal amount. In frenzy, passive tokens are ×3 and whip tokens are ×3. Motivation drains and refills as before.
 - **No refresh:** hits during frenzy do not extend it. After it ends, 6 s pass before that Clod can enter frenzy again.
 - **Enemy hits:** the first enemy hit on a frenzied Clod cancels the frenzy and starts the 6 s pause.
-- **Feedback:** the Clod vibrates and glows (see `ART_AUDIO.md`), its tooltip shows the seconds left, a short sound plays at the start, and the HUD income rate includes the multiplier.
+- **Feedback:** the Clod vibrates and glows (see `ART_AUDIO.md`), a short sound plays at the start, and the HUD income rate includes the multiplier.
 - All frenzy values are in `tuning.frenzy`. Start values, to be playtested.
 
 ## 13h. Subagents (2026-11-27)
@@ -419,7 +419,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 - **Recursion (on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in the debug menu (O).
 - **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. They stay on the desk's side of the walls; one that is elsewhere walks back round the walls through the doors. Trolls ignore them. They have no motivation or health.
 - **Look:** each model has its own walking sprite in the Clod art style, facing the camera and growing in size and detail: the tiny Haiku with a green sprout, Sonnet with a teal headset, Opus with a blue mortarboard, glasses and a bow tie, and Fable with a crown, a purple cape and a gold chain (placeholder art).
-- **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
+- **Information:** the debug menu shows live subagent totals.
 
 ## 13i. Progress driven by tokens 
 

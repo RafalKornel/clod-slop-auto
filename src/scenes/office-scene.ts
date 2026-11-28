@@ -1,6 +1,7 @@
 import type { GameState, IncomeMultiplier, ProgressRate, System, TierRates } from '../core'
 import {
   DEFAULT_GAME_TUNING,
+  clodWhipReach,
   createGameSystem,
   currentProgressStealRate,
   currentTokenProgressRate,
@@ -12,7 +13,6 @@ import type {
   FloaterBaselines,
   HitBoxes,
   MotivationCapacity,
-  SubagentLimits,
   WhipTimings,
 } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
@@ -25,16 +25,14 @@ export type SceneConfig = {
   readonly levels: OfficeLevels
   /** How close the player must be to interact; for the renderer and the HUD. */
   readonly interactionRange: number
+  /** How far the player's whip reaches a Clod now; for the HUD's nearest Clod mark. */
+  readonly clodReach: (state: GameState) => number
   /** Whip hit rectangles; for the hitbox debug view. */
   readonly hitBoxes: HitBoxes
   /** Values that give a floating number its regular size. */
   readonly floaterBaselines: FloaterBaselines
-  /** Motivation a full bar holds per tier, in points; for the bar and the tooltip. */
+  /** Motivation a full bar holds per tier, in points; for the bar. */
   readonly motivationCapacity: MotivationCapacity
-  /** Most subagents of each model a Clod of each tier can have; for the Clod tooltip. */
-  readonly subagentLimits: SubagentLimits
-  /** Whether those limits are enforced. */
-  readonly subagentsLimited: boolean
   /** Whip timings, so the renderer's crack spark and charge ring match the game. */
   readonly whipTimings: WhipTimings
   /** Steady token income per tier before multipliers, in tokens per second; for the HUD's income line. */
@@ -61,6 +59,7 @@ export function createOfficeScene(): Scene {
     tuning: DEFAULT_GAME_TUNING,
     levels: OFFICE_LEVELS,
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
+    clodReach: (state) => clodWhipReach(state, DEFAULT_GAME_TUNING),
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
       subagent: {
@@ -98,8 +97,6 @@ export function createOfficeScene(): Scene {
       mythical: DEFAULT_GAME_TUNING.tiers.mythical.motivationCapacity,
       agi: DEFAULT_GAME_TUNING.tiers.agi.motivationCapacity,
     },
-    subagentLimits: DEFAULT_GAME_TUNING.subagents.maxPerTier,
-    subagentsLimited: DEFAULT_GAME_TUNING.subagents.limitAlive,
     whipTimings: {
       snapProgress: DEFAULT_GAME_TUNING.whip.snapProgress,
       chargedSeconds: DEFAULT_GAME_TUNING.whip.charge.charged.holdSeconds,

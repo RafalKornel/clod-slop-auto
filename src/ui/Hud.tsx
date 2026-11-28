@@ -26,6 +26,8 @@ export type HudProps = {
   readonly dispatch: ActionSink
   /** How close the player must be to use something. Same value `game` uses. */
   readonly interactionRange: number
+  /** How far the whip reaches a Clod now. Same reach as the whip's auto-target in `game`. */
+  readonly clodReach: (state: GameState) => number
   /** Tokens per second of a working Clod, per tier, before multipliers. Same values `game` pays with. */
   readonly tokenRates: TierRates
   /** Multiplier on all income. Same function `game` pays with. */
@@ -53,7 +55,7 @@ function OfficeRowView({
     case 'action':
       return <ActionButton row={row.row} look={look} dispatch={dispatch} />
     case 'locked':
-      return <LockedRow upgrade={row.upgrade} condition={row.condition} />
+      return <LockedRow subject={row.subject} condition={row.condition} />
     case 'info':
       return <div style={{ ...hudStyles.info, ...hudStyles.rowEnd }}>{row.text}</div>
   }
@@ -109,6 +111,7 @@ export function Hud({
   reader,
   dispatch,
   interactionRange,
+  clodReach,
   tokenRates,
   incomeMultiplier,
   frenzyIncomeMultiplier,
@@ -139,7 +142,7 @@ export function Hud({
       ) : null}
       <div style={{ ...hudStyles.corner, ...HUD_LOOKS[hudStyle].block }}>
         <div aria-hidden="true" style={{ ...hudStyles.backing, ...HUD_LOOKS[hudStyle].backing }} />
-        <ClaudePanel slots={deriveClaudePanel(state)} look={HUD_LOOKS[hudStyle]} />
+        <ClaudePanel slots={deriveClaudePanel(state, clodReach(state))} look={HUD_LOOKS[hudStyle]} />
         <TokensHud
           caption={status.tokensCaption}
           count={status.tokensCount}

@@ -5,15 +5,15 @@ import { hudStyles } from './hud-styles'
  * locked, the second how to unlock it.
  */
 export function LockedRow({
-  upgrade,
+  subject,
   condition,
 }: {
-  readonly upgrade: string
+  readonly subject: string
   readonly condition: string
 }) {
   return (
     <>
-      <div style={hudStyles.lockedTitle}>{`Locked: ${upgrade}`}</div>
+      <div style={hudStyles.lockedTitle}>{`${subject} upgrade locked`}</div>
       <div style={{ ...hudStyles.lockedCondition, ...hudStyles.gapAboveCondition }}>
         {condition}
       </div>

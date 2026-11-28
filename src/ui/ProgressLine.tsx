@@ -3,8 +3,8 @@ import { hudStyles } from './hud-styles'
 
 /**
  * The top-right progress lines, always visible, flush right under the tokens. The first line is
- * the phase and stage name. The second is the percent (in the number colour), then the progress
- * rate and the current sub-stage, both dim and smaller. `children` sit under those two lines, in
+ * the phase and stage name, the percent (in the number colour) and the progress rate. The second is
+ * the current sub-stage, dim and smaller. `children` sit under those two lines, in
  * the same group (the DMCA line). No line has a box or backing of its own.
  */
 export function ProgressLine({
@@ -22,21 +22,14 @@ export function ProgressLine({
 }) {
   return (
     <>
-      <div
-        style={{
-          ...hudStyles.alignRight,
-          ...hudStyles.clipped,
-          ...hudStyles.progressTitle,
-          ...hudStyles.rowEnd,
-          ...hudStyles.gapBelowTitle,
-        }}
-      >
-        {phaseTitle}
-      </div>
-      <div style={{ ...hudStyles.progressLine, ...hudStyles.rowEnd }}>
+      <div style={{ ...hudStyles.progressLine, ...hudStyles.rowEnd, ...hudStyles.gapBelowTitle }}>
+        <span style={hudStyles.progressTitle}>{phaseTitle}</span>
+        <span style={hudStyles.progressDetail}>{' · '}</span>
         <span style={hudStyles.progressPercent}>{percentLabel}</span>
-        <span style={hudStyles.progressDetail}>{` · ${progressRateLabel} · `}</span>
-        <span style={hudStyles.subStage}>{subStageLabel}</span>
+        <span style={hudStyles.progressDetail}>{` · ${progressRateLabel}`}</span>
+      </div>
+      <div style={{ ...hudStyles.subStage, ...hudStyles.alignRight, ...hudStyles.rowEnd }}>
+        {subStageLabel}
       </div>
       {children}
     </>

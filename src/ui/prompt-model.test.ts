@@ -37,7 +37,7 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(makeState('clod', {}), RANGE)
     expect(prompt).toEqual({
       kind: 'locked',
-      upgrade: 'Free → Pro',
+      subject: 'Clod',
       condition: 'Finish current phase to unlock',
     })
   })
@@ -53,7 +53,7 @@ describe('derivePrompt', () => {
     )
     expect(prompt).toEqual({
       kind: 'locked',
-      upgrade: 'Pro → Max',
+      subject: 'Clod',
       condition: 'Finish current phase to unlock',
     })
   })
@@ -72,14 +72,14 @@ describe('derivePrompt', () => {
     expect(prompt?.kind === 'action' && prompt.row.affordable).toBe(false)
   })
 
-  it('says top tier for an AGI Clod', () => {
+  it('says an AGI Clod is fully upgraded', () => {
     const base = makeState('clod', {})
     const state = makeState('clod', {
       clods: base.clods.map((c) => c.upgradedTo('agi')),
     })
     expect(derivePrompt(state, RANGE)).toEqual({
       kind: 'info',
-      text: 'Top tier',
+      text: 'Clod fully upgraded',
     })
   })
 
@@ -110,7 +110,7 @@ describe('derivePrompt', () => {
       kind: 'jayson',
       office: {
         kind: 'locked',
-        upgrade: 'office Lv 1 → 2',
+        subject: 'Building',
         condition: 'Finish current phase to unlock',
       },
     })
@@ -157,12 +157,12 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
       kind: 'locked',
-      upgrade: 'whip Lv 0 → 1',
+      subject: 'Whip',
       condition: 'Finish phase 2: It runs to unlock',
     })
   })
 
-  it('says the whip is maxed at the drum kit', () => {
+  it('says the whip is fully upgraded at the drum kit', () => {
     const base = makeState('drum-kit', {})
     const state = makeState('drum-kit', {
       shop: base.shop.withWhipUpgrade({ kind: 'max-level' }),
@@ -170,7 +170,7 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
       kind: 'info',
-      text: 'Whip maxed',
+      text: 'Whip fully upgraded',
     })
   })
 
@@ -194,7 +194,7 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('says the office is maxed', () => {
+  it('says the building is fully upgraded', () => {
     const base = makeState('jayson', {})
     const state = makeState('jayson', {
       shop: base.shop.withOfficeUpgrade({ kind: 'max-level' }),
@@ -202,7 +202,7 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'info',
-      text: 'Office maxed',
+      text: 'Building fully upgraded',
     })
   })
 

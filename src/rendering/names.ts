@@ -1,24 +1,11 @@
 import { DmcaAgent, Troll } from '../core'
-import type { Clod, Enemy, ModelKind, SubscriptionTier, TrollVariant } from '../core'
+import type { Enemy, ModelKind, TrollVariant } from '../core'
 
 const CLOD_PREFIX = 'clod-'
 
 /** "clod-3" becomes "Clod #3". Ids that do not match are shown as they are. */
 export function clodName(id: string): string {
   return id.startsWith(CLOD_PREFIX) ? `Clod #${id.slice(CLOD_PREFIX.length)}` : id
-}
-
-const TIER_NAMES: Readonly<Record<SubscriptionTier, string>> = {
-  free: 'Free',
-  pro: 'Pro',
-  max: 'Max',
-  ultra: 'Ultra',
-  mythical: 'Mythical',
-  agi: 'AGI',
-}
-
-export function tierName(tier: SubscriptionTier): string {
-  return TIER_NAMES[tier]
 }
 
 const MODEL_NAMES: Readonly<Record<ModelKind, string>> = {
@@ -30,24 +17,6 @@ const MODEL_NAMES: Readonly<Record<ModelKind, string>> = {
 
 export function modelName(model: ModelKind): string {
   return MODEL_NAMES[model]
-}
-
-/** The one-letter label of a model: "H", "S", "O" or "F". */
-export function modelLetter(model: ModelKind): string {
-  return MODEL_NAMES[model].charAt(0)
-}
-
-export function activityName(activity: Clod['activity']): string {
-  switch (activity.kind) {
-    case 'working':
-      return 'working'
-    case 'fleeing':
-      return 'fleeing'
-    case 'returning':
-      return 'returning'
-    case 'rate-limited':
-      return 'rate-limited'
-  }
 }
 
 const TROLL_NAMES: Readonly<Record<TrollVariant, string>> = {

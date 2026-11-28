@@ -11,7 +11,7 @@ export type StatusView = {
   readonly tokensCount: string
   /** The income per second, e.g. '+3/s', or '0/s' when no Clod works. */
   readonly tokensRateLabel: string
-  /** The phase number and stage name, e.g. 'Phase 1: It boots'. */
+  /** The phase number and stage name, e.g. 'Phase: 1 - It boots'. */
   readonly phaseTitle: string
   /** Whole percent of the phase, e.g. '30%'. */
   readonly percentLabel: string

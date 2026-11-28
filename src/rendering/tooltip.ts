@@ -1,30 +1,9 @@
 import { DmcaAgent, Troll } from '../core'
-import type { Clod, ClodFrenzy, Enemy, Vec2 } from '../core'
+import type { Enemy, Vec2 } from '../core'
 import type { DrawCommand, TooltipLines } from './draw-command'
-import { motivationPoints } from './motivation-points'
-import { DMCA_AGENT_NAME, activityName, enemyName, tierName, trollName } from './names'
+import { DMCA_AGENT_NAME, enemyName, trollName } from './names'
 
 export type { TooltipLines }
-
-/** "frenzy 4s" while frenzied, the seconds left rounded up. Empty while calm or cooling down. */
-function frenzyPart(frenzy: ClodFrenzy): string {
-  if (frenzy.kind !== 'frenzied') return ''
-  return `frenzy ${Math.ceil(frenzy.remainingSeconds)}s`
-}
-
-/**
- * The Clod's tier on the first line. The second line has its activity, its motivation in points out of
- * `capacity` (for example "working, 90/150") and, while frenzied, the frenzy time left (for example "frenzy 4s").
- * The third line is `subagents` (see `subagent-line.ts`), left out when empty.
- */
-export function clodTooltip(clod: Clod, capacity: number, subagents: string): TooltipLines {
-  const points = motivationPoints(clod.motivation, capacity)
-  const parts = [activityName(clod.activity), `${points}/${capacity}`, frenzyPart(clod.frenzy)]
-  return {
-    title: `Clod (${tierName(clod.tier)})`,
-    subtitles: [parts.filter((part) => part !== '').join(', '), subagents].filter((line) => line !== ''),
-  }
-}
 
 export function drumKitTooltip(): TooltipLines {
   return { title: 'Drum kit', subtitles: [] }

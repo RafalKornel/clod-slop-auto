@@ -49,4 +49,7 @@ The top-right corner gets a GTA-style layout and one unified style. The Claude i
 - Tokens read `Tokens: N · +Y/s`, with the rate smaller and faded.
 - One box wraps the whole top-right column (Claude icons, tokens, progress, DMCA line, actions). Boxed style paints it; plain style does not. The stat lines have no box of their own. The actions panel still takes pointer events; the rest of the column does not.
 - Plain style: one soft, rounded dark shadow behind the whole column, even throughout, for readability over uneven textures.
-- Action buttons and locked upgrades have no border. Upgrades name what changes (`Upgrade Free → Pro`, `Locked: office Lv 1 → 2`). Conditions name their kind (`Finish current phase to unlock`). The E key is a solid keycap. This replaces the short wording and the tooltip above.
+- Action buttons and locked upgrades have no border. Upgrades name what changes (`Upgrade Free → Pro`). Conditions name their kind (`Finish current phase to unlock`). The E key is a solid keycap. This replaces the short wording and the tooltip above.
+- A locked upgrade reads `Clod upgrade locked` (or `Building`, `Whip`), without the change; maxed items read `… fully upgraded`.
+- The Clod tooltip is removed.
+- Progress layout replaced: `Phase: N - Name · Y% · Z%/s` on one line, then the sub-stage.

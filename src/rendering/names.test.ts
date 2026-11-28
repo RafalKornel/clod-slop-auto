@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activityName, clodName, enemyName, tierName, trollName } from './names'
+import { clodName, enemyName, trollName } from './names'
 import { makeDmcaAgent } from './test-fixtures'
 import { Troll } from '../core'
 import type { TrollLevel, TrollVariant } from '../core'
@@ -24,10 +24,7 @@ describe('names', () => {
     expect(clodName('weird')).toBe('weird')
   })
 
-  it('names tiers, states and troll variants', () => {
-    expect(tierName('ultra')).toBe('Ultra')
-    expect(activityName({ kind: 'rate-limited', remainingSeconds: 1, position: null })).toBe('rate-limited')
-    expect(activityName({ kind: 'working' })).toBe('working')
+  it('names troll variants', () => {
     expect(trollName(troll('eta-guy'))).toBe('ETA?? guy')
     expect(trollName(troll('old-gpu-guy'))).toBe('Old GPU guy')
     expect(trollName(troll('fake-download-guy'))).toBe('Fake download guy')

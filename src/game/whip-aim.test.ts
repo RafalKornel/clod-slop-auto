@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Player, Troll, type GameState, type PlayerData } from '../core'
 import { makeClod, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
-import { findWhipTarget, planSwing } from './whip-aim'
+import { clodWhipReach, findWhipTarget, planSwing } from './whip-aim'
 
 const tuning = DEFAULT_GAME_TUNING
 const { arcWidth } = tuning.whip
@@ -27,6 +27,20 @@ function troll(id: Troll['id'], x: number, y: number): Troll {
     activity: { kind: 'spamming', clodId: 'clod-1', secondsUntilHit: 0 },
   })
 }
+
+describe('clodWhipReach', () => {
+  const halfBox = Math.max(tuning.whip.clodHitBox.width, tuning.whip.clodHitBox.height) / 2
+
+  it('is the whip range plus half the Clod box', () => {
+    expect(clodWhipReach(withPlayer({ whipLevel: 0 }), tuning)).toBe(range + halfBox)
+  })
+
+  it('grows with the whip level', () => {
+    expect(clodWhipReach(withPlayer({ whipLevel: 2 }), tuning)).toBe(
+      range + 2 * tuning.whip.upgrade.rangeStep + halfBox,
+    )
+  })
+})
 
 describe('planSwing with no target', () => {
   it('swings symmetrically about the facing', () => {

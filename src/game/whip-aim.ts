@@ -2,6 +2,7 @@ import { distance, swingStartAngle } from '../core'
 import type { Direction, GameState, HitBoxSize, SweepDirection, Vec2 } from '../core'
 import { enemyTuning } from './enemy-tuning'
 import type { GameTuning } from './tuning'
+import { whipStats } from './whip-stats'
 
 /** Radians for each facing, 0 points right (+x), growing towards down (+y). */
 const FACING_ANGLES: Readonly<Record<Direction, number>> = {
@@ -113,6 +114,15 @@ export function aimWhip(state: GameState, tuning: GameTuning, range: number): { 
   if (target === null) return { aimAngle: facing, targeted: false }
   if (distance(origin, target) === 0) return { aimAngle: facing, targeted: true }
   return { aimAngle: Math.atan2(target.y - origin.y, target.x - origin.x), targeted: true }
+}
+
+/**
+ * How far from the player a Clod's centre can be for the starting move of the current whip to
+ * reach it: the same reach as the auto-target.
+ */
+export function clodWhipReach(state: GameState, tuning: GameTuning): number {
+  const { range } = whipStats(tuning, state.player.whipLevel)
+  return range + largerSide(tuning.whip.clodHitBox) / 2
 }
 
 /**

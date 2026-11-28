@@ -31,6 +31,7 @@ export function GameView() {
           reader={engine.reader}
           dispatch={engine.dispatch}
           interactionRange={engine.interactionRange}
+          clodReach={engine.clodReach}
           tokenRates={engine.tokenRates}
           incomeMultiplier={engine.incomeMultiplier}
           frenzyIncomeMultiplier={engine.frenzyIncomeMultiplier}

@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
  * `--hud-*` CSS variables in `src/index.css`; this file only references them.
  *
  * Type: 20px bold for the token count; 13px, bold only for the phase title, the percent, the
- * button label and price, the key hint and `Locked`; 11px regular for all other secondary text.
+ * button label and price, the key hint and the locked title; 11px regular for all other secondary text.
  * Text is never faded with opacity: dim text uses `--hud-text-dim`.
  */
 export const hudStyles = {
@@ -80,20 +80,23 @@ export const hudStyles = {
     whiteSpace: 'pre',
     color: 'var(--hud-text-dim)',
   },
-  /** The phase title, the first progress line. */
-  progressTitle: { fontSize: 13, fontWeight: 'bold' },
-  /** The percent line: the percent, then the rate and sub-stage, flush right. */
+  /** The phase title. Cut first when the first progress line is too wide. */
+  progressTitle: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  /** The first progress line: phase, percent and rate, flush right. */
   progressLine: { display: 'flex', justifyContent: 'flex-end', alignItems: 'baseline' },
-  /** The percent is at least four characters wide, so the lines below it line up. */
   progressPercent: {
     flexShrink: 0,
-    minWidth: '4ch',
-    textAlign: 'right',
     fontSize: 13,
     fontWeight: 'bold',
     color: 'var(--hud-number)',
   },
-  /** The separators and the progress rate, before the sub-stage. */
+  /** The separators and the progress rate. */
   progressDetail: {
     flexShrink: 0,
     fontSize: 11,
@@ -116,27 +119,34 @@ export const hudStyles = {
   claudePanel: {
     display: 'flex',
     flexDirection: 'row-reverse',
-    gap: 8,
+    gap: 6,
   },
   claudeSlot: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 },
   claudeFace: {
     display: 'block',
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
     filter: 'drop-shadow(1px 1px 0 var(--hud-ink))',
   },
-  claudeFaceFrenzied: {
-    display: 'block',
-    width: 32,
-    height: 32,
-    filter: 'drop-shadow(0 0 3px var(--hud-number))',
+  /** A frenzied face: its glow changes colour in step with the fading copy (`src/index.css`). */
+  claudeFrenzy: {
+    position: 'relative',
+    animation: 'hud-claude-glow 1.2s ease-in-out infinite',
+  },
+  /** The blue face over the pink one, fading in and out. */
+  claudeFrenzyOverlay: {
+    position: 'absolute',
+    inset: 0,
+    width: 48,
+    height: 48,
+    animation: 'hud-claude-fade 1.2s ease-in-out infinite',
   },
   /** An empty slot: no shadow, dimmed by `HudLook.emptyFace`. */
-  claudeFaceEmpty: { display: 'block', width: 32, height: 32 },
+  claudeFaceEmpty: { display: 'block', width: 48, height: 48 },
   claudePips: { display: 'flex', gap: 1, padding: 1, background: 'var(--hud-ink)' },
   claudePipsHidden: { display: 'flex', gap: 1, padding: 1, visibility: 'hidden' },
-  claudePip: { width: 4, height: 4, background: 'var(--hud-dusk-mid)' },
-  claudePipLit: { width: 4, height: 4, background: 'var(--hud-number)' },
+  claudePip: { width: 6, height: 6, background: 'var(--hud-dusk-mid)' },
+  claudePipLit: { width: 6, height: 6, background: 'var(--hud-number)' },
   /** Space above the interaction panel. The divider line comes from `HudLook.divider`. */
   actions: { marginTop: 12, paddingTop: 10 },
   /** The TV panel is left aligned, except the percent and sub-stage, which centre. */

@@ -18,10 +18,8 @@ export { createRenderer } from './renderer'
 export type {
   DebugView,
   HitBoxes,
-  ModelLimits,
   MotivationCapacity,
   RenderConfig,
-  SubagentLimits,
   WhipTimings,
 } from './render-config'
 export { installHitboxFlag } from './hitbox-flag'

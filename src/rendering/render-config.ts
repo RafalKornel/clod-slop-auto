@@ -1,13 +1,7 @@
-import type { DmcaLevel, HitBoxSize, ModelKind, SubscriptionTier, TrollLevel, Vec2 } from '../core'
+import type { DmcaLevel, HitBoxSize, ModelKind, SubscriptionTier, TrollLevel } from '../core'
 
 /** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
 export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
-
-/** Most subagents of each model one Clod can have alive. */
-export type ModelLimits = Readonly<Record<ModelKind, number>>
-
-/** The subagent limits of a Clod, per tier. */
-export type SubagentLimits = Readonly<Record<SubscriptionTier, ModelLimits>>
 
 /** Values the renderer needs from outside (`game` tuning is passed in by `engine`). */
 export type RenderConfig = {
@@ -15,12 +9,8 @@ export type RenderConfig = {
   readonly interactionRange: number
   /** Whip hit rectangles, for the hitbox debug view. */
   readonly hitBoxes: HitBoxes
-  /** Motivation capacity per tier: sizes the bar over a Clod and the points in its tooltip. */
+  /** Motivation capacity per tier: sizes the bar over a Clod. */
   readonly motivationCapacity: MotivationCapacity
-  /** Subagent limits per tier, for the Clod tooltip. */
-  readonly subagentLimits: SubagentLimits
-  /** Whether `subagentLimits` caps the alive subagents; the tooltip then shows the maximum. */
-  readonly subagentsLimited: boolean
   /** Whip timings the drawing follows, so the crack spark and charge ring match the game. */
   readonly whip: WhipTimings
 }
@@ -48,9 +38,6 @@ export type HitBoxes = {
     readonly dmcaAgent: Readonly<Record<DmcaLevel, HitBoxSize>>
   }
 }
-
-/** The point in the world the mouse is over, if it is over the canvas. */
-export type Hover = { readonly kind: 'none' } | { readonly kind: 'at'; readonly point: Vec2 }
 
 /** Debug overlays, decided per frame by the renderer (see `hitbox-flag.ts`). */
 export type DebugView = {

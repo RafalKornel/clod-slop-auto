@@ -19,6 +19,7 @@
   --hud-pink: #e0559a;
   --hud-pink-light: #f58cbc;
   --hud-aqua: #57d0c6;
+  --hud-blue: #86aee6;
   --hud-sunset: linear-gradient(90deg, #e0559a 0%, #f0744a 60%, #ff9f6e 100%);
   /* Edges and glow. */
   --hud-radius: 3px;
@@ -34,6 +35,27 @@
   /* Chunky, offline font stack: system monospace only, no web fonts. */
   --hud-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono',
     monospace;
+}
+
+/* A frenzied Claude icon: it shifts smoothly from pink to blue and back. */
+@keyframes hud-claude-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px var(--hud-pink));
+  }
+  50% {
+    filter: drop-shadow(0 0 5px var(--hud-blue));
+  }
+}
+
+@keyframes hud-claude-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 html,

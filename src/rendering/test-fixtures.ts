@@ -1,7 +1,7 @@
 import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll } from '../core'
 import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
-import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
+import type { MotivationCapacity, RenderConfig } from './render-config'
 
 /** Motivation capacity per tier, in points, as the game tunes it. */
 export const TEST_CAPACITY: MotivationCapacity = {
@@ -11,15 +11,6 @@ export const TEST_CAPACITY: MotivationCapacity = {
   ultra: 200,
   mythical: 225,
   agi: 250,
-}
-
-export const TEST_SUBAGENT_LIMITS: SubagentLimits = {
-  free: { haiku: 1, sonnet: 0, opus: 0, fable: 0 },
-  pro: { haiku: 3, sonnet: 1, opus: 0, fable: 0 },
-  max: { haiku: 6, sonnet: 3, opus: 1, fable: 0 },
-  ultra: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
-  mythical: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
-  agi: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
 }
 
 const TROLL_BOX = { width: 36, height: 36 }
@@ -41,8 +32,6 @@ export const TEST_CONFIG: RenderConfig = {
     },
   },
   motivationCapacity: TEST_CAPACITY,
-  subagentLimits: TEST_SUBAGENT_LIMITS,
-  subagentsLimited: true,
   whip: { snapProgress: 0.4, chargedSeconds: 0.45, overchargedSeconds: 1.3, overchargeUnlockLevel: 4 },
 }
 
