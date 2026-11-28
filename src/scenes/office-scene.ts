@@ -2,6 +2,7 @@ import type { GameState, IncomeMultiplier, ProgressRate, System, TierRates } fro
 import {
   DEFAULT_GAME_TUNING,
   createGameSystem,
+  currentProgressStealRate,
   currentTokenProgressRate,
   globalMultiplier,
   whipStats,
@@ -44,6 +45,8 @@ export type SceneConfig = {
   readonly frenzyIncomeMultiplier: number
   /** Port progress per second; for the HUD's progress rate line. */
   readonly tokenProgressRate: ProgressRate
+  /** Progress DMCA agents remove per second; for the HUD's DMCA line. */
+  readonly progressStealRate: ProgressRate
 }
 
 export type Scene = {
@@ -114,6 +117,7 @@ export function createOfficeScene(): Scene {
     incomeMultiplier: (state) => globalMultiplier(state, DEFAULT_GAME_TUNING.income),
     frenzyIncomeMultiplier: DEFAULT_GAME_TUNING.frenzy.passiveMultiplier,
     tokenProgressRate: (state) => currentTokenProgressRate(state, DEFAULT_GAME_TUNING),
+    progressStealRate: (state) => currentProgressStealRate(state, DEFAULT_GAME_TUNING),
   }
   return {
     config,

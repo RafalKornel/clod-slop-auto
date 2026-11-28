@@ -3,17 +3,22 @@ import { ActionButton } from './ActionButton'
 import { ClaudePanel } from './ClaudePanel'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
-import { ProgressHud } from './ProgressHud'
-import { StatusHud } from './StatusHud'
+import { LockedRow } from './LockedRow'
+import { ProgressLine } from './ProgressLine'
+import { StealHud } from './StealHud'
+import { TokensHud } from './TokensHud'
 import { TvPanel } from './TvPanel'
 import { deriveClaudePanel } from './claude-panel-model'
-import { hudStyles } from './hud-styles'
+import { HUD_LOOKS, hudStyles } from './hud-styles'
+import type { HudStyle } from './hud-styles'
 import { derivePrompt } from './prompt-model'
 import type { OfficeRow, PromptView } from './prompt-model'
-import { deriveTv } from './tv-model'
+import { deriveSteal } from './steal-model'
 import { deriveStatus } from './status-model'
+import { deriveTv } from './tv-model'
 import { useDebugMenu } from './use-debug-menu'
 import { useGameState } from './use-game-state'
+import { useHudStyle } from './use-hud-style'
 import type { GameState } from '../core'
 
 export type HudProps = {
@@ -29,59 +34,76 @@ export type HudProps = {
   readonly frenzyIncomeMultiplier: number
   /** Port progress per second. Same rate `game` advances with. */
   readonly tokenProgressRate: ProgressRate
+  /** Port progress per second removed by a DMCA agent at the TV. Same rate `game` removes with. */
+  readonly progressStealRate: ProgressRate
 }
 
-const NO_STYLE = {} as const
-
+/** An office row: an action button, a locked box with its condition, or a plain line of text. */
 function OfficeRowView({
   row,
+  hudStyle,
   dispatch,
 }: {
   readonly row: OfficeRow
+  readonly hudStyle: HudStyle
   readonly dispatch: ActionSink
 }) {
-  return row.kind === 'action' ? (
-    <ActionButton row={row.row} dispatch={dispatch} />
-  ) : (
-    <div style={hudStyles.info}>{row.text}</div>
-  )
+  const look = HUD_LOOKS[hudStyle]
+  switch (row.kind) {
+    case 'action':
+      return <ActionButton row={row.row} look={look} dispatch={dispatch} />
+    case 'locked':
+      return <LockedRow condition={row.condition} look={look} />
+    case 'info':
+      return <div style={{ ...hudStyles.info, ...hudStyles.rowEnd }}>{row.text}</div>
+  }
 }
 
 function PromptContent({
   prompt,
   state,
+  hudStyle,
   dispatch,
 }: {
   readonly prompt: PromptView
   readonly state: GameState
+  readonly hudStyle: HudStyle
   readonly dispatch: ActionSink
 }) {
   switch (prompt.kind) {
     case 'action':
-      return <ActionButton row={prompt.row} dispatch={dispatch} />
     case 'info':
-      return <div style={hudStyles.info}>{prompt.text}</div>
+    case 'locked':
+      return <OfficeRowView row={prompt} hudStyle={hudStyle} dispatch={dispatch} />
     case 'jayson':
-      return <OfficeRowView row={prompt.office} dispatch={dispatch} />
+      return <OfficeRowView row={prompt.office} hudStyle={hudStyle} dispatch={dispatch} />
     case 'drum-kit':
       return (
-        <div>
-          <div style={hudStyles.heading}>{prompt.title}</div>
-          <OfficeRowView row={prompt.whip} dispatch={dispatch} />
-        </div>
+        <>
+          <div
+            style={{ ...hudStyles.columnHeading, ...hudStyles.rowEnd, ...hudStyles.gapBelowHeading }}
+          >
+            {prompt.title}
+          </div>
+          <OfficeRowView row={prompt.whip} hudStyle={hudStyle} dispatch={dispatch} />
+        </>
       )
     case 'tv':
-      return <TvPanel view={deriveTv(state)} />
+      return <TvPanel view={deriveTv(state)} look={HUD_LOOKS[hudStyle]} />
   }
 }
 
 /**
- * Overlay HUD. The top-left box shows port progress (always shown). A top-right
- * column holds the Claude face icons (always shown), below them the status box
- * (tokens and progress, always shown) and last the panel for the nearest interactable.
- * The interaction panel is not drawn over the object. The O key shows
- * the debug menu bottom-left. Mount inside a `position: relative` container over
- * the canvas.
+ * Overlay HUD. One box in the top-right corner (its paint depends on the style) wraps the whole
+ * column, top to bottom: the Claude face icons (always shown), the tokens line (always shown),
+ * the progress lines (always shown), the DMCA steal line (only while a DMCA agent steals
+ * progress) and the panel for the nearest interactable: an action button, `Locked` with its
+ * condition, or the TV progress. The stat lines have no box of their own. In plain style one soft
+ * backing sits behind the whole column, a single shadow with even darkness. Only the interaction
+ * panel takes pointer events; the rest of the column passes clicks to the canvas. The interaction
+ * panel is not drawn over the object. The O key shows the debug menu bottom-left, with its own
+ * box and the HUD style toggle. The style (boxed or plain) is chosen there and kept for the
+ * session. Mount inside a `position: relative` container over the canvas.
  */
 export function Hud({
   reader,
@@ -91,22 +113,61 @@ export function Hud({
   incomeMultiplier,
   frenzyIncomeMultiplier,
   tokenProgressRate,
+  progressStealRate,
 }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
   const debugOpen = useDebugMenu()
+  const { style: hudStyle, toggle: toggleHudStyle } = useHudStyle()
+  const status = deriveStatus(
+    state,
+    tokenRates,
+    frenzyIncomeMultiplier,
+    incomeMultiplier(state),
+    tokenProgressRate(state),
+  )
+  const steal = deriveSteal(progressStealRate(state))
   return (
     <div style={hudStyles.root}>
-      <ProgressHud state={state} tokenProgressRate={tokenProgressRate} />
-      {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
-      <div style={hudStyles.corner}>
-        <ClaudePanel slots={deriveClaudePanel(state)} />
-        <StatusHud
-          view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier, incomeMultiplier(state))}
+      {debugOpen ? (
+        <DebugMenu
+          state={state}
+          dispatch={dispatch}
+          hudStyle={hudStyle}
+          onToggleHudStyle={toggleHudStyle}
         />
+      ) : null}
+      <div style={{ ...hudStyles.corner, ...HUD_LOOKS[hudStyle].block }}>
+        <div aria-hidden="true" style={{ ...hudStyles.backing, ...HUD_LOOKS[hudStyle].backing }} />
+        <ClaudePanel slots={deriveClaudePanel(state)} look={HUD_LOOKS[hudStyle]} />
+        <TokensHud
+          caption={status.tokensCaption}
+          count={status.tokensCount}
+          rateLabel={status.tokensRateLabel}
+          hudStyle={hudStyle}
+        />
+        <ProgressLine
+          phaseTitle={status.phaseTitle}
+          percentLabel={status.percentLabel}
+          progressRateLabel={status.progressRateLabel}
+          subStageLabel={status.subStageLabel}
+        >
+          {steal.kind === 'stealing' ? <StealHud label={steal.label} /> : null}
+        </ProgressLine>
         {prompt === null ? null : (
-          <CornerPanel style={prompt.kind === 'tv' ? hudStyles.tvPanel : NO_STYLE}>
-            <PromptContent prompt={prompt} state={state} dispatch={dispatch} />
+          <CornerPanel
+            style={{
+              ...(prompt.kind === 'tv' ? hudStyles.tvPanel : hudStyles.alignRight),
+              ...hudStyles.actions,
+              ...HUD_LOOKS[hudStyle].divider,
+            }}
+          >
+            <PromptContent
+              prompt={prompt}
+              state={state}
+              hudStyle={hudStyle}
+              dispatch={dispatch}
+            />
           </CornerPanel>
         )}
       </div>

@@ -1,7 +1,9 @@
 import { STAGE_NAMES, STAGE_ORDER, formatAmount } from '../core'
 import type { ActionSink, DebugCommand, GameState, WhipLab, WhipLook } from '../core'
 import { CornerPanel } from './CornerPanel'
+import { HudStyleToggle } from './HudStyleToggle'
 import { hudStyles } from './hud-styles'
+import type { HudStyle } from './hud-styles'
 import { countSubagents, subagentCountLabel } from './subagent-count-model'
 
 const TOKEN_AMOUNTS: readonly number[] = [100, 1_000, 1_000_000, 1_000_000_000, 1_000_000_000_000]
@@ -91,13 +93,21 @@ function DebugButton({
   )
 }
 
-/** Cheats for testing: upgrades, stage jumps, tokens, progress and subagents. All free. */
+/**
+ * Cheats for testing: upgrades, stage jumps, tokens, progress and subagents. All free. The HUD
+ * style toggle is not a game action: it only changes the look, so it stays out of `dispatch`.
+ * The menu itself is always boxed.
+ */
 export function DebugMenu({
   state,
   dispatch,
+  hudStyle,
+  onToggleHudStyle,
 }: {
   readonly state: GameState
   readonly dispatch: ActionSink
+  readonly hudStyle: HudStyle
+  readonly onToggleHudStyle: () => void
 }) {
   const { office, player, shop, progress } = state
   return (
@@ -163,6 +173,10 @@ export function DebugMenu({
             dispatch={dispatch}
           />
         ))}
+      </div>
+      <div style={hudStyles.heading}>HUD</div>
+      <div style={hudStyles.debugRow}>
+        <HudStyleToggle hudStyle={hudStyle} onToggle={onToggleHudStyle} />
       </div>
     </CornerPanel>
   )

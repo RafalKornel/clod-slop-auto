@@ -24,9 +24,13 @@ export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
   agi: 'AGI',
 }
 
-/** A clickable row: dispatches `action` and shows the E key hint. */
+/** A clickable row: dispatches `action` and shows its label, price and optional detail. */
 export type ActionRow = {
   readonly label: string
+  /** The formatted price, shown on its own so the label stays the action's name. */
+  readonly price: string
+  /** What the action adds beyond its label, or '' when there is nothing to add. */
+  readonly detail: string
   readonly action: GameAction
   /** False when the player lacks the tokens. Still clickable, so the game can reject it. */
   readonly affordable: boolean
@@ -34,24 +38,27 @@ export type ActionRow = {
 
 export type OfficeRow =
   | { readonly kind: 'action'; readonly row: ActionRow }
+  | { readonly kind: 'locked'; readonly condition: string }
   | { readonly kind: 'info'; readonly text: string }
 
 /** What the interaction panel shows. It is drawn in a fixed screen corner, so no anchor. */
 export type PromptView =
-  | { readonly kind: 'action'; readonly row: ActionRow }
-  | { readonly kind: 'info'; readonly text: string }
+  | OfficeRow
   | { readonly kind: 'jayson'; readonly office: OfficeRow }
   | { readonly kind: 'drum-kit'; readonly title: string; readonly whip: OfficeRow }
   | { readonly kind: 'tv' }
 
-function priceRow(
+function actionRow(
   state: GameState,
-  text: string,
+  label: string,
+  detail: string,
   price: number,
   action: GameAction,
 ): ActionRow {
   return {
-    label: `${text} (${formatAmount(price)})`,
+    label,
+    price: formatAmount(price),
+    detail,
     action,
     affordable: state.tokens >= price,
   }
@@ -70,15 +77,19 @@ function clodPrompt(
   if (next.kind === 'maxed') return { kind: 'info', text: 'Top tier' }
   if (!isTierUnlocked(next.tier, state.progress.stage)) {
     const stage = STAGE_NAMES[TIER_UNLOCK_STAGE[next.tier]]
-    return { kind: 'info', text: `${TIER_LABELS[next.tier]} unlocks at ${stage}` }
+    return {
+      kind: 'locked',
+      condition: `${TIER_LABELS[next.tier]} unlocks at ${stage}`,
+    }
   }
   const offer = offerFor(interactable)
   if (offer.kind !== 'action') return null
   return {
     kind: 'action',
-    row: priceRow(
+    row: actionRow(
       state,
-      `Upgrade to ${TIER_LABELS[next.tier]}`,
+      'Upgrade',
+      '',
       state.shop.tierUpgradePrices[clod.tier],
       offer.action,
     ),
@@ -91,29 +102,24 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
     case 'available':
       return {
         kind: 'action',
-        row: priceRow(
-          state,
-          `Upgrade office to level ${state.office.level + 1}`,
-          upgrade.price,
-          action,
-        ),
+        row: actionRow(state, 'Upgrade', '', upgrade.price, action),
       }
     case 'locked':
       return {
-        kind: 'info',
-        text: `Finish ${STAGE_NAMES[state.progress.stage]} to unlock`,
+        kind: 'locked',
+        condition: `Finish ${STAGE_NAMES[state.progress.stage]} to unlock`,
       }
     case 'max-level':
       return { kind: 'info', text: 'Office maxed' }
   }
 }
 
-/** What the next whip level adds, after the level in its prompt. Empty when it only improves stats. */
+/** What the next whip level adds. Empty when it only improves stats. */
 const WHIP_MOVE_LABELS: Readonly<Record<WhipMove, string>> = {
   none: '',
-  backhand: ': backhand combo',
-  'charge-spin': ': charge spin',
-  'long-charge': ': long charge',
+  backhand: 'Backhand combo',
+  'charge-spin': 'Charge spin',
+  'long-charge': 'Long charge',
 }
 
 function whipRow(state: GameState, action: GameAction): OfficeRow {
@@ -122,15 +128,19 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
     case 'available':
       return {
         kind: 'action',
-        row: priceRow(
+        row: actionRow(
           state,
-          `Upgrade whip to level ${state.player.whipLevel + 1}${WHIP_MOVE_LABELS[upgrade.unlocks]}`,
+          'Upgrade',
+          WHIP_MOVE_LABELS[upgrade.unlocks],
           upgrade.price,
           action,
         ),
       }
     case 'locked':
-      return { kind: 'info', text: `Finish ${STAGE_NAMES[upgrade.stage]} to unlock` }
+      return {
+        kind: 'locked',
+        condition: `Finish ${STAGE_NAMES[upgrade.stage]} to unlock`,
+      }
     case 'max-level':
       return { kind: 'info', text: 'Whip maxed' }
   }
@@ -144,7 +154,7 @@ function actionPrompt(
 ): PromptView | null {
   const offer = offerFor(interactable)
   if (offer.kind !== 'action') return null
-  return { kind: 'action', row: priceRow(state, text, price, offer.action) }
+  return { kind: 'action', row: actionRow(state, text, '', price, offer.action) }
 }
 
 /** What to show in the world for the nearest interactable, or null when nothing is in range. */

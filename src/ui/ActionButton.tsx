@@ -1,17 +1,21 @@
 import type { ActionSink } from '../core'
 import { hudStyles } from './hud-styles'
+import type { HudLook } from './hud-styles'
 import type { ActionRow } from './prompt-model'
 
 /**
- * Stays clickable when unaffordable, so the game answers with its own
- * `purchase-rejected` event. It only looks dimmed.
+ * Shows the E key hint, the label and the price, and the detail on a second line when there is
+ * one. Stays clickable when unaffordable, so the game answers with its own
+ * `purchase-rejected` event. It only looks dimmed: the price turns pink and the detail dim.
  */
 export function ActionButton({
   row,
   dispatch,
+  look,
 }: {
   readonly row: ActionRow
   readonly dispatch: ActionSink
+  readonly look: HudLook
 }) {
   return (
     <button
@@ -20,14 +24,38 @@ export function ActionButton({
       aria-disabled={!row.affordable}
       style={{
         ...hudStyles.actionButton,
-        ...(row.affordable ? {} : hudStyles.actionButtonDim),
+        ...hudStyles.actionFill,
+        ...look.button,
+        ...(row.affordable ? {} : look.buttonDim),
       }}
       onClick={() => {
         dispatch(row.action)
       }}
     >
       <span style={hudStyles.keyHint}>E</span>
-      <span>{row.label}</span>
+      <span style={hudStyles.buttonText}>
+        <span style={hudStyles.buttonLine}>
+          <span style={hudStyles.buttonLabel}>{row.label}</span>
+          <span
+            style={{
+              ...hudStyles.buttonPrice,
+              ...(row.affordable ? {} : hudStyles.buttonPriceDim),
+            }}
+          >
+            {row.price}
+          </span>
+        </span>
+        {row.detail === '' ? null : (
+          <span
+            style={{
+              ...hudStyles.buttonDetail,
+              ...(row.affordable ? {} : hudStyles.dimText),
+            }}
+          >
+            {row.detail}
+          </span>
+        )}
+      </span>
     </button>
   )
 }

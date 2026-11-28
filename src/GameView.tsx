@@ -35,6 +35,7 @@ export function GameView() {
           incomeMultiplier={engine.incomeMultiplier}
           frenzyIncomeMultiplier={engine.frenzyIncomeMultiplier}
           tokenProgressRate={engine.tokenProgressRate}
+          progressStealRate={engine.progressStealRate}
         />
       )}
     </div>

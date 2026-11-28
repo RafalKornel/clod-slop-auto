@@ -261,8 +261,16 @@ Built:
 - Motivation bars over Clods, health bars over enemies, tooltips on both (a Clod's shows only under the mouse, section 13h)
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy; a frenzied Clod also glows gold. Six pips under each face show the subscription tier. Subagents are not shown.
-- GTA-style HUD: progress in the top-left corner. One box in the top-right corner, under the Claude icons, with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
-- One interaction panel, in the top-right corner under that box
+- GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
+  - The Claude icons.
+  - Tokens and income on one line: `Tokens: 1.25K · +3/s`. The count is in the big number style, the income smaller (whole number; `0/s` when no Clod works; J5).
+  - Phase on the first progress line: `Phase 1: It boots` (the stage's place in the order, then its name).
+  - Percent, progress rate and sub-stage on the second line: `30% · +0.40%/s · Black screen`. The sub-stage is smaller and dim. `0%/s` while nothing advances.
+  - A DMCA line, `DMCA stealing -0.40%/s`, only while an agent at the TV is removing progress (section 6.2a).
+  - The interaction panel.
+- The stat lines have no box of their own. Only the interaction panel and the debug menu take clicks; the rest of the column passes them to the canvas.
+- Two HUD styles with the same layout and type: boxed (default: the column box has background, edge and glow) and plain (no box or edge; outlined text over one soft dark shadow behind the whole column). A debug menu button switches them; the choice is kept for the browser session. The debug menu keeps its own box in both.
+- Action wording: `Upgrade` with the price (whip upgrades add the unlocked move on a second line). `Locked` with the unlock condition on a second line and in the tooltip. Buying reads `Buy Clod` or `Buy desk`.
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
 - Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
@@ -352,9 +360,9 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
   - Open: which power-ups exist and how long they last.
 - **GTA-style HUD (F6, built):**
   - Tokens sit in the top-right corner, like money.
-  - Progress sits in the top-left corner, like health.
+  - Progress sits under the tokens in the top-right corner, like health (the top-left box was removed in ticket 51).
   - Both are shown on screen, and the TV panel stays for the detail.
-  - The token counter is built (section 13e). The interaction panel sits under it in the top-right corner.
+  - The token counter is built (section 13e). The interaction panel sits in the top-right corner, under the status lines.
 - **Stars: heat from the forces and the community (#22, idea):**
   - Stars (in the sense of heat, the "HEAD" the user wrote about) rise as the player reaches later levels.
   - Higher stars raise the troll rate and the DMCA (takedown) rate, and may bring more channel attention.
@@ -418,7 +426,7 @@ Built. It is the only way the port advances. Start values, to be playtested; the
 - **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
 - **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
 - **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3.
-- **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) under the progress bar in the top-left corner (`0%/s` while nothing advances).
+- **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) on the progress line in the top-right corner (`0%/s` while nothing advances).
 - **DMCA agent:** it blocks progress while near the TV, and its level's share of the rate is removed (section 6.2a).
 
 ## 13e. Economy, layout and tokens (2026-11-27)
@@ -434,7 +442,7 @@ Tasks are listed in `TODO.md`. Built.
 
 Recorded only, except the steady token flow (J5) and enemy levels, which are built. Tasks are listed in `TODO.md`.
 
-- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier, times the tier and whip level multipliers (section 7). Only working Clods pay. The HUD shows the current total rate under the token counter. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits do not apply.
+- **Steady token flow (J5, built):** each working Clod yields tokens per second by its subscription tier, times the tier and whip level multipliers (section 7). Only working Clods pay. The HUD shows the current total rate on the token line. Each working Clod pops its income as `+N T` at the Clod every second (whole tokens, see section 9). No sound for it. Critical hits do not apply.
 - **Enemies scale with the game level (built):** the higher the office level, the more enemies spawn and the stronger they are. For now these are trolls of four levels, told apart by stats and visually by size (section 6.2).
 - **Later:** new enemies, along with new mechanics they interact with, such as communication channels, git repository availability and heat. Heat basically indicates the game level.
 - **Direction: two halves (#21):**

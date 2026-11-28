@@ -31,6 +31,8 @@ export type Engine = {
   readonly frenzyIncomeMultiplier: number
   /** For the HUD's progress rate line. */
   readonly tokenProgressRate: ProgressRate
+  /** For the HUD's DMCA line: progress DMCA agents remove per second. */
+  readonly progressStealRate: ProgressRate
   readonly start: () => void
   /** Stops the loop, unbinds input and detaches the audio unlock. Safe to call twice. */
   readonly teardown: () => void
@@ -116,6 +118,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     incomeMultiplier: scene.config.incomeMultiplier,
     frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,
     tokenProgressRate: scene.config.tokenProgressRate,
+    progressStealRate: scene.config.progressStealRate,
     start: () => {
       if (!tornDown) loop.start()
     },

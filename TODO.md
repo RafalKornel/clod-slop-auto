@@ -21,7 +21,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
-| [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | ready | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) |  |
+| [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | in progress | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) | Claude (hud-51) |
 | [52](tasks/ready/52-hover-outline-and-status-overlays.md) | Hover outline instead of box; damage and frenzy as overlays | ready | — | Outline and overlay colours | `rendering` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [54](tasks/ready/54-whip-shake-scales-with-level-and-crit.md) | Whip shake on every swing, scaled by level and crit | ready | — | Base strength and per-level and crit values | `rendering`, `game` (read) |  |

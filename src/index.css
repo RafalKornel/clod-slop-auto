@@ -6,24 +6,31 @@
   /* Ink and dusk purples. */
   --hud-ink: #1a1023;
   --hud-dusk-mid: #46305f;
-  --hud-panel-bg: rgba(46, 31, 62, 0.88);
-  /* Text. */
+  --hud-panel-bg: rgba(46, 31, 62, 0.92);
+  /* Plain HUD: soft backing behind the top-right column, so text reads over uneven textures. */
+  --hud-backing: rgba(26, 16, 35, 0.75);
+  /* Text. Dim is for all secondary text. Locked is for borders only. */
   --hud-text: #fbf6ef;
+  --hud-text-dim: #e4dcea;
   --hud-text-locked: #857a8e;
+  --hud-divider: rgba(251, 246, 239, 0.14);
   /* Accents. */
   --hud-number: #ffd35c;
   --hud-pink: #e0559a;
   --hud-pink-light: #f58cbc;
-  --hud-orange: #ff9f6e;
   --hud-aqua: #57d0c6;
   --hud-sunset: linear-gradient(90deg, #e0559a 0%, #f0744a 60%, #ff9f6e 100%);
   /* Edges and glow. */
   --hud-radius: 3px;
   --hud-edge: 2px solid var(--hud-pink);
-  --hud-glow: inset 0 0 0 1px rgba(87, 208, 198, 0.55), 0 0 10px rgba(224, 85, 154, 0.55);
+  --hud-glow: 0 0 8px rgba(224, 85, 154, 0.4);
   --hud-button-glow: 0 0 6px rgba(240, 116, 74, 0.6);
-  --hud-number-shadow: 2px 2px 0 #1a1023, 0 0 8px rgba(255, 211, 92, 0.45);
+  --hud-number-shadow: 2px 2px 0 #1a1023;
   --hud-text-shadow: 1px 1px 0 #1a1023;
+  /* Plain HUD: a dark outline all round plus a soft drop, readable over the game view. */
+  --hud-outline-shadow: 1px 0 0 #1a1023, -1px 0 0 #1a1023, 0 1px 0 #1a1023, 0 -1px 0 #1a1023,
+    1px 1px 0 #1a1023, -1px -1px 0 #1a1023, 1px -1px 0 #1a1023, -1px 1px 0 #1a1023,
+    2px 2px 4px #1a1023;
   /* Chunky, offline font stack: system monospace only, no web fonts. */
   --hud-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono',
     monospace;

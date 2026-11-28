@@ -41,3 +41,11 @@ The top-right corner gets a GTA-style layout and one unified style. The Claude i
 - The debug menu switches between boxed and plain styles; the choice is kept for the session.
 - The tooltip or second line for a locked item states the unlock condition.
 - Tests cover the HUD data mapping (text for each action state and the DMCA progress line); the look is checked by hand.
+
+## Review changes
+
+- The top-left progress box is removed (its styles and component too). Progress moves into the top-right column.
+- Progress is two lines: `Phase N: Name`, then `Y% · Z%/s · SubName`, with the sub-stage smaller and faded.
+- Tokens read `Tokens: N · +Y/s`, with the rate smaller and faded.
+- One box wraps the whole top-right column (Claude icons, tokens, progress, DMCA line, actions). Boxed style paints it; plain style does not. The stat lines have no box of their own. The actions panel still takes pointer events; the rest of the column does not.
+- Plain style: one soft, rounded dark shadow behind the whole column, even throughout, for readability over uneven textures.

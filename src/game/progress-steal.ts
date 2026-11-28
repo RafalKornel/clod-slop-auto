@@ -6,6 +6,23 @@ import type { Rule } from './step-result'
 import { tokenProgressPerSecond } from './token-progress-rate'
 import type { GameTuning } from './tuning'
 
+/**
+ * The share of the current stage that DMCA agents remove per second right now: each near agent's
+ * `stealShareByLevel` of the office's progress rate, summed. Zero when the stage is done, has no
+ * progress yet, or no agent is near the TV. Same rate as `runSteal` uses.
+ */
+export function currentProgressStealRate(state: GameState, tuning: GameTuning): number {
+  if (state.progress.isCurrentStageDone || state.progress.completion <= 0) return 0
+  const rate = tokenProgressPerSecond(state, tuning)
+  let total = 0
+  for (const enemy of state.enemies) {
+    if (enemy instanceof DmcaAgent && isAgentNearTv(state, enemy, tuning)) {
+      total += tuning.dmca.stealShareByLevel[enemy.level] * rate
+    }
+  }
+  return total
+}
+
 /** What one stealing step did. */
 type StealStep = {
   readonly completion: number

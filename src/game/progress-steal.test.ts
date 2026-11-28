@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DmcaAgent, PortProgress } from '../core'
 import type { GameEvent, GameState } from '../core'
-import { createProgressStealRule } from './progress-steal'
+import { createProgressStealRule, currentProgressStealRate } from './progress-steal'
 import { makeClod, makeDmcaAgent, makeInput, makeState } from './testing'
 import { tokenProgressPerSecond } from './token-progress-rate'
 import { DEFAULT_GAME_TUNING } from './tuning'
@@ -105,5 +105,43 @@ describe('progress steal rule', () => {
     const result = rule(state, makeInput({ stepSeconds: popSeconds }))
     expect(result.state.progress.completion).toBeCloseTo(0.5 - 2 * stealShare * rate * popSeconds, 12)
     expect(result.events).toHaveLength(2)
+  })
+})
+
+describe('current progress steal rate', () => {
+  it('is zero with no agent', () => {
+    expect(currentProgressStealRate(makeState({ progress: at(0.5, ['it-boots']) }), DEFAULT_GAME_TUNING)).toBe(0)
+  })
+
+  it('is zero when the only agent is far from the TV', () => {
+    const far = makeDmcaAgent({ position: { x: 200, y: 290 } })
+    expect(currentProgressStealRate(robbed({ enemies: [far] }), DEFAULT_GAME_TUNING)).toBe(0)
+  })
+
+  it('is the level 1 share times the office rate for one near agent', () => {
+    const state = robbed({ tokens: 400 })
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
+    expect(currentProgressStealRate(state, DEFAULT_GAME_TUNING)).toBeCloseTo(stealShare * rate, 12)
+  })
+
+  it('sums the shares of agents of different levels', () => {
+    const state = robbed({
+      enemies: [makeDmcaAgent({ level: 1 }), makeDmcaAgent({ id: 'enemy-9', level: 4 })],
+    })
+    const rate = tokenProgressPerSecond(state, DEFAULT_GAME_TUNING)
+    expect(currentProgressStealRate(state, DEFAULT_GAME_TUNING)).toBeCloseTo(
+      (stealShareByLevel[1] + stealShareByLevel[4]) * rate,
+      12,
+    )
+  })
+
+  it('is zero once the stage is done', () => {
+    const state = robbed({ progress: at(1, ['it-runs']) })
+    expect(currentProgressStealRate(state, DEFAULT_GAME_TUNING)).toBe(0)
+  })
+
+  it('is zero when the stage has no progress yet', () => {
+    const state = robbed({ progress: at(0, ['it-boots']) })
+    expect(currentProgressStealRate(state, DEFAULT_GAME_TUNING)).toBe(0)
   })
 })
