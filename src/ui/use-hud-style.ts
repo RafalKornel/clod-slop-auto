@@ -3,11 +3,11 @@ import type { HudStyle } from './hud-styles'
 
 /** sessionStorage key for the chosen HUD style. */
 const STORAGE_KEY = 'port-studio.hud-style'
-const DEFAULT_STYLE: HudStyle = 'boxed'
+const DEFAULT_STYLE: HudStyle = 'plain'
 
 /** Narrows the stored value. Missing or unknown values fall back to the default. */
 function parseHudStyle(value: string | null): HudStyle {
-  return value === 'plain' ? 'plain' : DEFAULT_STYLE
+  return value === 'boxed' ? 'boxed' : DEFAULT_STYLE
 }
 
 function readStoredStyle(): HudStyle {
@@ -27,7 +27,7 @@ function writeStoredStyle(style: HudStyle): void {
   }
 }
 
-/** The HUD style, boxed by default, kept for the browser session. `toggle` switches it. */
+/** The HUD style, plain by default, kept for the browser session. `toggle` switches it. */
 export function useHudStyle(): { readonly style: HudStyle; readonly toggle: () => void } {
   const [style, setStyle] = useState<HudStyle>(readStoredStyle)
 

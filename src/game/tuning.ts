@@ -746,7 +746,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2, mythical: 2, agi: 2 },
     recursiveSpawnChance: 0.2,
     limitAlive: false,
-    recursiveByDefault: true,
+    recursiveByDefault: false,
   },
   frenzy: {
     durationSeconds: 6,

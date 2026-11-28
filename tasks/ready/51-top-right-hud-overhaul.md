@@ -17,7 +17,7 @@ The top-right corner gets a GTA-style layout and one unified style. The Claude i
 **Two styles:**
 - **Boxed:** each block sits on a background, as the token box does now.
 - **Plain:** no background; text and icons sit directly on the game view.
-- Both styles use the same layout and the same type. A toggle in the debug menu switches between them. Default: boxed.
+- Both styles use the same layout and the same type. A toggle in the debug menu switches between them. Default: plain.
 
 **Tutorial:** the short wording above, and what `Locked` means and how to unlock, must be explained in the tutorial. Those explanations are recorded here and are added to #13 when it is built. Ticket #13 is in the backlog, so this ticket does not wait for it.
 
