@@ -1,16 +1,10 @@
 import { DmcaAgent, Troll } from '../core'
 import type { Clod, ClodFrenzy, Enemy, Vec2 } from '../core'
-import type { DrawCommand } from './draw-command'
+import type { DrawCommand, TooltipLines } from './draw-command'
 import { motivationPoints } from './motivation-points'
 import { DMCA_AGENT_NAME, activityName, enemyName, tierName, trollName } from './names'
-import { COLORS, LOOK } from './palette'
-import { textWidth } from './text-metrics'
 
-export type TooltipLines = {
-  readonly title: string
-  /** The lines under the title, top to bottom. Empty when there are none. */
-  readonly subtitles: readonly string[]
-}
+export type { TooltipLines }
 
 /** "frenzy 4s" while frenzied, the seconds left rounded up. Empty while calm or cooling down. */
 function frenzyPart(frenzy: ClodFrenzy): string {
@@ -56,28 +50,7 @@ export function enemyTooltip(enemy: Enemy): TooltipLines {
   return { title: enemyName(enemy), subtitles: [] }
 }
 
-/** A small label box whose bottom edge middle sits at `anchor`. */
+/** A tooltip whose bottom edge middle sits at `anchor`. */
 export function tooltipCommands(lines: TooltipLines, anchor: Vec2): readonly DrawCommand[] {
-  const size = LOOK.tooltipSize
-  const pad = LOOK.tooltipPadding
-  const rows = [lines.title, ...lines.subtitles]
-  const width = Math.max(...rows.map((row) => textWidth(row, size))) + pad * 2
-  const rowHeight = size + 1
-  const height = rows.length * rowHeight + pad * 2
-  const top = anchor.y - height
-  const text: DrawCommand[] = rows.map((row, index) => ({
-    kind: 'text',
-    text: row,
-    position: { x: anchor.x, y: top + pad + rowHeight * index + rowHeight / 2 },
-    size,
-    color: index === 0 ? COLORS.tooltipText : COLORS.tooltipSubtext,
-  }))
-  return [
-    {
-      kind: 'rect',
-      bounds: { x: anchor.x - width / 2, y: top, width, height },
-      color: COLORS.tooltipBack,
-    },
-    ...text,
-  ]
+  return [{ kind: 'tooltip', anchor, lines }]
 }

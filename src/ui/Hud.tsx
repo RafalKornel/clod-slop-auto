@@ -53,7 +53,7 @@ function OfficeRowView({
     case 'action':
       return <ActionButton row={row.row} look={look} dispatch={dispatch} />
     case 'locked':
-      return <LockedRow condition={row.condition} look={look} />
+      return <LockedRow upgrade={row.upgrade} condition={row.condition} />
     case 'info':
       return <div style={{ ...hudStyles.info, ...hudStyles.rowEnd }}>{row.text}</div>
   }

@@ -44,11 +44,10 @@ describe('tooltips', () => {
     expect(clodTooltip(clod, TEST_CAPACITY.free, 'H 0/1').subtitles).toEqual(['working, 50/100', 'H 0/1'])
   })
 
-  it('draws a box ending at the anchor with one text per line', () => {
-    const commands = tooltipCommands({ title: 'A', subtitles: ['B'] }, { x: 50, y: 40 })
-    const [box] = commands
-    if (box === undefined || box.kind !== 'rect') throw new Error('box')
-    expect(box.bounds.y + box.bounds.height).toBe(40)
-    expect(commands.filter((c) => c.kind === 'text')).toHaveLength(2)
+  it('makes one tooltip command at the anchor', () => {
+    const lines = { title: 'A', subtitles: ['B'] }
+    expect(tooltipCommands(lines, { x: 50, y: 40 })).toEqual([
+      { kind: 'tooltip', anchor: { x: 50, y: 40 }, lines },
+    ])
   })
 })

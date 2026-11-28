@@ -32,7 +32,9 @@ export function ActionButton({
         dispatch(row.action)
       }}
     >
-      <span style={hudStyles.keyHint}>E</span>
+      <span style={{ ...hudStyles.keyHint, ...(row.affordable ? {} : hudStyles.keyHintDim) }}>
+        E
+      </span>
       <span style={hudStyles.buttonText}>
         <span style={hudStyles.buttonLine}>
           <span style={hudStyles.buttonLabel}>{row.label}</span>

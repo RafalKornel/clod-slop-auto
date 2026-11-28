@@ -5,8 +5,8 @@ import type { CSSProperties } from 'react'
  * `--hud-*` CSS variables in `src/index.css`; this file only references them.
  *
  * Type: 20px bold for the token count; 13px, bold only for the phase title, the percent, the
- * button label and price and `Locked`; 11px regular for all other secondary text. Text is never
- * faded with opacity: dim text uses `--hud-text-dim`.
+ * button label and price, the key hint and `Locked`; 11px regular for all other secondary text.
+ * Text is never faded with opacity: dim text uses `--hud-text-dim`.
  */
 export const hudStyles = {
   root: {
@@ -196,7 +196,9 @@ export const hudStyles = {
   /** A heading in the top-right column. Its gap below is `gapBelowHeading`. */
   columnHeading: { fontSize: 11, color: 'var(--hud-text-dim)' },
   info: { fontSize: 11, color: 'var(--hud-text-dim)' },
-  /** The unlock condition under a locked box: it may wrap. Its gap above is `gapAboveCondition`. */
+  /** The first line of a locked upgrade. */
+  lockedTitle: { fontSize: 13, fontWeight: 'bold', color: 'var(--hud-text-dim)' },
+  /** The unlock condition under it: it may wrap. Its gap above is `gapAboveCondition`. */
   lockedCondition: {
     fontSize: 11,
     whiteSpace: 'normal',
@@ -214,18 +216,17 @@ export const hudStyles = {
     color: 'var(--hud-ink)',
     textShadow: 'none',
     background: 'var(--hud-sunset)',
-    border: '2px solid var(--hud-pink-light)',
+    border: 'none',
     borderRadius: 'var(--hud-radius)',
     boxShadow: 'var(--hud-button-glow)',
     cursor: 'pointer',
   },
-  /** The column's buttons and locked box fill its width. The debug menu's buttons do not. */
+  /** The column's buttons fill its width. The debug menu's buttons do not. */
   actionFill: { width: '100%' },
   /** Not enough tokens: dimmed, but still clickable so the game can reject it. */
   actionButtonDim: {
     background: 'var(--hud-dusk-mid)',
     color: 'var(--hud-text)',
-    border: '2px solid var(--hud-text-locked)',
     boxShadow: 'none',
   },
   /** The text of an action button: the label and price line, then the detail line under it. */
@@ -243,18 +244,20 @@ export const hudStyles = {
     fontSize: 11,
     fontWeight: 'normal',
   },
-  /** The locked item is a box, not a button: no pointer cursor. */
-  locked: { cursor: 'default' },
+  /** The E key, drawn as a solid keycap with a darker bottom edge. */
   keyHint: {
     flexShrink: 0,
-    fontSize: 11,
-    fontWeight: 'normal',
-    padding: '0 4px',
-    color: 'var(--hud-text)',
-    background: 'var(--hud-ink)',
-    border: '1px solid var(--hud-aqua)',
-    borderRadius: 2,
+    fontSize: 13,
+    fontWeight: 'bold',
+    padding: '1px 7px',
+    color: 'var(--hud-ink)',
+    textShadow: 'none',
+    background: 'var(--hud-text)',
+    borderRadius: 'var(--hud-radius)',
+    boxShadow: '0 3px 0 var(--hud-text-locked), 0 0 0 1px var(--hud-ink)',
   },
+  /** The key of an action the player cannot afford. */
+  keyHintDim: { background: 'var(--hud-text-locked)', boxShadow: '0 0 0 1px var(--hud-ink)' },
   /** TV stage rows: done and locked are dim, the current one is bold and primary. */
   stageRow: { display: 'flex', gap: 6 },
   stageDone: { fontSize: 11, color: 'var(--hud-text-dim)' },
@@ -283,7 +286,7 @@ export type HudLook = {
   readonly number: CSSProperties
   /** Action buttons, affordable. */
   readonly button: CSSProperties
-  /** Action buttons and the locked box when the player lacks the tokens or the unlock. */
+  /** Action buttons when the player lacks the tokens. */
   readonly buttonDim: CSSProperties
   /** The line above the interaction panel. Plain keeps the same space, unseen. */
   readonly divider: CSSProperties
@@ -294,7 +297,7 @@ export type HudLook = {
 }
 
 /**
- * Plain keeps the 2px edge as a transparent border, so the boxes keep their size. The strong
+ * Plain keeps the column's 2px edge as a transparent border, so it keeps its size. The strong
  * outline (`--hud-outline-shadow`) keeps the text readable over the game view.
  */
 export const HUD_LOOKS: Readonly<Record<HudStyle, HudLook>> = {
@@ -323,14 +326,12 @@ export const HUD_LOOKS: Readonly<Record<HudStyle, HudLook>> = {
     number: { textShadow: 'var(--hud-outline-shadow)' },
     button: {
       background: 'transparent',
-      border: '2px solid var(--hud-pink-light)',
+      padding: '6px 0',
       boxShadow: 'none',
       color: 'var(--hud-text)',
       textShadow: 'var(--hud-outline-shadow)',
     },
-    buttonDim: {
-      border: '2px solid var(--hud-text-locked)',
-    },
+    buttonDim: {},
     divider: { borderTop: '1px solid transparent' },
     emptyFace: { opacity: 0.45 },
     backing: {

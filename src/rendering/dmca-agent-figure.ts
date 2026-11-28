@@ -2,7 +2,7 @@ import { ANIMATIONS } from '../assets'
 import type { DmcaAgent, Tv } from '../core'
 import { animationFrame } from './animation-frame'
 import { animationPhase, dmcaAgentAnimation } from './character-animations'
-import { enemyHealthBar } from './enemy-bar'
+import { enemyHealthBar, enemyTagAnchor } from './enemy-bar'
 import { bodySize, centeredRect, labelCommands, shadow } from './figure'
 import type { Figure } from './figure'
 import { LOOK } from './palette'
@@ -38,10 +38,7 @@ export function dmcaAgentFigure(agent: DmcaAgent, near: boolean, tv: Tv, timeSec
       }),
     ],
     tooltip: near
-      ? tooltipCommands(dmcaAgentTooltip(), {
-          x: agent.position.x,
-          y: top - LOOK.enemyBarGap - LOOK.labelSize * 2,
-        })
+      ? tooltipCommands(dmcaAgentTooltip(), enemyTagAnchor(agent, top, atTv))
       : [],
   }
 }

@@ -87,7 +87,10 @@ describe('enemyFigure', () => {
   })
 
   it('shows the DMCA agent tooltip only when near', () => {
-    const title = expect.objectContaining({ kind: 'text', text: 'DMCA agent' })
+    const title = expect.objectContaining({
+      kind: 'tooltip',
+      lines: expect.objectContaining({ title: 'DMCA agent' }),
+    })
     expect(enemyFigure(makeDmcaAgent(), true, tv, 0).tooltip).toContainEqual(title)
     expect(enemyFigure(makeDmcaAgent(), false, tv, 0).tooltip).toEqual([])
   })

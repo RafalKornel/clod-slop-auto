@@ -55,6 +55,8 @@ function shiftCommand(command: DrawCommand, offset: Vec2): DrawCommand {
       return { ...command, center: add(command.center, offset) }
     case 'line':
       return { ...command, from: add(command.from, offset), to: add(command.to, offset) }
+    case 'tooltip':
+      return { ...command, anchor: add(command.anchor, offset) }
     case 'text':
       return { ...command, position: add(command.position, offset) }
   }

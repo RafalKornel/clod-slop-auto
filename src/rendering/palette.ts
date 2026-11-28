@@ -20,9 +20,6 @@ export const COLORS = {
   enemyBar: '#ff5e5e',
   /** Body of an enemy kind that has no figure of its own yet. */
   enemyPlaceholder: '#9b59b6',
-  tooltipBack: 'rgba(16, 16, 24, 0.82)',
-  tooltipText: '#ffffff',
-  tooltipSubtext: '#b9c4d6',
   tvFrame: '#14161c',
   tvScreen: '#0e2a33',
   tvBar: '#5ec8ff',
@@ -37,6 +34,28 @@ export const COLORS = {
   lockedSpotMark: 'rgba(20, 20, 30, 0.55)',
   highlight: '#fff27a',
   wallTrim: '#3d3d4d',
+} as const
+
+/**
+ * Tooltips look like the plain top-right HUD: outlined text over a soft dark backing, no box or
+ * edge. Colours and font mirror the `--hud-*` variables in `src/index.css`, which the canvas
+ * cannot read. Sizes are CSS pixels, as in the HUD, whatever the zoom.
+ */
+export const TOOLTIP = {
+  font: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace",
+  titleSize: 13,
+  titleColor: '#fbf6ef',
+  subtitleSize: 11,
+  subtitleColor: '#e4dcea',
+  outline: '#1a1023',
+  backing: 'rgba(26, 16, 35, 0.75)',
+  /** Line height as a multiple of the text size. */
+  lineHeight: 1.25,
+  paddingX: 8,
+  paddingY: 4,
+  radius: 14,
+  /** Blur of the backing's edge. */
+  blur: 6,
 } as const
 
 /** Tier badge under a Clod. Free is grey; each tier up is a different hue. */
@@ -157,6 +176,8 @@ export const LOOK = {
   barHeight: 4,
   barGap: 4,
   enemyBarGap: 3,
+  /** Gap from an enemy's health bar, or the label over it, to the bottom of its tooltip. */
+  enemyTagGap: 1,
   /** Gap from a Clod's top to the bottom of its tooltip. */
   clodTagGap: 8,
   clodTagGapLabelled: 21,
@@ -168,8 +189,6 @@ export const LOOK = {
   tooltipRange: 80,
   /** Gap from the top edge of the drum kit or Jayson to the bottom of the name tooltip. */
   nameTagGap: 4,
-  tooltipSize: 6,
-  tooltipPadding: 2,
   enemyBarWidth: 24,
   enemyBarHeight: 3,
   /** Floating numbers (damage, tokens, progress). Base size; scaled by the value shown. */

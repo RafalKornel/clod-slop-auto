@@ -1,5 +1,5 @@
-import { STAGE_ORDER } from '../core'
 import type { GameState, TierRates } from '../core'
+import { phaseTitle } from './phase-title'
 import { progressRateLabel } from './progress-rate-model'
 import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-counter-model'
 import { deriveTv } from './tv-model'
@@ -34,14 +34,13 @@ export function deriveStatus(
   progressPerSecond: number,
 ): StatusView {
   const tv = deriveTv(state)
-  const phase = STAGE_ORDER.indexOf(state.progress.stage) + 1
   return {
     tokensCaption: 'Tokens:',
     tokensCount: tokenCounterLabel(state.tokens),
     tokensRateLabel: tokenRateLabel(
       tokensPerSecond(state.clods, tokenRates, frenzyIncomeMultiplier, incomeMultiplier),
     ),
-    phaseTitle: `Phase ${phase}: ${tv.currentLabel}`,
+    phaseTitle: phaseTitle(state.progress.stage),
     percentLabel: tv.percentLabel,
     progressRateLabel: progressRateLabel(progressPerSecond),
     subStageLabel: tv.subStageLabel,

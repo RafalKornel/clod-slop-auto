@@ -80,4 +80,15 @@ export type DrawingSurface = {
   ) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
+  /** A rounded rectangle with a blurred edge. */
+  readonly fillSoftRect: (bounds: Rect, radius: number, blur: number, color: string) => void
+  /** Like `fillText`, in the HUD font, with a thin outline and a soft drop in `outline`. */
+  readonly fillOutlinedText: (
+    text: string,
+    middle: Vec2,
+    sizePx: number,
+    bold: boolean,
+    color: string,
+    outline: string,
+  ) => void
 }

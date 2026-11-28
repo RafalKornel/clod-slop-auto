@@ -1,5 +1,6 @@
 import type { Vec2 } from '../core'
 import { get2dContext } from './canvas-context'
+import { TOOLTIP } from './palette'
 import { createPixelImageCache } from './pixel-image-cache'
 import { createPixelSilhouetteCache } from './pixel-silhouette-cache'
 import type { DrawingSurface, Viewport } from './surface'
@@ -100,6 +101,34 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.textAlign = 'center'
       context.textBaseline = 'middle'
       context.fillText(text, x, y)
+    },
+    fillSoftRect(bounds, radius, blur, color) {
+      context.save()
+      context.filter = `blur(${blur}px)`
+      context.fillStyle = color
+      context.beginPath()
+      context.roundRect(bounds.x, bounds.y, bounds.width, bounds.height, radius)
+      context.fill()
+      context.restore()
+    },
+    fillOutlinedText(text, middle, sizePx, bold, color, outline) {
+      context.save()
+      context.font = `${bold ? 'bold' : 'normal'} ${sizePx}px ${TOOLTIP.font}`
+      context.textAlign = 'center'
+      context.textBaseline = 'middle'
+      // Half of the stroke is covered by the fill, leaving a 1px outline.
+      context.lineWidth = 2
+      context.lineJoin = 'round'
+      context.strokeStyle = outline
+      context.shadowColor = outline
+      context.shadowBlur = 4
+      context.shadowOffsetX = 2
+      context.shadowOffsetY = 2
+      context.strokeText(text, middle.x, middle.y)
+      context.shadowColor = 'transparent'
+      context.fillStyle = color
+      context.fillText(text, middle.x, middle.y)
+      context.restore()
     },
   }
 }

@@ -1,5 +1,4 @@
 import {
-  STAGE_NAMES,
   TIER_UNLOCK_STAGE,
   formatAmount,
   isTierUnlocked,
@@ -14,6 +13,7 @@ import type {
   SubscriptionTier,
   WhipMove,
 } from '../core'
+import { finishCondition, startCondition } from './unlock-condition'
 
 export const TIER_LABELS: Readonly<Record<SubscriptionTier, string>> = {
   free: 'Free',
@@ -38,7 +38,7 @@ export type ActionRow = {
 
 export type OfficeRow =
   | { readonly kind: 'action'; readonly row: ActionRow }
-  | { readonly kind: 'locked'; readonly condition: string }
+  | { readonly kind: 'locked'; readonly upgrade: string; readonly condition: string }
   | { readonly kind: 'info'; readonly text: string }
 
 /** What the interaction panel shows. It is drawn in a fixed screen corner, so no anchor. */
@@ -75,11 +75,12 @@ function clodPrompt(
   if (clod.tier === 'agi') return { kind: 'info', text: 'Top tier' }
   const next = nextTier(clod.tier)
   if (next.kind === 'maxed') return { kind: 'info', text: 'Top tier' }
+  const upgrade = changeLabel(TIER_LABELS[clod.tier], TIER_LABELS[next.tier])
   if (!isTierUnlocked(next.tier, state.progress.stage)) {
-    const stage = STAGE_NAMES[TIER_UNLOCK_STAGE[next.tier]]
     return {
       kind: 'locked',
-      condition: `${TIER_LABELS[next.tier]} unlocks at ${stage}`,
+      upgrade,
+      condition: startCondition(state.progress.stage, TIER_UNLOCK_STAGE[next.tier]),
     }
   }
   const offer = offerFor(interactable)
@@ -88,7 +89,7 @@ function clodPrompt(
     kind: 'action',
     row: actionRow(
       state,
-      'Upgrade',
+      `Upgrade ${upgrade}`,
       '',
       state.shop.tierUpgradePrices[clod.tier],
       offer.action,
@@ -96,18 +97,29 @@ function clodPrompt(
   }
 }
 
+/** What an upgrade changes, e.g. 'Free → Pro'. */
+function changeLabel(from: string, to: string): string {
+  return `${from} → ${to}`
+}
+
+function levelChange(name: string, level: number): string {
+  return `${name} ${changeLabel(`Lv ${level}`, `${level + 1}`)}`
+}
+
 function officeRow(state: GameState, action: GameAction): OfficeRow {
   const upgrade = state.shop.officeUpgrade
+  const change = levelChange('office', state.office.level)
   switch (upgrade.kind) {
     case 'available':
       return {
         kind: 'action',
-        row: actionRow(state, 'Upgrade', '', upgrade.price, action),
+        row: actionRow(state, `Upgrade ${change}`, '', upgrade.price, action),
       }
     case 'locked':
       return {
         kind: 'locked',
-        condition: `Finish ${STAGE_NAMES[state.progress.stage]} to unlock`,
+        upgrade: change,
+        condition: finishCondition(state.progress.stage, state.progress.stage),
       }
     case 'max-level':
       return { kind: 'info', text: 'Office maxed' }
@@ -124,13 +136,14 @@ const WHIP_MOVE_LABELS: Readonly<Record<WhipMove, string>> = {
 
 function whipRow(state: GameState, action: GameAction): OfficeRow {
   const upgrade = state.shop.whipUpgrade
+  const change = levelChange('whip', state.player.whipLevel)
   switch (upgrade.kind) {
     case 'available':
       return {
         kind: 'action',
         row: actionRow(
           state,
-          'Upgrade',
+          `Upgrade ${change}`,
           WHIP_MOVE_LABELS[upgrade.unlocks],
           upgrade.price,
           action,
@@ -139,7 +152,8 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
     case 'locked':
       return {
         kind: 'locked',
-        condition: `Finish ${STAGE_NAMES[upgrade.stage]} to unlock`,
+        upgrade: change,
+        condition: finishCondition(state.progress.stage, upgrade.stage),
       }
     case 'max-level':
       return { kind: 'info', text: 'Whip maxed' }

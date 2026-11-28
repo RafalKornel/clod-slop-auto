@@ -4,6 +4,7 @@ import { worldToScreen } from './camera'
 import type { Camera } from './camera'
 import type { DrawCommand } from './draw-command'
 import type { DrawingSurface } from './surface'
+import { drawTooltip } from './tooltip-runner'
 
 /** The screen rectangle of a world rectangle, with edges snapped to whole pixels (no seams). */
 function snapToScreen(camera: Camera, bounds: Rect): Rect {
@@ -121,6 +122,9 @@ export function runDrawList(
         )
         break
       }
+      case 'tooltip':
+        drawTooltip(surface, command.lines, worldToScreen(camera, command.anchor))
+        break
       case 'text': {
         const position = worldToScreen(camera, command.position)
         surface.fillText(command.text, position.x, position.y, command.size * camera.scale, command.color)

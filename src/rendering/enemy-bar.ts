@@ -19,3 +19,15 @@ export function enemyHealthBar(enemy: Enemy, center: Vec2): readonly DrawCommand
     },
   ]
 }
+
+/**
+ * Where the bottom of an enemy's tooltip goes: just over the health bar, or over the label above
+ * the bar while one shows. `top` is the top of the enemy's body.
+ */
+export function enemyTagAnchor(enemy: Enemy, top: number, labelled: boolean): Vec2 {
+  const barCenter = top - LOOK.enemyBarGap
+  const highest = labelled
+    ? barCenter - LOOK.labelSize * 1.5
+    : barCenter - LOOK.enemyBarHeight / 2
+  return { x: enemy.position.x, y: highest - LOOK.enemyTagGap }
+}

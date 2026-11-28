@@ -24,7 +24,7 @@ describe('derivePrompt', () => {
     expect(prompt).toEqual({
       kind: 'action',
       row: {
-        label: 'Upgrade',
+        label: 'Upgrade Free → Pro',
         price: '20',
         detail: '',
         action: { kind: 'upgrade-clod', clodId: 'clod-0' },
@@ -35,7 +35,11 @@ describe('derivePrompt', () => {
 
   it('shows a locked next tier as locked, with the stage that unlocks it', () => {
     const prompt = derivePrompt(makeState('clod', {}), RANGE)
-    expect(prompt).toEqual({ kind: 'locked', condition: 'Pro unlocks at It runs' })
+    expect(prompt).toEqual({
+      kind: 'locked',
+      upgrade: 'Free → Pro',
+      condition: 'Finish current phase to unlock',
+    })
   })
 
   it('names the stage for a Max tier that is still locked', () => {
@@ -47,7 +51,19 @@ describe('derivePrompt', () => {
       }),
       RANGE,
     )
-    expect(prompt).toEqual({ kind: 'locked', condition: 'Max unlocks at It renders' })
+    expect(prompt).toEqual({
+      kind: 'locked',
+      upgrade: 'Pro → Max',
+      condition: 'Finish current phase to unlock',
+    })
+  })
+
+  it('names the phase to reach for a tier more than one phase away', () => {
+    const base = makeState('clod', {})
+    const state = makeState('clod', { clods: base.clods.map((c) => c.upgradedTo('pro')) })
+    expect(derivePrompt(state, RANGE)).toMatchObject({
+      condition: 'Reach phase 3: It renders to unlock',
+    })
   })
 
   it('marks an unaffordable upgrade but keeps the action', () => {
@@ -92,7 +108,11 @@ describe('derivePrompt', () => {
   it('shows only the office upgrade at Jayson', () => {
     expect(derivePrompt(makeState('jayson', {}), RANGE)).toEqual({
       kind: 'jayson',
-      office: { kind: 'locked', condition: 'Finish It boots to unlock' },
+      office: {
+        kind: 'locked',
+        upgrade: 'office Lv 1 → 2',
+        condition: 'Finish current phase to unlock',
+      },
     })
   })
 
@@ -103,7 +123,7 @@ describe('derivePrompt', () => {
       whip: {
         kind: 'action',
         row: {
-          label: 'Upgrade',
+          label: 'Upgrade whip Lv 0 → 1',
           price: '40',
           detail: '',
           action: { kind: 'upgrade-whip' },
@@ -125,7 +145,7 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'drum-kit' && prompt.whip).toMatchObject({
       kind: 'action',
-      row: { label: 'Upgrade', price: '40', detail },
+      row: { label: 'Upgrade whip Lv 0 → 1', price: '40', detail },
     })
   })
 
@@ -137,7 +157,8 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'drum-kit' && prompt.whip).toEqual({
       kind: 'locked',
-      condition: 'Finish It runs to unlock',
+      upgrade: 'whip Lv 0 → 1',
+      condition: 'Finish phase 2: It runs to unlock',
     })
   })
 
@@ -164,7 +185,7 @@ describe('derivePrompt', () => {
     expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'action',
       row: {
-        label: 'Upgrade',
+        label: 'Upgrade office Lv 1 → 2',
         price: '100',
         detail: '',
         action: { kind: 'upgrade-office' },

@@ -1,6 +1,12 @@
 import type { Rect, Vec2 } from '../core'
 import type { SpriteId } from '../assets'
 
+export type TooltipLines = {
+  readonly title: string
+  /** The lines under the title, top to bottom. Empty when there are none. */
+  readonly subtitles: readonly string[]
+}
+
 /** One thing to draw, in world units. A draw list is just an ordered array of these. */
 export type DrawCommand =
   | { readonly kind: 'rect'; readonly bounds: Rect; readonly color: string }
@@ -76,4 +82,11 @@ export type DrawCommand =
       /** Height in world units. */
       readonly size: number
       readonly color: string
+    }
+  | {
+      /** A label over an entity. Placed in world units, drawn at a fixed screen size. */
+      readonly kind: 'tooltip'
+      /** Middle of its bottom edge. */
+      readonly anchor: Vec2
+      readonly lines: TooltipLines
     }

@@ -5,7 +5,7 @@ import { animationPhase, trollAnimation } from './character-animations'
 import { bodySize, centeredRect, labelCommands, shadow } from './figure'
 import type { Figure } from './figure'
 import { trollTooltip, tooltipCommands } from './tooltip'
-import { enemyHealthBar } from './enemy-bar'
+import { enemyHealthBar, enemyTagAnchor } from './enemy-bar'
 import { LOOK } from './palette'
 
 /** The troll's visuals: animated sprite, spam label and variant tooltip. */
@@ -34,10 +34,7 @@ export function trollFigure(troll: Troll, near: boolean, timeSeconds: number): F
       }),
     ],
     tooltip: near
-      ? tooltipCommands(trollTooltip(troll), {
-          x: troll.position.x,
-          y: top - LOOK.enemyBarGap - LOOK.labelSize * 2,
-        })
+      ? tooltipCommands(trollTooltip(troll), enemyTagAnchor(troll, top, spamming))
       : [],
   }
 }

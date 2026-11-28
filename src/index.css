@@ -9,7 +9,7 @@
   --hud-panel-bg: rgba(46, 31, 62, 0.92);
   /* Plain HUD: soft backing behind the top-right column, so text reads over uneven textures. */
   --hud-backing: rgba(26, 16, 35, 0.75);
-  /* Text. Dim is for all secondary text. Locked is for borders only. */
+  /* Text. Dim is for all secondary text. Locked is for unlit key hints only. */
   --hud-text: #fbf6ef;
   --hud-text-dim: #e4dcea;
   --hud-text-locked: #857a8e;

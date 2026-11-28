@@ -3,7 +3,7 @@ import type { Enemy, Tv } from '../core'
 import { dmcaAgentFigure } from './dmca-agent-figure'
 import { bodySize, shadow } from './figure'
 import type { Figure } from './figure'
-import { enemyHealthBar } from './enemy-bar'
+import { enemyHealthBar, enemyTagAnchor } from './enemy-bar'
 import { COLORS, LOOK } from './palette'
 import { enemyTooltip, tooltipCommands } from './tooltip'
 import { trollFigure } from './troll-figure'
@@ -31,10 +31,7 @@ export function enemyFigure(enemy: Enemy, near: boolean, tv: Tv, timeSeconds: nu
     ],
     overlay: enemyHealthBar(enemy, { x: enemy.position.x, y: top - LOOK.enemyBarGap }),
     tooltip: near
-      ? tooltipCommands(enemyTooltip(enemy), {
-          x: enemy.position.x,
-          y: top - LOOK.enemyBarGap - LOOK.labelSize,
-        })
+      ? tooltipCommands(enemyTooltip(enemy), enemyTagAnchor(enemy, top, false))
       : [],
   }
 }

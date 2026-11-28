@@ -40,7 +40,11 @@ function isFrameOf(command: DrawCommand, id: string): boolean {
 }
 
 function texts(commands: readonly DrawCommand[]): string[] {
-  return commands.flatMap((command) => (command.kind === 'text' ? [command.text] : []))
+  return commands.flatMap((command) => {
+    if (command.kind === 'text') return [command.text]
+    if (command.kind === 'tooltip') return [command.lines.title, ...command.lines.subtitles]
+    return []
+  })
 }
 
 describe('buildDrawList', () => {
