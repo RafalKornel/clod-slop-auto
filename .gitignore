@@ -27,3 +27,6 @@ playtests
 
 
 .claude/worktrees
+tmp/
+docs/art/experiments/**/.raw/
+__pycache__/

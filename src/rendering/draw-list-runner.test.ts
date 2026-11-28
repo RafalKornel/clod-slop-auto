@@ -1,25 +1,58 @@
 import { describe, expect, it } from 'vitest'
+import { getSpriteImage } from '../assets'
 import { IDENTITY_CAMERA } from './camera'
+import type { Camera } from './camera'
 import { runDrawList } from './draw-list-runner'
 import { makeRecordingSurface } from './test-fixtures'
 
-describe('runDrawList sprites', () => {
-  const surface = makeRecordingSurface({ width: 100, height: 100, clientOrigin: { x: 0, y: 0 } })
-  runDrawList(surface, IDENTITY_CAMERA, [
-    {
-      kind: 'sprite',
-      sprite: 'subagent-haiku',
-      bounds: { x: 0, y: 0, width: 16, height: 16 },
-      flipX: false,
-      alpha: 0.5,
-    },
-  ])
+const VIEWPORT = { width: 100, height: 100, clientOrigin: { x: 0, y: 0 } }
 
-  it('draws its pixels at its opacity, then restores full opacity', () => {
-    expect(surface.calls[0]).toEqual({ method: 'setAlpha', args: [0.5] })
-    expect(surface.calls.at(-1)).toEqual({ method: 'setAlpha', args: [1] })
-    const between = surface.calls.slice(1, -1)
-    expect(between.length).toBeGreaterThan(0)
-    expect(between.every((call) => call.method === 'fillRect')).toBe(true)
+describe('runDrawList sprites', () => {
+  it('draws the cached image once at its opacity, then restores full opacity', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    runDrawList(surface, IDENTITY_CAMERA, [
+      {
+        kind: 'sprite',
+        sprite: 'subagent-haiku',
+        bounds: { x: 0, y: 0, width: 16, height: 16 },
+        flipX: true,
+        alpha: 0.5,
+      },
+    ])
+    expect(surface.calls).toEqual([
+      { method: 'setAlpha', args: [0.5] },
+      { method: 'drawPixelImage', args: [getSpriteImage('subagent-haiku'), 0, 0, 16, 16, true] },
+      { method: 'setAlpha', args: [1] },
+    ])
+  })
+
+  it('snaps the sprite rectangle to whole screen pixels', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    const camera: Camera = { ...IDENTITY_CAMERA, scale: 1.5 }
+    runDrawList(surface, camera, [
+      {
+        kind: 'sprite',
+        sprite: 'troll-walk-0',
+        bounds: { x: 1, y: 3, width: 11, height: 11 },
+        flipX: false,
+        alpha: 1,
+      },
+    ])
+    const draw = surface.calls.find((call) => call.method === 'drawPixelImage')
+    expect(draw?.args.slice(1)).toEqual([2, 5, 16, 16, false])
+  })
+})
+
+describe('runDrawList sprite parts', () => {
+  it('draws the source rectangle of the image into the scaled screen rectangle', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    const camera: Camera = { scale: 2, offset: { x: 10, y: 0 } }
+    const source = { x: 0, y: 8, width: 32, height: 24 }
+    runDrawList(surface, camera, [
+      { kind: 'sprite-part', sprite: 'floor-deck', source, bounds: { x: 0, y: 360, width: 32, height: 24 } },
+    ])
+    expect(surface.calls).toEqual([
+      { method: 'drawPixelImagePart', args: [getSpriteImage('floor-deck'), source, 10, 720, 64, 48] },
+    ])
   })
 })

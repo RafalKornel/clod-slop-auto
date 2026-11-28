@@ -1,11 +1,7 @@
 import type { Vec2 } from '../core'
+import { get2dContext } from './canvas-context'
+import { createPixelImageCache } from './pixel-image-cache'
 import type { DrawingSurface, Viewport } from './surface'
-
-function get2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  const context = canvas.getContext('2d')
-  if (context === null) throw new Error('Canvas 2D is not available')
-  return context
-}
 
 /**
  * Canvas 2D adapter for `DrawingSurface`. The canvas should be sized by CSS;
@@ -15,6 +11,7 @@ function get2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
   const context = get2dContext(canvas)
   context.imageSmoothingEnabled = false
+  const pixelImage = createPixelImageCache()
 
   return {
     viewport(): Viewport {
@@ -72,6 +69,24 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.beginPath()
       context.arc(x, y, radius, startAngle, endAngle)
       context.stroke()
+    },
+    drawPixelImage(image, x, y, width, height, flipX) {
+      const source = pixelImage(image)
+      // Resizing the canvas resets the context, so turn smoothing off on every draw.
+      context.imageSmoothingEnabled = false
+      if (!flipX) {
+        context.drawImage(source, x, y, width, height)
+        return
+      }
+      context.save()
+      context.translate(x + width, y)
+      context.scale(-1, 1)
+      context.drawImage(source, 0, 0, width, height)
+      context.restore()
+    },
+    drawPixelImagePart(image, part, x, y, width, height) {
+      context.imageSmoothingEnabled = false
+      context.drawImage(pixelImage(image), part.x, part.y, part.width, part.height, x, y, width, height)
     },
     fillText(text, x, y, sizePx, color) {
       context.fillStyle = color

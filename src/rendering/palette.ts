@@ -43,15 +43,6 @@ export const COLORS = {
   wallTrim: '#3d3d4d',
 } as const
 
-/** Floor colour per office level (index 0 is level 1). Higher levels get a richer floor. */
-export const LEVEL_FLOORS: readonly string[] = [
-  '#6e7a8a',
-  '#6a7d86',
-  '#667f7a',
-  '#6a7f6a',
-  '#72806a',
-]
-
 /** Tier badge under a Clod. Free is grey; each tier up is a different hue. */
 export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
   free: '#9aa3b2',
@@ -156,7 +147,10 @@ export const LOOK = {
   tile: 32,
   /** Extra wall shown around the floor. */
   wallMargin: 32,
-  clodSize: 36,
+  /** Drawn side of a Clod's 32x32 sprite: one world unit per pixel, like the player and Jayson. */
+  clodSize: 32,
+  /** A whipped Clod shows its whipped animation for this many seconds after the hit. */
+  clodWhippedSeconds: 0.3,
   /** The tier badge sits this far below a Clod's sprite, and is this big. */
   tierBadgeGap: 1,
   tierBadgeWidth: 16,

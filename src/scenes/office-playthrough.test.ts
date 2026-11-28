@@ -78,8 +78,9 @@ function startRun(): Run {
   }
 }
 
+/** Just below the desk's seated Clod, outside its hit box and in interaction range of the desk. */
 function below(desk: { readonly bounds: Desk['bounds']; readonly seat: Vec2 }): Vec2 {
-  return { x: desk.seat.x, y: desk.bounds.y + desk.bounds.height + 18 }
+  return { x: desk.seat.x, y: desk.seat.y + 30 }
 }
 
 function firstDesk(run: Run): Desk {

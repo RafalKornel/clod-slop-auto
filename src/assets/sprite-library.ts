@@ -8,27 +8,17 @@ export type SpriteImage = {
   readonly runs: readonly PixelRun[]
 }
 
-function buildImage(id: SpriteId): SpriteImage {
-  const sprite = SPRITE_DATA[id]
-  return { size: spriteSize(sprite), runs: spriteRuns(sprite) }
-}
+const LIBRARY = new Map<SpriteId, SpriteImage>()
 
-const LIBRARY: Readonly<Record<SpriteId, SpriteImage>> = {
-  'player-down': buildImage('player-down'),
-  'player-up': buildImage('player-up'),
-  'player-side': buildImage('player-side'),
-  'clod-working': buildImage('clod-working'),
-  'clod-slacking': buildImage('clod-slacking'),
-  'clod-rate-limited': buildImage('clod-rate-limited'),
-  troll: buildImage('troll'),
-  'troll-huge': buildImage('troll-huge'),
-  'dmca-agent': buildImage('dmca-agent'),
-  'subagent-haiku': buildImage('subagent-haiku'),
-  'subagent-sonnet': buildImage('subagent-sonnet'),
-  'subagent-fable': buildImage('subagent-fable'),
-}
-
-/** Ready-to-draw pixel runs for a sprite. Built once at module load. */
+/**
+ * Ready-to-draw pixel runs for a sprite, built on first use and then reused. The same object
+ * comes back on every call, so renderers may cache per `SpriteImage` identity.
+ */
 export function getSpriteImage(id: SpriteId): SpriteImage {
-  return LIBRARY[id]
+  const cached = LIBRARY.get(id)
+  if (cached !== undefined) return cached
+  const sprite = SPRITE_DATA[id]
+  const image: SpriteImage = { size: spriteSize(sprite), runs: spriteRuns(sprite) }
+  LIBRARY.set(id, image)
+  return image
 }

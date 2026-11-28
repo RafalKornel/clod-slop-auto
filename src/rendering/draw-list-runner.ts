@@ -5,8 +5,8 @@ import type { Camera } from './camera'
 import type { DrawCommand } from './draw-command'
 import type { DrawingSurface } from './surface'
 
-/** Fills a world rectangle with edges snapped to whole screen pixels (no seams). */
-function fillWorldRect(surface: DrawingSurface, camera: Camera, bounds: Rect, color: string): void {
+/** The screen rectangle of a world rectangle, with edges snapped to whole pixels (no seams). */
+function snapToScreen(camera: Camera, bounds: Rect): Rect {
   const topLeft = worldToScreen(camera, { x: bounds.x, y: bounds.y })
   const bottomRight = worldToScreen(camera, {
     x: bounds.x + bounds.width,
@@ -14,13 +14,17 @@ function fillWorldRect(surface: DrawingSurface, camera: Camera, bounds: Rect, co
   })
   const left = Math.round(topLeft.x)
   const top = Math.round(topLeft.y)
-  surface.fillRect(
-    left,
-    top,
-    Math.max(1, Math.round(bottomRight.x) - left),
-    Math.max(1, Math.round(bottomRight.y) - top),
-    color,
-  )
+  return {
+    x: left,
+    y: top,
+    width: Math.max(1, Math.round(bottomRight.x) - left),
+    height: Math.max(1, Math.round(bottomRight.y) - top),
+  }
+}
+
+function fillWorldRect(surface: DrawingSurface, camera: Camera, bounds: Rect, color: string): void {
+  const screen = snapToScreen(camera, bounds)
+  surface.fillRect(screen.x, screen.y, screen.width, screen.height, color)
 }
 
 function drawSprite(
@@ -28,24 +32,16 @@ function drawSprite(
   camera: Camera,
   command: Extract<DrawCommand, { kind: 'sprite' }>,
 ): void {
-  const image = getSpriteImage(command.sprite)
-  const pixelWidth = command.bounds.width / image.size.width
-  const pixelHeight = command.bounds.height / image.size.height
+  const screen = snapToScreen(camera, command.bounds)
   surface.setAlpha(command.alpha)
-  for (const run of image.runs) {
-    const column = command.flipX ? image.size.width - run.x - run.width : run.x
-    fillWorldRect(
-      surface,
-      camera,
-      {
-        x: command.bounds.x + column * pixelWidth,
-        y: command.bounds.y + run.y * pixelHeight,
-        width: run.width * pixelWidth,
-        height: pixelHeight,
-      },
-      run.color,
-    )
-  }
+  surface.drawPixelImage(
+    getSpriteImage(command.sprite),
+    screen.x,
+    screen.y,
+    screen.width,
+    screen.height,
+    command.flipX,
+  )
   surface.setAlpha(1)
 }
 
@@ -101,6 +97,18 @@ export function runDrawList(
       case 'sprite':
         drawSprite(surface, camera, command)
         break
+      case 'sprite-part': {
+        const screen = snapToScreen(camera, command.bounds)
+        surface.drawPixelImagePart(
+          getSpriteImage(command.sprite),
+          command.source,
+          screen.x,
+          screen.y,
+          screen.width,
+          screen.height,
+        )
+        break
+      }
       case 'text': {
         const position = worldToScreen(camera, command.position)
         surface.fillText(command.text, position.x, position.y, command.size * camera.scale, command.color)

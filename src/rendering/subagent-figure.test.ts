@@ -31,12 +31,12 @@ describe('subagentFigure', () => {
   })
 
   it('draws Opus with the seated Clod sprite', () => {
-    expect(sprite({ model: 'opus' }).sprite).toBe('clod-working')
+    expect(sprite({ model: 'opus' }).sprite).toBe('clod-working-0')
   })
 
-  it('gives finer pixel grids to bigger models', () => {
+  it('uses each model sprite at its own pixel grid', () => {
     const grids = MODEL_ORDER.map((model) => getSpriteImage(sprite({ model }).sprite).size.width)
-    expect(grids).toEqual([8, 11, 12, 24])
+    expect(grids).toEqual([8, 11, 32, 24])
   })
 
   it('draws one sprite and no bar or tooltip', () => {

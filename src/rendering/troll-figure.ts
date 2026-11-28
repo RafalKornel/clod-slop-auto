@@ -1,22 +1,26 @@
+import { ANIMATIONS } from '../assets'
 import type { Troll } from '../core'
+import { animationFrame } from './animation-frame'
+import { animationPhase, trollAnimation } from './character-animations'
 import { bodySize, centeredRect, labelCommands, shadow } from './figure'
 import type { Figure } from './figure'
 import { trollTooltip, tooltipCommands } from './tooltip'
 import { enemyHealthBar } from './enemy-bar'
 import { LOOK } from './palette'
 
-/** The troll's visuals: sprite, spam label and variant tooltip. */
-export function trollFigure(troll: Troll, near: boolean): Figure {
+/** The troll's visuals: animated sprite, spam label and variant tooltip. */
+export function trollFigure(troll: Troll, near: boolean, timeSeconds: number): Figure {
   const size = bodySize(troll.radius)
   const top = troll.position.y - size / 2
   const spamming = troll.activity.kind === 'spamming'
+  const animation = ANIMATIONS[trollAnimation(troll.level, troll.activity)]
   return {
     sortY: troll.position.y + troll.radius,
     body: [
       shadow(troll.position, troll.radius),
       {
         kind: 'sprite',
-        sprite: troll.level === 4 ? 'troll-huge' : 'troll',
+        sprite: animationFrame(animation, timeSeconds, animationPhase(troll.id)),
         bounds: centeredRect(troll.position, size, size),
         flipX: false,
         alpha: 1,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../core'
-import { IMPACT_LOOK, cameraShake, impactCommands, knockOffset } from './impact'
+import { IMPACT_LOOK, cameraShake, impactCommands, knockOffset, struckWithin } from './impact'
 import type { Impact } from './impact'
 import { impactsForEvents } from './impact-events'
 import { createImpactStore } from './impact-store'
@@ -27,6 +27,22 @@ describe('knockOffset', () => {
   it('leaves other targets alone', () => {
     expect(knockOffset([heavy], { kind: 'enemy', enemyId: 'enemy-2' }, 10)).toEqual({ x: 0, y: 0 })
     expect(knockOffset([heavy], { kind: 'clod', clodId: 'clod-1' }, 10)).toEqual({ x: 0, y: 0 })
+  })
+})
+
+describe('struckWithin', () => {
+  const target = { kind: 'enemy', enemyId: 'enemy-1' } as const
+
+  it('is true from the hit until the given seconds have passed', () => {
+    expect(struckWithin([heavy], target, 9.99, 0.3)).toBe(false)
+    expect(struckWithin([heavy], target, 10, 0.3)).toBe(true)
+    expect(struckWithin([heavy], target, 10.29, 0.3)).toBe(true)
+    expect(struckWithin([heavy], target, 10.3, 0.3)).toBe(false)
+  })
+
+  it('ignores hits on other targets', () => {
+    expect(struckWithin([heavy], { kind: 'enemy', enemyId: 'enemy-2' }, 10, 0.3)).toBe(false)
+    expect(struckWithin([], target, 10, 0.3)).toBe(false)
   })
 })
 

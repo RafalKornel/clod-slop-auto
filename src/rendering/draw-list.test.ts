@@ -24,8 +24,19 @@ function overClod(state: GameState): Hover {
   return { kind: 'at', point }
 }
 
+/** Sprites of the game's own figures, leaving out the apartment, its furniture and Jayson. */
+const FIGURE_SPRITE = /^(clod|troll|maestro-(?!desk)|subagent|dmca)/
+
+/** Animation ids of the figures' sprites, back to front: the frame number is left out. */
 function sprites(commands: readonly DrawCommand[]): string[] {
-  return commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
+  return commands.flatMap((command) =>
+    command.kind === 'sprite' && FIGURE_SPRITE.test(command.sprite) ? [command.sprite.replace(/-\d+$/, '')] : [],
+  )
+}
+
+/** Whether `command` draws a frame of the animation `id` (e.g. 'clod-working-2' for 'clod-working'). */
+function isFrameOf(command: DrawCommand, id: string): boolean {
+  return command.kind === 'sprite' && command.sprite.replace(/-\d+$/, '') === id
 }
 
 function texts(commands: readonly DrawCommand[]): string[] {
@@ -38,23 +49,87 @@ describe('buildDrawList', () => {
     expect(build(state, 1)).toEqual(build(state, 1))
   })
 
-  it('draws the floor first', () => {
+  it('draws the apartment floor first and covers the rooms outside the office', () => {
     const [first] = build(makeState(), 0)
-    expect(first).toMatchObject({ kind: 'rect' })
+    expect(first).toMatchObject({ kind: 'sprite-part', sprite: 'floor-sand' })
+    // The office is 320x192: the rest of the living room and the other rooms are locked.
     expect(build(makeState(), 0)).toContainEqual(
-      expect.objectContaining({ kind: 'rect', bounds: { x: 0, y: 0, width: 320, height: 192 } }),
+      expect.objectContaining({ kind: 'rect', color: 'rgba(26, 16, 35, 0.7)', bounds: { x: -12, y: 196, width: 1144, height: 356 } }),
     )
+  })
+
+  it('draws each desk with the desk sprite filling its bounds', () => {
+    const list = build(makeState(), 0)
+    expect(list).toContainEqual(
+      expect.objectContaining({ kind: 'sprite', bounds: { x: 64, y: 32, width: 64, height: 32 } }),
+    )
+    const desks = list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('work-desk-') ? [c] : []))
+    expect(desks).toHaveLength(1)
+  })
+
+  it('draws Jayson among the figures and the ceiling fan above them, half see-through', () => {
+    const list = build(makeState(), 0)
+    const jayson = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('jayson-idle-'))
+    const player = list.findIndex((c) => isFrameOf(c, 'maestro-down-idle'))
+    const fan = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('ceiling-fan-'))
+    expect(jayson).toBeGreaterThanOrEqual(0)
+    expect(fan).toBeGreaterThan(Math.max(jayson, player))
+    expect(list[fan]).toMatchObject({ alpha: 0.5 })
   })
 
   it('draws a sprite for each entity', () => {
     expect(sprites(build(makeState(), 0))).toEqual(
-      expect.arrayContaining(['clod-working', 'troll', 'player-down']),
+      expect.arrayContaining(['clod-working', 'troll-walk', 'maestro-down-idle']),
     )
   })
 
   it('orders figures back to front by their feet', () => {
-    // Clod feet at y=98, troll at 112, player at 132.
-    expect(sprites(build(makeState(), 0))).toEqual(['clod-working', 'troll', 'player-down'])
+    // Clod feet at y=96, troll at 112, player at 132.
+    expect(sprites(build(makeState(), 0))).toEqual(['clod-working', 'troll-walk', 'maestro-down-idle'])
+  })
+
+  it('animates the player walking and turns him furious while an enemy pushes him', () => {
+    const base = makeState()
+    const walking = base.withPlayer(base.player.movedTo(base.player.position, 'up', 'walking'))
+    expect(sprites(build(walking, 0))).toContain('maestro-up-walk')
+    const pushed = base.withPlayer(base.player.withRepel({ kind: 'pushed', from: { x: 0, y: 0 }, distance: 40 }))
+    expect(sprites(build(pushed, 0))).toContain('maestro-angry')
+  })
+
+  it('runs a fleeing Clod the way it heads', () => {
+    const base = makeState()
+    const fleeing = (heading: number): GameState =>
+      base.withClods([
+        new Clod({
+          id: 'clod-1',
+          deskId: 'desk-1',
+          tier: 'free',
+          motivation: 0,
+          activity: { kind: 'fleeing', position: { x: 150, y: 150 }, heading, secondsUntilTurn: 1 },
+          frenzy: { kind: 'calm' },
+        }),
+      ])
+    const flipOf = (state: GameState): boolean | null => {
+      const found = build(state, 0).find((c) => isFrameOf(c, 'clod-fleeing'))
+      return found !== undefined && found.kind === 'sprite' ? found.flipX : null
+    }
+    expect(flipOf(fleeing(0))).toBe(false)
+    expect(flipOf(fleeing(Math.PI))).toBe(true)
+  })
+
+  it('shows a whipped Clod right after a whip hit on it, and working again later', () => {
+    const state = makeState()
+    const impact = {
+      at: { x: 96, y: 80 },
+      direction: { x: 1, y: 0 },
+      target: { kind: 'clod', clodId: 'clod-1' },
+      weight: 'light',
+      startedAt: 0,
+    } as const
+    const at = (time: number): string[] =>
+      sprites(buildDrawList(state, time, TEST_CONFIG, { showHitboxes: false }, [], { kind: 'none' }, [impact]))
+    expect(at(0.1)).toContain('clod-whipped')
+    expect(at(LOOK.clodWhippedSeconds + 0.01)).toContain('clod-working')
   })
 
   it('picks Clod sprites and labels from activity', () => {
@@ -114,7 +189,7 @@ describe('buildDrawList', () => {
     const base = makeState()
     const flipFor = (facing: 'left' | 'right'): boolean | null => {
       const list = build(base.withPlayer(new Player({ ...base.player, facing })), 0)
-      const found = list.find((c) => c.kind === 'sprite' && c.sprite === 'player-side')
+      const found = list.find((c) => isFrameOf(c, 'maestro-side-idle'))
       return found !== undefined && found.kind === 'sprite' ? found.flipX : null
     }
     expect(flipFor('left')).toBe(true)
@@ -236,10 +311,10 @@ describe('buildDrawList hit effects', () => {
   const trollLunge = (): HitEffect => ({ ...clodHit(), enemyId: 'enemy-1' })
   /** Troll sprite bounds, in draw order. */
   const trollBounds = (list: readonly DrawCommand[]) =>
-    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'troll' ? [c.bounds] : []))
-  /** Clod sprite x values, rounded to thousandths, in draw order. */
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('troll-') ? [c.bounds] : []))
+  /** Clod sprite x values (any animation: a hit shows the whipped one), rounded to thousandths, in draw order. */
   const clodX = (list: readonly DrawCommand[]) =>
-    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'clod-working' ? [Math.round(c.bounds.x * 1000) / 1000] : []))
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('clod-') ? [Math.round(c.bounds.x * 1000) / 1000] : []))
   const flashes = (list: readonly DrawCommand[]) =>
     list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith('rgba(255, 40, 40,') ? [c.color] : []))
 
@@ -249,8 +324,11 @@ describe('buildDrawList hit effects', () => {
     expect(trollBounds(lunged)).toEqual(
       trollBounds(still).map((bounds) => ({ ...bounds, x: bounds.x + LOOK.hitLungeDistance })),
     )
+    // The troll's shadow only: Jayson's, far to the right (x 568), does not move.
     const shadowCentres = (list: readonly DrawCommand[]) =>
-      list.flatMap((c) => (c.kind === 'circle' && c.color === COLORS.shadow && c.center.x > 190 ? [c.center.x] : []))
+      list.flatMap((c) =>
+        c.kind === 'circle' && c.color === COLORS.shadow && c.center.x > 190 && c.center.x < 400 ? [c.center.x] : [],
+      )
     expect(shadowCentres(lunged)).toEqual(shadowCentres(still).map((x) => x + LOOK.hitLungeDistance))
   })
 
@@ -314,7 +392,7 @@ describe('buildDrawList frenzy', () => {
   })
   /** Clod sprite x values in draw order. */
   const clodX = (list: readonly DrawCommand[]) =>
-    list.flatMap((c) => (c.kind === 'sprite' && c.sprite === 'clod-working' ? [c.bounds.x] : []))
+    list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('clod-') ? [c.bounds.x] : []))
   const halos = (list: readonly DrawCommand[]) =>
     list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `) ? [c] : []))
 
@@ -326,7 +404,7 @@ describe('buildDrawList frenzy', () => {
   it('draws the halo under the Clod sprite', () => {
     const list = build(frenziedState, 0)
     const haloIndex = list.findIndex((c) => c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `))
-    const spriteIndex = list.findIndex((c) => c.kind === 'sprite' && c.sprite === 'clod-working')
+    const spriteIndex = list.findIndex((c) => isFrameOf(c, 'clod-working'))
     expect(haloIndex).toBeGreaterThanOrEqual(0)
     expect(haloIndex).toBeLessThan(spriteIndex)
   })
@@ -366,7 +444,7 @@ describe('buildDrawList wind lines', () => {
     const [first] = windLineCommands(state.player, 0.1)
     const wind = commands.findIndex((command) => JSON.stringify(command) === JSON.stringify(first))
     const sprite = commands.findIndex(
-      (command) => command.kind === 'sprite' && command.sprite === 'player-side',
+      (command) => isFrameOf(command, 'maestro-side-walk'),
     )
     expect(wind).toBeGreaterThanOrEqual(0)
     expect(wind).toBeLessThan(sprite)
@@ -376,10 +454,9 @@ describe('buildDrawList wind lines', () => {
 describe('subagents', () => {
   it('draws them among the other figures, back to front', () => {
     const state = makeState().withSubagents([makeSubagent({ model: 'fable', position: { x: 150, y: 100 } })])
-    const commands = build(state, 0)
-    const order = commands.flatMap((command) => (command.kind === 'sprite' ? [command.sprite] : []))
-    // Clod feet at y=98, troll at 112, Fable at 120, player at 132.
-    expect(order).toEqual(['clod-working', 'troll', 'subagent-fable', 'player-down'])
+    const order = sprites(build(state, 0))
+    // Clod feet at y=96, troll at 112, Fable at 120, player at 132.
+    expect(order).toEqual(['clod-working', 'troll-walk', 'subagent-fable', 'maestro-down-idle'])
   })
 
   it('lists them in the tooltip of a hovered Clod', () => {

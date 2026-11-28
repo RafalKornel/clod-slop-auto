@@ -1,4 +1,5 @@
-import type { Vec2 } from '../core'
+import type { SpriteImage } from '../assets'
+import type { Rect, Vec2 } from '../core'
 
 /** Size of the drawing area in CSS pixels and where it sits in the browser window. */
 export type Viewport = {
@@ -39,6 +40,31 @@ export type DrawingSurface = {
     endAngle: number,
     lineWidth: number,
     color: string,
+  ) => void
+  /**
+   * Draws a pixel-art image stretched to the rectangle, without smoothing, at the current alpha.
+   * `flipX` mirrors it left to right. Implementations may cache per `SpriteImage` object, which
+   * `getSpriteImage` keeps stable.
+   */
+  readonly drawPixelImage: (
+    image: SpriteImage,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    flipX: boolean,
+  ) => void
+  /**
+   * Draws the `source` rectangle of a pixel-art image (in image pixels) into the screen
+   * rectangle, without smoothing, at the current alpha.
+   */
+  readonly drawPixelImagePart: (
+    image: SpriteImage,
+    source: Rect,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
   ) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
