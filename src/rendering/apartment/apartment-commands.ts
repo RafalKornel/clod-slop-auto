@@ -1,11 +1,9 @@
-import { ANIMATIONS } from '../../assets'
 import type { HouseLayout } from '../../core'
-import { animationFrame } from '../animation-frame'
 import type { DrawCommand } from '../draw-command'
 import { LOOK } from '../palette'
 import { APARTMENT_COLORS } from './apartment-colors'
-import { AFLOAT, CEILING_FAN_SPOT, FURNITURE } from './furniture'
-import { placementCommand, spriteAt, standingPieceCommands } from './furniture-commands'
+import { AFLOAT, FURNITURE } from './furniture'
+import { placementCommand, standingPieceCommands } from './furniture-commands'
 import { railingCommands } from './railing-commands'
 import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS, SCENERY_REACH, WATER } from './rooms'
 import { openingCommands } from './stair-commands'
@@ -17,7 +15,6 @@ import { WINDOWS } from './windows'
 
 /** Floor tiles share one world grid, so rooms and the sand around the house meet without seams. */
 const GRID_ORIGIN = { x: 0, y: 0 }
-const FAN_ALPHA = 0.5
 
 /** The sand beside and below the map, far enough for wide screens. */
 const SAND = {
@@ -73,9 +70,4 @@ export function apartmentStructureCommands(house: HouseLayout): readonly DrawCom
     structureCache = { house, commands: structureCommands(house) }
   }
   return structureCache.commands
-}
-
-/** The main room's ceiling fan, half see-through, drawn above the characters. */
-export function ceilingFanCommands(timeSeconds: number): readonly DrawCommand[] {
-  return [spriteAt(animationFrame(ANIMATIONS['ceiling-fan'], timeSeconds, 0), CEILING_FAN_SPOT, FAN_ALPHA)]
 }

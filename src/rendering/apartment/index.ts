@@ -6,7 +6,6 @@ export {
   apartmentFloorCommands,
   apartmentFurnitureCommands,
   apartmentStructureCommands,
-  ceilingFanCommands,
 } from './apartment-commands'
 export { jaysonFigure } from './jayson-figure'
 export { cameraArea } from './camera-area'

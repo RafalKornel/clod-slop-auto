@@ -52,7 +52,6 @@ import {
 import {
   ARMCHAIR_RATTAN,
   BOOKSHELF,
-  CEILING_FAN,
   COFFEE_TABLE,
   PLANT_HANGING,
   POTTED_PALM,
@@ -242,10 +241,6 @@ export const SPRITE_DATA = {
   'potted-palm': POTTED_PALM,
   'plant-hanging': PLANT_HANGING,
   bookshelf: BOOKSHELF,
-  'ceiling-fan-0': spriteFrame(CEILING_FAN, 0),
-  'ceiling-fan-1': spriteFrame(CEILING_FAN, 1),
-  'ceiling-fan-2': spriteFrame(CEILING_FAN, 2),
-  'ceiling-fan-3': spriteFrame(CEILING_FAN, 3),
   // Kitchen and bathroom (art/furniture-kitchen-bath.ts).
   counter: COUNTER,
   'counter-corner': COUNTER_CORNER,

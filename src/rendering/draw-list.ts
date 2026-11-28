@@ -6,7 +6,6 @@ import {
   apartmentFloorCommands,
   apartmentFurnitureCommands,
   apartmentStructureCommands,
-  ceilingFanCommands,
   jaysonFigure,
   lockedOverlayCommands,
 } from './apartment'
@@ -266,7 +265,6 @@ export function buildDrawList(
     ...state.office.desks.flatMap((desk) => workDeskCommands(desk, timeSeconds)),
     ...highlightCommands(state, config.interactionRange, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
-    ...ceilingFanCommands(timeSeconds),
     ...figures.flatMap((figure) => figure.overlay),
     ...player.body,
     ...player.overlay,

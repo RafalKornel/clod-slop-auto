@@ -17,7 +17,6 @@ export type SpriteAnimation = {
  * picks the `SpriteId` for a sprite draw command.
  */
 export const ANIMATION_DATA = {
-  'ceiling-fan': { frames: ['ceiling-fan-0', 'ceiling-fan-1', 'ceiling-fan-2', 'ceiling-fan-3'], fps: 8 },
   'fan-standing': {
     frames: ['fan-standing-0', 'fan-standing-1', 'fan-standing-2', 'fan-standing-3'],
     fps: 8,

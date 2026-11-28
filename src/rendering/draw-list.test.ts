@@ -73,15 +73,12 @@ describe('buildDrawList', () => {
     expect(desks).toHaveLength(1)
   })
 
-  it('draws Jayson among the figures, the ceiling fan above them and the Maestro over the fan, half see-through', () => {
+  it('draws Jayson among the figures and the Maestro over him', () => {
     const list = build(makeState(), 0)
     const jayson = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('jayson-idle-'))
     const player = list.findIndex((c) => isFrameOf(c, 'maestro-down-idle'))
-    const fan = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('ceiling-fan-'))
     expect(jayson).toBeGreaterThanOrEqual(0)
-    expect(fan).toBeGreaterThan(jayson)
-    expect(player).toBeGreaterThan(fan)
-    expect(list[fan]).toMatchObject({ alpha: 0.5 })
+    expect(player).toBeGreaterThan(jayson)
   })
 
   it("draws Jayson over his bounds in the office, and no Maestro's desk", () => {
