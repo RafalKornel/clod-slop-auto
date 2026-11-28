@@ -256,7 +256,7 @@ export function buildDrawList(
   return [
     ...apartmentFloorCommands(timeSeconds),
     ...apartmentFurnitureCommands(timeSeconds),
-    ...apartmentStructureCommands(),
+    ...apartmentStructureCommands(state.office.house),
     ...lockedOverlayCommands(state.office.bounds),
     ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvStandCommands(state.office.tv),

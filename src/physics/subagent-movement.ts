@@ -2,7 +2,6 @@ import {
   add,
   clamp,
   distance,
-  normalize,
   scale,
   subtract,
   type GameState,
@@ -10,8 +9,10 @@ import {
   type Subagent,
   type Vec2,
 } from '../core'
+import { clearReach } from './clear-reach'
 import { moveCircle } from './collision'
 import type { PhysicsTuning } from './tuning'
+import { walkTowards } from './walk-towards'
 
 /** Where a subagent wanders: its owner's seat, and whether the owner is at work. */
 type Home = { readonly seat: Vec2; readonly working: boolean }
@@ -26,7 +27,11 @@ function homeOf(subagent: Subagent, state: GameState): Home | null {
   return seat === null ? null : { seat, working: owner.isWorking }
 }
 
-/** A new target at a random distance and angle from the seat, kept inside the office. */
+/**
+ * A new target at a random distance and angle from the seat, kept inside the office and on the
+ * seat's side of the walls: when a wall is in the way, the target is the last point before it
+ * on the line from the seat (`clearReach`), so it is always reachable and never inside a wall.
+ */
 function pickTarget(
   home: Vec2,
   state: GameState,
@@ -38,7 +43,7 @@ function pickTarget(
   const radius = tuning.subagentWanderMinDistance + random() * span
   const { bounds } = state.office
   const inset = tuning.subagentRadius
-  return {
+  const wanted = {
     x: clamp(
       home.x + radius * Math.cos(angle),
       bounds.x + inset,
@@ -50,12 +55,13 @@ function pickTarget(
       bounds.y + bounds.height - inset,
     ),
   }
+  return clearReach(home, wanted, inset, state.office)
 }
 
 /**
- * Walks one subagent straight to its target, at the hurry speed when its owner is not
- * working. Once it is within `arrivalDistance` of the target it picks a new one first.
- * Desks do not block it. It stays inside the office.
+ * Walks one subagent to its target along the path around the walls, at the hurry speed when its
+ * owner is not working. Once it is within `arrivalDistance` of the target it picks a new one
+ * first. Desks do not block it. It stays inside the office.
  */
 function walk(
   subagent: Subagent,
@@ -69,18 +75,15 @@ function walk(
     distance(subagent.position, subagent.target) <= tuning.arrivalDistance
       ? pickTarget(home.seat, state, random, tuning)
       : subagent.target
-  const remaining = distance(subagent.position, target)
+  if (distance(subagent.position, target) <= 0) return subagent.movedTo(subagent.position, target)
   const speed = home.working ? tuning.subagentSpeed : tuning.subagentHurrySpeed
-  const travel = Math.min(speed * stepSeconds, remaining)
-  if (travel <= 0) return subagent.movedTo(subagent.position, target)
-  const delta = scale(normalize(subtract(target, subagent.position)), travel)
-  const position = moveCircle(
+  const position = walkTowards(
     subagent.position,
+    target,
     tuning.subagentRadius,
-    delta,
-    state.office.bounds,
-    [],
-    tuning.maxSubstepRadiusFraction,
+    speed * stepSeconds,
+    state.office,
+    tuning,
   )
   return subagent.movedTo(position, target)
 }
@@ -141,7 +144,7 @@ export function moveSubagents(
       tuning.subagentRadius,
       push,
       state.office.bounds,
-      [],
+      state.office.wallRects(),
       tuning.maxSubstepRadiusFraction,
     )
     return member.subagent.movedTo(position, member.subagent.target)

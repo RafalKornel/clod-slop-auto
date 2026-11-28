@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getSpriteImage } from '../../assets'
+import { APARTMENT_HOUSE, postSide, wallRects } from '../../core'
 import type { Rect } from '../../core'
 import { doorLeafBounds } from './door-commands'
 import { FURNITURE } from './furniture'
@@ -7,7 +8,8 @@ import type { Placement } from './furniture'
 import { lookSprite } from './furniture-commands'
 import { growRect } from './grow-rect'
 import { HOUSE, INTERIOR_WALL, ROOMS } from './rooms'
-import { DOORS } from './walls'
+
+const DOORS = APARTMENT_HOUSE.doors
 
 /**
  * A desk (32 high) and the Clod seated in front of it: the seat is 8 below the desk, the Clod
@@ -40,8 +42,8 @@ const FIXED: readonly Rect[] = [
 const ENTRANCES = [
   { x: 320, y: 344 },
   { x: 400, y: 344 },
-  { x: 400, y: 434 },
-  { x: 480, y: 434 },
+  { x: 400, y: 428 },
+  { x: 480, y: 428 },
   { x: 480, y: 524 },
   { x: 560, y: 524 },
 ]
@@ -105,6 +107,22 @@ describe('apartment layout', () => {
       const around = growRect({ ...entrance, width: 0, height: 0 }, 12)
       for (const piece of pieces) expect(overlaps(piece, around)).toBe(false)
     }
+  })
+
+  it('keeps furniture and Jayson out of every wall and railing, which block movement', () => {
+    // A piece may only tuck an edge under a wall face, as the kitchen counters do at the side
+    // walls: at most half a post deep. Jayson may not touch a wall at all.
+    const tuck = postSide(INTERIOR_WALL) / 2
+    const depth = (piece: Rect, wall: Rect): number =>
+      Math.min(
+        Math.min(piece.x + piece.width, wall.x + wall.width) - Math.max(piece.x, wall.x),
+        Math.min(piece.y + piece.height, wall.y + wall.height) - Math.max(piece.y, wall.y),
+      )
+    const deep = wallRects(APARTMENT_HOUSE).flatMap((wall) =>
+      pieces.filter((piece) => overlaps(piece, wall) && depth(piece, wall) > tuck).map((piece) => [piece, wall]),
+    )
+    expect(deep).toEqual([])
+    for (const wall of wallRects(APARTMENT_HOUSE)) expect(overlaps(jayson, wall)).toBe(false)
   })
 
   it('swings every door leaf into a room, clear of the desks', () => {

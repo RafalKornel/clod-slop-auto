@@ -1,8 +1,6 @@
 import {
   distance,
-  normalize,
   scale,
-  subtract,
   type Enemy,
   type GameState,
   type RandomSource,
@@ -16,6 +14,7 @@ import { repelStep } from './repel'
 import { roamStep } from './roam'
 import { moveSubagents } from './subagent-movement'
 import type { PhysicsTuning } from './tuning'
+import { walkTowards } from './walk-towards'
 
 function moveEnemy(
   enemy: Enemy,
@@ -37,28 +36,19 @@ function moveEnemy(
   }
   if (enemy.activity.kind !== 'walking' && enemy.activity.kind !== 'walking-to-tv') return enemy
   const { target } = enemy.activity
-  const remaining = distance(target, enemy.position)
-  if (remaining <= tuning.arrivalDistance) return enemy
+  if (distance(target, enemy.position) <= tuning.arrivalDistance) return enemy
   const speed = enemy.kind === 'dmca-agent' ? tuning.dmcaAgentSpeed : tuning.enemySpeed
-  const travel = Math.min(speed * stepSeconds, remaining)
-  const delta = scale(normalize(subtract(target, enemy.position)), travel)
-  // No solids: enemies pass through furniture and only stay inside the office.
-  const position = moveCircle(
-    enemy.position,
-    enemy.radius,
-    delta,
-    state.office.bounds,
-    [],
-    tuning.maxSubstepRadiusFraction,
-  )
+  // Around the walls by the shortest path; furniture (and the drum kit) does not block enemies.
+  const position = walkTowards(enemy.position, target, enemy.radius, speed * stepSeconds, state.office, tuning)
   return enemy.movedTo(position)
 }
 
 /**
  * Slides the player along any push it was given, then moves it from `move` actions (blocked by walls and the drum
  * kit), walks enemies toward their target, roams enemies with no target, and moves fleeing and
- * returning Clods, and walks subagents around their owners' desks. Desks block nobody. Enemies,
- * Clods and subagents also ignore the other solids, but stay inside the office.
+ * returning Clods, and walks subagents around their owners' desks. Walls and railings block
+ * every body; walking bodies follow a path through the doors (`walkTowards`). Desks and other
+ * furniture block nobody, and the drum kit blocks only the player.
  * Writes only the fields `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
 export function createPhysicsSystem(tuning: PhysicsTuning): System {

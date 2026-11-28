@@ -20,7 +20,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | ready | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
-| [48](tasks/ready/48-walls-doors-pathfinding.md) | Walls, wider doors and pathfinding | in progress | — | Core split if the wall layout enters `core` (rule 3) | `physics`, `rendering`, `game` | Claude (orchestrator) |
 
 ## Backlog
 

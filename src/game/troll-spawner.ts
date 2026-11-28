@@ -1,5 +1,6 @@
 import { Troll } from '../core'
 import type { Clod, GameState, StepInput, Vec2 } from '../core'
+import { engageSpot } from './engage-spot'
 import type { Rule } from './step-result'
 import { groupPosition } from './troll-group'
 import { pickVariant } from './troll-variants'
@@ -51,7 +52,7 @@ function takeFreeClod(roll: number, free: FreeClod[]): FreeClod | null {
  * trolls already in the office (never below 0): the first of the wave come. Nothing spawns
  * when no Clod is unclaimed. Each spawned troll takes a different unclaimed Clod; a troll
  * left over roams (see `enemies.ts`, it picks up a free Clod later). Trolls of the group
- * stand side by side at the entrance (see `groupPosition`).
+ * stand side by side at the entrance (see `groupPosition`), moved off any wall there.
  */
 function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): GameState {
   const remaining = state.trollSchedule.secondsUntilNext - input.stepSeconds
@@ -76,13 +77,17 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
   let next = state
   for (const [index, { level, clodRoll, variantRoll }] of wave.slice(0, count).entries()) {
     const body = tuning.enemies.troll[level]
-    const position = groupPosition(
-      state.office.entrance,
-      index,
-      count,
-      tuning.troll.groupSpacing,
+    // Off any wall next to the entrance, so no troll starts inside one.
+    const position = state.office.clearSpotNear(
+      groupPosition(
+        state.office.entrance,
+        index,
+        count,
+        tuning.troll.groupSpacing,
+        body.radius,
+        state.office.bounds,
+      ),
       body.radius,
-      state.office.bounds,
     )
     // Same as `Enemy.startRoaming`: heading 0, turn due at once.
     const fresh = new Troll({
@@ -100,7 +105,7 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
     const troll =
       taken === null
         ? fresh
-        : fresh.walkTo(fresh.engagePoint(taken.at, body.spamDistance), taken.clod.id)
+        : fresh.walkTo(engageSpot(fresh, taken.at, body.spamDistance, state.office), taken.clod.id)
     next = next.addEnemy(troll)
   }
   return next.withTrollSchedule(reset)

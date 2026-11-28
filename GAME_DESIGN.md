@@ -133,6 +133,7 @@ Community users spam constantly, hit the Clods and shove the Maestro.
 Built:
 - A spamming troll hits its Clod about once a second, taking motivation off it. At zero motivation the Clod flees (section 13b).
 - A troll walks to its Clod wherever it is, and spams it from just beside it. A Clod that walks back is chased, not spammed.
+- Walls stop trolls: a troll walks round them through the doors by the shortest way, and always spams from the Clod's side of a wall, never through one (#48).
 - A troll stops following a Clod once it flees. It takes the nearest Clod that is not fleeing and not already claimed by another troll. With no such Clod, it roams the office like a fleeing Clod does.
 - A troll with the player in reach pushes them back out of it.
 - Trolls have health. Whip them to remove them (about five hits on a level 1 troll with the starting whip).
@@ -166,7 +167,7 @@ Planned or open:
 
 ### 6.2a DMCA agent
 A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
-- From office level 2, one agent at a time walks in from the entrance and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
+- From office level 2, one agent at a time walks in from the entrance (round the walls, through the doors) and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
 - Agents come in four levels, set by the office level when they spawn and fixed after: level 1 at office level 2, level 2 at 3, level 3 at 4, level 4 at 5 and above. A higher level is bigger (body radius 11, 13, 15 or 17 world units) and drains more.
 - While an agent is near the TV (the range at which the player can use it), progress adds nothing. Tokens and motivation are unaffected.
 - A near agent also removes progress, whether or not the Clods are working. The rate is its level's share of the office's progress rate from the tokens held (section 13i, criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
@@ -222,6 +223,8 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 | Whip to level 1, 2, 3, 4 | 30K, 1M, 30M, 3B |
 
 **Office upgrades** are bought from Jayson, the tenant who stands beside the sofa from office level 1. Walking up to him shows his name and the upgrade prompt. He does not block movement.
+
+**The office is Jayson's apartment** (docs/art/APARTMENT_PLAN.md): each office level opens one more room. Walls and the deck railings block everyone: the Maestro, Clods, subagents, trolls and DMCA agents. Doors are 80 wide, room for the biggest troll. Furniture, desks and Jayson block nobody; the drum kit blocks only the Maestro (#48).
 
 **Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
 
@@ -327,7 +330,8 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
   - Out of range, it roams slowly in random directions.
-  - Walls stop it. It does not bounce off them.
+  - Walls stop it. It does not bounce off them. Pinned against a wall while running from a threat, it runs along the wall instead of standing still (#48).
+  - Walking back, it goes round the walls through the doors.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
@@ -403,7 +407,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 - **Tokens:** Haiku 1, Sonnet 1, Opus 3, Fable 10 as base values, both per second while its Clod works and per whip hit (once per swing). Both are tripled while the Clod is in frenzy, and multiplied by the whip level multiplier and the owning Clod's tier bonus (section 7). A hit can crit, is rounded to a whole number and pays at least 1.
 - **Progress:** subagents affect it only through the tokens they earn (section 13i).
 - **Recursion (on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in the debug menu (O).
-- **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. Trolls ignore them. They have no motivation or health.
+- **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. They stay on the desk's side of the walls; one that is elsewhere walks back round the walls through the doors. Trolls ignore them. They have no motivation or health.
 - **Look:** each model has its own walking sprite in the Clod art style, facing the camera and growing in size and detail: the tiny Haiku with a green sprout, Sonnet with a teal headset, Opus with a blue mortarboard, glasses and a bow tie, and Fable with a crown, a purple cape and a gold chain (placeholder art).
 - **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 

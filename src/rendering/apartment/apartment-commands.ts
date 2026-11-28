@@ -1,4 +1,5 @@
 import { ANIMATIONS } from '../../assets'
+import type { HouseLayout } from '../../core'
 import { animationFrame } from '../animation-frame'
 import type { DrawCommand } from '../draw-command'
 import { LOOK } from '../palette'
@@ -6,12 +7,12 @@ import { doorCommands } from './door-commands'
 import { CEILING_FAN_SPOT, FURNITURE } from './furniture'
 import { placementCommand, spriteAt, standingPieceCommands } from './furniture-commands'
 import { growRect } from './grow-rect'
+import { railingCommands } from './railing-commands'
 import { rectDifference } from './rect-difference'
 import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS } from './rooms'
 import { sunlightCommands } from './sunlight-commands'
 import { tileCommands } from './tiles'
 import { wallCommands } from './wall-commands'
-import { DOORS, RAILINGS, WALLS } from './walls'
 import { windowCommands } from './window-commands'
 import { WINDOWS } from './windows'
 
@@ -28,12 +29,17 @@ const FLOORS: readonly DrawCommand[] = [
 ]
 
 /** Deck railings, walls with their posts and windows, then the door leaves and the deck stairs. */
-const STRUCTURE: readonly DrawCommand[] = [
-  ...RAILINGS.flatMap((railing) => tileCommands(railing, railing.sprite, railing)),
-  ...wallCommands(WALLS, DOORS),
-  ...WINDOWS.flatMap((wallWindow) => windowCommands(wallWindow, OUTER_WALL)),
-  ...DOORS.flatMap(doorCommands),
-]
+function structureCommands(house: HouseLayout): readonly DrawCommand[] {
+  return [
+    ...railingCommands(house.railings, house.doors),
+    ...wallCommands(house.walls, house.doors),
+    ...WINDOWS.flatMap((wallWindow) => windowCommands(wallWindow, OUTER_WALL)),
+    ...house.doors.flatMap(doorCommands),
+  ]
+}
+
+/** The structure of the last house drawn: the house never changes during a game. */
+let structureCache: { readonly house: HouseLayout; readonly commands: readonly DrawCommand[] } | null = null
 
 /** Sunset light from every window, lying on the floor and the rugs. */
 const SUNLIGHT = sunlightCommands(WINDOWS, ROOMS, { house: HOUSE, outer: OUTER_WALL, interior: INTERIOR_WALL })
@@ -51,9 +57,15 @@ export function apartmentFurnitureCommands(timeSeconds: number): readonly DrawCo
   return PIECES.flatMap((piece) => standingPieceCommands(piece, timeSeconds))
 }
 
-/** Walls, door leaves, deck railings and stairs. Decoration only: none of it blocks movement. */
-export function apartmentStructureCommands(): readonly DrawCommand[] {
-  return STRUCTURE
+/**
+ * Walls, door leaves, deck railings and stairs of `house` (the office's, the same layout physics
+ * collides with: walls and railings block, doors are gaps).
+ */
+export function apartmentStructureCommands(house: HouseLayout): readonly DrawCommand[] {
+  if (structureCache === null || structureCache.house !== house) {
+    structureCache = { house, commands: structureCommands(house) }
+  }
+  return structureCache.commands
 }
 
 /** The living-room ceiling fan, half see-through, drawn above the characters. */

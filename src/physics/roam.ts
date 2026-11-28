@@ -12,8 +12,9 @@ export type RoamState = {
 /**
  * Moves a roaming body (a fleeing Clod or a troll with no Clod) one step at
  * `roamSpeed`, in its heading. When its timer runs out it picks a random heading
- * and a new time to turn. Walls stop it (it does not bounce). Draws `random` only
- * when it picks a heading: first the heading, then the time.
+ * and a new time to turn. Walls and railings stop it (it does not bounce, and slides along
+ * them); it is pinned against one at most until its next turn. Draws `random` only when it
+ * picks a heading: first the heading, then the time.
  */
 export function roamStep(
   from: RoamState,
@@ -36,7 +37,7 @@ export function roamStep(
     radius,
     scale(direction, tuning.roamSpeed * stepSeconds),
     state.office.bounds,
-    [],
+    state.office.wallRects(),
     tuning.maxSubstepRadiusFraction,
   )
   return { position, heading, secondsUntilTurn }

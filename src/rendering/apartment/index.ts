@@ -1,4 +1,7 @@
-/** Jayson's apartment around the office: floors, walls and furniture (decoration only), and Jayson. */
+/**
+ * Jayson's apartment around the office: floors and furniture (decoration only), the walls, railings
+ * and doors of the office's house layout (which physics collides with), and Jayson.
+ */
 export {
   apartmentFloorCommands,
   apartmentFurnitureCommands,

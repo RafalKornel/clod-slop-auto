@@ -43,7 +43,7 @@ export const FURNITURE: readonly Placement[] = [
   { layer: 'furniture', look: { kind: 'animated', animation: 'fan-standing' }, x: 560, y: 260 },
   { layer: 'furniture', look: { kind: 'still', sprite: 'beer-cans' }, x: 84, y: 56 },
   { layer: 'furniture', look: { kind: 'still', sprite: 'sneakers' }, x: 260, y: 300 },
-  { layer: 'furniture', look: { kind: 'still', sprite: 'beach-towel' }, x: 352, y: 296 },
+  { layer: 'furniture', look: { kind: 'still', sprite: 'beach-towel' }, x: 420, y: 288 },
   // Kitchen: counters along the top wall, wall to wall (the side walls cover their open ends), the
   // microwave on the last one.
   { layer: 'furniture', look: { kind: 'still', sprite: 'fridge' }, x: 640, y: 4 },

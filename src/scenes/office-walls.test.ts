@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest'
+import { Clod, Subagent, Troll, circleOverlapsRect } from '../core'
+import type { GameAction, GameEvent, GameState, Vec2 } from '../core'
+import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
+import { DEFAULT_PHYSICS_TUNING } from '../physics'
+import { createOfficeScene } from './office-scene'
+import { OFFICE_LEVELS } from './office-levels'
+
+const STEP = 1 / 60
+const SUBAGENTS_PER_CLOD = 5
+const { clodRadius, subagentRadius } = DEFAULT_PHYSICS_TUNING
+
+/** Small seeded generator so the run is repeatable. */
+function seededRandom(seed: number): () => number {
+  let value = seed
+  return () => {
+    value = (value * 1664525 + 1013904223) % 4294967296
+    return value / 4294967296
+  }
+}
+
+/** Where a body overlaps a wall (more than a rounding error) or leaves the floor, as messages. */
+function bodiesInWalls(state: GameState): readonly string[] {
+  const { office } = state
+  const bad = (what: string, position: Vec2, radius: number): readonly string[] => {
+    const inWall = office.wallRects().some((wall) => circleOverlapsRect(position, radius - 1e-6, wall))
+    return inWall || !office.isClear(position, radius) ? [`${what} at ${JSON.stringify(position)}`] : []
+  }
+  return [
+    ...bad('player', state.player.position, state.player.radius),
+    ...state.enemies.flatMap((enemy) => bad(enemy.id, enemy.position, enemy.radius)),
+    ...state.clods.flatMap((clod) => {
+      const seat = office.seatOf(clod)
+      return seat !== null && clod.isOffSeat ? bad(clod.id, clod.positionAt(seat), clodRadius) : []
+    }),
+    ...state.subagents.flatMap((subagent) => bad(subagent.id, subagent.position, subagentRadius)),
+  ]
+}
+
+/** Every spamming enemy that has a wall between itself and the Clod it spams. */
+function spamThroughWalls(state: GameState): readonly string[] {
+  return state.enemies.flatMap((enemy) => {
+    if (enemy.activity.kind !== 'spamming') return []
+    const clod = state.clodById(enemy.activity.clodId)
+    const at = clod === null ? null : state.office.positionOf(clod)
+    return at !== null && state.office.wallBetween(enemy.position, at) ? [enemy.id] : []
+  })
+}
+
+/** A Clod on every empty desk, each with a few subagents at its seat. */
+function staffDesks(state: GameState): GameState {
+  let next = state
+  for (const desk of state.office.desks) {
+    if (next.clods.some((clod) => clod.deskId === desk.id)) continue
+    const clodId = `clod-${next.nextEntityNumber}` as const
+    next = next.addClod(
+      new Clod({
+        id: clodId,
+        deskId: desk.id,
+        tier: 'max',
+        motivation: 1,
+        activity: { kind: 'working' },
+        frenzy: { kind: 'calm' },
+      }),
+    )
+    for (let index = 0; index < SUBAGENTS_PER_CLOD; index += 1) {
+      next = next.addSubagent(
+        new Subagent({
+          id: `subagent-${next.nextEntityNumber}`,
+          ownerId: clodId,
+          model: 'haiku',
+          position: desk.seat,
+          target: desk.seat,
+          remainingSeconds: 1000,
+        }),
+      )
+    }
+  }
+  return next
+}
+
+describe('walls over a long run', () => {
+  it('never leaves a body inside a wall or spamming through one, at any office level', () => {
+    const scene = createOfficeScene()
+    const random = seededRandom(23)
+    let state = scene.initialState
+    let heading = 0
+    const problems: string[] = []
+    const drained: GameEvent[] = []
+    for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
+      const layout = OFFICE_LEVELS[level - 1]
+      if (layout === undefined) throw new Error(`no level ${level}`)
+      if (level > 1) {
+        // The upgrade itself must not put anyone inside a wall.
+        state = applyOfficeLevel(state, level, layout)
+        problems.push(...bodiesInWalls(state).map((problem) => `upgrade to ${level}: ${problem}`))
+      }
+      state = staffDesks(state)
+        .withTrollSchedule({ secondsUntilNext: 1 })
+        .withDmcaSchedule({ secondsUntilNext: 5 })
+      for (let step = 0; step < 60 * 40; step += 1) {
+        if (step % 600 === 300) {
+          // Every Clod runs out of motivation and flees; trolls retarget.
+          state = state.withClods(state.clods.map((clod) => clod.withMotivation(0)))
+        }
+        if (step % 90 === 0) heading = random() * Math.PI * 2
+        const actions: GameAction[] = [{ kind: 'move', direction: { x: Math.cos(heading), y: Math.sin(heading) } }]
+        const [enemy] = state.enemies
+        if (step % 20 === 0 && enemy !== undefined) {
+          actions.push({ kind: 'whip', aim: { kind: 'point', target: enemy.position } })
+        }
+        const result = scene.step(state, { actions, stepSeconds: STEP, random })
+        state = result.state
+        drained.push(...result.events.filter((event) => event.kind === 'clod-drained'))
+        problems.push(...bodiesInWalls(state).map((problem) => `level ${level} step ${step}: ${problem}`))
+        problems.push(...spamThroughWalls(state).map((id) => `level ${level} step ${step}: ${id} spams through a wall`))
+      }
+    }
+    expect(problems.slice(0, 10)).toEqual([])
+    // Trolls did reach Clods in other rooms than the entrance's.
+    expect(drained.length).toBeGreaterThan(0)
+  }, 120_000)
+})
+
+describe('a troll chasing across the apartment', () => {
+  it('walks from the shed to the den through the stairs, deck, kitchen and bedroom doors, then spams', () => {
+    const scene = createOfficeScene()
+    let state = scene.initialState
+    for (let level = 2; level <= OFFICE_LEVELS.length; level += 1) {
+      const layout = OFFICE_LEVELS[level - 1]
+      if (layout === undefined) throw new Error(`no level ${level}`)
+      state = applyOfficeLevel(state, level, layout)
+    }
+    const den = state.office.desks.at(-1)
+    if (den === undefined) throw new Error('no den desk')
+    const body = DEFAULT_GAME_TUNING.enemies.troll[4]
+    const huge = new Troll({
+      id: 'enemy-99',
+      variant: 'eta-guy',
+      level: 4,
+      position: { x: 60, y: 500 },
+      radius: body.radius,
+      health: body.maxHealth,
+      maxHealth: body.maxHealth,
+      secondsUntilAttack: 0,
+      activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 10 },
+    })
+    state = state
+      .withClods([
+        new Clod({
+          id: 'clod-1',
+          deskId: den.id,
+          tier: 'free',
+          motivation: 1,
+          activity: { kind: 'working' },
+          frenzy: { kind: 'calm' },
+        }),
+      ])
+      .withEnemies([huge])
+      .withTrollSchedule({ secondsUntilNext: 1e9 })
+      .withDmcaSchedule({ secondsUntilNext: 1e9 })
+    const random = seededRandom(5)
+    let seconds = 0
+    for (; seconds < 120 && state.enemies[0]?.activity.kind !== 'spamming'; seconds += STEP) {
+      // Keep the Clod at work (motivation drains), so the troll keeps chasing it.
+      state = state.withClods(state.clods.map((clod) => clod.withMotivation(1)))
+      state = scene.step(state, { actions: [], stepSeconds: STEP, random }).state
+      expect(bodiesInWalls(state)).toEqual([])
+    }
+    const [troll] = state.enemies
+    expect(troll?.activity).toMatchObject({ kind: 'spamming', clodId: 'clod-1' })
+    expect(troll === undefined ? true : state.office.wallBetween(troll.position, den.seat)).toBe(false)
+    // The straight line is about 1000 long; the walk round the walls is longer, at 70 a second.
+    expect(seconds).toBeLessThan(40)
+  })
+})

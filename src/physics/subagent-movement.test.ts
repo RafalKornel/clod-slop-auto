@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, Subagent, type ClodId, type DeskId, type RandomSource, type SubagentId, type Vec2 } from '../core'
+import {
+  Clod,
+  DEFAULT_WHIP_LAB,
+  EMPTY_HOUSE,
+  GameState,
+  Office,
+  Player,
+  PortProgress,
+  Shop,
+  Subagent,
+  type ClodId,
+  type DeskId,
+  type HouseLayout,
+  type RandomSource,
+  type SubagentId,
+  type Vec2,
+} from '../core'
 import { moveSubagents } from './subagent-movement'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -38,11 +54,16 @@ function subagent(
   return new Subagent({ id, ownerId, model: 'haiku', position, target, remainingSeconds: 10 })
 }
 
-function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): GameState {
+function makeState(
+  clods: readonly Clod[],
+  subagents: readonly Subagent[],
+  house: HouseLayout = EMPTY_HOUSE,
+): GameState {
   return new GameState({
     office: new Office({
       level: 1,
       bounds: BOUNDS,
+      house,
       entrance: { x: 200, y: 290 },
       desks: [{ id: 'desk-1', bounds: { x: 180, y: 130, width: 40, height: 30 }, seat: SEAT }],
       deskSpots: [],
@@ -132,6 +153,22 @@ describe('moveSubagents', () => {
     })
     expect(moved?.target.x).toBeCloseTo(BOUNDS.x + BOUNDS.width - tuning.subagentRadius)
     expect(moved?.target.y).toBeCloseTo(SEAT.y)
+  })
+
+  it('stops a picked target short of a wall, on the seat side', () => {
+    // A wall at x 250 (post caps from 245): angle 0 (+x) and radius 80 would reach x 280, behind it.
+    const house: HouseLayout = {
+      walls: [{ axis: 'vertical', at: 250, from: 0, to: 300, thickness: 8 }],
+      railings: [],
+      doors: [],
+    }
+    const state = makeState([working], [subagent('subagent-1', SEAT, SEAT)], house)
+    const [moved] = moveSubagents(state, STEP, sequence([0, 0.5]), tuning)
+    const target = moved?.target ?? SEAT
+    expect(target.y).toBeCloseTo(SEAT.y)
+    expect(target.x).toBeLessThanOrEqual(245 - tuning.subagentRadius)
+    expect(target.x).toBeGreaterThan(245 - tuning.subagentRadius - 2)
+    expect(state.office.isClear(target, tuning.subagentRadius)).toBe(true)
   })
 
   it('keeps the body inside the office bounds while walking', () => {

@@ -39,6 +39,11 @@ export type PhysicsTuning = {
   readonly subagentRadius: number
   /** Two subagents closer than this push each other apart. */
   readonly subagentSeparation: number
+  /**
+   * Extra room a path keeps around a wall corner it turns at, beyond the body's radius. Paths run
+   * between such corner points (see `nav-graph.ts`), so this is the path search's only size value.
+   */
+  readonly pathCornerClearance: number
 }
 
 export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
@@ -61,4 +66,5 @@ export const DEFAULT_PHYSICS_TUNING: PhysicsTuning = {
   subagentHurrySpeed: 140,
   subagentRadius: 6,
   subagentSeparation: 18,
+  pathCornerClearance: 2,
 }

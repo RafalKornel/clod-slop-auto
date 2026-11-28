@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { Door, WallLine } from './house'
 import { wallSegments } from './wall-segments'
-import type { Door, WallLine } from './walls'
 
 const WALL: WallLine = { axis: 'horizontal', at: 360, from: 0, to: 800, thickness: 8 }
 const LEAF = { kind: 'leaf', hinge: 'from', swing: 1 } as const

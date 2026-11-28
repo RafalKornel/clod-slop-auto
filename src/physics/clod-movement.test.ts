@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, Troll, type Vec2 } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, type Vec2 } from '../core'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
@@ -37,6 +37,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     office: new Office({
       level: 1,
       bounds: BOUNDS,
+      house: EMPTY_HOUSE,
       entrance: { x: 200, y: 290 },
       desks: [
         {
@@ -145,19 +146,41 @@ describe('moveFleeingClod', () => {
     )
   })
 
-  it('stops at a wall without bouncing: it stays inside and does not turn back by itself', () => {
-    // Player on the left; the Clod is up against the right wall, running away.
+  it('stops at a wall without bouncing, then runs along it instead of standing pinned', () => {
+    // Player on the left; the Clod is up against the right wall, running straight into it.
     const clod = fleeingClod({ x: BOUNDS.width - 9, y: 150 })
     const state = makeState(clod, { x: BOUNDS.width - 80, y: 150 })
-    let current = clod
-    for (let i = 0; i < 120; i += 1) {
+    let current = moveFleeingClod(clod, state, STEP, noRandom, tuning)
+    expect(position(current)).toEqual({ x: BOUNDS.width - tuning.clodRadius, y: 150 })
+    for (let i = 0; i < 30; i += 1) {
       current = moveFleeingClod(current, state, STEP, noRandom, tuning)
-      const x = position(current).x
+      const { x } = position(current)
       expect(x).toBeGreaterThanOrEqual(BOUNDS.x + tuning.clodRadius)
-      expect(x).toBeLessThanOrEqual(BOUNDS.width - tuning.clodRadius)
+      expect(x).toBeCloseTo(BOUNDS.width - tuning.clodRadius, 6)
     }
-    expect(position(current).x).toBeCloseTo(BOUNDS.width - tuning.clodRadius, 6)
-    expect(current.activity.kind === 'fleeing' && current.activity.heading).toBeCloseTo(0, 6)
+    // It turned aside along the wall (never back towards the player), covering ground every step.
+    expect(Math.abs(position(current).y - 150)).toBeGreaterThan(30 * tuning.fleeSpeed * STEP * 0.5)
+    const heading = current.activity.kind === 'fleeing' ? current.activity.heading : Math.PI
+    expect(Math.abs(heading)).toBeLessThan(Math.PI / 2)
+  })
+
+  it('runs along an inner wall it is pinned against, and never through it', () => {
+    // A wall at x 300..310 between the Clod (left of it) and nothing: the player is on the left.
+    const house = {
+      walls: [{ axis: 'vertical' as const, at: 305, from: 50, to: 250, thickness: 8 }],
+      railings: [],
+      doors: [],
+    }
+    const clod = fleeingClod({ x: 290, y: 150 })
+    const base = makeState(clod, { x: 230, y: 150 })
+    const state = base.withOffice(new Office({ ...base.office, house }))
+    let current = clod
+    for (let i = 0; i < 60; i += 1) {
+      current = moveFleeingClod(current, state, STEP, noRandom, tuning)
+      expect(state.office.isClear(position(current), tuning.clodRadius)).toBe(true)
+    }
+    expect(position(current).x).toBeLessThan(305)
+    expect(Math.abs(position(current).y - 150)).toBeGreaterThan(20)
   })
 
   it('leaves Clods that are not fleeing unchanged', () => {

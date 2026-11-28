@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_HOUSE } from './house/house'
 import { DEFAULT_WHIP_LAB } from './state/whip-lab'
 import {
   listInteractables,
@@ -37,6 +38,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: -100, width: 600, height: 400 },
+      house: EMPTY_HOUSE,
       entrance: { x: 300, y: 250 },
       desks: [
         { id: 'desk-1', bounds: rect(0, 0), seat: { x: 16, y: 16 } },

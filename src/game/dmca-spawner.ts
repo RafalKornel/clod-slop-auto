@@ -21,8 +21,8 @@ function spawnAgent(state: GameState, tuning: GameTuning): GameState {
   const level = dmcaLevelFor(state.office.level, tuning.dmca.minOfficeLevel)
   const body = tuning.enemies.dmcaAgent[level]
   const { entrance, bounds, tv } = state.office
-  // A group of one: exactly the entrance, kept inside the room.
-  const position = groupPosition(entrance, 0, 1, 0, body.radius, bounds)
+  // A group of one: exactly the entrance, kept inside the room and off any wall.
+  const position = state.office.clearSpotNear(groupPosition(entrance, 0, 1, 0, body.radius, bounds), body.radius)
   const target = dmcaStandPoint(position, body.radius, tv.bounds, tuning.dmca.tvGap, bounds)
   return state.addEnemy(
     new DmcaAgent({

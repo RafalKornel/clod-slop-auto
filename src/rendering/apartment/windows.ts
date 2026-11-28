@@ -1,4 +1,4 @@
-import type { Axis } from './walls'
+import type { Axis } from '../../core'
 
 /**
  * A window in an outer wall: on the wall line `at`, from `from` to `to` along it. `inside` points

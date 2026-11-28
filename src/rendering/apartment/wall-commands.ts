@@ -1,9 +1,8 @@
-import type { Rect } from '../../core'
+import { postSide, wallSegments } from '../../core'
+import type { Door, Rect, WallLine } from '../../core'
 import type { DrawCommand } from '../draw-command'
 import { APARTMENT_COLORS } from './apartment-colors'
 import { axisRect } from './axis-rect'
-import { wallSegments } from './wall-segments'
-import type { Door, WallLine } from './walls'
 
 /** Width of the light trim along each face of a wall. */
 const TRIM = 2
@@ -28,11 +27,12 @@ function square(x: number, y: number, side: number): Rect {
 }
 
 /**
- * A square post cap, a little wider than the wall, on each end of a segment: an outline, then a
- * bevel lit from the top-left (shade on the whole inside, light on the top-left part, face in the middle).
+ * A square post cap, a little wider than the wall (`postSide`, the size collision uses), on each
+ * end of a segment: an outline, then a bevel lit from the top-left (shade on the whole inside,
+ * light on the top-left part, face in the middle).
  */
 function postCommands(segment: WallLine): readonly DrawCommand[] {
-  const side = segment.thickness + 2
+  const side = postSide(segment.thickness)
   return [segment.from, segment.to].flatMap((end): DrawCommand[] => {
     const box = axisRect(segment.axis, end - side / 2, side, segment.at - side / 2, side)
     const inner = side - 2

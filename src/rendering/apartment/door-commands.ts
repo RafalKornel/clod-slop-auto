@@ -1,9 +1,8 @@
-import type { Rect } from '../../core'
+import type { Door, Rect } from '../../core'
 import type { DrawCommand } from '../draw-command'
 import { APARTMENT_COLORS } from './apartment-colors'
 import { axisRect } from './axis-rect'
 import { INTERIOR_WALL } from './rooms'
-import type { Door } from './walls'
 
 /** Thickness of a door leaf. */
 const LEAF = 5

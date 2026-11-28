@@ -1,4 +1,8 @@
-import type { Rect } from '../math/rect'
+import type { HouseLayout } from '../house/house'
+import { wallRects } from '../house/wall-rects'
+import { pushCircleOut } from '../math/circle-push'
+import { circleOverlapsRect, type Rect } from '../math/rect'
+import { segmentCrossesRect } from '../math/segment-rect'
 import { reachedMilestoneCount } from '../milestones'
 import type { Vec2 } from '../math/vec2'
 import type { Clod } from './clod'
@@ -58,12 +62,25 @@ export type DrumKit = {
   readonly bounds: Rect
 }
 
+/** How far a body may reach into a wall and still only touch it: rounding errors of a push. */
+const TOUCH = 1e-6
+
+/** Whether two rectangles share some inside area (touching edges do not count). */
+function overlaps(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
 /** The data of an office. Build an `Office` from it with `new Office(data)`. */
 export type OfficeData = {
   /** Starts at 1. Raised by the office upgrade. */
   readonly level: number
-  /** Walkable floor. Everything outside is wall. */
+  /** Walkable floor of the current level. Everything outside is wall. */
   readonly bounds: Rect
+  /**
+   * The walls, railings and doors of the whole house, the same at every level. Only the pieces
+   * that reach into `bounds` matter (`wallRects`), so a level's walls grow with its floor.
+   */
+  readonly house: HouseLayout
   /** Where visitors appear. */
   readonly entrance: Vec2
   readonly desks: readonly Desk[]
@@ -82,8 +99,10 @@ export type OfficeData = {
 export class Office {
   /** Starts at 1. Raised by the office upgrade. */
   readonly level: number
-  /** Walkable floor. Everything outside is wall. */
+  /** Walkable floor of the current level. Everything outside is wall. */
   readonly bounds: Rect
+  /** The walls, railings and doors of the whole house (see `OfficeData.house`). */
+  readonly house: HouseLayout
   /** Where visitors appear. */
   readonly entrance: Vec2
   readonly desks: readonly Desk[]
@@ -92,16 +111,20 @@ export class Office {
   readonly tv: Tv
   readonly jayson: Jayson
   readonly drumKit: DrumKit
+  /** Derived from `house` and `bounds`; a private field, so snapshots of the state leave it out. */
+  readonly #walls: readonly Rect[]
 
   constructor(data: OfficeData) {
     this.level = data.level
     this.bounds = data.bounds
+    this.house = data.house
     this.entrance = data.entrance
     this.desks = data.desks
     this.deskSpots = data.deskSpots
     this.tv = data.tv
     this.jayson = data.jayson
     this.drumKit = data.drumKit
+    this.#walls = wallRects(data.house).filter((rect) => overlaps(rect, data.bounds))
   }
 
   /** The desk with this id, or null if there is none. */
@@ -131,9 +154,43 @@ export class Office {
     return seat === null ? null : clod.positionAt(seat)
   }
 
-  /** Solid rectangles of the office: the drum kit. Desks and Jayson do not block. */
+  /**
+   * What blocks every character besides the bounds: the walls and railings that reach into the
+   * current floor, with their door gaps cut out. Furniture, desks and Jayson never block.
+   */
+  wallRects(): readonly Rect[] {
+    return this.#walls
+  }
+
+  /** What blocks the player: the walls and railings, and the drum kit. */
   solidRects(): readonly Rect[] {
-    return [this.drumKit.bounds]
+    return [...this.#walls, this.drumKit.bounds]
+  }
+
+  /**
+   * Whether a body of `radius` at `position` is fully inside the floor and overlaps no wall. Just
+   * touching (to a rounding error, as a body pushed against a wall corner is) counts as clear.
+   */
+  isClear(position: Vec2, radius: number): boolean {
+    const { bounds } = this
+    const body = radius - TOUCH
+    return (
+      position.x >= bounds.x + body &&
+      position.x <= bounds.x + bounds.width - body &&
+      position.y >= bounds.y + body &&
+      position.y <= bounds.y + bounds.height - body &&
+      !this.#walls.some((wall) => circleOverlapsRect(position, body, wall))
+    )
+  }
+
+  /** Whether a wall or railing stands between the two points (the straight line passes through one). */
+  wallBetween(from: Vec2, to: Vec2): boolean {
+    return this.#walls.some((wall) => segmentCrossesRect(from, to, wall))
+  }
+
+  /** The nearest place to `position` where a body of `radius` stands clear of walls, inside the floor. */
+  clearSpotNear(position: Vec2, radius: number): Vec2 {
+    return pushCircleOut(position, radius, this.#walls, this.bounds)
   }
 
   /**
@@ -173,6 +230,7 @@ export class Office {
     return new Office({
       level: this.level,
       bounds: this.bounds,
+      house: this.house,
       entrance: this.entrance,
       desks: this.desks,
       deskSpots: this.deskSpots,

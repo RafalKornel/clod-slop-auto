@@ -1,4 +1,4 @@
-import { Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll } from '../core'
+import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll } from '../core'
 import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
 import type { MotivationCapacity, RenderConfig, SubagentLimits } from './render-config'
@@ -81,6 +81,7 @@ export function makeState(): GameState {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 320, height: 192 },
+      house: APARTMENT_HOUSE,
       entrance: { x: 160, y: 192 },
       desks: [
         {

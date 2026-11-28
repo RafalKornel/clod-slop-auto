@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_HOUSE } from '../house/house'
 import { DEFAULT_WHIP_LAB } from './whip-lab'
 import { Clod } from './clod'
 import { GameState, type GameStateData } from './game-state'
@@ -43,6 +44,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
+      house: EMPTY_HOUSE,
       entrance: { x: 200, y: 290 },
       desks: [
         { id: 'desk-1', bounds: { x: 0, y: 0, width: 32, height: 32 }, seat: { x: 16, y: 16 } },

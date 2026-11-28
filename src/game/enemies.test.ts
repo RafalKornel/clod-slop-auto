@@ -342,7 +342,7 @@ describe('enemy behaviour override', () => {
   /** A troll that stands at a fixed point beside its Clod instead of the usual spot. */
   class StandoffTroll extends Troll {
     override engagePoint(): Vec2 {
-      return { x: 5, y: 5 }
+      return { x: 40, y: 40 }
     }
   }
 
@@ -360,7 +360,7 @@ describe('enemy behaviour override', () => {
     })
     const result = rule(makeState({ enemies: [standoff] }), makeInput())
     const [next] = result.state.enemies
-    expect(next?.activity).toEqual({ kind: 'walking', target: { x: 5, y: 5 }, clodId: 'clod-1' })
+    expect(next?.activity).toEqual({ kind: 'walking', target: { x: 40, y: 40 }, clodId: 'clod-1' })
   })
 })
 

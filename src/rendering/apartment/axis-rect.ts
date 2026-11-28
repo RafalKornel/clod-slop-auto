@@ -1,5 +1,4 @@
-import type { Rect } from '../../core'
-import type { Axis } from './walls'
+import type { Axis, Rect } from '../../core'
 
 /**
  * A rectangle described along a wall's axis: `along` and `length` run with the wall, `across`

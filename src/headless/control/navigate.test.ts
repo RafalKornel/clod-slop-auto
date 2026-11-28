@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createOfficeState } from '../../scenes'
-import { crossesRect } from './navigate'
 import { finish } from '../headless-game'
 import { testGame } from '../testing'
-
-describe('crossesRect', () => {
-  const rect = { x: 10, y: 10, width: 10, height: 10 }
-
-  it('sees a segment through the inside, not one along the edge or short of it', () => {
-    expect(crossesRect({ x: 0, y: 15 }, { x: 30, y: 15 }, rect)).toBe(true)
-    expect(crossesRect({ x: 0, y: 10 }, { x: 30, y: 10 }, rect)).toBe(false)
-    expect(crossesRect({ x: 0, y: 15 }, { x: 5, y: 15 }, rect)).toBe(false)
-  })
-})
 
 describe('walking', () => {
   it('goes around the drum kit', () => {

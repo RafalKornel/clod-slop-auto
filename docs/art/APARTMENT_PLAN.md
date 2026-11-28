@@ -3,13 +3,16 @@
 The office becomes Jayson's run-down stilt-house apartment. Original floor plan; it only borrows a
 room list typical of such a house. World units; 1 tile = 32. Origin top-left.
 
-## Rule: looks only
+## Rule: walls block, the rest is looks
 
-Rooms, walls, doors and furniture are **decoration**. They have no collision and no game logic.
-(Jayson is the exception for game logic, see below.)
+Walls and the deck railings **block every character** (#48): the Maestro, Clods, subagents, trolls and
+DMCA agents; doors are gaps they walk through, and characters find paths round the walls. The layout is
+one data source, `src/core/house/apartment-house.ts`, read by drawing, collision and this plan's preview
+tool. Rooms, floors, windows and furniture are **decoration**: no collision and no game logic (the drum
+kit still blocks the Maestro, and Jayson is the exception for game logic, see below).
 The office levels keep growing `office.bounds` exactly as today (640x360 up to 1120x540); each level's
-new strip of floor is a new room, and the level's new desk moves into that room. Unlocking rooms
-with upgrades is a later ticket.
+new strip of floor is a new room, and the level's new desk moves into that room. The walls are the
+same at every level; only those inside the current floor matter.
 
 The whole apartment is always drawn. Floor outside the current `office.bounds` is covered with a
 dark translucent "locked" overlay (dusk purple `#1a1023` at ~70 %), so the next rooms are hinted.
@@ -34,20 +37,22 @@ rect, so a room edge that is not on the grid simply cuts a tile.
 
 Interior walls are 8 units thick, centred on the shared room edge: a dark core (`o`) with a 2-unit
 light trim (`E`) on both sides and a square post cap (`F` with `O` outline) at each end and corner.
-The outer wall of the whole house is the same, 12 thick. Door gaps are 48 wide; draw a door leaf as a
-thin wood (`h`) bar swung open at 90 degrees from one side of the gap.
+The outer wall of the whole house is the same, 12 thick. Door gaps are 80 wide (48 before #48, widened
+around the same centres); the post caps (10 wide on interior walls) leave 70 clear, room for the biggest
+troll (radius 26). Collision blocks each wall piece with its post caps. Draw a door leaf as a thin wood
+(`h`) bar swung open at 90 degrees from one side of the gap.
 
 | Wall | Door gap |
 |---|---|
-| Living / kitchen, x = 640 | y 144-192 |
-| Living / deck, y = 360 | x 296-344 (the level-1 entrance is here) |
+| Living / kitchen, x = 640 | y 128-208 |
+| Living / deck, y = 360 | x 280-360 (the level-1 entrance is here) |
 | Kitchen / deck, y = 360 | none |
-| Kitchen / bedroom, x = 800 | y 280-328 |
-| Deck / shed, y = 450 | x 720-768 (stairs down: draw 3 wood steps) |
+| Kitchen / bedroom, x = 800 | y 264-344 |
+| Deck / shed, y = 450 | x 704-784 (stairs down: draw 3 wood steps) |
 | Bedroom / shed, y = 450 | none |
-| Bedroom / den, x = 960 | y 300-348 |
-| Bathroom / den, y = 192 | x 1016-1064 |
-| Deck outer edge | `RAILING_H` / `RAILING_V` instead of a wall |
+| Bedroom / den, x = 960 | y 284-364 |
+| Bathroom / den, y = 192 | x 1000-1080 |
+| Deck outer edge | `RAILING_H` / `RAILING_V` instead of a wall: a railing line drawn with its rail exactly on the blocking band (left edge x = 0, 16 thick; above the shed y = 450, 18 thick) |
 
 ## Fixed game objects (positions unchanged)
 

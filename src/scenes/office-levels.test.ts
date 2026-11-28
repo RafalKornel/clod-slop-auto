@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { Player, circleOverlapsRect, closestPointInRect, distance, nearestInteractable } from '../core'
+import { Player, Troll, circleOverlapsRect, closestPointInRect, distance, nearestInteractable } from '../core'
 import type { GameState, Rect, Vec2 } from '../core'
-import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, isNearTv } from '../game'
+import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, engageSpot, isNearTv } from '../game'
 import { createOfficeState } from './office-layout'
 import { OFFICE_LEVELS } from './office-levels'
 
@@ -49,16 +49,9 @@ function solids(state: GameState): readonly Rect[] {
   ]
 }
 
+/** Inside the floor, clear of the walls and railings, and clear of the furniture above. */
 function circleFree(state: GameState, position: Vec2): boolean {
-  const { bounds } = state.office
-  if (
-    position.x < bounds.x + RADIUS ||
-    position.x > bounds.x + bounds.width - RADIUS ||
-    position.y < bounds.y + RADIUS ||
-    position.y > bounds.y + bounds.height - RADIUS
-  ) {
-    return false
-  }
+  if (!state.office.isClear(position, RADIUS)) return false
   return !solids(state).some((rect) => circleOverlapsRect(position, RADIUS, rect))
 }
 
@@ -249,12 +242,24 @@ describe('office levels data', () => {
         }
       })
 
-      it('puts the spot a troll spams from inside the room, off the TV, and reachable', () => {
+      it('puts the spot a troll spams from inside the room, off the walls and the TV, and reachable', () => {
         const cells = reachable(state)
         for (const desk of office.desks) {
-          // Trolls stand spamDistance below a seat when they come from below it.
-          const target = { x: desk.seat.x, y: desk.seat.y + trollTuning.spamDistance }
-          expect(inside({ x: target.x - 10, y: target.y - 10, width: 20, height: 20 }, office.bounds)).toBe(true)
+          // A troll coming from below a seat stands spamDistance below it, or turned round the
+          // seat where a wall or railing is in the way (`engageSpot`).
+          const below = new Troll({
+            id: 'enemy-1',
+            variant: 'eta-guy',
+            level: 1,
+            position: { x: desk.seat.x, y: desk.seat.y + 100 },
+            radius: trollTuning.radius,
+            health: 1,
+            maxHealth: 1,
+            secondsUntilAttack: 0,
+            activity: { kind: 'roaming', heading: 0, secondsUntilTurn: 1 },
+          })
+          const target = engageSpot(below, desk.seat, trollTuning.spamDistance, office)
+          expect(office.isClear(target, trollTuning.radius)).toBe(true)
           expect(circleOverlapsRect(target, trollTuning.radius, office.tv.bounds)).toBe(false)
           expect(cells.some((cell) => distance(cell, target) <= whipRange)).toBe(true)
         }

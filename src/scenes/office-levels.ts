@@ -15,13 +15,15 @@ import { placeBounds, placeSeat } from './desk-place'
  * | 6 | 6 | 1040, 300 | den |
  *
  * A desk is 48x32 and its Clod (32x32) sits just below it (`placeSeat`). Every desk and its Clod
- * are inside its level's room, clear of the walls (drawn only, they do not block), far more than
- * the player's 20-unit diameter from every other desk, and clear of the TV (top, x 280-360),
- * Jayson (x 552-584, y 72-104) and the drum kit (x 40-104, y 128-168), which never move.
- * Desks 3 and 5 sit high enough in their 90-unit rooms that a troll spamming from below the Clod
- * stays inside the office.
- * Each level grows the room to the right or down and puts the entrance on the
- * new outer wall.
+ * are inside its level's room, clear of the walls and railings (which block everyone, see
+ * `APARTMENT_HOUSE` in `core`), far more than the player's 20-unit diameter from every other desk,
+ * and clear of the TV (top, x 280-360), Jayson (x 552-584, y 72-104) and the drum kit
+ * (x 40-104, y 128-168), which never move. Where a wall leaves no room for a troll's spot below a
+ * Clod, the troll stands beside it instead (`engageSpot` in `game`).
+ * Each level grows the room to the right or down and puts the entrance in the newest room, clear
+ * of its walls and railings for the player (the deck entrances sit above the deck railing).
+ * Every seat, entrance and spot can be reached through the doors at every level
+ * (`office-reachability.test.ts`).
  * Level 1 starts with one desk (see `office-layout.ts`) and every later level adds one empty desk,
  * so there are six at most. No level has desk spots: the spot rules stay in `game` for later use.
  *
@@ -48,13 +50,13 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
   },
   {
     bounds: { x: 0, y: 0, width: 800, height: 450 },
-    entrance: { x: 400, y: 434 },
+    entrance: { x: 400, y: 428 },
     newDesks: [desk(560, 376)],
     newSpots: [],
   },
   {
     bounds: { x: 0, y: 0, width: 960, height: 450 },
-    entrance: { x: 480, y: 434 },
+    entrance: { x: 480, y: 428 },
     newDesks: [desk(880, 220)],
     newSpots: [],
   },

@@ -1,4 +1,4 @@
-import type { Door, WallLine } from './walls'
+import type { Door, WallLine } from './house'
 
 /** The pieces of `wall` left after cutting out every door gap that lies on its line, in order. */
 export function wallSegments(wall: WallLine, doors: readonly Door[]): readonly WallLine[] {

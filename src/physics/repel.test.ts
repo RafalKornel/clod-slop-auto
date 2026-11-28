@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, type OfficeData } from '../core'
+import { DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, type OfficeData } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -10,6 +10,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
+      house: EMPTY_HOUSE,
       entrance: { x: 200, y: 290 },
       desks: [],
       deskSpots: [],

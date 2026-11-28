@@ -1,16 +1,16 @@
 import {
   distance,
   normalize,
-  scale,
   subtract,
   type Clod,
   type GameState,
   type RandomSource,
   type Vec2,
 } from '../core'
-import { moveCircle } from './collision'
+import { fleeStep } from './flee-step'
 import { roamStep } from './roam'
 import type { PhysicsTuning } from './tuning'
+import { walkTowards } from './walk-towards'
 
 /** The nearest threat (the player or an enemy) within `radius` of `from`, or null. */
 function nearestThreat(from: Vec2, state: GameState, radius: number): Vec2 | null {
@@ -29,9 +29,9 @@ function nearestThreat(from: Vec2, state: GameState, radius: number): Vec2 | nul
 
 /**
  * Moves one fleeing Clod by a step. With a threat within the flee radius it runs
- * straight away from the nearest one. Otherwise it roams slowly (see `roamStep`).
- * Walls stop it (it does not bounce), and it ignores desks. Other activities pass
- * through unchanged.
+ * away from the nearest one (turning aside along a wall it would be pinned against, see
+ * `fleeStep`). Otherwise it roams slowly (see `roamStep`). Walls stop it (it does not
+ * bounce), and it ignores desks. Other activities pass through unchanged.
  */
 export function moveFleeingClod(
   clod: Clod,
@@ -49,20 +49,13 @@ export function moveFleeingClod(
   }
   const direction = normalize(subtract(activity.position, threat))
   const heading = Math.atan2(direction.y, direction.x)
-  const position = moveCircle(
-    activity.position,
-    tuning.clodRadius,
-    scale(direction, tuning.fleeSpeed * stepSeconds),
-    state.office.bounds,
-    [],
-    tuning.maxSubstepRadiusFraction,
-  )
+  const position = fleeStep(activity.position, direction, tuning.fleeSpeed * stepSeconds, state.office, tuning)
   return clod.fleeTo(position, heading, activity.secondsUntilTurn)
 }
 
 /**
- * Walks a returning Clod straight back to its seat at `returnSpeed`, stopping
- * there. The game switches it back to work when it arrives. A Clod whose desk is
+ * Walks a returning Clod back to its seat at `returnSpeed`, along the path around the walls,
+ * stopping there. The game switches it back to work when it arrives. A Clod whose desk is
  * gone, or that is not returning, passes through unchanged.
  */
 export function walkBackClod(
@@ -75,17 +68,14 @@ export function walkBackClod(
   if (activity.kind !== 'returning') return clod
   const seat = state.office.seatOf(clod)
   if (seat === null) return clod
-  const remaining = distance(activity.position, seat)
-  const travel = Math.min(tuning.returnSpeed * stepSeconds, remaining)
-  if (travel <= 0) return clod
-  const delta = scale(normalize(subtract(seat, activity.position)), travel)
-  const position = moveCircle(
+  if (distance(activity.position, seat) <= 0) return clod
+  const position = walkTowards(
     activity.position,
+    seat,
     tuning.clodRadius,
-    delta,
-    state.office.bounds,
-    [],
-    tuning.maxSubstepRadiusFraction,
+    tuning.returnSpeed * stepSeconds,
+    state.office,
+    tuning,
   )
   return clod.walkBackTo(position)
 }

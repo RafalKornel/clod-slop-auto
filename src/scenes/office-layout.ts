@@ -1,4 +1,4 @@
-import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
+import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
 import type { Desk, DeskId } from '../core'
 import {
   DEFAULT_GAME_TUNING,
@@ -34,6 +34,7 @@ export function createOfficeState(): GameState {
     office: new Office({
       level: 1,
       bounds: first.bounds,
+      house: APARTMENT_HOUSE,
       entrance: first.entrance,
       desks: [makeDesk(1, FIRST_DESK)],
       deskSpots: [],

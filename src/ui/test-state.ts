@@ -1,4 +1,4 @@
-import { Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop } from '../core'
 import type { ClodId, DeskId, DeskSpotId, GameStateData, Vec2 } from '../core'
 
 export type Where =
@@ -31,6 +31,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 600, height: 100 },
+      house: EMPTY_HOUSE,
       entrance: { x: 0, y: 0 },
       desks: [
         { id: deskId(0), bounds: box(0), seat: { x: 0, y: 0 } },

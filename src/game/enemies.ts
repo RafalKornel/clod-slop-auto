@@ -12,6 +12,7 @@ import type {
 import { capacityUnits } from './capacity'
 import { NO_MOD, rollCritical } from './critical'
 import { enemyTuning } from './enemy-tuning'
+import { engageSpot } from './engage-spot'
 import { spreadBy } from './randomness'
 import type { Rule } from './step-result'
 import type { EnemyTuning, GameTuning } from './tuning'
@@ -84,7 +85,8 @@ function nearestFreeClod(enemy: Enemy, others: readonly Enemy[], state: GameStat
 /**
  * One enemy's pursuit for this step, or null if it is removed. It keeps its Clod
  * unless that Clod flees: then it stops following it and takes the nearest free
- * Clod instead. With no free Clod it roams. Walking to a Clod that is not fleeing
+ * Clod instead. With no free Clod it roams. It walks to a spot beside the Clod on the Clod's side
+ * of any wall (`engageSpot`). Walking to a Clod that is not fleeing
  * or walking back ends in spamming on arrival (its first hit is due at once). A Clod that is walking back is
  * chased but not spammed. A Clod that is gone removes the enemy.
  */
@@ -110,7 +112,7 @@ function pursue(
   }
   const catchable = !clod.isOffSeat
   if (enemy.activity.kind === 'spamming' && enemy.clodId === clod.id && catchable) return enemy
-  const spot = enemy.engagePoint(at, body.spamDistance)
+  const spot = engageSpot(enemy, at, body.spamDistance, state.office)
   if (catchable && distance(enemy.position, spot) <= body.arrivalDistance) {
     events.push({ kind: 'enemy-arrived', enemyId: enemy.id, enemyKind: enemy.kind })
     return enemy.startSpamming(clod.id)

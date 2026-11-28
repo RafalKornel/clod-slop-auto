@@ -1,4 +1,15 @@
-import { Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent } from '../core'
+import {
+  Clod,
+  DEFAULT_WHIP_LAB,
+  DmcaAgent,
+  EMPTY_HOUSE,
+  GameState,
+  Office,
+  Player,
+  PortProgress,
+  Shop,
+  Subagent,
+} from '../core'
 import type { GameEvent } from '../core'
 import type {
   ClodData,
@@ -96,6 +107,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
+      house: EMPTY_HOUSE,
       entrance: { x: 200, y: 290 },
       desks: [makeDesk(1, 100), makeDesk(2, 200)],
       deskSpots: [],

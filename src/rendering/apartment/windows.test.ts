@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { APARTMENT_HOUSE } from '../../core'
 import { INTERIOR_WALL, OUTER_WALL } from './rooms'
-import { WALLS } from './walls'
 import { windowCommands } from './window-commands'
 import { WINDOWS } from './windows'
+
+const WALLS = APARTMENT_HOUSE.walls
 
 describe('windows', () => {
   it('sit on an outer wall and are 48 to 64 long', () => {

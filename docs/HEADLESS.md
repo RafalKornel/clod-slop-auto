@@ -28,7 +28,7 @@ Or the `/playtest` skill. A headless `claude` session gets only the game's tools
 ### Reading balance numbers
 
 - Game time passes only while a command plays. The agent's thinking is free, so it reacts faster than a person between commands.
-- Inside a command the player is scripted: it walks the shortest path, and whips 0.1 s after the whip is ready (chaining the backhand once unlocked).
+- Inside a command the player is scripted: it walks the shortest path (round the walls through the doors, and round the drum kit), and whips 0.1 s after the whip is ready (chaining the backhand once unlocked).
 - A command plays at most 30 game seconds. `wait` also stops early on a fleeing Clod, a new enemy or a completed stage.
 - Hit-stop is not applied: it pauses the browser loop only and takes no game time.
 - The agent's choices differ between runs. The seed fixes the game's randomness, so replaying the same commands gives the same game.

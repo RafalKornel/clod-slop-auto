@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_HOUSE } from '../house/house'
 import { Clod, type ClodActivity } from './clod'
 import type { DeskId } from './ids'
 import type { Desk, DeskSpot, OfficeData } from './office'
@@ -25,6 +26,7 @@ const spot: DeskSpot = {
 const data: OfficeData = {
   level: 1,
   bounds: { x: 0, y: -100, width: 600, height: 400 },
+  house: EMPTY_HOUSE,
   entrance: { x: 300, y: 250 },
   desks: [desk1, desk2],
   deskSpots: [spot],
@@ -108,6 +110,42 @@ describe('Office', () => {
 
     it('is null when the desk is gone', () => {
       expect(new Office(data).positionOf(clodAt('desk-9', { kind: 'working' }))).toBeNull()
+    })
+  })
+
+  describe('walls', () => {
+    // A wall at x 200 with a door at y 0..80, in the 600x400 office from y -100.
+    const walled = officeWith({
+      house: {
+        walls: [{ axis: 'vertical', at: 200, from: -100, to: 300, thickness: 8 }],
+        railings: [],
+        doors: [{ axis: 'vertical', at: 200, from: 0, to: 80, look: { kind: 'stairs' } }],
+      },
+    })
+
+    it('blocks the player with the walls and the drum kit, everyone else with the walls', () => {
+      expect(walled.wallRects()).toHaveLength(2)
+      expect(walled.solidRects()).toEqual([...walled.wallRects(), data.drumKit.bounds])
+    })
+
+    it('leaves out walls outside the floor, so a smaller level has fewer', () => {
+      const small = officeWith({ house: walled.house, bounds: { x: 0, y: -100, width: 150, height: 400 } })
+      expect(small.wallRects()).toEqual([])
+    })
+
+    it('knows where a body fits and whether a wall stands between two points', () => {
+      expect(walled.isClear({ x: 200, y: 200 }, 10)).toBe(false)
+      expect(walled.isClear({ x: 186, y: 200 }, 10)).toBe(false)
+      expect(walled.isClear({ x: 5, y: 200 }, 10)).toBe(false)
+      // Touching the face (to a rounding error) is clear.
+      expect(walled.isClear({ x: 185 + 1e-9, y: 200 }, 10)).toBe(true)
+      expect(walled.isClear({ x: 200, y: 40 }, 10)).toBe(true)
+      expect(walled.wallBetween({ x: 100, y: 200 }, { x: 300, y: 200 })).toBe(true)
+      expect(walled.wallBetween({ x: 100, y: 40 }, { x: 300, y: 40 })).toBe(false)
+    })
+
+    it('moves a spot inside a wall out to the nearest face', () => {
+      expect(walled.clearSpotNear({ x: 198, y: 200 }, 10)).toEqual({ x: 185, y: 200 })
     })
   })
 

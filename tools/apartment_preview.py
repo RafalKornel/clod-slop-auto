@@ -7,7 +7,8 @@ Dev tool only (Python stdlib + ImageMagick `magick`), not shipped. It reads the 
 as text, so the placement files must keep their plain one-line entries:
 
     src/rendering/apartment/rooms.ts      ROOMS, HOUSE, OUTER_WALL, INTERIOR_WALL
-    src/rendering/apartment/walls.ts      WALLS, DOORS, RAILINGS
+    src/core/house/apartment-house.ts     APARTMENT_WALLS, APARTMENT_RAILINGS, APARTMENT_DOORS
+                                          (the layout the game also collides with)
     src/rendering/apartment/furniture.ts  FURNITURE, CEILING_FAN_SPOT
     src/rendering/apartment/windows.ts    WINDOWS (sunlight-commands.ts: SUN_SWEEP, STRIP)
     src/scenes/office-layout.ts           first desk, TV, Jayson, drum kit
@@ -15,7 +16,7 @@ as text, so the placement files must keep their plain one-line entries:
 
 Sprites come from `src/assets/art/*.ts` (parsed by tools/sprite_preview.py). A sprite id is the kebab-case
 export name (`sofa-tropical` is SOFA_TROPICAL); `-N` picks frame N of an animation. The drawing rules
-(wall trims, posts, door leaves, stairs, locked overlay) mirror `src/rendering/apartment/*-commands.ts`;
+(wall trims, posts, railing strips, door leaves, stairs, locked overlay) mirror `src/rendering/apartment/*-commands.ts`;
 keep the constants below in step with them. Animations show frame 0; the TV is a plain dark screen.
 `--level N` adds the locked overlay outside level N's office bounds (default 6: nothing locked).
 """
@@ -36,6 +37,7 @@ ART_FILES = ["floors.ts", "furniture-living.ts", "furniture-kitchen-bath.ts",
 # Mirrors of the constants in src/rendering (keep in step).
 WALL_MARGIN = 32           # palette.ts LOOK.wallMargin: sand shown around the house
 TRIM = 2                   # wall-commands.ts
+RAIL_TILE, RAIL_EMPTY_EDGE = 32, 1  # railing-commands.ts
 LEAF = 5                   # door-commands.ts
 STEP_COUNT, STEP_DEPTH, STEP_PITCH = 3, 8, 9
 FAN_ALPHA = 0.5            # apartment-commands.ts
@@ -211,6 +213,21 @@ def wall_segments(wall, doors):
     return segments
 
 
+def section(text, name):
+    """The text of the list `name` (from its `name` to the closing `]`), so lists of one file stay apart."""
+    start = text.index("= [", text.index(name))
+    return text[start:text.index("\n]", start)]
+
+
+def railing_strip(piece):
+    """Mirror of railing-commands.ts railingStrip: (sprite id, x, y, w, h) with the rail on the band."""
+    axis, at, start, end, thickness = piece
+    across = num(at - thickness / 2 - RAIL_EMPTY_EDGE)
+    if axis == "horizontal":
+        return ("railing-h", start, across, end - start, RAIL_TILE)
+    return ("railing-v", across, start, RAIL_TILE, end - start)
+
+
 def polygon_strips(corners, step):
     """Mirror of light-patch.ts polygonStrips: a convex polygon as stacked horizontal strips."""
     ys = [y for _, y in corners]
@@ -300,7 +317,7 @@ def main():
     color = {key: sprite_preview.parse_color(value) for key, value in palette.items()}
 
     rooms_ts = read("src/rendering/apartment/rooms.ts")
-    walls_ts = read("src/rendering/apartment/walls.ts")
+    house_ts = read("src/core/house/apartment-house.ts")
     furniture_ts = read("src/rendering/apartment/furniture.ts")
     layout_ts = read("src/scenes/office-layout.ts")
     levels_ts = read("src/scenes/office-levels.ts")
@@ -314,16 +331,17 @@ def main():
     rooms = [(m.group(1), tuple(num(v) for v in m.groups()[1:])) for m in re.finditer(
         r"floor: '([\w-]+)', bounds: \{ x: " + NUM + r", y: " + NUM + r", width: " + NUM + r", height: " + NUM + r" \}",
         rooms_ts)]
-    walls = [(m.group(1), *(num(v) for v in m.groups()[1:])) for m in re.finditer(
-        r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM + r", thickness: " + NUM + r" \}",
-        walls_ts)]
+    line = r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM + r", thickness: " + NUM + r" \}"
+    walls = [(m.group(1), *(num(v) for v in m.groups()[1:]))
+             for m in re.finditer(line, section(house_ts, "APARTMENT_WALLS"))]
+    rails = [(m.group(1), *(num(v) for v in m.groups()[1:]))
+             for m in re.finditer(line, section(house_ts, "APARTMENT_RAILINGS"))]
     doors = [{"axis": m.group(1), "at": num(m.group(2)), "from": num(m.group(3)), "to": num(m.group(4)),
               "kind": m.group(5), "hinge": m.group(6), "swing": num(m.group(7)) if m.group(7) else 0}
              for m in re.finditer(r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM +
-                                  r", look: \{ kind: '(\w+)'(?:, hinge: '(\w+)', swing: " + NUM + r")? \} \}", walls_ts)]
-    railings = [(m.group(1), *(num(v) for v in m.groups()[1:])) for m in re.finditer(
-        r"\{ sprite: '([\w-]+)', x: " + NUM + r", y: " + NUM + r", width: " + NUM + r", height: " + NUM + r" \}",
-        walls_ts)]
+                                  r", look: \{ kind: '(\w+)'(?:, hinge: '(\w+)', swing: " + NUM + r")? \} \}",
+                                  section(house_ts, "APARTMENT_DOORS"))]
+    railings = [railing_strip(piece) for rail in rails for piece in wall_segments(rail, doors)]
     furniture = [(m.group(1), m.group(2), m.group(3), num(m.group(4)), num(m.group(5))) for m in re.finditer(
         r"\{ layer: '(\w+)', look: \{ kind: '(\w+)', (?:sprite|animation): '([\w-]+)' \}, x: " + NUM + r", y: " + NUM
         + r" \}", furniture_ts)]
