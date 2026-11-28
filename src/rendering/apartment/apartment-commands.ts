@@ -3,6 +3,7 @@ import type { HouseLayout } from '../../core'
 import { animationFrame } from '../animation-frame'
 import type { DrawCommand } from '../draw-command'
 import { LOOK } from '../palette'
+import { APARTMENT_COLORS } from './apartment-colors'
 import { doorCommands } from './door-commands'
 import { CEILING_FAN_SPOT, FURNITURE } from './furniture'
 import { placementCommand, spriteAt, standingPieceCommands } from './furniture-commands'
@@ -20,12 +21,13 @@ import { WINDOWS } from './windows'
 const GRID_ORIGIN = { x: 0, y: 0 }
 const FAN_ALPHA = 0.5
 
-/** Sand around the house, as far as the camera can show past the floor, then every room's floor. */
+/** Sand around the house, as far as the camera can show past the floor, then every room's floor, shaded darker. */
 const FLOORS: readonly DrawCommand[] = [
   ...rectDifference(growRect(HOUSE, LOOK.wallMargin), HOUSE).flatMap((area) =>
     tileCommands(area, 'floor-sand', GRID_ORIGIN),
   ),
   ...ROOMS.flatMap((room) => tileCommands(room.bounds, room.floor, GRID_ORIGIN)),
+  ...ROOMS.map((room): DrawCommand => ({ kind: 'rect', bounds: room.bounds, color: APARTMENT_COLORS.floorShade })),
 ]
 
 /** Deck railings, walls with their posts and windows, then the door leaves and the deck stairs. */
