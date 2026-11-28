@@ -28,3 +28,9 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - It shows the correct count at 1 and at 6 Claudes, and updates when a Clod is added.
 - Every row shows the Claude's state and tier.
 - Model tests cover each state and each tier name.
+
+## Decisions (2026-11-28, user)
+
+- "Level" is the subscription tier name.
+- Statuses: Working, Being attacked (derived: an enemy is spamming that Clod), Fleeing, Returning. Frenzy is an extra marker.
+- Placement (coordinator default): top-right stack, below the token box and the interaction panel, so prompts do not move.

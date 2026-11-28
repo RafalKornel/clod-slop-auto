@@ -33,3 +33,8 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - Doors are wider than today, and drawing matches collision.
 - Tests in `physics` cover wall collision, the path search (including no route and a blocked route), and an enemy that is chasing across a wall.
 - The headless game still runs with the same seed. Its output changes only where walls now block movement.
+
+## Decisions (2026-11-28, user)
+
+- Only walls and deck railings block. Furniture stays walk-over; the drum kit keeps blocking the player as now.
+- The core split (rule 3) is handled by the coordinator as a separate first step of this work.

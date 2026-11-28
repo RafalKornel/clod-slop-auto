@@ -26,3 +26,7 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - Haiku, Sonnet, Fable and Opus subagents render with the new Claude sprite style.
 - Each model still has a distinct look and the size growth from section 13h is kept.
 - `src/assets/sprites.test.ts` covers the new frames, and a test checks that every subagent model has a sprite.
+
+## Decisions (2026-11-28, user)
+
+- "New Claude sprites" is the Clod art in `art/clod.ts`. Each model (Haiku, Sonnet, Opus, Fable) gets its own design in that style.

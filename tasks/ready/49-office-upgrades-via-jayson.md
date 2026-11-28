@@ -31,3 +31,7 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - Standing next to Jayson shows the office-upgrade prompt, and the upgrade flow works as the desk's did.
 - Jayson's tooltip and prompt show in the same style as the other interactables.
 - Tests in `core`, `game` and `ui` cover the new interaction and the removed desk, and the headless targets list Jayson instead of the desk.
+
+## Decisions (2026-11-28, coordinator)
+
+- The core split (rule 3) is handled by the coordinator as a separate first step of this work.
