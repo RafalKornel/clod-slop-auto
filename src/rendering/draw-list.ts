@@ -248,10 +248,11 @@ export function buildDrawList(
     const figure = enemyFigure(enemy, isNear(state, enemy.position), state.office.tv, timeSeconds)
     figures.push(shiftBody(figure, add(lunge, knock)))
   }
-  figures.push(playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip))
   const { jayson } = state.office
   figures.push(jaysonFigure(jayson, isNearRect(state, jayson.bounds), timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)
+  // The Maestro and his whip go over every other entity, so they are drawn after the sorted figures.
+  const player = playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip)
 
   return [
     ...apartmentFloorCommands(timeSeconds),
@@ -267,6 +268,8 @@ export function buildDrawList(
     ...figures.flatMap((figure) => figure.body),
     ...ceilingFanCommands(timeSeconds),
     ...figures.flatMap((figure) => figure.overlay),
+    ...player.body,
+    ...player.overlay,
     ...impactCommands(impacts, timeSeconds),
     ...(debug.showHitboxes ? hitboxCommands(state, config.hitBoxes) : []),
     ...drumKitTag(state, state.office.drumKit),
