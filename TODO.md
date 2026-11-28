@@ -42,6 +42,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [26](tasks/backlog/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | backlog | 21, 23 | Scope left after #21 and #23 | TBD |  |
 | [27](tasks/backlog/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | backlog | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/backlog/28-final-art-style.md) | Final art style | in progress | — | User review of the "Vice sunset" experiment (branch `art-style-28`); artist, budget | art | Claude (art-style) |
+| [59](tasks/backlog/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: top corners of the wooden deck, the boat for the concrete deck | backlog | — | Spawn point on office levels 1 and 2 (upper deck still locked); whether the porch counts as wooden deck | `game` |  |
+| [60](tasks/backlog/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | backlog | — | Base delay and random range per office level (playtest) | `game` |  |
 
 ## Handoff protocol
 
