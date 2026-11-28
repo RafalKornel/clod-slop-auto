@@ -21,6 +21,14 @@
   --hud-aqua: #57d0c6;
   --hud-blue: #86aee6;
   --hud-sunset: linear-gradient(90deg, #e0559a 0%, #f0744a 60%, #ff9f6e 100%);
+  /* Port progress bar: a toned-down blue to pink, and the light pulse that crosses it. */
+  --hud-progress: linear-gradient(90deg, #6c97c4 0%, #cc6f9c 100%);
+  --hud-progress-pulse: linear-gradient(
+    90deg,
+    transparent 30%,
+    rgba(251, 246, 239, 0.55) 50%,
+    transparent 70%
+  );
   /* Edges and glow. */
   --hud-radius: 3px;
   --hud-edge: 2px solid var(--hud-pink);

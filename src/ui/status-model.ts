@@ -1,6 +1,7 @@
+import { clamp } from '../core'
 import type { GameState, TierRates } from '../core'
 import { phaseTitle } from './phase-title'
-import { progressRateLabel } from './progress-rate-model'
+import { pulseSpeed } from './progress-pulse-model'
 import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-counter-model'
 import { deriveTv } from './tv-model'
 
@@ -13,10 +14,10 @@ export type StatusView = {
   readonly tokensRateLabel: string
   /** The phase number and stage name, e.g. 'Phase: 1 - It boots'. */
   readonly phaseTitle: string
-  /** Whole percent of the phase, e.g. '30%'. */
-  readonly percentLabel: string
-  /** Progress per second, e.g. '+0.40%/s', or '0%/s' when nothing advances. */
-  readonly progressRateLabel: string
+  /** The share of the phase done, 0 to 1. */
+  readonly completion: number
+  /** Speed of the progress bar's pulse, 0 (nothing advances) to 1. See `pulseSpeed`. */
+  readonly pulseSpeed: number
   /** The current sub-stage, e.g. 'Black screen'. */
   readonly subStageLabel: string
 }
@@ -41,8 +42,8 @@ export function deriveStatus(
       tokensPerSecond(state.clods, tokenRates, frenzyIncomeMultiplier, incomeMultiplier),
     ),
     phaseTitle: phaseTitle(state.progress.stage),
-    percentLabel: tv.percentLabel,
-    progressRateLabel: progressRateLabel(progressPerSecond),
+    completion: clamp(state.progress.completion, 0, 1),
+    pulseSpeed: pulseSpeed(progressPerSecond),
     subStageLabel: tv.subStageLabel,
   }
 }

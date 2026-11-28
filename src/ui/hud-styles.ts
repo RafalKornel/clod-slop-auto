@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
  * HUD look: "Vice sunset" (docs/art/STYLE_GUIDE.md). Colours, edges and the font live as
  * `--hud-*` CSS variables in `src/index.css`; this file only references them.
  *
- * Type: 20px bold for the token count; 13px, bold only for the phase title, the percent, the
+ * Type: 20px bold for the token count; 13px, bold only for the phase title, the
  * button label and price, the key hint and the locked title; 11px regular for all other secondary text.
  * Text is never faded with opacity: dim text uses `--hud-text-dim`.
  */
@@ -80,7 +80,7 @@ export const hudStyles = {
     whiteSpace: 'pre',
     color: 'var(--hud-text-dim)',
   },
-  /** The phase title. Cut first when the first progress line is too wide. */
+  /** The phase title, the first progress line under the bar. */
   progressTitle: {
     minWidth: 0,
     overflow: 'hidden',
@@ -88,20 +88,25 @@ export const hudStyles = {
     fontSize: 13,
     fontWeight: 'bold',
   },
-  /** The first progress line: phase, percent and rate, flush right. */
-  progressLine: { display: 'flex', justifyContent: 'flex-end', alignItems: 'baseline' },
-  progressPercent: {
+  /** The port progress bar. */
+  progressBar: {
+    position: 'relative',
     flexShrink: 0,
-    fontSize: 13,
-    fontWeight: 'bold',
-    color: 'var(--hud-number)',
+    height: 8,
+    overflow: 'hidden',
+    background: 'var(--hud-ink)',
+    border: '1px solid var(--hud-ink)',
+    borderRadius: 'var(--hud-radius)',
   },
-  /** The separators and the progress rate. */
-  progressDetail: {
-    flexShrink: 0,
-    fontSize: 11,
-    whiteSpace: 'pre',
-    color: 'var(--hud-text-dim)',
+  /** The gradient over the whole bar. `ProgressBar` clips it to the part done. */
+  progressBarFill: { height: '100%', background: 'var(--hud-progress)' },
+  /** Over the filled part only: `ProgressBar` sets its width. It clips the pulse. */
+  progressBarPulseArea: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' },
+  /** The light band, moved across the pulse area by `ProgressBar`. */
+  progressBarPulse: {
+    position: 'absolute',
+    inset: 0,
+    background: 'var(--hud-progress-pulse)',
   },
   subStage: {
     minWidth: 0,
@@ -192,6 +197,7 @@ export const hudStyles = {
   /** Gaps between the column's lines. Each line's element takes its gap as a margin. */
   gapBelowFaces: { marginBottom: 12 },
   gapBelowTokens: { marginBottom: 10 },
+  gapBelowBar: { marginBottom: 4 },
   gapBelowTitle: { marginBottom: 2 },
   gapAboveSteal: { marginTop: 2 },
   gapBelowHeading: { marginBottom: 4 },

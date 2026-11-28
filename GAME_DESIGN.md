@@ -266,7 +266,8 @@ Built:
 - GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
   - The Claude icons.
   - Tokens and income on one line: `Tokens: 1.25K · +3/s`. The count is in the big number style, the income smaller (whole number; `0/s` when no Clod works; J5).
-  - Phase, percent and progress rate on the first progress line: `Phase: 1 - It boots · 30% · +0.40%/s` (the stage's place in the order, then its name). `0%/s` while nothing advances.
+  - The progress bar of the current stage, as wide as the column, filled with a toned-down gradient that runs from blue at the left end of the bar to pink at the right end, uncovered as the stage advances. A light pulse crosses the filled part left to right to show the rate: its speed rises in line with the rate, is at its fastest (one pass in 0.6 s) from 2%/s, and the pulse is gone while nothing advances. No numbers.
+  - Phase on the first progress line under the bar: `Phase: 1 - It boots` (the stage's place in the order, then its name).
   - The sub-stage on the second line, smaller and dim: `Black screen`.
   - A DMCA line, `DMCA stealing -0.40%/s`, only while an agent at the TV is removing progress (section 6.2a).
   - The interaction panel.
@@ -429,7 +430,7 @@ Built. It is the only way the port advances. Start values, to be playtested; the
 - **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
 - **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
 - **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 5% critical for ×3.
-- **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the rate (`+0.40%/s`) on the progress line in the top-right corner (`0%/s` while nothing advances).
+- **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the pulse on the progress bar in the top-right corner, which runs faster at a higher rate and is gone while nothing advances (section 9).
 - **DMCA agent:** it blocks progress while near the TV, and its level's share of the rate is removed (section 6.2a).
 
 ## 13e. Economy, layout and tokens (2026-11-27)

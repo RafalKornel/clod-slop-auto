@@ -157,9 +157,9 @@ export function Hud({
           hudStyle={hudStyle}
         />
         <ProgressLine
+          completion={status.completion}
+          pulseSpeed={status.pulseSpeed}
           phaseTitle={status.phaseTitle}
-          percentLabel={status.percentLabel}
-          progressRateLabel={status.progressRateLabel}
           subStageLabel={status.subStageLabel}
         >
           {steal.kind === 'stealing' ? <StealHud label={steal.label} /> : null}

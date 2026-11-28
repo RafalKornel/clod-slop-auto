@@ -7,14 +7,14 @@ import { makeState } from './test-state'
 const RATES: TierRates = { free: 1, pro: 2, max: 4, ultra: 8, mythical: 16, agi: 32 }
 
 describe('deriveStatus', () => {
-  it('gives the tokens with their income, the phase, percent, progress rate and sub-stage', () => {
+  it('gives the tokens with their income, the phase, completion, pulse speed and sub-stage', () => {
     expect(deriveStatus(makeState('tv', {}), RATES, 3, 8, 0.004)).toEqual({
       tokensCaption: 'Tokens:',
       tokensCount: '50',
       tokensRateLabel: '+8/s',
       phaseTitle: 'Phase: 1 - It boots',
-      percentLabel: '30%',
-      progressRateLabel: '+0.40%/s',
+      completion: 0.3,
+      pulseSpeed: 0.2,
       subStageLabel: 'Black screen',
     })
   })
@@ -30,9 +30,9 @@ describe('deriveStatus', () => {
     expect(deriveStatus(state, RATES, 3, 8, 0.004).phaseTitle).toBe('Phase: 3 - It renders')
   })
 
-  it('shows zero income and zero progress rate when nothing works or advances', () => {
+  it('shows zero income and a stopped pulse when nothing works or advances', () => {
     const view = deriveStatus(makeState('tv', {}), RATES, 3, 0, 0)
     expect(view.tokensRateLabel).toBe('0/s')
-    expect(view.progressRateLabel).toBe('0%/s')
+    expect(view.pulseSpeed).toBe(0)
   })
 })
