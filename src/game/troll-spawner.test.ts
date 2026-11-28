@@ -224,7 +224,7 @@ describe('swarm waves', () => {
     const rule = createTrollSpawnRule(DEFAULT_GAME_TUNING)
     for (const level of [5, 6]) {
       const base = due({ clods: twoClods() })
-      const office = base.office.withLevel(level, base.office.bounds, base.office.entrance, [], [])
+      const office = base.office.withLevel(level, base.office, [], [])
       const { enemies } = rule(base.withOffice(office), makeInput()).state
       expect(enemies).toHaveLength(8)
       expect(new Set(enemies.map((enemy) => enemy.position.x)).size).toBe(8)

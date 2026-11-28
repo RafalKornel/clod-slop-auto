@@ -3,6 +3,7 @@ import type { Clod, GameState, StepInput, Vec2 } from '../core'
 import { engageSpot } from './engage-spot'
 import type { Rule } from './step-result'
 import { groupPosition } from './troll-group'
+import { pickEntrance } from './pick-entrance'
 import { pickVariant } from './troll-variants'
 import { planWave } from './troll-wave'
 import type { GameTuning, TrollSpawn } from './tuning'
@@ -43,7 +44,7 @@ function takeFreeClod(roll: number, free: FreeClod[]): FreeClod | null {
 
 /**
  * Counts the schedule down and, when the timer fires, sends a group of trolls
- * from the entrance. The spawn entry is the one for the office's level.
+ * from one of the entrances. The spawn entry is the one for the office's level.
  *
  * When the timer fires it always draws `random` in this order, even if fewer trolls
  * spawn or none does: next interval, then the draws of the entry's wave (see `planWave`).
@@ -51,8 +52,10 @@ function takeFreeClod(roll: number, free: FreeClod[]): FreeClod | null {
  * The number that spawns is the wave's size, clipped to `maxSimultaneous` minus the
  * trolls already in the office (never below 0): the first of the wave come. Nothing spawns
  * when no Clod is unclaimed. Each spawned troll takes a different unclaimed Clod; a troll
- * left over roams (see `enemies.ts`, it picks up a free Clod later). Trolls of the group
- * stand side by side at the entrance (see `groupPosition`), moved off any wall there.
+ * left over roams (see `enemies.ts`, it picks up a free Clod later). A group that spawns draws
+ * its entrance last (see `pickEntrance`). Trolls of the group
+ * stand side by side at that entrance (see `groupPosition`), closer together when its area is
+ * too narrow for them, and moved off any wall there.
  */
 function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): GameState {
   const remaining = state.trollSchedule.secondsUntilNext - input.stepSeconds
@@ -75,18 +78,14 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
     return state.withTrollSchedule(reset)
   }
   let next = state
+  const entrance = pickEntrance(state.office.entrances, input.random)
   for (const [index, { level, clodRoll, variantRoll }] of wave.slice(0, count).entries()) {
     const body = tuning.enemies.troll[level]
+    const room = entrance.area.width - body.radius * 2
+    const spacing = Math.min(tuning.troll.groupSpacing, room / Math.max(1, count - 1))
     // Off any wall next to the entrance, so no troll starts inside one.
     const position = state.office.clearSpotNear(
-      groupPosition(
-        state.office.entrance,
-        index,
-        count,
-        tuning.troll.groupSpacing,
-        body.radius,
-        state.office.bounds,
-      ),
+      groupPosition(entrance.at, index, count, spacing, body.radius, entrance.area),
       body.radius,
     )
     // Same as `Enemy.startRoaming`: heading 0, turn due at once.

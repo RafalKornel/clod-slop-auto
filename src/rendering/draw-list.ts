@@ -257,7 +257,7 @@ export function buildDrawList(
     ...apartmentFloorCommands(timeSeconds),
     ...apartmentFurnitureCommands(timeSeconds),
     ...apartmentStructureCommands(state.office.house),
-    ...lockedOverlayCommands(state.office.bounds),
+    ...lockedOverlayCommands(state.office.lockedRooms),
     ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvStandCommands(state.office.tv),
     ...tvCommands(state.office.tv, state.progress),

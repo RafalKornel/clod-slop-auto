@@ -4,13 +4,11 @@ import { animationFrame } from '../animation-frame'
 import type { DrawCommand } from '../draw-command'
 import { LOOK } from '../palette'
 import { APARTMENT_COLORS } from './apartment-colors'
-import { doorCommands } from './door-commands'
-import { CEILING_FAN_SPOT, FURNITURE } from './furniture'
+import { AFLOAT, CEILING_FAN_SPOT, FURNITURE } from './furniture'
 import { placementCommand, spriteAt, standingPieceCommands } from './furniture-commands'
-import { growRect } from './grow-rect'
 import { railingCommands } from './railing-commands'
-import { rectDifference } from './rect-difference'
-import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS } from './rooms'
+import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS, SCENERY_REACH, WATER } from './rooms'
+import { openingCommands } from './stair-commands'
 import { sunlightCommands } from './sunlight-commands'
 import { tileCommands } from './tiles'
 import { wallCommands } from './wall-commands'
@@ -21,22 +19,29 @@ import { WINDOWS } from './windows'
 const GRID_ORIGIN = { x: 0, y: 0 }
 const FAN_ALPHA = 0.5
 
-/** Sand around the house, as far as the camera can show past the floor, then every room's floor, shaded darker. */
+/** The sand beside and below the map, far enough for wide screens. */
+const SAND = {
+  x: HOUSE.x - SCENERY_REACH,
+  y: HOUSE.y,
+  width: HOUSE.width + SCENERY_REACH * 2,
+  height: HOUSE.height + LOOK.wallMargin,
+}
+
+/** Sand around the house and water above it, then every room's floor, shaded darker. */
 const FLOORS: readonly DrawCommand[] = [
-  ...rectDifference(growRect(HOUSE, LOOK.wallMargin), HOUSE).flatMap((area) =>
-    tileCommands(area, 'floor-sand', GRID_ORIGIN),
-  ),
+  ...tileCommands(SAND, 'floor-sand', GRID_ORIGIN),
+  ...tileCommands(WATER, 'floor-water', GRID_ORIGIN),
   ...ROOMS.flatMap((room) => tileCommands(room.bounds, room.floor, GRID_ORIGIN)),
   ...ROOMS.map((room): DrawCommand => ({ kind: 'rect', bounds: room.bounds, color: APARTMENT_COLORS.floorShade })),
 ]
 
-/** Deck railings, walls with their posts and windows, then the door leaves and the deck stairs. */
+/** Railings, walls with their posts and windows, then the stairs. */
 function structureCommands(house: HouseLayout): readonly DrawCommand[] {
   return [
-    ...railingCommands(house.railings, house.doors),
-    ...wallCommands(house.walls, house.doors),
+    ...railingCommands(house.railings, house.openings),
+    ...wallCommands(house.walls, house.openings),
     ...WINDOWS.flatMap((wallWindow) => windowCommands(wallWindow, OUTER_WALL)),
-    ...house.doors.flatMap(doorCommands),
+    ...house.openings.flatMap(openingCommands),
   ]
 }
 
@@ -47,9 +52,9 @@ let structureCache: { readonly house: HouseLayout; readonly commands: readonly D
 const SUNLIGHT = sunlightCommands(WINDOWS, ROOMS, { house: HOUSE, outer: OUTER_WALL, interior: INTERIOR_WALL })
 
 const RUGS = FURNITURE.filter((placement) => placement.layer === 'rug')
-const PIECES = FURNITURE.filter((placement) => placement.layer === 'furniture')
+const PIECES = [...AFLOAT, ...FURNITURE.filter((placement) => placement.layer === 'furniture')]
 
-/** The whole apartment's floor: sand outside, tiles in every room, rugs, then the sunlight on top. */
+/** The whole apartment's floor: sand and water outside, tiles in every room, rugs, then the sunlight on top. */
 export function apartmentFloorCommands(timeSeconds: number): readonly DrawCommand[] {
   return [...FLOORS, ...RUGS.map((rug) => placementCommand(rug, timeSeconds)), ...SUNLIGHT]
 }
@@ -60,8 +65,8 @@ export function apartmentFurnitureCommands(timeSeconds: number): readonly DrawCo
 }
 
 /**
- * Walls, door leaves, deck railings and stairs of `house` (the office's, the same layout physics
- * collides with: walls and railings block, doors are gaps).
+ * Walls, railings and stairs of `house` (the office's, the same layout physics collides with:
+ * walls and railings block, openings are gaps).
  */
 export function apartmentStructureCommands(house: HouseLayout): readonly DrawCommand[] {
   if (structureCache === null || structureCache.house !== house) {
@@ -70,7 +75,7 @@ export function apartmentStructureCommands(house: HouseLayout): readonly DrawCom
   return structureCache.commands
 }
 
-/** The living-room ceiling fan, half see-through, drawn above the characters. */
+/** The main room's ceiling fan, half see-through, drawn above the characters. */
 export function ceilingFanCommands(timeSeconds: number): readonly DrawCommand[] {
   return [spriteAt(animationFrame(ANIMATIONS['ceiling-fan'], timeSeconds, 0), CEILING_FAN_SPOT, FAN_ALPHA)]
 }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { Door, WallLine } from './house'
+import type { Opening, WallLine } from './house'
 import { wallSegments } from './wall-segments'
 
 const WALL: WallLine = { axis: 'horizontal', at: 360, from: 0, to: 800, thickness: 8 }
-const LEAF = { kind: 'leaf', hinge: 'from', swing: 1 } as const
+const OPEN = { kind: 'open' } as const
 
-function door(from: number, to: number, change: Partial<Door> = {}): Door {
-  return { axis: 'horizontal', at: 360, from, to, look: LEAF, ...change }
+function door(from: number, to: number, change: Partial<Opening> = {}): Opening {
+  return { axis: 'horizontal', at: 360, from, to, look: OPEN, ...change }
 }
 
 describe('wallSegments', () => {

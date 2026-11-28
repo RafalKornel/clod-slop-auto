@@ -397,7 +397,7 @@ describe('upgrade-office', () => {
     expect(result.state.tokens).toBe(850)
     expect(result.state.office.level).toBe(2)
     expect(result.state.office.bounds.height).toBe(400)
-    expect(result.state.office.entrance).toEqual({ x: 200, y: 390 })
+    expect(result.state.office.entrances[0].at).toEqual({ x: 200, y: 390 })
     // Existing entities stay; new spots take ids from the counter.
     expect(result.state.office.desks).toEqual(state.office.desks)
     expect(result.state.office.deskSpots.map((s) => s.id)).toEqual([

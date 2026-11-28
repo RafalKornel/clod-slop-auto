@@ -7,7 +7,7 @@ Dev tool only (Python stdlib + ImageMagick `magick`), not shipped. It renders th
 tools/apartment_preview.py, then draws the characters at their in-game places and sizes (a body is
 `radius * 2 * 1.6` wide, a Clod is 32, see src/rendering/palette.ts and the figure files). Animations
 show frame 0. Writes docs/art/previews/mockup-full.png (everyone, all 6 desks) and mockup-level1.png
-(level 1 view only: bounds 640x360 plus the wall margin, the rest under the locked overlay).
+(office level 1: the locked rooms under the overlay).
 """
 import argparse
 import os
@@ -28,7 +28,7 @@ ART = ["clod.ts", "maestro.ts", "enemies.ts"]
 BODY_FACTOR = 1.6      # palette.ts LOOK.bodySpriteFactor
 CLOD_SIZE = 32         # palette.ts LOOK.clodSize
 PLAYER_RADIUS = 10     # office-layout.ts
-PLAYER_Y = 250
+PLAYER_START = (304, 580)  # office-layout.ts
 TROLL_RADIUS, HUGE_TROLL_RADIUS, DMCA_RADIUS = 10, 26, 11   # game/tuning.ts, level 1 / level 4 / level 1
 CLOD_BELOW_DESK = 8    # Clod centre below the desk bottom edge: the sprite sits just below the desk
 DMCA_BELOW_TV = 20     # gap under the TV bottom edge to the agent's body edge
@@ -117,11 +117,10 @@ def main():
     desks = [(ap.num(first.group(1)), ap.num(first.group(2)))] + [
         (ap.num(a), ap.num(b)) for a, b in re.findall(r"desk\(" + ap.NUM + r", " + ap.NUM + r"\)", levels_ts)]
     tv = tuple(ap.num(v) for v in ap.rect_pattern(r"tv: \{ bounds: ").search(layout_ts).groups())
-    level_w, level_h = (ap.num(v) for v in re.search(
-        r"bounds: \{ x: 0, y: 0, width: " + ap.NUM + r", height: " + ap.NUM, levels_ts).groups())
-    origin = (house[0] - ap.WALL_MARGIN, house[1] - ap.WALL_MARGIN)
+    water = tuple(ap.num(v) for v in ap.rect_pattern(r"WATER: Rect = ").search(rooms_ts).groups())
+    origin = (house[0] - ap.WALL_MARGIN, water[1])
 
-    maestro = (level_w / 2, PLAYER_Y)
+    maestro = PLAYER_START
     dmca = (tv[0] + tv[2] / 2, tv[1] + tv[3] + DMCA_BELOW_TV + body(DMCA_RADIUS) / 2)
     kitchen_desk = desks[1]
     kitchen_troll = (kitchen_desk[0] - 48, kitchen_desk[1] + 60)
@@ -133,7 +132,7 @@ def main():
                   ("DMCA_AGENT_STAND", dmca, DMCA_RADIUS, False)]
         extras += [("TROLL_SPAM", t, TROLL_RADIUS, False) for t in trolls]
         if deck:
-            extras += [("CLOD_FLEEING", (480, 470), 0, False), ("TROLL_HUGE_WALK", (400, 440), HUGE_TROLL_RADIUS, False)]
+            extras += [("CLOD_FLEEING", (240, 180), 0, False), ("TROLL_HUGE_WALK", (304, 170), HUGE_TROLL_RADIUS, False)]
         shifted = ap.Canvas(origin[0], origin[1], canvas.width, canvas.height)
         shifted.pixels = canvas.pixels
         place(shifted, frames, scene(desks[:desk_count], tv, extras))
@@ -143,11 +142,7 @@ def main():
     full.save(os.path.join(OUT, "mockup-full.png"), args.scale)
 
     one = build(1, 1, [level1_troll], False)
-    path = os.path.join(OUT, "mockup-level1.png")
-    one.save(path, args.scale)
-    s = args.scale
-    crop = (int((-32 - origin[0]) * s), int((-32 - origin[1]) * s), int((level_w + 64) * s), int((level_h + 64) * s))
-    subprocess.run(["magick", path, "-crop", f"{crop[2]}x{crop[3]}+{crop[0]}+{crop[1]}", "+repage", path], check=True)
+    one.save(os.path.join(OUT, "mockup-level1.png"), args.scale)
     print("wrote mockup-full.png and mockup-level1.png in", OUT)
 
 

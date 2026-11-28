@@ -6,9 +6,9 @@ import { wallRects } from './wall-rects'
 const HOUSE: HouseLayout = {
   walls: [{ axis: 'vertical', at: 200, from: 0, to: 300, thickness: 8 }],
   railings: [{ axis: 'horizontal', at: 450, from: 0, to: 200, thickness: 18 }],
-  doors: [
-    { axis: 'vertical', at: 200, from: 120, to: 200, look: { kind: 'stairs' } },
-    { axis: 'horizontal', at: 450, from: 80, to: 160, look: { kind: 'stairs' } },
+  openings: [
+    { axis: 'vertical', at: 200, from: 120, to: 200, look: { kind: 'stairs', down: 1 } },
+    { axis: 'horizontal', at: 450, from: 80, to: 160, look: { kind: 'stairs', down: 1 } },
   ],
 }
 
@@ -24,7 +24,7 @@ describe('wallRects', () => {
 
   it('leaves every apartment door wide enough for the largest troll (radius 26)', () => {
     const rects = wallRects(APARTMENT_HOUSE)
-    for (const door of APARTMENT_HOUSE.doors) {
+    for (const door of APARTMENT_HOUSE.openings) {
       const middle = (door.from + door.to) / 2
       const centre = door.axis === 'horizontal' ? { x: middle, y: door.at } : { x: door.at, y: middle }
       const nearest = Math.min(

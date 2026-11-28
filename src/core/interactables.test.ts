@@ -38,8 +38,9 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: -100, width: 600, height: 400 },
+      lockedRooms: [],
       house: EMPTY_HOUSE,
-      entrance: { x: 300, y: 250 },
+      entrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
       desks: [
         { id: 'desk-1', bounds: rect(0, 0), seat: { x: 16, y: 16 } },
         { id: 'desk-2', bounds: rect(100, 0), seat: { x: 116, y: 16 } },

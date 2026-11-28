@@ -63,8 +63,9 @@ function makeState(
     office: new Office({
       level: 1,
       bounds: BOUNDS,
+      lockedRooms: [],
       house,
-      entrance: { x: 200, y: 290 },
+      entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [{ id: 'desk-1', bounds: { x: 180, y: 130, width: 40, height: 30 }, seat: SEAT }],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
@@ -160,7 +161,7 @@ describe('moveSubagents', () => {
     const house: HouseLayout = {
       walls: [{ axis: 'vertical', at: 250, from: 0, to: 300, thickness: 8 }],
       railings: [],
-      doors: [],
+      openings: [],
     }
     const state = makeState([working], [subagent('subagent-1', SEAT, SEAT)], house)
     const [moved] = moveSubagents(state, STEP, sequence([0, 0.5]), tuning)

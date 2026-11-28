@@ -8,7 +8,7 @@ import { makeState } from './testing'
 const HOUSE: HouseLayout = {
   walls: [{ axis: 'vertical', at: 200, from: 0, to: 300, thickness: 8 }],
   railings: [],
-  doors: [{ axis: 'vertical', at: 200, from: 200, to: 280, look: { kind: 'stairs' } }],
+  openings: [{ axis: 'vertical', at: 200, from: 200, to: 280, look: { kind: 'stairs', down: 1 } }],
 }
 
 function trollAt(position: Vec2, radius = 10): Troll {

@@ -10,6 +10,9 @@ import {
   PIZZA_BOXES,
   SNEAKERS,
 } from './art/clutter'
+import { AQUARIUM } from './art/aquarium'
+import { SOFA_BACK } from './art/sofa-back'
+import { BOAT, FLOOR_WATER } from './art/waterfront'
 import {
   CLAUDE_FACE_ATTACKED,
   CLAUDE_FACE_EMPTY,
@@ -225,6 +228,11 @@ export const SPRITE_DATA = {
   'floor-sand': FLOOR_SAND,
   'rug-stripes': RUG_STRIPES,
   'rug-round': RUG_ROUND,
+  // Water and boat (art/waterfront.ts), the aquarium and the sofa seen from behind.
+  'floor-water': FLOOR_WATER,
+  boat: BOAT,
+  aquarium: AQUARIUM,
+  'sofa-back': SOFA_BACK,
   // Living room (art/furniture-living.ts).
   'sofa-tropical': SOFA_TROPICAL,
   'armchair-rattan': ARMCHAIR_RATTAN,

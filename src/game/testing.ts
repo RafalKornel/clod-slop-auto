@@ -107,8 +107,9 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
+      lockedRooms: [],
       house: EMPTY_HOUSE,
-      entrance: { x: 200, y: 290 },
+      entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [makeDesk(1, 100), makeDesk(2, 200)],
       deskSpots: [],
       tv: { bounds: { x: 300, y: 20, width: 40, height: 20 } },
@@ -169,19 +170,22 @@ function makeSpot(centerX: number, top: number): SpotPlace {
 export const TEST_OFFICE_LEVELS: OfficeLevels = [
   {
     bounds: { x: 0, y: 0, width: 400, height: 300 },
-    entrance: { x: 200, y: 290 },
+    lockedRooms: [],
+    entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
     newDesks: [],
     newSpots: [],
   },
   {
     bounds: { x: 0, y: 0, width: 400, height: 400 },
-    entrance: { x: 200, y: 390 },
+    lockedRooms: [],
+    entrances: [{ at: { x: 200, y: 390 }, area: { x: 0, y: 0, width: 400, height: 400 } }],
     newDesks: [],
     newSpots: [makeSpot(100, 200), makeSpot(200, 200)],
   },
   {
     bounds: { x: 0, y: 0, width: 500, height: 400 },
-    entrance: { x: 250, y: 390 },
+    lockedRooms: [],
+    entrances: [{ at: { x: 250, y: 390 }, area: { x: 0, y: 0, width: 500, height: 400 } }],
     newDesks: [],
     newSpots: [makeSpot(400, 200)],
   },

@@ -3,26 +3,37 @@ import type { DrawCommand } from '../draw-command'
 import { APARTMENT_COLORS } from './apartment-colors'
 import { growRect } from './grow-rect'
 import { rectDifference } from './rect-difference'
-import { HOUSE, INTERIOR_WALL, OUTER_WALL } from './rooms'
+import { HOUSE, OUTER_WALL, ROOMS, WALLED } from './rooms'
+
+function sameRect(a: Rect, b: Rect): boolean {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+}
+
+/** A locked room of the walled house, widened over the outer side wall it touches. */
+function withSideWalls(room: Rect): Rect {
+  const walled = room.y >= WALLED.top && room.y < WALLED.bottom
+  const left = walled && room.x <= HOUSE.x ? OUTER_WALL : 0
+  const right = walled && room.x + room.width >= HOUSE.x + HOUSE.width ? OUTER_WALL : 0
+  return { ...room, x: room.x - left, width: room.width + left + right }
+}
 
 /**
- * The part of the house the office has not reached yet: the house and its outer walls minus
- * `bounds`. The unlocked area keeps its walls: it is grown by the outer wall where it touches
- * the house edge, and by half an interior wall elsewhere.
+ * The parts of the map the office has not reached yet: the locked rooms, less a strip as wide as
+ * half an outer wall around every open room, so the open rooms keep their walls lit.
  */
-export function lockedAreas(bounds: Rect): readonly Rect[] {
-  const grow = (onHouseEdge: boolean): number => (onHouseEdge ? OUTER_WALL : INTERIOR_WALL / 2)
-  const right = bounds.x + bounds.width
-  const bottom = bounds.y + bounds.height
-  const left = bounds.x - grow(bounds.x <= HOUSE.x)
-  const top = bounds.y - grow(bounds.y <= HOUSE.y)
-  const grownRight = right + grow(right >= HOUSE.x + HOUSE.width)
-  const grownBottom = bottom + grow(bottom >= HOUSE.y + HOUSE.height)
-  const unlocked = { x: left, y: top, width: grownRight - left, height: grownBottom - top }
-  return rectDifference(growRect(HOUSE, OUTER_WALL), unlocked)
+export function lockedAreas(lockedRooms: readonly Rect[]): readonly Rect[] {
+  const open = ROOMS.filter((room) => !lockedRooms.some((locked) => sameRect(locked, room.bounds)))
+  return open.reduce<readonly Rect[]>(
+    (areas, room) => areas.flatMap((area) => rectDifference(area, growRect(room.bounds, OUTER_WALL / 2))),
+    lockedRooms.map(withSideWalls),
+  )
 }
 
 /** A dark translucent cover over every locked part of the apartment, so the next rooms are only hinted. */
-export function lockedOverlayCommands(bounds: Rect): readonly DrawCommand[] {
-  return lockedAreas(bounds).map((area): DrawCommand => ({ kind: 'rect', bounds: area, color: APARTMENT_COLORS.locked }))
+export function lockedOverlayCommands(lockedRooms: readonly Rect[]): readonly DrawCommand[] {
+  return lockedAreas(lockedRooms).map((area): DrawCommand => ({
+    kind: 'rect',
+    bounds: area,
+    color: APARTMENT_COLORS.locked,
+  }))
 }

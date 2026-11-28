@@ -1,4 +1,4 @@
-import type { Desk, DeskSpot, DeskSpotGate, GameState, Rect, Vec2 } from '../core'
+import type { Desk, DeskSpot, DeskSpotGate, Entrances, GameState, Rect, Vec2 } from '../core'
 
 /** Where one new desk spot goes. */
 export type SpotPlace = {
@@ -16,14 +16,16 @@ export type NewDesk = {
 /**
  * What one office level looks like, as plain data supplied by `scenes`.
  * Index 0 of a level list is level 1. Existing desks, spots, the TV, Jayson
- * and the drum kit never move; a level only sets the room, the
- * entrance and adds empty desks and desk spots.
+ * and the drum kit never move; a level only sets the locked rooms,
+ * the entrances and adds empty desks and desk spots.
  */
 export type OfficeLevelLayout = {
-  /** The whole walkable room at this level. It must contain the previous room. */
+  /** The map's outer edge. It must contain the previous one. */
   readonly bounds: Rect
-  /** Where visitors appear at this level (on the new outer wall). */
-  readonly entrance: Vec2
+  /** The rooms still closed at this level. A level never closes a room again. */
+  readonly lockedRooms: readonly Rect[]
+  /** Where visitors appear at this level. */
+  readonly entrances: Entrances
   /** Empty desks the player gets for free when the level is reached. */
   readonly newDesks: readonly NewDesk[]
   /** Empty desk spots added when the level is reached. */
@@ -34,7 +36,7 @@ export type OfficeLevelLayout = {
 export type OfficeLevels = readonly OfficeLevelLayout[]
 
 /**
- * Moves the office to `level`: sets the room and entrance and adds the level's desks and spots
+ * Moves the office to `level`: sets the locked rooms and entrances and adds the level's desks and spots
  * (ids from `nextEntityNumber`, desks first). Everything else is kept as it is.
  */
 export function applyOfficeLevel(
@@ -53,6 +55,6 @@ export function applyOfficeLevel(
     seat: place.seat,
     gate: place.gate,
   }))
-  const office = state.office.withLevel(level, layout.bounds, layout.entrance, desks, spots)
+  const office = state.office.withLevel(level, layout, desks, spots)
   return state.withOffice(office).consumeEntityNumbers(desks.length + spots.length)
 }

@@ -18,22 +18,22 @@ function inside(inner: Rect, outer: Rect): boolean {
 
 describe('roomFloor', () => {
   it('leaves out half an interior wall on the inner sides only', () => {
-    expect(roomFloor({ x: 640, y: 0, width: 160, height: 360 }, WALLS)).toEqual({ x: 644, y: 0, width: 152, height: 356 })
-    expect(roomFloor({ x: 960, y: 192, width: 160, height: 348 }, WALLS)).toEqual({
-      x: 964,
-      y: 196,
-      width: 156,
-      height: 344,
+    expect(roomFloor({ x: 456, y: 0, width: 144, height: 240 }, WALLS)).toEqual({ x: 460, y: 0, width: 140, height: 236 })
+    expect(roomFloor({ x: 0, y: 464, width: 152, height: 336 }, WALLS)).toEqual({
+      x: 0,
+      y: 468,
+      width: 148,
+      height: 332,
     })
   })
 })
 
 describe('windowRooms', () => {
   it('finds the room behind a top window and behind a right window', () => {
-    const top = windowRooms({ axis: 'horizontal', at: -6, from: 200, to: 256, inside: 1 }, ROOMS, WALLS)
-    const right = windowRooms({ axis: 'vertical', at: 1126, from: 72, to: 128, inside: -1 }, ROOMS, WALLS)
-    expect(top.map((room) => room.name)).toEqual(['living room'])
-    expect(right.map((room) => room.name)).toEqual(['bathroom'])
+    const top = windowRooms({ axis: 'horizontal', at: 224, from: 184, to: 240, inside: 1 }, ROOMS, WALLS)
+    const right = windowRooms({ axis: 'vertical', at: 606, from: 344, to: 400, inside: -1 }, ROOMS, WALLS)
+    expect(top.map((room) => room.name)).toEqual(['main room'])
+    expect(right.map((room) => room.name)).toEqual(['kitchen'])
   })
 
   it('finds nothing for a window away from the house', () => {
@@ -43,9 +43,9 @@ describe('windowRooms', () => {
 
 describe('sunlightStrips', () => {
   it('starts at the window and steps down to the left', () => {
-    const strips = sunlightStrips({ axis: 'horizontal', at: -6, from: 200, to: 256, inside: 1 }, ROOMS, WALLS)
-    expect(strips[0]).toEqual({ x: 199, y: 0, width: 56, height: 4 })
-    expect(strips[1]).toEqual({ x: 196, y: 4, width: 56, height: 4 })
+    const strips = sunlightStrips({ axis: 'horizontal', at: 224, from: 184, to: 240, inside: 1 }, ROOMS, WALLS)
+    expect(strips[0]).toEqual({ x: 183, y: 230, width: 56, height: 4 })
+    expect(strips[1]).toEqual({ x: 180, y: 234, width: 56, height: 4 })
   })
 
   it('keeps every window patch on the floor of its own room, off the walls', () => {

@@ -12,7 +12,7 @@ import type { DeskPlace } from './desk-place'
 import { OFFICE_LEVELS } from './office-levels'
 
 /** The one desk of level 1, where the starting Clod sits. */
-const FIRST_DESK: DeskPlace = { centerX: 240, top: 100 }
+const FIRST_DESK: DeskPlace = { centerX: 304, top: 468 }
 const PLAYER_RADIUS = 10
 const STARTING_MOTIVATION = 0.6
 const SECONDS_UNTIL_FIRST_TROLL = 10
@@ -34,17 +34,18 @@ export function createOfficeState(): GameState {
     office: new Office({
       level: 1,
       bounds: first.bounds,
+      lockedRooms: first.lockedRooms,
       house: APARTMENT_HOUSE,
-      entrance: first.entrance,
+      entrances: first.entrances,
       desks: [makeDesk(1, FIRST_DESK)],
       deskSpots: [],
-      tv: { bounds: { x: 280, y: 16, width: 80, height: 24 } },
-      // Jayson's 32x32 figure, beside the sofa and the rug.
-      jayson: { bounds: { x: 552, y: 72, width: 32, height: 32 } },
-      drumKit: { bounds: { x: 40, y: 128, width: 64, height: 40 } },
+      tv: { bounds: { x: 170, y: 244, width: 80, height: 24 } },
+      // Jayson's 32x32 figure, beside the TV corner's table and sofa.
+      jayson: { bounds: { x: 268, y: 308, width: 32, height: 32 } },
+      drumKit: { bounds: { x: 384, y: 244, width: 64, height: 40 } },
     }),
     player: new Player({
-      position: { x: first.bounds.width / 2, y: 250 },
+      position: { x: 304, y: 580 },
       radius: PLAYER_RADIUS,
       facing: 'up',
       motion: 'still',

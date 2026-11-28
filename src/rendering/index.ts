@@ -1,5 +1,6 @@
 /** Draws the game state with placeholder shapes and sprites. */
 export { animationFrame } from './animation-frame'
+export { ROOMS } from './apartment'
 export { createCanvasSurface } from './canvas-surface'
 export { IDENTITY_CAMERA, chooseZoom, followCamera, screenToWorld, worldToScreen } from './camera'
 export type { Camera } from './camera'

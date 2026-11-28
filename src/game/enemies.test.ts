@@ -58,7 +58,7 @@ describe('troll schedule', () => {
     const result = rule(state, makeInput({ stepSeconds: 1, random: () => 0 }))
     const [troll] = result.state.enemies
     expect(troll?.id).toBe('enemy-2')
-    expect(troll?.position).toEqual(state.office.entrance)
+    expect(troll?.position).toEqual(state.office.entrances[0].at)
     expect(troll?.activity.kind).toBe('walking')
     if (troll?.activity.kind !== 'walking') return
     // Spam spot: 20 from the seat, on the entrance side (towards (200, 290)).
@@ -436,7 +436,7 @@ describe('troll spawns by office level', () => {
 
   function atOfficeLevel(level: number, overrides: Partial<GameStateData>): GameState {
     const state = makeState(overrides)
-    const office = state.office.withLevel(level, state.office.bounds, state.office.entrance, [], [])
+    const office = state.office.withLevel(level, state.office, [], [])
     return state.withOffice(office)
   }
 

@@ -7,22 +7,22 @@ import {
   Shop,
   circleOverlapsRect,
 } from '../core'
-import type { Clod, Door, Enemy, HouseLayout, Subagent, Vec2, WallLine } from '../core'
+import type { Clod, Opening, Enemy, HouseLayout, Subagent, Vec2, WallLine } from '../core'
 
 /** Test data only: a 400x300 office split by a wall at x 200 with an 80-wide door at y 120..200. */
 export const SPLIT_BOUNDS = { x: 0, y: 0, width: 400, height: 300 }
-const LEAF = { kind: 'leaf', hinge: 'from', swing: 1 } as const
+const OPEN = { kind: 'open' } as const
 
 export function splitWall(): WallLine {
   return { axis: 'vertical', at: 200, from: 0, to: 300, thickness: 8 }
 }
 
-export function door(from: number, to: number): Door {
-  return { axis: 'vertical', at: 200, from, to, look: LEAF }
+export function door(from: number, to: number): Opening {
+  return { axis: 'vertical', at: 200, from, to, look: OPEN }
 }
 
-export function splitHouse(doors: readonly Door[] = [door(120, 200)]): HouseLayout {
-  return { walls: [splitWall()], railings: [], doors }
+export function splitHouse(openings: readonly Opening[] = [door(120, 200)]): HouseLayout {
+  return { walls: [splitWall()], railings: [], openings }
 }
 
 type Bodies = {
@@ -38,8 +38,9 @@ export function houseState(house: HouseLayout, bodies: Partial<Bodies> = {}): Ga
     office: new Office({
       level: 1,
       bounds: SPLIT_BOUNDS,
+      lockedRooms: [],
       house,
-      entrance: { x: 100, y: 290 },
+      entrances: [{ at: { x: 100, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [{ id: 'desk-1', bounds: { x: 276, y: 20, width: 48, height: 32 }, seat: { x: 300, y: 60 } }],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },

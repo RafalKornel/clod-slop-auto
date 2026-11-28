@@ -168,11 +168,11 @@ describe('scripted office playthrough', () => {
     run.step([{ kind: 'upgrade-clod', clodId: 'clod-1' }])
     expect(run.state().clods[0]?.tier).toBe('pro')
 
-    const widthBefore = run.state().office.bounds.width
+    const lockedBefore = run.state().office.lockedRooms.length
     stand(run.state().office.jayson.bounds)
     run.step([{ kind: 'upgrade-office' }])
     expect(run.state().office.level).toBe(2)
-    expect(run.state().office.bounds.width).toBeGreaterThan(widthBefore)
+    expect(run.state().office.lockedRooms.length).toBeLessThan(lockedBefore)
     expect(run.events().map((event) => event.kind)).toContain('office-upgraded')
 
     const newDesk = run.state().office.desks[1]

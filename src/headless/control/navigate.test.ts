@@ -8,9 +8,10 @@ describe('walking', () => {
     const { bounds } = createOfficeState().office.drumKit
     const game = testGame()
     const centerX = bounds.x + bounds.width / 2
-    const above = { x: centerX, y: bounds.y - 30 }
+    // The kit stands in the main room's top-right corner: walk from its left side to below it.
+    const beside = { x: bounds.x - 20, y: bounds.y + bounds.height / 2 }
     const below = { x: centerX, y: bounds.y + bounds.height + 30 }
-    for (const point of [above, below]) {
+    for (const point of [beside, below]) {
       const reply = finish(game.execute({ kind: 'walk', target: { kind: 'point', point } }))
       expect(reply).toMatchObject({ stop: { reason: 'completed' } })
     }

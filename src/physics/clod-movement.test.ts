@@ -37,8 +37,9 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     office: new Office({
       level: 1,
       bounds: BOUNDS,
+      lockedRooms: [],
       house: EMPTY_HOUSE,
-      entrance: { x: 200, y: 290 },
+      entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         {
           id: 'desk-1',
@@ -169,7 +170,7 @@ describe('moveFleeingClod', () => {
     const house = {
       walls: [{ axis: 'vertical' as const, at: 305, from: 50, to: 250, thickness: 8 }],
       railings: [],
-      doors: [],
+      openings: [],
     }
     const clod = fleeingClod({ x: 290, y: 150 })
     const base = makeState(clod, { x: 230, y: 150 })

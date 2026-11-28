@@ -57,7 +57,8 @@ function circleFree(state: GameState, position: Vec2): boolean {
 
 /** Grid positions the player can reach from the entrance. */
 function reachable(state: GameState): readonly Vec2[] {
-  const { bounds, entrance } = state.office
+  const { bounds } = state.office
+  const entrance = state.office.entrances[0].at
   const columns = Math.floor((bounds.width - 2 * RADIUS) / STEP) + 1
   const rows = Math.floor((bounds.height - 2 * RADIUS) / STEP) + 1
   const at = (column: number, row: number): Vec2 => ({
@@ -103,17 +104,17 @@ function distanceToRect(point: Vec2, rect: Rect): number {
 }
 
 describe('office levels data', () => {
-  it('has six levels, each growing the room', () => {
+  it('has six levels, each opening more of the same map', () => {
     expect(OFFICE_LEVELS).toHaveLength(6)
     OFFICE_LEVELS.forEach((layout, index) => {
       const previous = OFFICE_LEVELS[index - 1]
       if (previous !== undefined) {
-        expect(inside(previous.bounds, layout.bounds)).toBe(true)
-        expect(layout.bounds.width * layout.bounds.height).toBeGreaterThan(
-          previous.bounds.width * previous.bounds.height,
-        )
+        expect(layout.bounds).toEqual(previous.bounds)
+        expect(layout.lockedRooms.length).toBeLessThan(previous.lockedRooms.length)
+        for (const room of layout.lockedRooms) expect(previous.lockedRooms).toContain(room)
       }
     })
+    expect(OFFICE_LEVELS.at(-1)?.lockedRooms).toEqual([])
   })
 
   it('adds one empty desk per upgrade, up to six, and no desk spots', () => {
@@ -152,16 +153,14 @@ describe('office levels data', () => {
     }
   })
 
-  it('puts each new desk in the room its level adds of the apartment', () => {
-    const seats = OFFICE_LEVELS.flatMap((layout) => layout.newDesks.map((desk) => desk.seat))
-    const previousBounds = OFFICE_LEVELS.slice(0, -1).map((layout) => layout.bounds)
-    seats.forEach((seat, index) => {
-      // Outside the office of the level before: the desk is in the newly added strip.
-      const before = previousBounds[index]
+  it('puts each new desk in a room its level opens', () => {
+    OFFICE_LEVELS.slice(1).forEach((layout, index) => {
+      const before = OFFICE_LEVELS[index]
       if (before === undefined) throw new Error(`no level ${index + 1}`)
-      const insideBefore =
-        seat.x < before.x + before.width && seat.y < before.y + before.height
-      expect(insideBefore).toBe(false)
+      const opened = before.lockedRooms.filter((room) => !layout.lockedRooms.includes(room))
+      for (const desk of layout.newDesks) {
+        expect(opened.some((room) => inside(desk.bounds, room))).toBe(true)
+      }
     })
   })
 
@@ -201,10 +200,13 @@ describe('office levels data', () => {
         expect(state.nextEntityNumber).toBeGreaterThan(Math.max(...numbers))
       })
 
-      it('has a free entrance on the room', () => {
-        expect(circleFree(state, office.entrance)).toBe(true)
-        expect(circleOverlapsRect(office.entrance, RADIUS, office.tv.bounds)).toBe(false)
-        expect(circleOverlapsRect(office.entrance, RADIUS, office.drumKit.bounds)).toBe(false)
+      it('has free entrances, the upper deck among them from level 3', () => {
+        expect(office.entrances).toHaveLength(level < 3 ? 1 : 2)
+        for (const { at, area } of office.entrances) {
+          expect(inside(area, office.bounds)).toBe(true)
+          expect(circleFree(state, at)).toBe(true)
+          expect(reachable(state).some((cell) => distance(cell, at) <= STEP)).toBe(true)
+        }
       })
 
       it('lets the player reach every desk and spot to interact and to whip', () => {
@@ -227,11 +229,9 @@ describe('office levels data', () => {
 
       it('puts both DMCA stand points inside the room, near the TV and off it', () => {
         const { tvGap, nearRadius } = DEFAULT_GAME_TUNING.dmca
-        const left = { x: office.bounds.x, y: office.entrance.y }
-        const right = { x: office.bounds.x + office.bounds.width, y: office.entrance.y }
         for (const agentLevel of [1, 2, 3, 4] as const) {
           const { radius } = DEFAULT_GAME_TUNING.enemies.dmcaAgent[agentLevel]
-          for (const from of [left, right, office.entrance]) {
+          for (const { at: from } of office.entrances) {
             const spot = dmcaStandPoint(from, radius, office.tv.bounds, tvGap, office.bounds)
             const body = { x: spot.x - radius, y: spot.y - radius, width: 2 * radius, height: 2 * radius }
             expect(inside(body, office.bounds)).toBe(true)

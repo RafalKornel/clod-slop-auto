@@ -6,19 +6,20 @@
 Dev tool only (Python stdlib + ImageMagick `magick`), not shipped. It reads the same data the game uses,
 as text, so the placement files must keep their plain one-line entries:
 
-    src/rendering/apartment/rooms.ts      ROOMS, HOUSE, OUTER_WALL, INTERIOR_WALL
-    src/core/house/apartment-house.ts     APARTMENT_WALLS, APARTMENT_RAILINGS, APARTMENT_DOORS
+    src/rendering/apartment/rooms.ts      ROOMS, HOUSE, WALLED, WATER, OUTER_WALL, INTERIOR_WALL
+    src/core/house/apartment-house.ts     APARTMENT_WALLS, APARTMENT_RAILINGS, APARTMENT_OPENINGS
                                           (the layout the game also collides with)
-    src/rendering/apartment/furniture.ts  FURNITURE, CEILING_FAN_SPOT
+    src/rendering/apartment/furniture.ts  FURNITURE, AFLOAT, CEILING_FAN_SPOT
     src/rendering/apartment/windows.ts    WINDOWS (sunlight-commands.ts: SUN_SWEEP, STRIP)
     src/scenes/office-layout.ts           first desk, TV, Jayson, drum kit
-    src/scenes/office-levels.ts           desks 2-6 (`desk(centerX, top)`) and the level bounds
+    src/scenes/office-levels.ts           desks 2-6 (`desk(centerX, top)`) and each level's locked rooms
+    src/scenes/office-rooms.ts            UNLOCKABLE_ROOMS
 
 Sprites come from `src/assets/art/*.ts` (parsed by tools/sprite_preview.py). A sprite id is the kebab-case
 export name (`sofa-tropical` is SOFA_TROPICAL); `-N` picks frame N of an animation. The drawing rules
-(wall trims, posts, railing strips, door leaves, stairs, locked overlay) mirror `src/rendering/apartment/*-commands.ts`;
+(wall trims, posts, railing strips, stairs, locked overlay) mirror `src/rendering/apartment/*`;
 keep the constants below in step with them. Animations show frame 0; the TV is a plain dark screen.
-`--level N` adds the locked overlay outside level N's office bounds (default 6: nothing locked).
+`--level N` adds the locked overlay over the rooms level N has not opened (default 6: nothing locked).
 """
 import argparse
 import math
@@ -32,14 +33,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sprite_preview  # noqa: E402  (same folder)
 
 ART_FILES = ["floors.ts", "furniture-living.ts", "furniture-kitchen-bath.ts",
-             "furniture-outdoor-bedroom.ts", "props-office.ts", "jayson.ts", "clutter.ts"]
+             "furniture-outdoor-bedroom.ts", "props-office.ts", "jayson.ts", "clutter.ts",
+             "waterfront.ts", "aquarium.ts", "sofa-back.ts"]
 
 # Mirrors of the constants in src/rendering (keep in step).
 WALL_MARGIN = 32           # palette.ts LOOK.wallMargin: sand shown around the house
 TRIM = 2                   # wall-commands.ts
 RAIL_TILE, RAIL_EMPTY_EDGE = 32, 1  # railing-commands.ts
-LEAF = 5                   # door-commands.ts
-STEP_COUNT, STEP_DEPTH, STEP_PITCH = 3, 8, 9
+STEP_COUNT, STEP_DEPTH, STEP_PITCH = 3, 8, 9  # stair-commands.ts
 FAN_ALPHA = 0.5            # apartment-commands.ts
 TV_STAND_RISE = 4          # tv-stand.ts
 JAYSON_SHADOW = 8          # jayson-figure.ts
@@ -336,12 +337,12 @@ def main():
              for m in re.finditer(line, section(house_ts, "APARTMENT_WALLS"))]
     rails = [(m.group(1), *(num(v) for v in m.groups()[1:]))
              for m in re.finditer(line, section(house_ts, "APARTMENT_RAILINGS"))]
-    doors = [{"axis": m.group(1), "at": num(m.group(2)), "from": num(m.group(3)), "to": num(m.group(4)),
-              "kind": m.group(5), "hinge": m.group(6), "swing": num(m.group(7)) if m.group(7) else 0}
-             for m in re.finditer(r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM +
-                                  r", look: \{ kind: '(\w+)'(?:, hinge: '(\w+)', swing: " + NUM + r")? \} \}",
-                                  section(house_ts, "APARTMENT_DOORS"))]
-    railings = [railing_strip(piece) for rail in rails for piece in wall_segments(rail, doors)]
+    openings = [{"axis": m.group(1), "at": num(m.group(2)), "from": num(m.group(3)), "to": num(m.group(4)),
+                 "kind": m.group(5), "down": num(m.group(6)) if m.group(6) else 0}
+                for m in re.finditer(r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM +
+                                     r", look: \{ kind: '(\w+)'(?:, down: " + NUM + r")? \} \}",
+                                     section(house_ts, "APARTMENT_OPENINGS"))]
+    railings = [railing_strip(piece) for rail in rails for piece in wall_segments(rail, openings)]
     furniture = [(m.group(1), m.group(2), m.group(3), num(m.group(4)), num(m.group(5))) for m in re.finditer(
         r"\{ layer: '(\w+)', look: \{ kind: '(\w+)', (?:sprite|animation): '([\w-]+)' \}, x: " + NUM + r", y: " + NUM
         + r" \}", furniture_ts)]
@@ -351,8 +352,14 @@ def main():
         (num(a), num(b)) for a, b in re.findall(r"desk\(" + NUM + r", " + NUM + r"\)", levels_ts)]
     tv, jayson, drum = (tuple(num(v) for v in rect_pattern(name + r": \{ bounds: ").search(layout_ts).groups())
                         for name in ("tv", "jayson", "drumKit"))
-    levels = [(num(w), num(h)) for w, h in re.findall(
-        r"bounds: \{ x: 0, y: 0, width: " + NUM + r", height: " + NUM + r" \}", levels_ts)]
+    rooms_by_name = {m.group(1): tuple(num(v) for v in m.groups()[1:]) for m in re.finditer(
+        r"(\w+): \{ x: " + NUM + r", y: " + NUM + r", width: " + NUM + r", height: " + NUM + r" \}",
+        read("src/scenes/office-rooms.ts"))}
+    levels = [[rooms_by_name[name] for name in re.findall(r"\w+", names)]
+              for names in re.findall(r"lockedRooms: \[([^\]]*)\]", levels_ts)]
+    water = tuple(num(v) for v in rect_pattern(r"WATER: Rect = ").search(rooms_ts).groups())
+    walled_top, walled_bottom = (num(v) for v in re.search(
+        r"top: " + NUM + r", bottom: " + NUM, rooms_ts).groups())
     windows = [(m.group(1), *(num(v) for v in m.groups()[1:])) for m in re.finditer(
         r"\{ axis: '(\w+)', at: " + NUM + r", from: " + NUM + r", to: " + NUM + r", inside: " + NUM + r" \}",
         windows_ts)]
@@ -360,16 +367,18 @@ def main():
     strip = num(re.search(r"const STRIP = " + NUM, sunlight_ts).group(1))
     sun_rgba = re.search(r"sunlight: 'rgba\((\d+), (\d+), (\d+), " + NUM + r"\)'", colors_ts).groups()
     sunlight = (int(sun_rgba[0]), int(sun_rgba[1]), int(sun_rgba[2]), round(float(sun_rgba[3]) * 255))
-    if not (rooms and walls and doors and railings and furniture and windows and len(desks) == 6 and len(levels) == 6):
+    if not (rooms and walls and openings and railings and furniture and windows and len(desks) == 6
+            and len(levels) == 6):
         raise SystemExit("could not read the placement data (did an entry stop being one line?)")
 
-    view = (house[0] - WALL_MARGIN, house[1] - WALL_MARGIN, house[2] + 2 * WALL_MARGIN, house[3] + 2 * WALL_MARGIN)
+    top = water[1]
+    view = (house[0] - WALL_MARGIN, top, house[2] + 2 * WALL_MARGIN, house[1] + house[3] + WALL_MARGIN - top)
     canvas = Canvas(*view)
     img = lambda sprite_id: sprite_image(frames, sprite_id)  # noqa: E731
 
-    # Floors: sand around the house, then each room.
-    for area in rect_difference(view, house):
-        tiles(canvas, img("floor-sand"), area, (0, 0))
+    # Floors: sand around the house, the water above it, then each room.
+    tiles(canvas, img("floor-sand"), (view[0], house[1], view[2], house[3] + WALL_MARGIN), (0, 0))
+    tiles(canvas, img("floor-water"), (view[0], water[1], view[2], water[3]), (0, 0))
     for floor, bounds in rooms:
         tiles(canvas, img(floor), bounds, (0, 0))
     # Rugs, then the rest of the furniture (animations at frame 0).
@@ -385,10 +394,10 @@ def main():
             for window in windows:
                 for piece in sunlight_strips(window, rooms, house, outer_wall, interior_wall, sweep, strip):
                     canvas.fill(*piece, sunlight)
-    # Railings, walls (trims, cores, posts), door leaves and stairs.
+    # Railings, walls (trims, cores, posts), windows and stairs.
     for sprite_id, x, y, w, h in railings:
         tiles(canvas, img(sprite_id), (x, y, w, h), (x, y))
-    segments = [s for wall in walls for s in wall_segments(wall, doors)]
+    segments = [s for wall in walls for s in wall_segments(wall, openings)]
     for inset, key in ((0, "E"), (TRIM, "o")):
         for axis, at, start, end, thickness in segments:
             canvas.fill(*axis_rect(axis, start, end - start, at - thickness / 2 + inset, thickness - 2 * inset), color[key])
@@ -404,30 +413,32 @@ def main():
         for box, key in window_rects(window, outer_wall):
             canvas.fill(*box, color[key])
 
-    def wood_box(box, fill, lit):
+    def step_box(box):
         x, y, w, h = box
         canvas.fill(x, y, w, h, color["O"])
-        canvas.fill(x + 1, y + 1, w - 2, h - 2, color[fill])
-        if lit:
-            canvas.fill(x + 1, y + 1, w - 2, 2, color["k"])
+        canvas.fill(x + 1, y + 1, w - 2, h - 2, color["h"])
+        canvas.fill(x + 1, y + 1, w - 2, 2, color["k"])
 
-    for door in doors:
-        if door["kind"] == "leaf":
-            length = door["to"] - door["from"] - interior_wall
-            along = door["from"] if door["hinge"] == "from" else door["to"] - LEAF
-            across = door["at"] + interior_wall / 2 if door["swing"] > 0 else door["at"] - interior_wall / 2 - length
-            wood_box(axis_rect(door["axis"], along, LEAF, across, length), "k", False)
-        else:
+    for opening in openings:
+        if opening["kind"] == "stairs":
             for index in range(STEP_COUNT):
-                wood_box(axis_rect(door["axis"], door["from"], door["to"] - door["from"],
-                                   door["at"] - STEP_DEPTH / 2 + index * STEP_PITCH, STEP_DEPTH), "h", True)
-    # Locked overlay outside the chosen level's office.
-    width, height = levels[args.level - 1]
-    grow = lambda edge: outer_wall if edge else interior_wall / 2  # noqa: E731
-    left, top = -grow(True), -grow(True)
-    unlocked = (left, top, width + grow(width >= house[2]) - left, height + grow(height >= house[3]) - top)
-    outer = (house[0] - outer_wall, house[1] - outer_wall, house[2] + 2 * outer_wall, house[3] + 2 * outer_wall)
-    for area in rect_difference(outer, unlocked):
+                across = opening["at"] - STEP_DEPTH / 2 + opening["down"] * index * STEP_PITCH
+                step_box(axis_rect(opening["axis"], opening["from"], opening["to"] - opening["from"],
+                                   across, STEP_DEPTH))
+    # Locked overlay over the rooms the chosen level has not opened (mirror of locked-overlay.ts).
+    locked = levels[args.level - 1]
+    areas = []
+    for x, y, w, h in locked:
+        walled = walled_top <= y < walled_bottom
+        left = outer_wall if walled and x <= house[0] else 0
+        right = outer_wall if walled and x + w >= house[0] + house[2] else 0
+        areas.append((x - left, y, w + left + right, h))
+    grow = outer_wall / 2
+    for _, bounds in rooms:
+        if bounds not in locked:
+            grown = (bounds[0] - grow, bounds[1] - grow, bounds[2] + 2 * grow, bounds[3] + 2 * grow)
+            areas = [piece for area in areas for piece in rect_difference(area, grown)]
+    for area in areas:
         canvas.fill(*area, LOCKED)
     # Fixed game objects: TV on its stand, drum kit, the Clod desks of every level.
     stand = img("tv-stand")
@@ -444,7 +455,7 @@ def main():
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     canvas.save(args.out, args.scale)
-    print(f"{len(rooms)} rooms, {len(segments)} wall pieces, {len(doors)} doors, {len(furniture)} pieces, "
+    print(f"{len(rooms)} rooms, {len(segments)} wall pieces, {len(openings)} openings,{len(furniture)} pieces, "
           f"{len(desks[:args.level])} desks -> {args.out}")
 
 

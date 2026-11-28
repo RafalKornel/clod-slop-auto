@@ -1,5 +1,5 @@
 import { postSide, wallSegments } from '../../core'
-import type { Door, Rect, WallLine } from '../../core'
+import type { Opening, Rect, WallLine } from '../../core'
 import type { DrawCommand } from '../draw-command'
 import { APARTMENT_COLORS } from './apartment-colors'
 import { axisRect } from './axis-rect'
@@ -46,11 +46,11 @@ function postCommands(segment: WallLine): readonly DrawCommand[] {
 }
 
 /**
- * Every wall, cut at the door gaps: first all light trims, then all dark cores, so that crossing
- * walls join cleanly, then a post cap at every end and door jamb.
+ * Every wall, cut at the openings: first all light trims, then all dark cores, so that crossing
+ * walls join cleanly, then a post cap at every end and doorway jamb.
  */
-export function wallCommands(walls: readonly WallLine[], doors: readonly Door[]): readonly DrawCommand[] {
-  const segments = walls.flatMap((wall) => wallSegments(wall, doors))
+export function wallCommands(walls: readonly WallLine[], openings: readonly Opening[]): readonly DrawCommand[] {
+  const segments = walls.flatMap((wall) => wallSegments(wall, openings))
   return [
     ...segments.map((segment) => band(segment, 0, APARTMENT_COLORS.wallTrim)),
     ...segments.map((segment) => band(segment, TRIM, APARTMENT_COLORS.wallCore)),

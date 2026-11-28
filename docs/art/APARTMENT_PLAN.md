@@ -1,107 +1,99 @@
 # Apartment plan (ticket #28 experiment)
 
-The office becomes Jayson's run-down stilt-house apartment. Original floor plan; it only borrows a
-room list typical of such a house. World units; 1 tile = 32. Origin top-left.
+The office is Jayson's run-down stilt-house apartment by the water. Original floor plan; it only
+borrows a room list typical of such a house. World units; 1 tile = 32. Origin top-left. The map is
+600x800.
 
 ## Rule: walls block, the rest is looks
 
-Walls and the deck railings **block every character** (#48): the Maestro, Clods, subagents, trolls and
-DMCA agents; doors are gaps they walk through, and characters find paths round the walls. The layout is
-one data source, `src/core/house/apartment-house.ts`, read by drawing, collision and this plan's preview
-tool. Rooms, floors, windows and furniture are **decoration**: no collision and no game logic (the drum
-kit still blocks the Maestro, and Jayson is the exception for game logic, see below).
-The office levels keep growing `office.bounds` exactly as today (640x360 up to 1120x540); each level's
-new strip of floor is a new room, and the level's new desk moves into that room. The walls are the
-same at every level; only those inside the current floor matter.
+Walls, railings and locked rooms **block every character** (#48): the Maestro, Clods, subagents, trolls
+and DMCA agents. Openings are gaps they walk through (there are no doors), and characters find paths
+round the walls. Walls, railings and openings are one data source,
+`src/core/house/apartment-house.ts`, read by drawing, collision and this plan's preview tool. Floors,
+windows and furniture are **decoration**: no collision and no game logic (the drum kit still blocks
+the Maestro, and Jayson is the exception for game logic, see below).
 
-The whole apartment is always drawn. Floor outside the current `office.bounds` is covered with a
-dark translucent "locked" overlay (dusk purple `#1a1023` at ~70 %), so the next rooms are hinted.
-Outside the house: sand (`FLOOR_SAND`).
+The whole apartment is always drawn. Each office level opens the next room; the rooms still closed
+(`src/scenes/office-rooms.ts`) are covered with a dark translucent "locked" overlay (dusk purple
+`#1a1023` at ~70 %). Beside the house and porch: sand (`FLOOR_SAND`). Above the concrete deck: water
+(`FLOOR_WATER`) with a moored boat.
 
 ## Rooms
 
 | Room | Level | Rect (x, y, w, h) | Floor |
 |---|---|---|---|
-| Living room | 1 | 0, 0, 640, 360 | `FLOOR_WOOD` |
-| Kitchen | 2 | 640, 0, 160, 360 | `FLOOR_KITCHEN` |
-| Back deck (outdoor) | 3 | 0, 360, 800, 90 | `FLOOR_DECK` |
-| Bedroom | 4 | 800, 0, 160, 450 | `FLOOR_CARPET` |
-| Shed / carport (under the house) | 5 | 0, 450, 960, 90 | `FLOOR_CONCRETE` |
-| Bathroom | 6 | 960, 0, 160, 192 | `FLOOR_BATH` |
-| Den | 6 | 960, 192, 160, 348 | `FLOOR_WOOD` |
+| Main room | 1 | 152, 224, 304, 480 | `FLOOR_WOOD` |
+| Porch (open, wooden) | 1 | 192, 704, 224, 96 | `FLOOR_DECK` |
+| Kitchen | 2 | 456, 224, 144, 240 | `FLOOR_KITCHEN` |
+| Upper deck (wooden, grill) | 3 | 0, 112, 600, 112 | `FLOOR_DECK` |
+| Bedroom | 4 | 0, 464, 152, 240 | `FLOOR_CARPET` |
+| Concrete deck (by the water) | 5 | 0, 0, 600, 112 | `FLOOR_CONCRETE` |
+| Server room | 6 | 0, 224, 152, 240 | `FLOOR_WOOD` |
+| Toilet | 6 | 456, 464, 144, 240 | `FLOOR_BATH` |
 
 Floor tiles are aligned to the world grid (tile origin at multiples of 32) and clipped to the room
 rect, so a room edge that is not on the grid simply cuts a tile.
 
-## Walls and doors (drawn in code, Hotline-style)
+## Walls and openings (drawn in code, Hotline-style)
 
 Interior walls are 8 units thick, centred on the shared room edge: a dark core (`o`) with a 2-unit
 light trim (`E`) on both sides and a square post cap (`F` with `O` outline) at each end and corner.
-The outer wall of the whole house is the same, 12 thick. Door gaps are 80 wide (48 before #48, widened
-around the same centres); the post caps (10 wide on interior walls) leave 70 clear, room for the biggest
-troll (radius 26). Collision blocks each wall piece with its post caps. Draw a door leaf as a thin wood
-(`h`) bar swung open at 90 degrees from one side of the gap.
+The house's front, back and side walls are the same, 12 thick. Openings are 100 wide; the post caps
+(10 wide on interior walls) leave 90 clear, far more than the biggest troll (radius 26) needs.
+Collision blocks each wall piece with its post caps.
 
-| Wall | Door gap |
-|---|---|
-| Living / kitchen, x = 640 | y 128-208 |
-| Living / deck, y = 360 | x 280-360 (the level-1 entrance is here) |
-| Kitchen / deck, y = 360 | none |
-| Kitchen / bedroom, x = 800 | y 264-344 |
-| Deck / shed, y = 450 | x 704-784 (stairs down: draw 3 wood steps) |
-| Bedroom / shed, y = 450 | none |
-| Bedroom / den, x = 960 | y 284-364 |
-| Bathroom / den, y = 192 | x 1000-1080 |
-| Deck outer edge | `RAILING_H` / `RAILING_V` instead of a wall: a railing line drawn with its rail exactly on the blocking band (left edge x = 0, 16 thick; above the shed y = 450, 18 thick) |
+| Between | Line | Gap |
+|---|---|---|
+| Concrete deck / upper deck (two stairs up from the concrete) | y = 112 | x 32-132 and x 468-568 |
+| Upper deck / main room | y = 224 | x 270-370 |
+| Server room / main room | x = 152 | y 356-456 |
+| Main room / kitchen | x = 456 | y 332-432 |
+| Server room / bedroom | y = 464 | x 26-126 |
+| Bedroom / main room | x = 152 | y 560-660 |
+| Main room / toilet | x = 456 | y 576-676 |
+| Main room / porch | y = 704 | x 254-354 |
+| Porch front (stairs down) | y = 791 | x 254-354 |
 
-## Fixed game objects (positions unchanged)
+Railings (`RAILING_H` / `RAILING_V`, drawn with the rail exactly on the blocking band) edge the upper
+deck (above and at both sides) and the porch (both sides and front). Stairs are three wood steps.
 
-- TV: x 280-360, y 16-40 → put `TV_STAND` (96x32) at x 272, y 12 under it.
-- Drum kit: x 40-104, y 128-168 → `DRUM_KIT` sprite (64x40) fills these bounds.
-- Jayson: x 552-584, y 72-104 (see below).
-- Every Clod desk (48x32) → `WORK_DESK` (2-frame animation) fills its bounds.
+## Fixed game objects
 
-## Clod desks (one new desk per level, now one per room)
+- TV: x 170-250, y 244-268 → `TV_STAND` (96x32) under it, in the main room's top-left corner. The
+  coffee table and then the sofa (`SOFA_BACK`, seen from behind) stand below it.
+- Drum kit: x 384-448, y 244-284, main room's top-right corner → `DRUM_KIT` fills these bounds.
+- Jayson: x 268-300, y 308-340, beside the table (see below).
+- Every Clod desk (48x32) → `WORK_DESK` (animated) fills its bounds.
+
+## Clod desks (one new desk per level; the toilet has none)
 
 | Desk | Level | centreX, top | Room |
 |---|---|---|---|
-| 1 | 1 | 240, 100 | Living room (unchanged) |
-| 2 | 2 | 720, 160 | Kitchen |
-| 3 | 3 | 560, 376 | Back deck |
-| 4 | 4 | 880, 220 | Bedroom |
-| 5 | 5 | 320, 468 | Shed |
-| 6 | 6 | 1040, 300 | Den |
+| 1 | 1 | 304, 468 | Main room |
+| 2 | 2 | 528, 320 | Kitchen |
+| 3 | 3 | 456, 136 | Upper deck |
+| 4 | 4 | 76, 576 | Bedroom |
+| 5 | 5 | 168, 32 | Concrete deck |
+| 6 | 6 | 76, 316 | Server room |
 
-Each must stay inside its level's bounds, clear of the fixed objects and of each other by more than the
-player's diameter (20), and its seat must not sit on a wall line. The Clod (32x32, back view) sits in front
-of its desk: its seat is 8 below the desk's bottom edge (`placeSeat` in `src/scenes/desk-place.ts`), so
-furniture also keeps clear of the strip down to 24 below each desk.
+Each must stay inside its level's room, clear of the fixed objects and of each other by more than the
+player's diameter (20). The Clod (32x32, back view) sits in front of its desk: its seat is 8 below the
+desk's bottom edge (`placeSeat` in `src/scenes/desk-place.ts`), so furniture also keeps clear of the
+strip down to 24 below each desk.
 
-## Furniture (sprite top-left positions, approximate; adjust so nothing overlaps a desk, a door gap or a fixed object)
+## Furniture
 
-Living room: `TERRARIUM` 8,16 · `BOOKSHELF` 128,12 · `SOFA_TROPICAL` 448,12 · `SIDE_TABLE_LAMP` 416,12 ·
-`ARMCHAIR_RATTAN` 576,24 · `RUG_STRIPES` 448,56 · `COFFEE_TABLE` 464,72 · `POTTED_PALM` 600,316 and 8,316 ·
-`PLANT_HANGING` 600,180 · `CEILING_FAN` centred at 320,200 (drawn above characters, 50 % alpha) ·
-`RUG_ROUND` under the player's start 288,218.
+Placements are in `src/rendering/apartment/furniture.ts`; `apartment-layout.test.ts` keeps them off
+the walls, the openings, the entrances and the fixed objects. The aquarium (`AQUARIUM`, 32x64) stands
+against the main room's right wall, between the kitchen and toilet openings.
 
-Kitchen: along the top wall `FRIDGE` 640 · `COUNTER` 672 · `SINK_COUNTER` 704 · `STOVE` 736 · `COUNTER` 768
-(all y 8) · `MICROWAVE` on the last counter · `DINING_TABLE` 680,260 · `TRASH_CAN` 648,320.
+## Entrances
 
-Back deck: `GRILL` 24,372 · `COOLER` 64,380 · `DECK_CHAIR` 112,376 and 152,376 · `FLAMINGO` 240,400 ·
-`POTTED_PALM` 760,372.
-
-Bedroom: `BED` 888,16 · `NIGHTSTAND` 856,16 · `WARDROBE` 816,392 · `DRESSER_TV` 816,96 (against the left wall,
-or rotate the idea: keep it simple) · `RUG_ROUND` 864,300.
-
-Shed: `WORKBENCH` 16,468 · `BOXES` 96,468 and 96,500 · `SURFBOARD` 160,462 · `OIL_DRUM` 600,480 ·
-`BOAT_MOTOR` 640,480 · `WASHER` 900,470.
-
-Bathroom: `TOILET` 972,16 · `BATH_SINK` 1008,16 · `BATHTUB` 1048,12.
-
-Den: `SERVER_RACK` 1080,220 and 1080,252 · `CHAIR_OFFICE` 1000,460 · `BOOKSHELF` 1048,500 · `POTTED_PALM` 970,500.
+Visitors appear on the porch (centre 304, 746) and, from level 3, also on the upper deck
+(centre 304, 170).
 
 ## Jayson (NPC, sells the office upgrade)
 
-`JAYSON_IDLE` (4 frames, 4 fps) standing at 552,72, beside the sofa, facing the room. Draw him in the
-normal depth-sorted figure list (sortY = his feet). No collision. He is an interactable
+`JAYSON_IDLE` (4 frames, 4 fps) standing at 268,308, beside the TV corner, facing the room. Draw him in
+the normal depth-sorted figure list (sortY = his feet). No collision. He is an interactable
 (`office.jayson` in the game state) with a name tooltip, and he offers the office upgrade.

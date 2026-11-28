@@ -52,9 +52,14 @@ describe('buildDrawList', () => {
   it('draws the apartment floor first and covers the rooms outside the office', () => {
     const [first] = build(makeState(), 0)
     expect(first).toMatchObject({ kind: 'sprite-part', sprite: 'floor-sand' })
-    // The office is 320x192: the rest of the living room and the other rooms are locked.
-    expect(build(makeState(), 0)).toContainEqual(
-      expect.objectContaining({ kind: 'rect', color: 'rgba(26, 16, 35, 0.7)', bounds: { x: -12, y: 196, width: 1144, height: 356 } }),
+    const state = makeState()
+    const area = { ...state.office, lockedRooms: [{ x: 0, y: 0, width: 600, height: 112 }] }
+    const locked = state.withOffice(state.office.withLevel(1, area, [], []))
+    expect(build(locked, 0)).toContainEqual(
+      expect.objectContaining({ kind: 'rect', color: 'rgba(26, 16, 35, 0.7)' }),
+    )
+    expect(build(state, 0)).not.toContainEqual(
+      expect.objectContaining({ kind: 'rect', color: 'rgba(26, 16, 35, 0.7)' }),
     )
   })
 

@@ -157,7 +157,7 @@ Built:
   | 5 | 8 | 25-35 | swarm of 8 | one level 4, two level 2, five level 1 |
   | 6 | 8 | 20-30 | swarm of 8 | one level 4, two level 3, five level 1 |
 
-- A group or swarm is cut to the room left under the limit; a swarm loses its smallest trolls first. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free. Trolls of one group arrive side by side at the entrance.
+- A group or swarm is cut to the room left under the limit; a swarm loses its smallest trolls first. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free. Trolls of one group arrive side by side at one entrance: the porch below the main room, or, from office level 3, the porch or the upper deck at random.
 - Whipping a troll to zero health pays tokens by its level (table above) times the whip level multiplier and the highest token multiplier among your Clods' tiers (section 7), shown as a `+N T` pop-up at the troll. It does not depend on tiers and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
@@ -167,7 +167,7 @@ Planned or open:
 
 ### 6.2a DMCA agent
 A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
-- From office level 2, one agent at a time walks in from the entrance (round the walls, through the doors) and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
+- From office level 2, one agent at a time walks in from an entrance (the same ones as the trolls'; round the walls, through the openings) and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
 - Agents come in four levels, set by the office level when they spawn and fixed after: level 1 at office level 2, level 2 at 3, level 3 at 4, level 4 at 5 and above. A higher level is bigger (body radius 11, 13, 15 or 17 world units) and drains more.
 - While an agent is near the TV (the range at which the player can use it), progress adds nothing. Tokens and motivation are unaffected.
 - A near agent also removes progress, whether or not the Clods are working. The rate is its level's share of the office's progress rate from the tokens held (section 13i, criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
@@ -224,7 +224,7 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 
 **Office upgrades** are bought from Jayson, the tenant who stands beside the sofa from office level 1. Walking up to him shows his name and the upgrade prompt. He does not block movement.
 
-**The office is Jayson's apartment** (docs/art/APARTMENT_PLAN.md): each office level opens one more room. Walls and the deck railings block everyone: the Maestro, Clods, subagents, trolls and DMCA agents. Doors are 80 wide, room for the biggest troll. Furniture, desks and Jayson block nobody; the drum kit blocks only the Maestro (#48).
+**The office is Jayson's apartment** (docs/art/APARTMENT_PLAN.md): each office level opens the next room (main room and porch, kitchen, upper deck, bedroom, concrete deck, then server room and toilet). Locked rooms are shown darkened. Walls, railings and locked rooms block everyone: the Maestro, Clods, subagents, trolls and DMCA agents. There are no doors: openings are about 100 wide, room for the biggest troll. Furniture, desks and Jayson block nobody; the drum kit blocks only the Maestro (#48).
 
 **Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
 
@@ -234,7 +234,7 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 |---|---|---|
 | More Clods | More tokens, so faster progress | Built |
 | Better subscription (Free → Pro → Max → Ultra → Mythical → AGI) | Bigger motivation bar that drains slower, bigger whip payout | Built |
-| Office upgrade | Bigger room, one more desk and tougher enemies, unlocked by stages | Built |
+| Office upgrade | One more room, one more desk and tougher enemies, unlocked by stages | Built |
 | Whip upgrade | Higher income, more range, refill and damage, unlocked by stages | Built |
 | VPN, then stronger VPN | Fewer or slower raids and takedowns | Planned |
 | 💡 Repo mirrors | Faster recovery from takedowns | Idea |
@@ -331,7 +331,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
   - Out of range, it roams slowly in random directions.
   - Walls stop it. It does not bounce off them. Pinned against a wall while running from a threat, it runs along the wall instead of standing still (#48).
-  - Walking back, it goes round the walls through the doors.
+  - Walking back, it goes round the walls through the openings.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.

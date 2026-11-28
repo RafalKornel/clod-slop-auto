@@ -47,7 +47,7 @@ function moveEnemy(
  * Slides the player along any push it was given, then moves it from `move` actions (blocked by walls and the drum
  * kit), walks enemies toward their target, roams enemies with no target, and moves fleeing and
  * returning Clods, and walks subagents around their owners' desks. Walls and railings block
- * every body; walking bodies follow a path through the doors (`walkTowards`). Desks and other
+ * every body; walking bodies follow a path through the openings (`walkTowards`). Desks and other
  * furniture block nobody, and the drum kit blocks only the player.
  * Writes only the fields `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */

@@ -81,8 +81,9 @@ export function makeState(): GameState {
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 320, height: 192 },
+      lockedRooms: [],
       house: APARTMENT_HOUSE,
-      entrance: { x: 160, y: 192 },
+      entrances: [{ at: { x: 160, y: 192 }, area: { x: 0, y: 0, width: 320, height: 192 } }],
       desks: [
         {
           id: 'desk-1',

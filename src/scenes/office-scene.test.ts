@@ -252,7 +252,7 @@ describe('createOfficeScene', () => {
     expect(current.clods[0]?.activity).toEqual({ kind: 'working' })
   })
 
-  it('locks the office upgrade, unlocks it after stage 1 and enlarges the room', () => {
+  it('locks the office upgrade, unlocks it after stage 1 and opens a room', () => {
     const scene = createOfficeScene()
     const { jayson } = scene.initialState.office
     const atJayson = new GameState({
@@ -274,7 +274,7 @@ describe('createOfficeScene', () => {
     expect(done.state.shop.whipUpgrade.kind).toBe('available')
     const result = scene.step(done.state, upgrade)
     expect(withoutTickEvents(result.events)).toEqual([{ kind: 'office-upgraded', level: 2 }])
-    expect(result.state.office.bounds.width).toBe(800)
+    expect(result.state.office.lockedRooms).toHaveLength(5)
     expect(result.state.office.desks).toHaveLength(2)
   })
 

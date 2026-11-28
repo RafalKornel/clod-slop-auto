@@ -30,7 +30,7 @@ export type StepResult = {
  * - `game` writes every other field: `player.whip`, `player.repel` (only to start a push), `player.speedBoost`, `clods` (except fleeing
  *   positions), `enemies` (except positions), `trollSchedule`, `dmcaSchedule`, `tokens`, `shop` (all prices and the office
  *   upgrade offer), `progress` (including `completedStages`), `office` (level,
- *   bounds, desks, desk spots, TV, Jayson, drum kit, entrance: changed by desk
+ *   bounds, desks, desk spots, TV, Jayson, drum kit, locked rooms, entrances: changed by desk
  *   purchases and office upgrades; `house` never changes) and `nextEntityNumber`. It also adds and
  *   removes entities.
  * - Run `physics` before `game` so `game` sees fresh positions.

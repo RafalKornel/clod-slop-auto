@@ -1,5 +1,5 @@
 import { wallSegments } from '../../core'
-import type { Door, Rect, WallLine } from '../../core'
+import type { Opening, Rect, WallLine } from '../../core'
 import type { SpriteId } from '../../assets'
 import type { DrawCommand } from '../draw-command'
 import { tileCommands } from './tiles'
@@ -26,10 +26,10 @@ export function railingStrip(piece: WallLine): RailingStrip {
     : { sprite: 'railing-v', area: { x: across, y: piece.from, width: TILE, height: length } }
 }
 
-/** Every railing, cut at the door gaps (the deck stairs), as tiled railing sprites. */
-export function railingCommands(railings: readonly WallLine[], doors: readonly Door[]): readonly DrawCommand[] {
+/** Every railing, cut at the openings (the stairs), as tiled railing sprites. */
+export function railingCommands(railings: readonly WallLine[], openings: readonly Opening[]): readonly DrawCommand[] {
   return railings
-    .flatMap((railing) => wallSegments(railing, doors))
+    .flatMap((railing) => wallSegments(railing, openings))
     .map(railingStrip)
     .flatMap((strip) => tileCommands(strip.area, strip.sprite, strip.area))
 }

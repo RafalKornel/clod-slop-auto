@@ -23,14 +23,15 @@ describe('drawn structure matches collision', () => {
   const blocking = wallRects(APARTMENT_HOUSE)
 
   it('draws every wall band and post cap inside a blocking rectangle', () => {
-    const drawn = rectsOf(wallCommands(APARTMENT_HOUSE.walls, APARTMENT_HOUSE.doors))
+    const drawn = rectsOf(wallCommands(APARTMENT_HOUSE.walls, APARTMENT_HOUSE.openings))
     expect(drawn.length).toBeGreaterThan(0)
     for (const rect of drawn) expect(blocking.some((wall) => inside(rect, wall)), JSON.stringify(rect)).toBe(true)
   })
 
-  it('blocks exactly the drawn post caps at the door jambs, leaving the door gap open', () => {
-    for (const door of APARTMENT_HOUSE.doors) {
-      const half = postSide(8) / 2
+  it('blocks exactly the drawn post caps at the doorway jambs, leaving the opening clear', () => {
+    for (const door of APARTMENT_HOUSE.openings) {
+      // The front and back walls of the house are the thickest.
+      const half = postSide(12) / 2
       const along = door.axis === 'horizontal' ? 'x' : 'y'
       const size = door.axis === 'horizontal' ? 'width' : 'height'
       const pieces = blocking.filter((rect) => rect[along] < door.to && rect[along] + rect[size] > door.from)
@@ -49,7 +50,7 @@ describe('drawn structure matches collision', () => {
 
   it('draws each railing with its rail exactly on the blocking band', () => {
     for (const railing of APARTMENT_HOUSE.railings) {
-      for (const piece of wallSegments(railing, APARTMENT_HOUSE.doors)) {
+      for (const piece of wallSegments(railing, APARTMENT_HOUSE.openings)) {
         const strip = railingStrip(piece)
         const { runs } = getSpriteImage(strip.sprite)
         const across = piece.axis === 'horizontal' ? runs.map((run) => run.y) : runs.flatMap((run) => [run.x, run.x + run.width - 1])

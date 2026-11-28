@@ -1,29 +1,39 @@
 import { describe, expect, it } from 'vitest'
+import type { Rect, Vec2 } from '../../core'
 import { lockedAreas, lockedOverlayCommands } from './locked-overlay'
+import { ROOMS } from './rooms'
+
+function room(name: string): Rect {
+  const found = ROOMS.find((candidate) => candidate.name === name)
+  if (found === undefined) throw new Error(`no room ${name}`)
+  return found.bounds
+}
+
+function covered(areas: readonly Rect[], { x, y }: Vec2): boolean {
+  return areas.some((area) => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height)
+}
 
 describe('locked overlay', () => {
-  it('covers everything but the living room at level 1, keeping its walls lit', () => {
-    expect(lockedAreas({ x: 0, y: 0, width: 640, height: 360 })).toEqual([
-      // Below the living room: the deck, the shed and the bottom outer wall.
-      { x: -12, y: 364, width: 1144, height: 188 },
-      // Right of it: the kitchen, bedroom, bathroom, den and the right outer wall.
-      { x: 644, y: -12, width: 488, height: 376 },
-    ])
+  it('covers a locked room and its outer wall, keeping the walls of the open rooms lit', () => {
+    const areas = lockedAreas([room('kitchen')])
+    expect(covered(areas, { x: 528, y: 340 })).toBe(true)
+    expect(covered(areas, { x: 608, y: 340 })).toBe(true)
+    // The wall to the main room, the main room itself and the toilet stay lit.
+    expect(covered(areas, { x: 458, y: 340 })).toBe(false)
+    expect(covered(areas, { x: 300, y: 340 })).toBe(false)
+    expect(covered(areas, { x: 528, y: 600 })).toBe(false)
   })
 
-  it('covers only the bottom strip once the office is 960x450', () => {
-    expect(lockedAreas({ x: 0, y: 0, width: 960, height: 450 })).toEqual([
-      { x: -12, y: 454, width: 1144, height: 98 },
-      { x: 964, y: -12, width: 168, height: 466 },
-    ])
+  it('does not widen a deck, which has no side walls', () => {
+    expect(lockedAreas([room('concrete deck')])).toEqual([{ x: 0, y: 0, width: 600, height: 106 }])
   })
 
-  it('covers nothing at the full size', () => {
-    expect(lockedOverlayCommands({ x: 0, y: 0, width: 1120, height: 540 })).toEqual([])
+  it('covers nothing when every room is open', () => {
+    expect(lockedOverlayCommands([])).toEqual([])
   })
 
   it('draws the locked areas in translucent dusk purple', () => {
-    const commands = lockedOverlayCommands({ x: 0, y: 0, width: 800, height: 360 })
+    const commands = lockedOverlayCommands([room('kitchen'), room('toilet')])
     expect(commands.length).toBeGreaterThan(0)
     for (const command of commands) {
       expect(command).toMatchObject({ kind: 'rect', color: 'rgba(26, 16, 35, 0.7)' })

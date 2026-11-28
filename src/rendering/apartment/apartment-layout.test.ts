@@ -2,14 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { getSpriteImage } from '../../assets'
 import { APARTMENT_HOUSE, postSide, wallRects } from '../../core'
 import type { Rect } from '../../core'
-import { doorLeafBounds } from './door-commands'
 import { FURNITURE } from './furniture'
 import type { Placement } from './furniture'
 import { lookSprite } from './furniture-commands'
 import { growRect } from './grow-rect'
 import { HOUSE, INTERIOR_WALL, ROOMS } from './rooms'
-
-const DOORS = APARTMENT_HOUSE.doors
 
 /**
  * A desk (32 high) and the Clod seated in front of it: the seat is 8 below the desk, the Clod
@@ -18,7 +15,7 @@ const DOORS = APARTMENT_HOUSE.doors
 const DESK_AND_CLOD_HEIGHT = 32 + 24
 
 /** Jayson's figure, copied from `scenes` like the objects below. */
-const jayson: Rect = { x: 552, y: 72, width: 32, height: 32 }
+const jayson: Rect = { x: 268, y: 308, width: 32, height: 32 }
 
 /**
  * The game objects that the decoration must leave clear, copied from `scenes` (rendering may
@@ -26,26 +23,23 @@ const jayson: Rect = { x: 552, y: 72, width: 32, height: 32 }
  * (docs/art/APARTMENT_PLAN.md). Jayson is checked with them.
  */
 const FIXED: readonly Rect[] = [
-  { x: 272, y: 12, width: 96, height: 32 },
-  { x: 40, y: 128, width: 64, height: 40 },
+  { x: 162, y: 240, width: 96, height: 32 },
+  { x: 384, y: 244, width: 64, height: 40 },
   ...[
-    [240, 100],
-    [720, 160],
-    [560, 376],
-    [880, 220],
-    [320, 468],
-    [1040, 300],
+    [304, 468],
+    [528, 320],
+    [456, 136],
+    [76, 576],
+    [168, 32],
+    [76, 316],
   ].map(([centerX = 0, top = 0]) => ({ x: centerX - 24, y: top, width: 48, height: DESK_AND_CLOD_HEIGHT })),
 ]
 
-/** Where the office entrance of each level is: the player and enemies come in there. */
+/** Where visitors appear (the porch and the upper deck) and where the player starts. */
 const ENTRANCES = [
-  { x: 320, y: 344 },
-  { x: 400, y: 344 },
-  { x: 400, y: 428 },
-  { x: 480, y: 428 },
-  { x: 480, y: 524 },
-  { x: 560, y: 524 },
+  { x: 304, y: 746 },
+  { x: 304, y: 170 },
+  { x: 304, y: 580 },
 ]
 
 function boundsOf(placement: Placement): Rect {
@@ -68,9 +62,7 @@ function inside(rect: Rect, outer: Rect): boolean {
 
 const pieces = FURNITURE.filter((placement) => placement.layer === 'furniture').map(boundsOf)
 describe('apartment layout', () => {
-  it('fills the house with rooms that do not overlap', () => {
-    const area = ROOMS.reduce((sum, room) => sum + room.bounds.width * room.bounds.height, 0)
-    expect(area).toBe(HOUSE.width * HOUSE.height)
+  it('keeps the rooms inside the map without overlaps', () => {
     for (const [index, room] of ROOMS.entries()) {
       expect(inside(room.bounds, HOUSE)).toBe(true)
       for (const other of ROOMS.slice(index + 1)) expect(overlaps(room.bounds, other.bounds)).toBe(false)
@@ -91,27 +83,27 @@ describe('apartment layout', () => {
     for (const piece of pieces) expect(overlaps(piece, jayson), JSON.stringify(piece)).toBe(false)
   })
 
-  it('keeps the door gaps, the door leaves and the entrances clear of furniture', () => {
-    for (const door of DOORS) {
+  it('keeps the openings and the entrances clear of furniture', () => {
+    for (const opening of APARTMENT_HOUSE.openings) {
       const reach = INTERIOR_WALL / 2 + 24
+      const length = opening.to - opening.from
       const gap: Rect =
-        door.axis === 'horizontal'
-          ? { x: door.from, y: door.at - reach, width: door.to - door.from, height: reach * 2 }
-          : { x: door.at - reach, y: door.from, width: reach * 2, height: door.to - door.from }
-      const leaf = door.look.kind === 'leaf' ? [doorLeafBounds(door, door.look.hinge, door.look.swing)] : []
+        opening.axis === 'horizontal'
+          ? { x: opening.from, y: opening.at - reach, width: length, height: reach * 2 }
+          : { x: opening.at - reach, y: opening.from, width: reach * 2, height: length }
       for (const piece of [...pieces, jayson]) {
-        for (const clear of [gap, ...leaf]) expect(overlaps(piece, clear), JSON.stringify(piece)).toBe(false)
+        expect(overlaps(piece, gap), JSON.stringify([piece, opening])).toBe(false)
       }
     }
     for (const entrance of ENTRANCES) {
       const around = growRect({ ...entrance, width: 0, height: 0 }, 12)
-      for (const piece of pieces) expect(overlaps(piece, around)).toBe(false)
+      for (const piece of pieces) expect(overlaps(piece, around), JSON.stringify(piece)).toBe(false)
     }
   })
 
   it('keeps furniture and Jayson out of every wall and railing, which block movement', () => {
-    // A piece may only tuck an edge under a wall face, as the kitchen counters do at the side
-    // walls: at most half a post deep. Jayson may not touch a wall at all.
+    // A piece may only tuck an edge under a wall face: at most half a post deep. Jayson may not
+    // touch a wall at all.
     const tuck = postSide(INTERIOR_WALL) / 2
     const depth = (piece: Rect, wall: Rect): number =>
       Math.min(
@@ -123,14 +115,5 @@ describe('apartment layout', () => {
     )
     expect(deep).toEqual([])
     for (const wall of wallRects(APARTMENT_HOUSE)) expect(overlaps(jayson, wall)).toBe(false)
-  })
-
-  it('swings every door leaf into a room, clear of the desks', () => {
-    for (const door of DOORS) {
-      if (door.look.kind !== 'leaf') continue
-      const leaf = doorLeafBounds(door, door.look.hinge, door.look.swing)
-      expect(ROOMS.some((room) => inside(leaf, room.bounds))).toBe(true)
-      for (const fixed of FIXED) expect(overlaps(leaf, fixed)).toBe(false)
-    }
   })
 })

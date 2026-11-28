@@ -11,7 +11,7 @@ export {
 export type { InteractOffer, Interactable } from './interactables'
 export { APARTMENT_HOUSE } from './house/apartment-house'
 export { EMPTY_HOUSE, postSide } from './house/house'
-export type { Axis, Door, DoorLook, HouseLayout, WallLine } from './house/house'
+export type { Axis, HouseLayout, Opening, OpeningLook, WallLine } from './house/house'
 export { wallRects } from './house/wall-rects'
 export { wallSegments } from './house/wall-segments'
 export { clamp } from './math/clamp'
@@ -50,6 +50,8 @@ export type {
   DeskSpot,
   DeskSpotGate,
   DrumKit,
+  Entrance,
+  Entrances,
   Jayson,
   OfficeData,
   Tv,

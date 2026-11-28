@@ -62,6 +62,15 @@ export type DrumKit = {
   readonly bounds: Rect
 }
 
+/** A place where visitors appear: a group stands around `at`, side by side, inside `area`. */
+export type Entrance = {
+  readonly at: Vec2
+  readonly area: Rect
+}
+
+/** The places visitors can come from; there is always at least one. */
+export type Entrances = readonly [Entrance, ...Entrance[]]
+
 /** How far a body may reach into a wall and still only touch it: rounding errors of a push. */
 const TOUCH = 1e-6
 
@@ -74,15 +83,14 @@ function overlaps(a: Rect, b: Rect): boolean {
 export type OfficeData = {
   /** Starts at 1. Raised by the office upgrade. */
   readonly level: number
-  /** Walkable floor of the current level. Everything outside is wall. */
+  /** The map's outer edge. Everything outside is wall. */
   readonly bounds: Rect
-  /**
-   * The walls, railings and doors of the whole house, the same at every level. Only the pieces
-   * that reach into `bounds` matter (`wallRects`), so a level's walls grow with its floor.
-   */
+  /** The rooms the office has not reached yet. Each one blocks every character. */
+  readonly lockedRooms: readonly Rect[]
+  /** The walls, railings and openings of the whole house, the same at every level. */
   readonly house: HouseLayout
   /** Where visitors appear. */
-  readonly entrance: Vec2
+  readonly entrances: Entrances
   readonly desks: readonly Desk[]
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
@@ -99,32 +107,36 @@ export type OfficeData = {
 export class Office {
   /** Starts at 1. Raised by the office upgrade. */
   readonly level: number
-  /** Walkable floor of the current level. Everything outside is wall. */
+  /** The map's outer edge. Everything outside is wall. */
   readonly bounds: Rect
-  /** The walls, railings and doors of the whole house (see `OfficeData.house`). */
+  /** The rooms the office has not reached yet. Each one blocks every character. */
+  readonly lockedRooms: readonly Rect[]
+  /** The walls, railings and openings of the whole house (see `OfficeData.house`). */
   readonly house: HouseLayout
   /** Where visitors appear. */
-  readonly entrance: Vec2
+  readonly entrances: Entrances
   readonly desks: readonly Desk[]
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
   readonly jayson: Jayson
   readonly drumKit: DrumKit
-  /** Derived from `house` and `bounds`; a private field, so snapshots of the state leave it out. */
+  /** Derived from `house`, `bounds` and `lockedRooms`; private, so snapshots of the state leave it out. */
   readonly #walls: readonly Rect[]
 
   constructor(data: OfficeData) {
     this.level = data.level
     this.bounds = data.bounds
+    this.lockedRooms = data.lockedRooms
     this.house = data.house
-    this.entrance = data.entrance
+    this.entrances = data.entrances
     this.desks = data.desks
     this.deskSpots = data.deskSpots
     this.tv = data.tv
     this.jayson = data.jayson
     this.drumKit = data.drumKit
-    this.#walls = wallRects(data.house).filter((rect) => overlaps(rect, data.bounds))
+    const structure = wallRects(data.house).filter((rect) => overlaps(rect, data.bounds))
+    this.#walls = [...structure, ...data.lockedRooms]
   }
 
   /** The desk with this id, or null if there is none. */
@@ -155,8 +167,8 @@ export class Office {
   }
 
   /**
-   * What blocks every character besides the bounds: the walls and railings that reach into the
-   * current floor, with their door gaps cut out. Furniture, desks and Jayson never block.
+   * What blocks every character besides the bounds: the walls and railings, with their openings
+   * cut out, and the locked rooms. Furniture, desks and Jayson never block.
    */
   wallRects(): readonly Rect[] {
     return this.#walls
@@ -206,21 +218,21 @@ export class Office {
   }
 
   /**
-   * This office moved to `level`: the room is `bounds`, visitors appear at
-   * `entrance`, and `newDesks` and `newSpots` are added after the ones already there.
+   * This office moved to `level`: the map is `bounds` with `lockedRooms` still closed, visitors
+   * appear at `entrances`, and `newDesks` and `newSpots` are added after the ones already there.
    * Existing desks, the TV, Jayson and the drum kit never move.
    */
   withLevel(
     level: number,
-    bounds: Rect,
-    entrance: Vec2,
+    area: Pick<OfficeData, 'bounds' | 'lockedRooms' | 'entrances'>,
     newDesks: readonly Desk[],
     newSpots: readonly DeskSpot[],
   ): Office {
     return this.with({
       level,
-      bounds,
-      entrance,
+      bounds: area.bounds,
+      lockedRooms: area.lockedRooms,
+      entrances: area.entrances,
       desks: [...this.desks, ...newDesks],
       deskSpots: [...this.deskSpots, ...newSpots],
     })
@@ -230,8 +242,9 @@ export class Office {
     return new Office({
       level: this.level,
       bounds: this.bounds,
+      lockedRooms: this.lockedRooms,
       house: this.house,
-      entrance: this.entrance,
+      entrances: this.entrances,
       desks: this.desks,
       deskSpots: this.deskSpots,
       tv: this.tv,

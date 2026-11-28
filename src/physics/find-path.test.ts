@@ -75,7 +75,7 @@ describe('findRoute', () => {
     const house: HouseLayout = {
       walls: [splitWall(), { axis: 'horizontal', at: 120, from: 200, to: 400, thickness: 8 }],
       railings: [],
-      doors: [door(20, 100), door(200, 280)],
+      openings: [door(20, 100), door(200, 280)],
     }
     const office = officeWith(house)
     const from = { x: 100, y: 60 }

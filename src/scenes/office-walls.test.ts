@@ -123,7 +123,7 @@ describe('walls over a long run', () => {
 })
 
 describe('a troll chasing across the apartment', () => {
-  it('walks from the shed to the den through the stairs, deck, kitchen and bedroom doors, then spams', () => {
+  it('walks from the concrete deck to the server room, down the stairs and through the house, then spams', () => {
     const scene = createOfficeScene()
     let state = scene.initialState
     for (let level = 2; level <= OFFICE_LEVELS.length; level += 1) {
@@ -131,14 +131,14 @@ describe('a troll chasing across the apartment', () => {
       if (layout === undefined) throw new Error(`no level ${level}`)
       state = applyOfficeLevel(state, level, layout)
     }
-    const den = state.office.desks.at(-1)
-    if (den === undefined) throw new Error('no den desk')
+    const serverDesk = state.office.desks.at(-1)
+    if (serverDesk === undefined) throw new Error('no server room desk')
     const body = DEFAULT_GAME_TUNING.enemies.troll[4]
     const huge = new Troll({
       id: 'enemy-99',
       variant: 'eta-guy',
       level: 4,
-      position: { x: 60, y: 500 },
+      position: { x: 300, y: 50 },
       radius: body.radius,
       health: body.maxHealth,
       maxHealth: body.maxHealth,
@@ -149,7 +149,7 @@ describe('a troll chasing across the apartment', () => {
       .withClods([
         new Clod({
           id: 'clod-1',
-          deskId: den.id,
+          deskId: serverDesk.id,
           tier: 'free',
           motivation: 1,
           activity: { kind: 'working' },
@@ -169,8 +169,8 @@ describe('a troll chasing across the apartment', () => {
     }
     const [troll] = state.enemies
     expect(troll?.activity).toMatchObject({ kind: 'spamming', clodId: 'clod-1' })
-    expect(troll === undefined ? true : state.office.wallBetween(troll.position, den.seat)).toBe(false)
-    // The straight line is about 1000 long; the walk round the walls is longer, at 70 a second.
+    expect(troll === undefined ? true : state.office.wallBetween(troll.position, serverDesk.seat)).toBe(false)
+    // The walk round the railing and the walls is about 600 long, at 70 a second.
     expect(seconds).toBeLessThan(40)
   })
 })

@@ -13,12 +13,13 @@ function lineRect(line: WallLine, overhangAlong: number, depth: number): Rect {
 
 /**
  * The rectangles that block movement, one per wall or railing piece left after cutting out the
- * doors. A wall piece blocks its post caps too: the post's size across the whole piece, and half a
- * post beyond each end (so a door is `postSide` narrower than its gap). A railing blocks its band.
+ * openings. A wall piece blocks its post caps too: the post's size across the whole piece, and half
+ * a post beyond each end (so a doorway is `postSide` narrower than its gap). A railing blocks its
+ * band.
  */
 export function wallRects(house: HouseLayout): readonly Rect[] {
-  const walls = house.walls.flatMap((wall) => wallSegments(wall, house.doors))
-  const railings = house.railings.flatMap((railing) => wallSegments(railing, house.doors))
+  const walls = house.walls.flatMap((wall) => wallSegments(wall, house.openings))
+  const railings = house.railings.flatMap((railing) => wallSegments(railing, house.openings))
   return [
     ...walls.map((piece) => lineRect(piece, postSide(piece.thickness) / 2, postSide(piece.thickness))),
     ...railings.map((piece) => lineRect(piece, 0, piece.thickness)),

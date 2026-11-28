@@ -1,4 +1,5 @@
-import type { GameState, Pointer, Rect, ScreenToWorld, Vec2, WorldToScreen } from '../core'
+import type { GameState, Pointer, ScreenToWorld, Vec2, WorldToScreen } from '../core'
+import { cameraArea } from './apartment'
 import { IDENTITY_CAMERA, chooseZoom, clientToWorld, createScreenToWorld, followCamera, worldToScreen } from './camera'
 import type { Camera } from './camera'
 import { buildDrawList } from './draw-list'
@@ -43,16 +44,6 @@ export type Renderer = {
   readonly worldToScreen: WorldToScreen
 }
 
-function visibleArea(state: GameState): Rect {
-  const { bounds } = state.office
-  const margin = LOOK.wallMargin
-  return {
-    x: bounds.x - margin,
-    y: bounds.y - margin,
-    width: bounds.width + margin * 2,
-    height: bounds.height + margin * 2,
-  }
-}
 
 /** `camera` moved by `shake` world units, rounded to whole pixels so sprites stay crisp. */
 function shaken(camera: Camera, shake: Vec2): Camera {
@@ -74,7 +65,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       const state = interpolateState(frame.previous, frame.current, frame.alpha)
       const followed = followCamera(
         viewport,
-        visibleArea(frame.current),
+        cameraArea(frame.current.office.bounds, LOOK.wallMargin),
         state.player.position,
         chooseZoom(viewport),
       )

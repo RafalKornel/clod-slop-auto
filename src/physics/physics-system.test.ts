@@ -14,8 +14,9 @@ function makeState(
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 400, height: 300 },
+      lockedRooms: [],
       house: EMPTY_HOUSE,
-      entrance: { x: 200, y: 290 },
+      entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         {
           id: 'desk-1',

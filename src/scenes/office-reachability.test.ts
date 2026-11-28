@@ -71,16 +71,19 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
     const spawn = tuning.troll.byOfficeLevel[level - 1]
     if (spawn === undefined) throw new Error(`no spawn rule for level ${level}`)
 
+    const entrances = office.entrances.map((entrance) => entrance.at)
+
     /** Every place a troll of `radius` appears at, in any group up to the level's limit. */
     function trollSpawns(radius: number): readonly Vec2[] {
-      return Array.from({ length: spawn?.maxSimultaneous ?? 1 }, (_, size) =>
-        Array.from({ length: size + 1 }, (__, index) =>
-          office.clearSpotNear(
-            groupPosition(office.entrance, index, size + 1, tuning.troll.groupSpacing, radius, office.bounds),
-            radius,
-          ),
-        ),
-      ).flat()
+      return office.entrances.flatMap(({ at, area }) =>
+        Array.from({ length: spawn?.maxSimultaneous ?? 1 }, (_, size) =>
+          Array.from({ length: size + 1 }, (__, index) => {
+            // The spacing the spawner uses: closer together where the area is narrow.
+            const spacing = Math.min(tuning.troll.groupSpacing, (area.width - radius * 2) / Math.max(1, size))
+            return office.clearSpotNear(groupPosition(at, index, size + 1, spacing, radius, area), radius)
+          }),
+        ).flat(),
+      )
     }
 
     it('lets every troll reach every Clod it may spam, from every spawn and spot', () => {
@@ -102,23 +105,23 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
       }
     })
 
-    it('lets every DMCA agent walk from its spawn to both spots beside the TV', () => {
+    it('lets every DMCA agent walk from its spawn to its spot beside the TV', () => {
       const { tvGap } = tuning.dmca
       for (const agentLevel of DMCA_LEVELS) {
         const { radius } = tuning.enemies.dmcaAgent[agentLevel]
-        const from = office.clearSpotNear(groupPosition(office.entrance, 0, 1, 0, radius, office.bounds), radius)
-        const stands = [office.bounds.x, office.bounds.x + office.bounds.width].map((x) =>
-          dmcaStandPoint({ x, y: from.y }, radius, office.tv.bounds, tvGap, office.bounds),
-        )
-        expect(blocked(office, [from, ...stands], radius)).toEqual([])
-        expect(unreachable(office, [from, ...stands], radius)).toEqual([])
+        for (const { at, area } of office.entrances) {
+          const from = office.clearSpotNear(groupPosition(at, 0, 1, 0, radius, area), radius)
+          const stand = dmcaStandPoint(from, radius, office.tv.bounds, tvGap, office.bounds)
+          expect(blocked(office, [from, stand], radius)).toEqual([])
+          expect(unreachable(office, [from, stand], radius)).toEqual([])
+        }
       }
     })
 
-    it('lets Clods and subagents walk between every seat and the entrance', () => {
+    it('lets Clods and subagents walk between every seat and the entrances', () => {
       for (const radius of [clodRadius, subagentRadius]) {
-        expect(blocked(office, [...seats, office.entrance], radius)).toEqual([])
-        expect(unreachable(office, [...seats, office.entrance], radius)).toEqual([])
+        expect(blocked(office, [...seats, ...entrances], radius)).toEqual([])
+        expect(unreachable(office, [...seats, ...entrances], radius)).toEqual([])
       }
     })
 
@@ -126,7 +129,7 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
       const { radius } = state.player
       const goals = [
         state.player.position,
-        office.entrance,
+        ...entrances,
         ...office.desks.map((desk) => standBelow(desk.bounds, office)),
         standBelow(office.jayson.bounds, office),
         standBelow(office.tv.bounds, office),

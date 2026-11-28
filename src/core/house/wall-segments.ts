@@ -1,11 +1,11 @@
-import type { Door, WallLine } from './house'
+import type { Opening, WallLine } from './house'
 
-/** The pieces of `wall` left after cutting out every door gap that lies on its line, in order. */
-export function wallSegments(wall: WallLine, doors: readonly Door[]): readonly WallLine[] {
-  const gaps = doors
+/** The pieces of `wall` left after cutting out every opening that lies on its line, in order. */
+export function wallSegments(wall: WallLine, openings: readonly Opening[]): readonly WallLine[] {
+  const gaps = openings
     .filter(
-      (door) =>
-        door.axis === wall.axis && door.at === wall.at && door.to > wall.from && door.from < wall.to,
+      (opening) =>
+        opening.axis === wall.axis && opening.at === wall.at && opening.to > wall.from && opening.from < wall.to,
     )
     .toSorted((a, b) => a.from - b.from)
   const segments: WallLine[] = []

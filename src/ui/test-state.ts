@@ -31,8 +31,9 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     office: new Office({
       level: 1,
       bounds: { x: 0, y: 0, width: 600, height: 100 },
+      lockedRooms: [],
       house: EMPTY_HOUSE,
-      entrance: { x: 0, y: 0 },
+      entrances: [{ at: { x: 0, y: 0 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         { id: deskId(0), bounds: box(0), seat: { x: 0, y: 0 } },
         { id: deskId(1), bounds: box(100), seat: { x: 0, y: 0 } },

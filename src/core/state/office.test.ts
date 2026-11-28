@@ -26,8 +26,9 @@ const spot: DeskSpot = {
 const data: OfficeData = {
   level: 1,
   bounds: { x: 0, y: -100, width: 600, height: 400 },
+  lockedRooms: [],
   house: EMPTY_HOUSE,
-  entrance: { x: 300, y: 250 },
+  entrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
   desks: [desk1, desk2],
   deskSpots: [spot],
   tv: { bounds: { x: 400, y: 0, width: 32, height: 32 } },
@@ -119,7 +120,7 @@ describe('Office', () => {
       house: {
         walls: [{ axis: 'vertical', at: 200, from: -100, to: 300, thickness: 8 }],
         railings: [],
-        doors: [{ axis: 'vertical', at: 200, from: 0, to: 80, look: { kind: 'stairs' } }],
+        openings: [{ axis: 'vertical', at: 200, from: 0, to: 80, look: { kind: 'stairs', down: 1 } }],
       },
     })
 
@@ -131,6 +132,14 @@ describe('Office', () => {
     it('leaves out walls outside the floor, so a smaller level has fewer', () => {
       const small = officeWith({ house: walled.house, bounds: { x: 0, y: -100, width: 150, height: 400 } })
       expect(small.wallRects()).toEqual([])
+    })
+
+    it('blocks every character from a locked room', () => {
+      const room = { x: 400, y: -100, width: 200, height: 400 }
+      const locked = officeWith({ lockedRooms: [room] })
+      expect(locked.wallRects()).toEqual([room])
+      expect(locked.isClear({ x: 450, y: 100 }, 10)).toBe(false)
+      expect(locked.clearSpotNear({ x: 405, y: 100 }, 10)).toEqual({ x: 390, y: 100 })
     })
 
     it('knows where a body fits and whether a wall stands between two points', () => {
@@ -186,25 +195,28 @@ describe('Office', () => {
   })
 
   describe('withLevel', () => {
-    it('sets the level, room and entrance and adds the new spots after the old ones', () => {
+    it('sets the level, map, locked rooms and entrances and adds the new spots after the old ones', () => {
       const newSpot: DeskSpot = { ...spot, id: 'spot-7' }
       const bounds = { x: 0, y: -100, width: 800, height: 400 }
-      const entrance = { x: 400, y: 290 }
-      const office = new Office(data).withLevel(2, bounds, entrance, [], [newSpot])
+      const area = {
+        bounds,
+        lockedRooms: [{ x: 600, y: -100, width: 200, height: 400 }],
+        entrances: [{ at: { x: 400, y: 290 }, area: bounds }],
+      } as const
+      const office = new Office(data).withLevel(2, area, [], [newSpot])
       expect(office.level).toBe(2)
-      expect(office.bounds).toEqual(bounds)
-      expect(office.entrance).toEqual(entrance)
+      expect(office).toMatchObject(area)
       expect(office.deskSpots).toEqual([spot, newSpot])
     })
 
     it('adds the new desks after the old ones', () => {
       const newDesk: Desk = { ...desk1, id: 'desk-7' }
-      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [newDesk], [])
+      const office = new Office(data).withLevel(2, data, [newDesk], [])
       expect(office.desks).toEqual([desk1, desk2, newDesk])
     })
 
     it('keeps desks, the TV, Jayson and the drum kit', () => {
-      const office = new Office(data).withLevel(2, data.bounds, data.entrance, [], [])
+      const office = new Office(data).withLevel(2, data, [], [])
       expect(office.desks).toEqual(data.desks)
       expect(office.tv).toEqual(data.tv)
       expect(office.jayson).toEqual(data.jayson)
