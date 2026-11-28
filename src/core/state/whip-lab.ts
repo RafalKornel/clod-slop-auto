@@ -16,4 +16,4 @@ export type WhipLab = {
   readonly shake: boolean
 }
 
-export const DEFAULT_WHIP_LAB: WhipLab = { look: 'rope', hitStop: true, shake: true }
+export const DEFAULT_WHIP_LAB: WhipLab = { look: 'rope', hitStop: false, shake: true }

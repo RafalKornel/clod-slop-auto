@@ -223,12 +223,12 @@ export const LOOK = {
  *   lasts `seconds * critSecondsMultiplier`: softer, spread over a longer time.
  */
 export const WHIP_SHAKE = {
-  baseDistance: 0.6,
+  baseDistance: 0.9,
   baseDropPerLevel: 0.2,
   critRisePerLevel: 0.05,
   /**
-   * 0.75 is half the old 1.5: a crit shakes 0.75 times the level-0 base. So at whip levels 0 and 1
-   * a crit shakes less than a normal hit; from level 2 up it shakes more.
+   * A crit shakes 0.75 times the level-0 base. So at whip levels 0 and 1 a crit shakes less than a
+   * normal hit; from level 2 up it shakes more.
    */
   critMultiplier: 0.75,
   /** Seconds one normal kick lasts. */

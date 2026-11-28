@@ -39,8 +39,8 @@ type WeightLook = {
 
 export const IMPACT_LOOK: Readonly<Record<ImpactWeight, WeightLook>> = {
   light: { seconds: 0.16, size: 2, rays: 4, knock: 2, shake: 0, shakeSeconds: 0 },
-  heavy: { seconds: 0.22, size: 3, rays: 6, knock: 5, shake: 1.2, shakeSeconds: 0.18 },
-  huge: { seconds: 0.3, size: 4.5, rays: 8, knock: 8, shake: 1.3, shakeSeconds: 0.32 },
+  heavy: { seconds: 0.22, size: 3, rays: 6, knock: 5, shake: 1.8, shakeSeconds: 0.18 },
+  huge: { seconds: 0.3, size: 4.5, rays: 8, knock: 8, shake: 1.95, shakeSeconds: 0.32 },
 }
 
 /** Seconds after which an impact does nothing any more. */

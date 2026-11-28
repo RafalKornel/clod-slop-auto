@@ -64,15 +64,15 @@ describe('cameraShake', () => {
     expect(cameraShake([heavy], 10.02)).toEqual({ x: 0, y: 0 })
   })
 
-  it('shakes an overcharged release at its peak: 1.3 world units, half the old 2.6', () => {
+  it('shakes an overcharged release at its peak: 1.95 world units', () => {
     const overcharged: Impact = { ...heavy, weight: 'huge', target: { kind: 'none' } }
-    expect(IMPACT_LOOK.huge.shake).toBeCloseTo(1.3)
+    expect(IMPACT_LOOK.huge.shake).toBeCloseTo(1.95)
     const peak = cameraShake([overcharged], 10)
-    expect(Math.hypot(peak.x, peak.y)).toBeCloseTo(1.3)
+    expect(Math.hypot(peak.x, peak.y)).toBeCloseTo(1.95)
   })
 
-  it('keeps the normal hit shake (heavy) as it was', () => {
-    expect(IMPACT_LOOK.heavy.shake).toBeCloseTo(1.2)
+  it('shakes a charged release (heavy) by 1.8 world units', () => {
+    expect(IMPACT_LOOK.heavy.shake).toBeCloseTo(1.8)
   })
 })
 
