@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getSpriteImage } from '../assets'
+import { ANIMATIONS, getSpriteImage } from '../assets'
 import { MODEL_ORDER } from '../core'
 import { SUBAGENT_LOOK, SUBAGENT_SIZES } from './palette'
 import { subagentAlpha, subagentFigure } from './subagent-figure'
@@ -30,13 +30,20 @@ describe('subagentFigure', () => {
     expect(new Set(commands.map((command) => command.sprite)).size).toBe(MODEL_ORDER.length)
   })
 
-  it('draws Opus with the seated Clod sprite', () => {
-    expect(sprite({ model: 'opus' }).sprite).toBe('clod-working-0')
+  it('uses each model sprite at one world unit per pixel', () => {
+    const grids = MODEL_ORDER.map((model) => getSpriteImage(sprite({ model }).sprite).size.width)
+    expect(grids).toEqual(MODEL_ORDER.map((model) => SUBAGENT_SIZES[model]))
   })
 
-  it('uses each model sprite at its own pixel grid', () => {
-    const grids = MODEL_ORDER.map((model) => getSpriteImage(sprite({ model }).sprite).size.width)
-    expect(grids).toEqual([8, 11, 32, 24])
+  it.each(MODEL_ORDER)('plays the whole walk cycle of %s', (model) => {
+    const { frames, fps } = ANIMATIONS[`subagent-${model}`]
+    const shown = frames.map((_, step) => sprite({ model }, step / fps).sprite)
+    expect(new Set(shown)).toEqual(new Set(frames))
+  })
+
+  it('walks consecutive subagents out of step', () => {
+    const frame = (id: `subagent-${number}`) => sprite({ id }).sprite
+    expect(frame('subagent-1')).not.toBe(frame('subagent-2'))
   })
 
   it('draws one sprite and no bar or tooltip', () => {

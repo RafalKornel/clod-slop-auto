@@ -76,9 +76,9 @@ import {
   MAESTRO_UP_WALK,
 } from './art/maestro'
 import { CHAIR_OFFICE, DRUM_KIT, MAESTRO_DESK, SERVER_RACK, TV_STAND, WORK_DESK } from './art/props-office'
+import { SUBAGENT_FABLE, SUBAGENT_HAIKU, SUBAGENT_OPUS, SUBAGENT_SONNET } from './art/subagents'
 import type { PixelSprite } from './pixel-sprite'
 import { spriteFrame } from './sprite-frame'
-import { SUBAGENT_SPRITE_DATA } from './subagent-sprite-data'
 
 /**
  * Every sprite the game can draw, by id. The keys of this object are the `SpriteId` union, so
@@ -173,7 +173,31 @@ export const SPRITE_DATA = {
   'dmca-agent-stand-1': spriteFrame(DMCA_AGENT_STAND, 1),
   'dmca-agent-stand-2': spriteFrame(DMCA_AGENT_STAND, 2),
   'dmca-agent-stand-3': spriteFrame(DMCA_AGENT_STAND, 3),
-  ...SUBAGENT_SPRITE_DATA,
+  // Subagents (art/subagents.ts). 16, 22, 28 and 40 px, facing the camera.
+  'subagent-haiku-0': spriteFrame(SUBAGENT_HAIKU, 0),
+  'subagent-haiku-1': spriteFrame(SUBAGENT_HAIKU, 1),
+  'subagent-haiku-2': spriteFrame(SUBAGENT_HAIKU, 2),
+  'subagent-haiku-3': spriteFrame(SUBAGENT_HAIKU, 3),
+  'subagent-haiku-4': spriteFrame(SUBAGENT_HAIKU, 4),
+  'subagent-haiku-5': spriteFrame(SUBAGENT_HAIKU, 5),
+  'subagent-sonnet-0': spriteFrame(SUBAGENT_SONNET, 0),
+  'subagent-sonnet-1': spriteFrame(SUBAGENT_SONNET, 1),
+  'subagent-sonnet-2': spriteFrame(SUBAGENT_SONNET, 2),
+  'subagent-sonnet-3': spriteFrame(SUBAGENT_SONNET, 3),
+  'subagent-sonnet-4': spriteFrame(SUBAGENT_SONNET, 4),
+  'subagent-sonnet-5': spriteFrame(SUBAGENT_SONNET, 5),
+  'subagent-opus-0': spriteFrame(SUBAGENT_OPUS, 0),
+  'subagent-opus-1': spriteFrame(SUBAGENT_OPUS, 1),
+  'subagent-opus-2': spriteFrame(SUBAGENT_OPUS, 2),
+  'subagent-opus-3': spriteFrame(SUBAGENT_OPUS, 3),
+  'subagent-opus-4': spriteFrame(SUBAGENT_OPUS, 4),
+  'subagent-opus-5': spriteFrame(SUBAGENT_OPUS, 5),
+  'subagent-fable-0': spriteFrame(SUBAGENT_FABLE, 0),
+  'subagent-fable-1': spriteFrame(SUBAGENT_FABLE, 1),
+  'subagent-fable-2': spriteFrame(SUBAGENT_FABLE, 2),
+  'subagent-fable-3': spriteFrame(SUBAGENT_FABLE, 3),
+  'subagent-fable-4': spriteFrame(SUBAGENT_FABLE, 4),
+  'subagent-fable-5': spriteFrame(SUBAGENT_FABLE, 5),
   // Apartment floors and rugs (art/floors.ts).
   'floor-wood': FLOOR_WOOD,
   'floor-kitchen': FLOOR_KITCHEN,

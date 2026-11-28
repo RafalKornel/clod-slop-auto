@@ -75,6 +75,22 @@ export const ANIMATION_DATA = {
     frames: ['clod-whipped-0', 'clod-whipped-1', 'clod-whipped-2', 'clod-whipped-3'],
     fps: 8,
   },
+  'subagent-haiku': {
+    frames: ['subagent-haiku-0', 'subagent-haiku-1', 'subagent-haiku-2', 'subagent-haiku-3', 'subagent-haiku-4', 'subagent-haiku-5'],
+    fps: 8,
+  },
+  'subagent-sonnet': {
+    frames: ['subagent-sonnet-0', 'subagent-sonnet-1', 'subagent-sonnet-2', 'subagent-sonnet-3', 'subagent-sonnet-4', 'subagent-sonnet-5'],
+    fps: 8,
+  },
+  'subagent-opus': {
+    frames: ['subagent-opus-0', 'subagent-opus-1', 'subagent-opus-2', 'subagent-opus-3', 'subagent-opus-4', 'subagent-opus-5'],
+    fps: 8,
+  },
+  'subagent-fable': {
+    frames: ['subagent-fable-0', 'subagent-fable-1', 'subagent-fable-2', 'subagent-fable-3', 'subagent-fable-4', 'subagent-fable-5'],
+    fps: 8,
+  },
   'troll-walk': {
     frames: ['troll-walk-0', 'troll-walk-1', 'troll-walk-2', 'troll-walk-3', 'troll-walk-4', 'troll-walk-5'],
     fps: 10,

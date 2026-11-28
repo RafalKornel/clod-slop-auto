@@ -13,7 +13,7 @@ describe('runDrawList sprites', () => {
     runDrawList(surface, IDENTITY_CAMERA, [
       {
         kind: 'sprite',
-        sprite: 'subagent-haiku',
+        sprite: 'subagent-haiku-0',
         bounds: { x: 0, y: 0, width: 16, height: 16 },
         flipX: true,
         alpha: 0.5,
@@ -21,7 +21,7 @@ describe('runDrawList sprites', () => {
     ])
     expect(surface.calls).toEqual([
       { method: 'setAlpha', args: [0.5] },
-      { method: 'drawPixelImage', args: [getSpriteImage('subagent-haiku'), 0, 0, 16, 16, true] },
+      { method: 'drawPixelImage', args: [getSpriteImage('subagent-haiku-0'), 0, 0, 16, 16, true] },
       { method: 'setAlpha', args: [1] },
     ])
   })

@@ -1,5 +1,7 @@
-import type { SpriteId } from '../assets'
+import { ANIMATIONS } from '../assets'
+import type { AnimationId } from '../assets'
 import type { ModelKind, Subagent, Vec2 } from '../core'
+import { animationFrame } from './animation-frame'
 import { centeredRect } from './figure'
 import type { Figure } from './figure'
 import { phaseOfId } from './frenzy-effect'
@@ -8,11 +10,10 @@ import { LOOK, SUBAGENT_LOOK, SUBAGENT_SIZES } from './palette'
 /** Spreads the phases of consecutive ids, which `phaseOfId` places close together. */
 const PHASE_SPREAD = 997
 
-/** Opus looks like the seated Clod (its first working frame); the other models have their own sprite. */
-const SUBAGENT_SPRITES: Readonly<Record<ModelKind, SpriteId>> = {
+const SUBAGENT_ANIMATIONS: Readonly<Record<ModelKind, AnimationId>> = {
   haiku: 'subagent-haiku',
   sonnet: 'subagent-sonnet',
-  opus: 'clod-working-0',
+  opus: 'subagent-opus',
   fable: 'subagent-fable',
 }
 
@@ -22,15 +23,20 @@ export function subagentAlpha(remainingSeconds: number): number {
   return SUBAGENT_LOOK.fadeAlphaLow + (1 - SUBAGENT_LOOK.fadeAlphaLow) * left
 }
 
+/** A subagent's own place in the bob and walk cycles, 0 to 1. */
+function subagentPhase(id: string): number {
+  return (phaseOfId(id) * PHASE_SPREAD) % 1
+}
+
 /** Vertical bob of a subagent at `timeSeconds`; each one moves at its own phase. */
 function bobLift(id: string, timeSeconds: number): number {
-  const phase = (phaseOfId(id) * PHASE_SPREAD) % 1
+  const phase = subagentPhase(id)
   return Math.sin((timeSeconds * LOOK.bobHertz + phase * 2) * Math.PI) * LOOK.bobHeight
 }
 
 /**
- * Placeholder figure of a subagent: its model's sprite. Kept to one draw command, as hundreds can
- * be on screen. No bar and no tooltip.
+ * Placeholder figure of a subagent: a frame of its model's walk. Kept to one draw command, as
+ * hundreds can be on screen. No bar and no tooltip.
  */
 export function subagentFigure(subagent: Subagent, timeSeconds: number): Figure {
   const { position, model } = subagent
@@ -41,7 +47,11 @@ export function subagentFigure(subagent: Subagent, timeSeconds: number): Figure 
     body: [
       {
         kind: 'sprite',
-        sprite: SUBAGENT_SPRITES[model],
+        sprite: animationFrame(
+          ANIMATIONS[SUBAGENT_ANIMATIONS[model]],
+          timeSeconds,
+          subagentPhase(subagent.id),
+        ),
         bounds: centeredRect(center, size, size),
         flipX: false,
         alpha: subagentAlpha(subagent.remainingSeconds),

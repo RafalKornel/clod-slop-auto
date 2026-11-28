@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { MODEL_ORDER } from '../core'
 import {
+  ANIMATIONS,
   ANIMATION_DATA,
+  ART_PALETTE,
   SPRITE_DATA,
   SPRITE_IDS,
   getSpriteImage,
@@ -73,13 +76,32 @@ describe('registered sprites', () => {
     ['troll-walk-0', 32],
     ['troll-huge-walk-0', 32],
     ['dmca-agent-walk-0', 32],
-    ['subagent-haiku', 8],
-    ['subagent-sonnet', 11],
-    ['subagent-fable', 24],
+    ['subagent-haiku-0', 16],
+    ['subagent-sonnet-0', 22],
+    ['subagent-opus-0', 28],
+    ['subagent-fable-0', 40],
   ]
 
   it.each(placeholderSides)('%s is a %d px square', (id, side) => {
     expect(getSpriteImage(id).size).toEqual({ width: side, height: side })
+  })
+})
+
+describe('subagent sprites', () => {
+  it.each(MODEL_ORDER)('%s has its own walk of distinct, outlined frames', (model) => {
+    const { frames } = ANIMATIONS[`subagent-${model}`]
+    expect(frames).toEqual([0, 1, 2, 3, 4, 5].map((index) => `subagent-${model}-${index}`))
+    expect(new Set(frames.map((id) => SPRITE_DATA[id].rows.join('\n'))).size).toBeGreaterThan(1)
+    for (const id of frames) {
+      expect(SPRITE_DATA[id].palette, id).toBe(ART_PALETTE)
+      expect(SPRITE_DATA[id].rows.join(''), id).toContain('O')
+    }
+  })
+
+  it('grow with the model', () => {
+    const sides = MODEL_ORDER.map((model) => getSpriteImage(ANIMATIONS[`subagent-${model}`].frames[0]).size.width)
+    expect(sides).toEqual(sides.toSorted((a, b) => a - b))
+    expect(new Set(sides).size).toBe(MODEL_ORDER.length)
   })
 })
 
