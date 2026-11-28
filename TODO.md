@@ -23,6 +23,13 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [52](tasks/ready/52-hover-outline-and-status-overlays.md) | Hover outline instead of box; damage and frenzy as overlays | ready | — | Outline and overlay colours | `rendering` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [58](tasks/ready/58-clod-tier-box-and-longer-hit-animation.md) | Clod tier box removed, longer hit animation | ready | — | Hit animation duration; tier label position without the box | `rendering`, `assets`? |  |
+| [61](tasks/ready/61-enemy-repel-less-and-cooldown.md) | Less enemy pushback on the player, with a cooldown after a push | ready | — | New repel distances per level; cooldown length; per enemy or shared | `game`, `physics` |  |
+| [62](tasks/ready/62-whip-jayson.md) | Make it possible to whip Jayson, with a new animation | ready | — | Effect of a hit (no reward assumed, as #50); hit animation look | `core` (check own ticket), `game`, `rendering`, `assets` |  |
+| [63](tasks/ready/63-tv-visual-rework.md) | TV rework: colours, layout and graphics | ready | — | Office TV only or also HUD panel; colour direction; layout | `rendering`, `ui`?, `assets`? |  |
+| [64](tasks/ready/64-clod-whip-hold-frame.md) | Longer hold on the Clod whip frame where it turns to the player | ready | — | Which frame; hold duration | `assets`, `rendering` |  |
+| [65](tasks/ready/65-half-crit-screen-shake.md) | Critical screen shake reduced by 50% | ready | — | Confirm the impact `huge` shake is included too | `rendering` |  |
+| [66](tasks/ready/66-floater-opacity-by-hit-kind.md) | Floating text: less opacity for regular hits, more for critical | ready | — | Opacity values for each kind | `rendering` |  |
+| [67](tasks/ready/67-halve-crit-rates.md) | All critical chances halved | ready | — | Confirm `whipLevelMod` per-step chance stays as it is | `game` |  |
 
 ## Backlog
 
