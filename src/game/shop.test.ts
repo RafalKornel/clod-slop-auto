@@ -19,7 +19,7 @@ function playerAt(state: GameState, position: Vec2): GameState {
   return state.withPlayer(new Player({ ...state.player, position }))
 }
 
-/** Player at (100, 140) is near desk-1 and the near spot, far from desk-2, the far spot and the Maestro's desk. */
+/** Player at (100, 140) is near desk-1 and the near spot, far from desk-2, the far spot and Jayson. */
 function stateWith(overrides: Partial<GameStateData> = {}): GameState {
   const base = makeState()
   return makeState({
@@ -94,7 +94,7 @@ describe('interact', () => {
     expect(act(state, { kind: 'interact' }).events).toEqual(rejection('not-enough-tokens'))
   })
 
-  it('opens the office upgrade at the Maestro desk', () => {
+  it('opens the office upgrade at Jayson', () => {
     const state = playerAt(stateWith({ tokens: 1000 }), { x: 354, y: 140 })
     expect(act(state, { kind: 'interact' }).events).toEqual(rejection('office-upgrade-locked'))
   })
@@ -324,21 +324,21 @@ describe('upgrade-clod', () => {
 
 describe('upgrade-office', () => {
   const upgrade: GameAction = { kind: 'upgrade-office' }
-  const atMaestro = (shop = makeShop()) =>
+  const atJayson = (shop = makeShop()) =>
     playerAt(stateWith({ tokens: 1000, shop }), { x: 354, y: 140 })
 
   it('is locked until a stage is done', () => {
-    const state = atMaestro()
+    const state = atJayson()
     expect(act(state, upgrade)).toEqual({ state, events: rejection('office-upgrade-locked') })
   })
 
   it('reports the max level', () => {
-    const state = atMaestro(makeShop({ officeUpgrade: { kind: 'max-level' } }))
+    const state = atJayson(makeShop({ officeUpgrade: { kind: 'max-level' } }))
     expect(act(state, upgrade).events).toEqual(rejection('office-max-level'))
   })
 
   it('refreshes the Clod and desk prices for the new level only', () => {
-    const state = atMaestro(available)
+    const state = atJayson(available)
     const result = act(state, upgrade)
     expect(result.state.shop.clodPrice).toBe(15_000)
     expect(result.state.shop.deskPrice).toBe(60)
@@ -347,7 +347,7 @@ describe('upgrade-office', () => {
   })
 
   it('keeps the prices when the upgrade is refused', () => {
-    const state = atMaestro(makeShop({ officeUpgrade: { kind: 'max-level' } }))
+    const state = atJayson(makeShop({ officeUpgrade: { kind: 'max-level' } }))
     expect(act(state, upgrade).state.shop.clodPrice).toBe(20)
   })
 
@@ -362,7 +362,7 @@ describe('upgrade-office', () => {
   })
 
   it('rejects when there are not enough tokens', () => {
-    const state = new GameState({ ...atMaestro(available), tokens: 149 })
+    const state = new GameState({ ...atJayson(available), tokens: 149 })
     expect(act(state, upgrade)).toEqual({ state, events: rejection('not-enough-tokens') })
   })
 
@@ -372,7 +372,7 @@ describe('upgrade-office', () => {
       ...layout,
       newSpots: layout.newSpots.map((place) => ({ ...place, gate })),
     }))
-    const result = createShopRule(tuning, levels)(atMaestro(available), makeInput({ actions: [upgrade] }))
+    const result = createShopRule(tuning, levels)(atJayson(available), makeInput({ actions: [upgrade] }))
     expect(result.state.office.deskSpots.map((spot) => spot.gate)).toEqual([
       { kind: 'none' },
       { kind: 'none' },
@@ -384,14 +384,14 @@ describe('upgrade-office', () => {
   it("adds the level's empty desks, with ids from the counter", () => {
     const desk = { bounds: { x: 60, y: 240, width: 32, height: 32 }, seat: { x: 76, y: 256 } }
     const levels = TEST_OFFICE_LEVELS.map((layout) => ({ ...layout, newDesks: [desk] }))
-    const result = createShopRule(tuning, levels)(atMaestro(available), makeInput({ actions: [upgrade] }))
+    const result = createShopRule(tuning, levels)(atJayson(available), makeInput({ actions: [upgrade] }))
     expect(result.state.office.desks[2]).toEqual({ id: 'desk-10', ...desk })
     expect(result.state.office.deskSpots.map((spot) => spot.id).slice(2)).toEqual(['spot-11', 'spot-12'])
     expect(result.state.nextEntityNumber).toBe(13)
   })
 
   it('charges, raises the level, applies the layout and refreshes the offer', () => {
-    const state = atMaestro(available)
+    const state = atJayson(available)
     const result = act(state, upgrade)
     expect(result.events).toEqual([{ kind: 'office-upgraded', level: 2 }])
     expect(result.state.tokens).toBe(850)
@@ -409,14 +409,14 @@ describe('upgrade-office', () => {
     expect(result.state.nextEntityNumber).toBe(12)
     expect(result.state.clods).toEqual(state.clods)
     expect(result.state.office.tv).toEqual(state.office.tv)
-    expect(result.state.office.maestroDesk).toEqual(state.office.maestroDesk)
+    expect(result.state.office.jayson).toEqual(state.office.jayson)
     // Level 2 reached, level 3 not unlocked yet.
     expect(result.state.shop.officeUpgrade).toEqual({ kind: 'locked' })
   })
 
   it('offers the next level when it is already unlocked, then reaches max level', () => {
     const state = new GameState({
-      ...atMaestro(
+      ...atJayson(
         makeShop({ officeUpgrade: { kind: 'available', price: 150 }, unlockedOfficeLevel: 3 }),
       ),
       tokens: 1_000_000,

@@ -17,7 +17,7 @@ export type Placement = {
 /*
  * Plain one-line entries: `tools/apartment_preview.py` reads this file as text.
  * Pieces keep clear of the desks of every level, the door gaps, the entrances and the fixed
- * objects (TV, Maestro desk, drum kit). See docs/art/APARTMENT_PLAN.md.
+ * objects (TV, Jayson, drum kit). See docs/art/APARTMENT_PLAN.md.
  */
 export const FURNITURE: readonly Placement[] = [
   // Living room.
@@ -94,6 +94,3 @@ export const FURNITURE: readonly Placement[] = [
 
 /** Top-left of the living-room ceiling fan, centred at (320, 200); drawn above the characters. */
 export const CEILING_FAN_SPOT: Vec2 = { x: 304, y: 184 }
-
-/** Top-left of Jayson's 32x32 sprite, beside the sofa and the rug. */
-export const JAYSON_SPOT: Vec2 = { x: 552, y: 72 }

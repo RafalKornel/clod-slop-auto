@@ -169,7 +169,7 @@ describe('scripted office playthrough', () => {
     expect(run.state().clods[0]?.tier).toBe('pro')
 
     const widthBefore = run.state().office.bounds.width
-    stand(run.state().office.maestroDesk.bounds)
+    stand(run.state().office.jayson.bounds)
     run.step([{ kind: 'upgrade-office' }])
     expect(run.state().office.level).toBe(2)
     expect(run.state().office.bounds.width).toBeGreaterThan(widthBefore)

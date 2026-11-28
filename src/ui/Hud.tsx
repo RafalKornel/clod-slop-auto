@@ -61,7 +61,7 @@ function PromptContent({
       return <ActionButton row={prompt.row} dispatch={dispatch} />
     case 'info':
       return <div style={hudStyles.info}>{prompt.text}</div>
-    case 'maestro':
+    case 'jayson':
       return <OfficeRowView row={prompt.office} dispatch={dispatch} />
     case 'drum-kit':
       return (

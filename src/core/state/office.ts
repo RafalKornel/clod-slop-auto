@@ -45,8 +45,11 @@ export type Tv = {
   readonly bounds: Rect
 }
 
-/** The Maestro's own desk. It is solid. The office is upgraded here. */
-export type MaestroDesk = {
+/**
+ * Jayson, the tenant. He is not solid. The office is upgraded by talking to him.
+ * `bounds` is the area his figure covers: where he is drawn and used.
+ */
+export type Jayson = {
   readonly bounds: Rect
 }
 
@@ -67,7 +70,7 @@ export type OfficeData = {
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
-  readonly maestroDesk: MaestroDesk
+  readonly jayson: Jayson
   readonly drumKit: DrumKit
 }
 
@@ -87,7 +90,7 @@ export class Office {
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
   readonly tv: Tv
-  readonly maestroDesk: MaestroDesk
+  readonly jayson: Jayson
   readonly drumKit: DrumKit
 
   constructor(data: OfficeData) {
@@ -97,7 +100,7 @@ export class Office {
     this.desks = data.desks
     this.deskSpots = data.deskSpots
     this.tv = data.tv
-    this.maestroDesk = data.maestroDesk
+    this.jayson = data.jayson
     this.drumKit = data.drumKit
   }
 
@@ -128,9 +131,9 @@ export class Office {
     return seat === null ? null : clod.positionAt(seat)
   }
 
-  /** Solid rectangles of the office: the Maestro's desk and the drum kit. Desks do not block. */
+  /** Solid rectangles of the office: the drum kit. Desks and Jayson do not block. */
   solidRects(): readonly Rect[] {
-    return [this.maestroDesk.bounds, this.drumKit.bounds]
+    return [this.drumKit.bounds]
   }
 
   /**
@@ -148,7 +151,7 @@ export class Office {
   /**
    * This office moved to `level`: the room is `bounds`, visitors appear at
    * `entrance`, and `newDesks` and `newSpots` are added after the ones already there.
-   * Existing desks, the TV, the Maestro's desk and the drum kit never move.
+   * Existing desks, the TV, Jayson and the drum kit never move.
    */
   withLevel(
     level: number,
@@ -174,7 +177,7 @@ export class Office {
       desks: this.desks,
       deskSpots: this.deskSpots,
       tv: this.tv,
-      maestroDesk: this.maestroDesk,
+      jayson: this.jayson,
       drumKit: this.drumKit,
       ...changes,
     })

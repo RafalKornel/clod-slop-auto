@@ -1,6 +1,6 @@
 import { ANIMATIONS } from '../assets'
 import { add, closestPointInRect, distance, rectAround } from '../core'
-import type { Clod, HitBoxSize, DrumKit, GameState, Player, Vec2, WhipLook } from '../core'
+import type { Clod, HitBoxSize, DrumKit, GameState, Player, Rect, Vec2, WhipLook } from '../core'
 import { animationFrame } from './animation-frame'
 import {
   apartmentFloorCommands,
@@ -17,7 +17,6 @@ import { drumKitCommands } from './drum-kit'
 import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
-import { maestroDeskCommands } from './maestro-desk'
 import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
 import type { DebugView, Hover, RenderConfig } from './render-config'
 import { impactCommands, knockOffset, struckWithin } from './impact'
@@ -196,11 +195,16 @@ function clodTag(state: GameState, clod: Clod, config: RenderConfig, anchor: Vec
   return tooltipCommands(clodTooltip(clod, config.motivationCapacity[clod.tier], subagents), anchor)
 }
 
+/** Whether the player is close to any part of `bounds`, so its name shows. */
+function isNearRect(state: GameState, bounds: Rect): boolean {
+  return isNear(state, closestPointInRect(bounds, state.player.position))
+}
+
 /** The drum kit's name above it, when the player is close to any part of it. */
 function drumKitTag(state: GameState, kit: DrumKit): readonly DrawCommand[] {
   const { bounds } = kit
-  if (!isNear(state, closestPointInRect(bounds, state.player.position))) return []
-  const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y - LOOK.drumKitTagGap }
+  if (!isNearRect(state, bounds)) return []
+  const anchor = { x: bounds.x + bounds.width / 2, y: bounds.y - LOOK.nameTagGap }
   return tooltipCommands(drumKitTooltip(), anchor)
 }
 
@@ -245,7 +249,8 @@ export function buildDrawList(
     figures.push(shiftBody(figure, add(lunge, knock)))
   }
   figures.push(playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip))
-  figures.push(jaysonFigure(timeSeconds))
+  const { jayson } = state.office
+  figures.push(jaysonFigure(jayson, isNearRect(state, jayson.bounds), timeSeconds))
   figures.sort((a, b) => a.sortY - b.sortY)
 
   return [
@@ -256,7 +261,6 @@ export function buildDrawList(
     ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvStandCommands(state.office.tv),
     ...tvCommands(state.office.tv, state.progress),
-    ...maestroDeskCommands(state.office.maestroDesk),
     ...drumKitCommands(state.office.drumKit),
     ...state.office.desks.flatMap((desk) => workDeskCommands(desk, timeSeconds)),
     ...highlightCommands(state, config.interactionRange, timeSeconds),

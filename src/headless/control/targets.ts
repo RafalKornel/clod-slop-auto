@@ -4,7 +4,7 @@ import type { GameState, Rect, Vec2 } from '../../core'
 /** Something the player can walk to. */
 export type WalkTarget =
   | { readonly kind: 'point'; readonly point: Vec2 }
-  /** A Clod, enemy, desk or desk spot id, or `maestro-desk`, `drum-kit` or `tv`. */
+  /** A Clod, enemy, desk or desk spot id, or `jayson`, `drum-kit` or `tv`. */
   | { readonly kind: 'id'; readonly id: string }
 
 /** Where to head for a target, and whether the player is close enough. */
@@ -12,7 +12,7 @@ export type Approach =
   | { readonly kind: 'found'; readonly goal: Vec2; readonly arrived: boolean }
   | { readonly kind: 'missing' }
 
-/** Distance below a piece of furniture at which the player stands to use it. */
+/** Distance below a piece of furniture (or Jayson) at which the player stands to use it. */
 const STAND_BELOW = 18
 const POINT_ARRIVAL = 4
 /** Stop this much inside the interaction range, so a step's drift cannot leave it. */
@@ -30,7 +30,7 @@ function furniture(state: GameState, bounds: Rect, range: number): Approach {
 
 function boundsOf(state: GameState, id: string): Rect | null {
   const { office } = state
-  if (id === 'maestro-desk') return office.maestroDesk.bounds
+  if (id === 'jayson') return office.jayson.bounds
   if (id === 'drum-kit') return office.drumKit.bounds
   if (id === 'tv') return office.tv.bounds
   const place =

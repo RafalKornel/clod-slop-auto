@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getSpriteImage } from '../../assets'
 import type { Rect } from '../../core'
 import { doorLeafBounds } from './door-commands'
-import { FURNITURE, JAYSON_SPOT } from './furniture'
+import { FURNITURE } from './furniture'
 import type { Placement } from './furniture'
 import { lookSprite } from './furniture-commands'
 import { growRect } from './grow-rect'
@@ -15,14 +15,16 @@ import { DOORS } from './walls'
  */
 const DESK_AND_CLOD_HEIGHT = 32 + 24
 
+/** Jayson's figure, copied from `scenes` like the objects below. */
+const jayson: Rect = { x: 552, y: 72, width: 32, height: 32 }
+
 /**
  * The game objects that the decoration must leave clear, copied from `scenes` (rendering may
- * not import it): TV with its stand, Maestro desk, drum kit, and the desk of every level with its
- * seated Clod (docs/art/APARTMENT_PLAN.md).
+ * not import it): TV with its stand, drum kit, and the desk of every level with its seated Clod
+ * (docs/art/APARTMENT_PLAN.md). Jayson is checked with them.
  */
 const FIXED: readonly Rect[] = [
   { x: 272, y: 12, width: 96, height: 32 },
-  { x: 40, y: 280, width: 64, height: 32 },
   { x: 40, y: 128, width: 64, height: 40 },
   ...[
     [240, 100],
@@ -63,8 +65,6 @@ function inside(rect: Rect, outer: Rect): boolean {
 }
 
 const pieces = FURNITURE.filter((placement) => placement.layer === 'furniture').map(boundsOf)
-const jayson = { x: JAYSON_SPOT.x, y: JAYSON_SPOT.y, width: 32, height: 32 }
-
 describe('apartment layout', () => {
   it('fills the house with rooms that do not overlap', () => {
     const area = ROOMS.reduce((sum, room) => sum + room.bounds.width * room.bounds.height, 0)
@@ -82,10 +82,11 @@ describe('apartment layout', () => {
     }
   })
 
-  it('keeps furniture and Jayson off the desks, the TV, the Maestro desk and the drum kit', () => {
+  it('keeps furniture and Jayson off the desks, the TV and the drum kit, and furniture off Jayson', () => {
     for (const piece of [...pieces, jayson]) {
       for (const fixed of FIXED) expect(overlaps(piece, fixed), JSON.stringify(piece)).toBe(false)
     }
+    for (const piece of pieces) expect(overlaps(piece, jayson), JSON.stringify(piece)).toBe(false)
   })
 
   it('keeps the door gaps, the door leaves and the entrances clear of furniture', () => {

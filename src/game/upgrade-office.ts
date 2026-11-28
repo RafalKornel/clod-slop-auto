@@ -8,8 +8,8 @@ import { withShopPrices } from './shop-prices'
 import type { GameTuning } from './tuning'
 
 /**
- * The office upgrade at the Maestro's desk. Checks, in order: player in range,
- * the offer (locked or max level), enough tokens. Then charges the price,
+ * The office upgrade, bought from Jayson. Checks, in order: player in range of
+ * him, the offer (locked or max level), enough tokens. Then charges the price,
  * raises the level, applies the next level's layout, refreshes the prices and
  * the offer.
  */
@@ -18,7 +18,7 @@ export function upgradeOffice(
   tuning: GameTuning,
   levels: OfficeLevels,
 ): StepResult {
-  if (!withinRange(state, state.office.maestroDesk.bounds, tuning.interaction.range)) {
+  if (!withinRange(state, state.office.jayson.bounds, tuning.interaction.range)) {
     return rejected(state, 'out-of-range')
   }
   const offer = state.shop.officeUpgrade

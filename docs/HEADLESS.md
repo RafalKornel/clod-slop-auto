@@ -52,7 +52,7 @@ One JSON command per stdin line, each with an `id`. Every command gets one `{"ki
 | `seed` | `seed` | New run with this seed |
 | `reset` | | New run, same seed |
 | `wait` | `seconds`, `untilTokens`, `interrupt` | Stand still |
-| `walk` | `target`: id or `{x,y}` | Walk there |
+| `walk` | `target`: id (a Clod, enemy or desk, or `jayson`, `drum-kit`, `tv`) or `{x,y}` | Walk there |
 | `whip` | `target` (id or `here`), `seconds`, `style` (`lash`, `spin`, `long-spin`), `untilFull` | Whip |
 | `buy` | `item` (`clod`, `tier`, `office`, `whip`), `target` | Walk there and buy |
 | `feedback` | `text` | Save feedback to the log |

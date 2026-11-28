@@ -27,9 +27,9 @@ export type RepelStep = {
 
 /**
  * One step of the slide a push gives the player (see `Player.repel`): it moves
- * towards the push's goal at `repelSpeed`, stopped by walls, the Maestro's
- * desk and the drum kit. The push ends (`none`) when the player reaches the goal
- * or cannot move any further.
+ * towards the push's goal at `repelSpeed`, stopped by walls and the drum kit.
+ * The push ends (`none`) when the player reaches the goal or cannot move any
+ * further.
  */
 export function repelStep(
   player: Player,

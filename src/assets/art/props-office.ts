@@ -153,45 +153,6 @@ export const WORK_DESK: readonly PixelSprite[] = [
   },
 ]
 
-/** 64x32: the boss desk in dark purple-stained wood with a green terminal, metronome, sheet music and a coffee cup. */
-export const MAESTRO_DESK: PixelSprite = {
-  palette: ART_PALETTE,
-  rows: [
-    '................................................................',
-    '....OOOOOOOOOOOOOOOOOOOOOO......................................',
-    '...OCCCCCCCCCCCCCCCCCCCCCoO.....................................',
-    '...OCccccccccccccccccccccoO.....................................',
-    '...OCccOOOOOOOOOOOOOOOOccoO..........OO.........................',
-    '...OCccOggggggggggggggOccoO.........OyyO........................',
-    '.OOOCccOgLLLLLLLLLLgggOccoOOOOOOOOOOOyyOOOOOOOOOOOOOOOOOOOOOOOO.',
-    'OvvvCccOggggggggggggggOccovvvvvvvvvvvOvvvvvvvvvvvvvvvvvvvvvvvvqO',
-    'OvQQCccOgllllllgggggggOccoQQQQQQQHHHHOHHHQQQQQQQQQQQQQQQQQQQQQqO',
-    'OvQQCccOggggggggggggggOccoQQQQQQQHkkkOkkHQQQQQQQQQQQQQQQQQQQQQqO',
-    'OvQQCccOgLLLLLLLLLLLLgOccoQQQQQQQHkkkOkkHQQQQQFFFFFFFFFFEQQQQQqO',
-    'OvQQCccOggggggggggggggOccoQQQQQQQHHHHOHHHQQQQQFFFFFFFFFFEQQQQQqO',
-    'OvQQCccOgllllllllggLLgOccoQQQQQQWHkHHOHHHQQQQQFFCCCCCCCFEQQQQQqO',
-    'OvQQCccOggggggggggggggOccoQQQQQQWHkHHOHHHQQQQQFFFFOFFFFFEQWWWWqO',
-    'OvQQCccOOOOOOOOOOOOOOOOccoQQQQQQWHkyyOHHHQQQQQFFCCCCCCCFEQkkkkqO',
-    'OvQQCccccccccccccccccccccoQQQQQQWHkyyOHHHQQQQQFFFFFFOFFFEQFFFeqO',
-    'OvQQCccccccccccccccccccccoQQQQQQWHkHHOHHHQQQQQFFCCCCCCCFEQFFFeqO',
-    'OvQQCccccccccccccccccccccoQQQQQQWHkHHOHHHQQQQQFFFOFFFFFFEQFFFeqO',
-    'OvQQCccccccccccccccccccccoQQQQQQWHHHHHHHHhQQQQFFCCCCCCCFEQFFFeqO',
-    'OvQQQQQQqCCCCCCCCCcqqqqqQQQQQQqqhhhhhhhhhhqqqqFFFFFFFFFFEQQQQQqO',
-    'OvQQQQQQQCCCCCCCCCcQQQQQQQQQQQQQhhhhhhhhhhQQQQFFFFFFFFFFEQQQQQqO',
-    'OvQQQEEEEEEEEEEEEEEEEECQQQQQQQQQhhhhhhhhhhQQQQeeeeeeeeeeeQQQQQqO',
-    'OvQQQEeEeEeEeEeEeEeEeeCQQQQQQQQQhhhhhhhhhhQQQQQQQQQQQQQQQQQQQQqO',
-    'OvQQQEeeeeeeeeeeeeeeeeCQQQQQQQQQhhhhhhhhhhQQQQQQQQQQQQQQQQQQQQqO',
-    'OvQQQEeeeeeeeeeeeeeeeeCQQQQQQQQQhWWWWWWWWhQQQQQQQQQQQQQQQQQQQQqO',
-    'OvQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQqO',
-    'OvqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqO',
-    'OvqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqO',
-    'OooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooO',
-    'OooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooO',
-    '.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.',
-    '................................................................',
-  ],
-}
-
 /** 64x40: top-down drum kit: pink toms and floor tom with visible shells, chrome snare, kick drum with a sunset front head, three gold cymbals (crash, ride, hi-hat) and a purple stool behind. */
 export const DRUM_KIT: PixelSprite = {
   palette: ART_PALETTE,

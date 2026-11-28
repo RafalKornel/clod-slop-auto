@@ -47,7 +47,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
       ],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
-      maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
+      jayson: { bounds: { x: 340, y: 200, width: 32, height: 32 } },
       drumKit: { bounds: { x: 340, y: 40, width: 48, height: 32 } },
     }),
     player: new Player({

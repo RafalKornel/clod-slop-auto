@@ -43,7 +43,7 @@ export type {
   DeskSpot,
   DeskSpotGate,
   DrumKit,
-  MaestroDesk,
+  Jayson,
   OfficeData,
   Tv,
 } from './state/office'

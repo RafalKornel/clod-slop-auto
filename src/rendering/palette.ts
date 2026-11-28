@@ -27,10 +27,6 @@ export const COLORS = {
   tvScreen: '#0e2a33',
   tvBar: '#5ec8ff',
   tvText: '#9ff0ff',
-  maestroDesk: '#6b4a8a',
-  maestroDeskEdge: '#43285f',
-  maestroScreen: '#0b2418',
-  maestroText: '#6dff9a',
   drumRug: '#4a3542',
   drumShell: '#b8323c',
   drumHead: '#f0e9d8',
@@ -170,8 +166,8 @@ export const LOOK = {
   bobHertz: 6,
   /** Tooltips show for things this close to the player. */
   tooltipRange: 80,
-  /** Gap from the drum kit's top edge to the bottom of its tooltip. */
-  drumKitTagGap: 4,
+  /** Gap from the top edge of the drum kit or Jayson to the bottom of the name tooltip. */
+  nameTagGap: 4,
   tooltipSize: 6,
   tooltipPadding: 2,
   enemyBarWidth: 24,

@@ -24,7 +24,7 @@ function makeState(
       ],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
-      maestroDesk: { bounds: { x: 340, y: 200, width: 48, height: 32 } },
+      jayson: { bounds: { x: 340, y: 200, width: 32, height: 32 } },
       drumKit: { bounds: { x: 340, y: 40, width: 48, height: 32 } },
     }),
     player: new Player({
@@ -192,11 +192,11 @@ describe('drum kit', () => {
   })
 })
 
-describe('Maestro desk', () => {
-  it('blocks the player', () => {
-    // Heading right along y=216 from x=250 into the desk at x=340.
+describe('Jayson', () => {
+  it('does not block the player', () => {
+    // Heading right along y=216 from x=250, through Jayson at x 340..372, to the wall.
     const next = run(makeState(250, 216), [move(1, 0)], 120)
-    expect(next.player.position.x).toBeCloseTo(340 - next.player.radius)
+    expect(next.player.position.x).toBeCloseTo(400 - next.player.radius)
   })
 })
 

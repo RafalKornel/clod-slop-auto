@@ -40,12 +40,12 @@ describe('createOfficeState', () => {
     expect(state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-boots' })
   })
 
-  it('keeps desks, spots, the TV, the Maestro desk and the drum kit apart and inside the office', () => {
+  it('keeps desks, spots, the TV, Jayson and the drum kit apart and inside the office', () => {
     const rects = [
       ...state.office.desks.map((desk) => desk.bounds),
       ...state.office.deskSpots.map((spot) => spot.bounds),
       state.office.tv.bounds,
-      state.office.maestroDesk.bounds,
+      state.office.jayson.bounds,
       state.office.drumKit.bounds,
     ]
     const { bounds } = state.office
@@ -254,21 +254,21 @@ describe('createOfficeScene', () => {
 
   it('locks the office upgrade, unlocks it after stage 1 and enlarges the room', () => {
     const scene = createOfficeScene()
-    const { maestroDesk } = scene.initialState.office
-    const atMaestro = new GameState({
+    const { jayson } = scene.initialState.office
+    const atJayson = new GameState({
       ...scene.initialState,
       tokens: 150_000,
       progress: new PortProgress({ stage: 'it-boots', completion: 0.99, completedStages: [] }),
       player: new Player({
         ...scene.initialState.player,
-        position: { x: maestroDesk.bounds.x + 32, y: maestroDesk.bounds.y + 50 },
+        position: { x: jayson.bounds.x + 16, y: jayson.bounds.y + 50 },
       }),
     })
     const upgrade = { ...baseInput, actions: [{ kind: 'upgrade-office' }] } as const
-    expect(withoutTickEvents(scene.step(atMaestro, upgrade).events)).toEqual([
+    expect(withoutTickEvents(scene.step(atJayson, upgrade).events)).toEqual([
       { kind: 'purchase-rejected', reason: 'office-upgrade-locked' },
     ])
-    const done = scene.step(atMaestro, { ...baseInput, stepSeconds: 2 })
+    const done = scene.step(atJayson, { ...baseInput, stepSeconds: 2 })
     expect(withoutTickEvents(done.events).map((event) => event.kind)).toContain('stage-started')
     expect(done.state.shop.officeUpgrade).toEqual({ kind: 'available', price: 750 })
     expect(done.state.shop.whipUpgrade.kind).toBe('available')

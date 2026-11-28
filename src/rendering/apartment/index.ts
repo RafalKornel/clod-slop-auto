@@ -1,4 +1,4 @@
-/** Jayson's apartment around the office: floors, walls, furniture and Jayson. Decoration only. */
+/** Jayson's apartment around the office: floors, walls and furniture (decoration only), and Jayson. */
 export {
   apartmentFloorCommands,
   apartmentFurnitureCommands,

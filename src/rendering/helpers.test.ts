@@ -5,7 +5,6 @@ import { deskSpotCommands } from './desk-spots'
 import { dropShadow } from './drop-shadow'
 import { drumKitCommands } from './drum-kit'
 import { highlightedInteractable } from './highlight'
-import { maestroDeskCommands } from './maestro-desk'
 import { dashedOutlineCommands } from './outline'
 import { makeState } from './test-fixtures'
 import { tvBarFraction, tvCommands, tvPercent, tvSubStage } from './tv'
@@ -96,18 +95,6 @@ describe('TV', () => {
   })
   it('drops the sub-stage when it does not fit', () => {
     expect(tvSubStage(progress, 20)).toBe('')
-  })
-})
-
-describe('Maestro desk', () => {
-  it('draws its drop shadow, then its sprite over the desk bounds, and no text, so the token count is not on the screen', () => {
-    const bounds = { x: 40, y: 280, width: 64, height: 32 }
-    const commands = maestroDeskCommands({ bounds })
-    expect(commands.some((c) => c.kind === 'text')).toBe(false)
-    expect(commands).toEqual([
-      dropShadow('maestro-desk', bounds),
-      { kind: 'sprite', sprite: 'maestro-desk', bounds, flipX: false, alpha: 1 },
-    ])
   })
 })
 

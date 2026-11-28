@@ -29,7 +29,7 @@ const data: OfficeData = {
   desks: [desk1, desk2],
   deskSpots: [spot],
   tv: { bounds: { x: 400, y: 0, width: 32, height: 32 } },
-  maestroDesk: { bounds: { x: 300, y: 0, width: 48, height: 32 } },
+  jayson: { bounds: { x: 300, y: 0, width: 32, height: 32 } },
   drumKit: { bounds: { x: 500, y: 0, width: 48, height: 32 } },
 }
 
@@ -112,19 +112,17 @@ describe('Office', () => {
   })
 
   describe('solidRects', () => {
-    it('is the Maestro desk and the drum kit', () => {
-      expect(new Office(data).solidRects()).toEqual([
-        { x: 300, y: 0, width: 48, height: 32 },
-        { x: 500, y: 0, width: 48, height: 32 },
-      ])
+    it('is the drum kit only', () => {
+      expect(new Office(data).solidRects()).toEqual([{ x: 500, y: 0, width: 48, height: 32 }])
     })
 
-    it('does not include desks, desk spots or the TV', () => {
+    it('does not include desks, desk spots, the TV or Jayson', () => {
       const rects = new Office(data).solidRects()
       expect(rects).not.toContainEqual(desk1.bounds)
       expect(rects).not.toContainEqual(desk2.bounds)
       expect(rects).not.toContainEqual(spot.bounds)
       expect(rects).not.toContainEqual({ x: 400, y: 0, width: 32, height: 32 })
+      expect(rects).not.toContainEqual(data.jayson.bounds)
     })
   })
 
@@ -167,11 +165,11 @@ describe('Office', () => {
       expect(office.desks).toEqual([desk1, desk2, newDesk])
     })
 
-    it('keeps desks, the TV, the Maestro desk and the drum kit', () => {
+    it('keeps desks, the TV, Jayson and the drum kit', () => {
       const office = new Office(data).withLevel(2, data.bounds, data.entrance, [], [])
       expect(office.desks).toEqual(data.desks)
       expect(office.tv).toEqual(data.tv)
-      expect(office.maestroDesk).toEqual(data.maestroDesk)
+      expect(office.jayson).toEqual(data.jayson)
       expect(office.drumKit).toEqual(data.drumKit)
     })
   })

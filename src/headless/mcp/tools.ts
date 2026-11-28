@@ -46,7 +46,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       {
         target: {
           type: 'string',
-          description: 'A clod, enemy or desk id, or "maestro-desk", "drum-kit" or "tv".',
+          description: 'A clod, enemy or desk id, or "jayson", "drum-kit" or "tv".',
         },
       },
       ['target'],

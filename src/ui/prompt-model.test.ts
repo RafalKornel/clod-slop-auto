@@ -83,9 +83,9 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('shows only the office upgrade at the Maestro desk', () => {
-    expect(derivePrompt(makeState('maestro-desk', {}), RANGE)).toEqual({
-      kind: 'maestro',
+  it('shows only the office upgrade at Jayson', () => {
+    expect(derivePrompt(makeState('jayson', {}), RANGE)).toEqual({
+      kind: 'jayson',
       office: { kind: 'info', text: 'Finish It boots to unlock' },
     })
   })
@@ -141,14 +141,14 @@ describe('derivePrompt', () => {
   })
 
   it('offers the office upgrade when available', () => {
-    const base = makeState('maestro-desk', {})
-    const state = makeState('maestro-desk', {
+    const base = makeState('jayson', {})
+    const state = makeState('jayson', {
       shop: base.shop
         .withOfficeUpgrade({ kind: 'available', price: 100 })
         .withUnlockedOfficeLevel(2),
     })
     const prompt = derivePrompt(state, RANGE)
-    expect(prompt?.kind === 'maestro' && prompt.office).toEqual({
+    expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'action',
       row: {
         label: 'Upgrade office to level 2 (100)',
@@ -159,12 +159,12 @@ describe('derivePrompt', () => {
   })
 
   it('says the office is maxed', () => {
-    const base = makeState('maestro-desk', {})
-    const state = makeState('maestro-desk', {
+    const base = makeState('jayson', {})
+    const state = makeState('jayson', {
       shop: base.shop.withOfficeUpgrade({ kind: 'max-level' }),
     })
     const prompt = derivePrompt(state, RANGE)
-    expect(prompt?.kind === 'maestro' && prompt.office).toEqual({
+    expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'info',
       text: 'Office maxed',
     })

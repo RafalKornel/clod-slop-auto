@@ -29,7 +29,7 @@ function purchaseOf(order: BuyOrder): Purchase {
         placeId: (state) => state.clodById(order.clodId)?.deskId ?? order.clodId,
       }
     case 'office':
-      return { action: { kind: 'upgrade-office' }, placeId: () => 'maestro-desk' }
+      return { action: { kind: 'upgrade-office' }, placeId: () => 'jayson' }
     case 'whip':
       return { action: { kind: 'upgrade-whip' }, placeId: () => 'drum-kit' }
   }

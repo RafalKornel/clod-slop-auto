@@ -18,7 +18,7 @@ You are the Maestro, running an office of AI mascots ("Clods") who port a video 
 - Desks: you start with one desk and one Clod. Each office upgrade adds one empty desk for free; buy a Clod for it. There are six desks at most.
 - Subscriptions: each Clod can be upgraded Free, Pro, Max, Ultra, Mythical, AGI. A higher one holds more motivation, drains slower and pays more. Pro, Max, Ultra, Mythical and AGI unlock when stages 2, 3, 4, 5 and 6 start.
 - Whip upgrades (bought at the drum kit, four levels; level 1 can be bought once one stage is finished, level 2 after two, and so on): much higher income, more reach, wider and faster swings, more motivation and damage per hit. Level 1 adds a backhand follow-up, level 2 a charged spin that hits all around you, level 4 a longer, bigger spin.
-- Office upgrades (bought at the Maestro's desk): finishing a stage unlocks the next one. It enlarges the room and adds one empty desk. Enemies get more numerous and stronger with the office level.
+- Office upgrades (bought from Jayson, the tenant beside the sofa): finishing a stage unlocks the next one. It enlarges the room and adds one empty desk. Enemies get more numerous and stronger with the office level.
 - Trolls walk to Clods and drain their motivation, and push you away. Whip them until their health is gone.
 - DMCA agents (from office level 2) stand beside the TV, where they stop progress and take some away. Whip them out.
 

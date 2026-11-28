@@ -16,8 +16,8 @@ import { placeBounds, placeSeat } from './desk-place'
  *
  * A desk is 48x32 and its Clod (32x32) sits just below it (`placeSeat`). Every desk and its Clod
  * are inside its level's room, clear of the walls (drawn only, they do not block), far more than
- * the player's 20-unit diameter from every other desk, and clear of the TV (top, x 280-360), the
- * Maestro's desk (x 40-104, y 280-312) and the drum kit (x 40-104, y 128-168), which never move.
+ * the player's 20-unit diameter from every other desk, and clear of the TV (top, x 280-360),
+ * Jayson (x 552-584, y 72-104) and the drum kit (x 40-104, y 128-168), which never move.
  * Desks 3 and 5 sit high enough in their 90-unit rooms that a troll spamming from below the Clod
  * stays inside the office.
  * Each level grows the room to the right or down and puts the entrance on the

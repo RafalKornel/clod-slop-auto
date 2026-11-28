@@ -3,8 +3,8 @@ import { DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, type O
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
-// An office with the Maestro desk and drum kit tucked into the right corners, so
-// by default only the walls are in the way.
+// An office with Jayson and the drum kit tucked into the right corners, so by
+// default only the walls are in the way.
 function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): GameState {
   return new GameState({
     office: new Office({
@@ -14,7 +14,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
       desks: [],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
-      maestroDesk: { bounds: { x: 380, y: 290, width: 10, height: 10 } },
+      jayson: { bounds: { x: 380, y: 290, width: 10, height: 10 } },
       drumKit: { bounds: { x: 380, y: 0, width: 10, height: 10 } },
       ...office,
     }),
@@ -118,10 +118,10 @@ describe('player repel (physics)', () => {
     expect(settled.player.repel).toEqual({ kind: 'none' })
   })
 
-  it.each(['maestroDesk', 'drumKit'] as const)('stops at the %s and ends the push there', (solid) => {
+  it('stops at the drum kit and ends the push there', () => {
     const state = stateWithPlayer(
       playerAt(110, 100, { kind: 'pushed', from: { x: 100, y: 100 }, distance: 40 }),
-      { [solid]: { bounds: { x: 130, y: 80, width: 40, height: 40 } } },
+      { drumKit: { bounds: { x: 130, y: 80, width: 40, height: 40 } } },
     )
     const settled = stepUntilSettled(state)
     expect(settled.player.position.x).toBeCloseTo(120, 6)

@@ -15,8 +15,8 @@ export type NewDesk = {
 
 /**
  * What one office level looks like, as plain data supplied by `scenes`.
- * Index 0 of a level list is level 1. Existing desks, spots, the TV, the
- * Maestro's desk and the drum kit never move; a level only sets the room, the
+ * Index 0 of a level list is level 1. Existing desks, spots, the TV, Jayson
+ * and the drum kit never move; a level only sets the room, the
  * entrance and adds empty desks and desk spots.
  */
 export type OfficeLevelLayout = {

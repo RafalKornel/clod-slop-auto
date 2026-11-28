@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { circleOverlapsRect, closestPointInRect, distance } from '../core'
+import { Player, circleOverlapsRect, closestPointInRect, distance, nearestInteractable } from '../core'
 import type { GameState, Rect, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, isNearTv } from '../game'
 import { createOfficeState } from './office-layout'
@@ -38,14 +38,13 @@ function apart(a: Rect, b: Rect): boolean {
 }
 
 /**
- * Furniture the layout keeps walkable space around. Only the Maestro desk and the
- * drum kit block movement; counting desks and spots too keeps the layout open.
+ * Furniture the layout keeps walkable space around. Only the drum kit blocks
+ * movement; counting desks and spots too keeps the layout open.
  */
 function solids(state: GameState): readonly Rect[] {
   return [
     ...state.office.desks.map((desk) => desk.bounds),
     ...state.office.deskSpots.map((spot) => spot.bounds),
-    state.office.maestroDesk.bounds,
     state.office.drumKit.bounds,
   ]
 }
@@ -140,7 +139,7 @@ describe('office levels data', () => {
       const after = stateAt(level)
       expect(after.office.desks.slice(0, before.office.desks.length)).toEqual(before.office.desks)
       expect(after.office.tv).toEqual(before.office.tv)
-      expect(after.office.maestroDesk).toEqual(before.office.maestroDesk)
+      expect(after.office.jayson).toEqual(before.office.jayson)
       expect(after.office.drumKit).toEqual(before.office.drumKit)
       expect(after.clods).toEqual(before.clods)
       expect(after.office.level).toBe(level)
@@ -183,7 +182,7 @@ describe('office levels data', () => {
         const rects = [
           ...places.map((p) => p.bounds),
           office.tv.bounds,
-          office.maestroDesk.bounds,
+          office.jayson.bounds,
           office.drumKit.bounds,
         ]
         for (const [index, rect] of rects.entries()) {
@@ -222,9 +221,13 @@ describe('office levels data', () => {
           expect(cells.some((cell) => distanceToRect(cell, place.bounds) <= range)).toBe(true)
           expect(cells.some((cell) => distance(cell, place.seat) <= whipRange)).toBe(true)
         }
-        expect(cells.some((cell) => distanceToRect(cell, office.maestroDesk.bounds) <= range)).toBe(
-          true,
-        )
+        // Somewhere the player can stand, Jayson is the interactable that gets picked.
+        expect(
+          cells.some((cell) => {
+            const there = state.withPlayer(new Player({ ...state.player, position: cell }))
+            return nearestInteractable(there, range)?.kind === 'jayson'
+          }),
+        ).toBe(true)
         expect(cells.some((cell) => distanceToRect(cell, office.tv.bounds) <= range)).toBe(true)
         expect(cells.some((cell) => distanceToRect(cell, office.drumKit.bounds) <= range)).toBe(true)
       })

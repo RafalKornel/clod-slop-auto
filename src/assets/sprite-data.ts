@@ -75,7 +75,7 @@ import {
   MAESTRO_UP_IDLE,
   MAESTRO_UP_WALK,
 } from './art/maestro'
-import { CHAIR_OFFICE, DRUM_KIT, MAESTRO_DESK, SERVER_RACK, TV_STAND, WORK_DESK } from './art/props-office'
+import { CHAIR_OFFICE, DRUM_KIT, SERVER_RACK, TV_STAND, WORK_DESK } from './art/props-office'
 import { SUBAGENT_FABLE, SUBAGENT_HAIKU, SUBAGENT_OPUS, SUBAGENT_SONNET } from './art/subagents'
 import type { PixelSprite } from './pixel-sprite'
 import { spriteFrame } from './sprite-frame'
@@ -261,7 +261,6 @@ export const SPRITE_DATA = {
   'work-desk-1': spriteFrame(WORK_DESK, 1),
   'work-desk-2': spriteFrame(WORK_DESK, 2),
   'work-desk-3': spriteFrame(WORK_DESK, 3),
-  'maestro-desk': MAESTRO_DESK,
   'drum-kit': DRUM_KIT,
   'tv-stand': TV_STAND,
   'server-rack-0': spriteFrame(SERVER_RACK, 0),

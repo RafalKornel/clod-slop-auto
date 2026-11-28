@@ -11,7 +11,7 @@ export type WhipUpgradeOffer =
   /** The whip is at the highest level it can reach. */
   | { readonly kind: 'max-level' }
 
-/** What the Maestro's desk offers for the next office upgrade. */
+/** What Jayson offers for the next office upgrade. */
 export type OfficeUpgradeOffer =
   /** The current stage is not finished yet, so there is nothing to buy. */
   | { readonly kind: 'locked' }

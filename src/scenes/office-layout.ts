@@ -38,7 +38,8 @@ export function createOfficeState(): GameState {
       desks: [makeDesk(1, FIRST_DESK)],
       deskSpots: [],
       tv: { bounds: { x: 280, y: 16, width: 80, height: 24 } },
-      maestroDesk: { bounds: { x: 40, y: 280, width: 64, height: 32 } },
+      // Jayson's 32x32 figure, beside the sofa and the rug.
+      jayson: { bounds: { x: 552, y: 72, width: 32, height: 32 } },
       drumKit: { bounds: { x: 40, y: 128, width: 64, height: 40 } },
     }),
     player: new Player({

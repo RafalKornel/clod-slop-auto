@@ -47,7 +47,7 @@ src/
 
 ## Game state
 
-- Entities in `core/state` (`GameState`, `Office`, `Player`, `Clod`, `Enemy` and its subclasses such as `Troll`, `Shop`, `PortProgress`) are classes holding data and the behaviour that belongs to that object. Types with no behaviour (ids, unions, `Desk`, `DeskSpot`, `Tv`, `MaestroDesk`, `DrumKit`, `TrollSchedule`) stay plain types.
+- Entities in `core/state` (`GameState`, `Office`, `Player`, `Clod`, `Enemy` and its subclasses such as `Troll`, `Shop`, `PortProgress`) are classes holding data and the behaviour that belongs to that object. Types with no behaviour (ids, unions, `Desk`, `DeskSpot`, `Tv`, `Jayson`, `DrumKit`, `TrollSchedule`) stay plain types.
 - They are immutable: a change returns a new instance. Never spread an instance (`{...troll}` loses its methods); use or add a method.
 - Rules that need tuning, randomness, level data or events stay in `game` and `physics` and pass values into the methods.
 

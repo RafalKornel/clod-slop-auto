@@ -6,6 +6,7 @@ room list typical of such a house. World units; 1 tile = 32. Origin top-left.
 ## Rule: looks only
 
 Rooms, walls, doors and furniture are **decoration**. They have no collision and no game logic.
+(Jayson is the exception for game logic, see below.)
 The office levels keep growing `office.bounds` exactly as today (640x360 up to 1120x540); each level's
 new strip of floor is a new room, and the level's new desk moves into that room. Unlocking rooms
 with upgrades is a later ticket.
@@ -52,7 +53,7 @@ thin wood (`h`) bar swung open at 90 degrees from one side of the gap.
 
 - TV: x 280-360, y 16-40 → put `TV_STAND` (96x32) at x 272, y 12 under it.
 - Drum kit: x 40-104, y 128-168 → `DRUM_KIT` sprite (64x40) fills these bounds.
-- Maestro desk: x 40-104, y 280-312 → `MAESTRO_DESK` (64x32) fills these bounds.
+- Jayson: x 552-584, y 72-104 (see below).
 - Every Clod desk (48x32) → `WORK_DESK` (2-frame animation) fills its bounds.
 
 ## Clod desks (one new desk per level, now one per room)
@@ -94,7 +95,8 @@ Bathroom: `TOILET` 972,16 · `BATH_SINK` 1008,16 · `BATHTUB` 1048,12.
 
 Den: `SERVER_RACK` 1080,220 and 1080,252 · `CHAIR_OFFICE` 1000,460 · `BOOKSHELF` 1048,500 · `POTTED_PALM` 970,500.
 
-## Jayson (NPC, looks only)
+## Jayson (NPC, sells the office upgrade)
 
-`JAYSON_IDLE` (4 frames, 4 fps) standing at about 536,120, beside the sofa, facing the room. Draw him
-in the normal depth-sorted figure list (sortY = his feet), no collision, no tooltip for now.
+`JAYSON_IDLE` (4 frames, 4 fps) standing at 552,72, beside the sofa, facing the room. Draw him in the
+normal depth-sorted figure list (sortY = his feet). No collision. He is an interactable
+(`office.jayson` in the game state) with a name tooltip, and he offers the office upgrade.

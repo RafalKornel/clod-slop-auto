@@ -82,6 +82,13 @@ describe('orders', () => {
     expect(reply).toMatchObject({ stop: { reason: 'completed' }, tokens: 3 })
   })
 
+  it('walks to Jayson, and no longer knows a Maestro desk', () => {
+    const game = testGame()
+    const walkTo = (id: string) => finish(game.execute({ kind: 'walk', target: { kind: 'id', id } }))
+    expect(walkTo('jayson')).toMatchObject({ stop: { reason: 'completed' } })
+    expect(walkTo('maestro-desk')).toMatchObject({ stop: { reason: 'unknown-target' } })
+  })
+
   it('refuses a spin before it is unlocked, and an unknown target', () => {
     const game = testGame()
     const order = { kind: 'whip', seconds: 1, untilFull: false } as const

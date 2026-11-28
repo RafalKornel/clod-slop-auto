@@ -47,7 +47,7 @@ function makeState(clods: readonly Clod[], subagents: readonly Subagent[]): Game
       desks: [{ id: 'desk-1', bounds: { x: 180, y: 130, width: 40, height: 30 }, seat: SEAT }],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
-      maestroDesk: { bounds: { x: 340, y: 240, width: 48, height: 32 } },
+      jayson: { bounds: { x: 340, y: 240, width: 32, height: 32 } },
       drumKit: { bounds: { x: 340, y: 40, width: 48, height: 32 } },
     }),
     player: new Player({

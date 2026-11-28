@@ -91,7 +91,7 @@ export function makeState(): GameState {
       ],
       deskSpots: [],
       tv: { bounds: { x: 200, y: 8, width: 40, height: 20 } },
-      maestroDesk: { bounds: { x: 250, y: 40, width: 48, height: 32 } },
+      jayson: { bounds: { x: 250, y: 40, width: 32, height: 32 } },
       drumKit: { bounds: { x: 260, y: 140, width: 48, height: 32 } },
     }),
     player: new Player({

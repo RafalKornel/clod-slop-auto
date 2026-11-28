@@ -25,7 +25,7 @@ function overClod(state: GameState): Hover {
 }
 
 /** Sprites of the game's own figures, leaving out the apartment, its furniture and Jayson. */
-const FIGURE_SPRITE = /^(clod|troll|maestro-(?!desk)|subagent|dmca)/
+const FIGURE_SPRITE = /^(clod|troll|maestro|subagent|dmca)/
 
 /** Animation ids of the figures' sprites, back to front: the frame number is left out. */
 function sprites(commands: readonly DrawCommand[]): string[] {
@@ -75,6 +75,14 @@ describe('buildDrawList', () => {
     expect(jayson).toBeGreaterThanOrEqual(0)
     expect(fan).toBeGreaterThan(Math.max(jayson, player))
     expect(list[fan]).toMatchObject({ alpha: 0.5 })
+  })
+
+  it("draws Jayson over his bounds in the office, and no Maestro's desk", () => {
+    const list = build(makeState(), 0)
+    expect(list).toContainEqual(
+      expect.objectContaining({ kind: 'sprite', sprite: 'jayson-idle-0', bounds: { x: 250, y: 40, width: 32, height: 32 } }),
+    )
+    expect(list.some((c) => c.kind === 'sprite' && c.sprite.startsWith('maestro-desk'))).toBe(false)
   })
 
   it('draws a sprite for each entity', () => {
@@ -274,6 +282,15 @@ describe('buildDrawList', () => {
     expect(texts(build(far, 0))).not.toContain('Drum kit')
   })
 
+  it('names Jayson only when the player is close to him', () => {
+    const base = makeState()
+    // Jayson is at x 250..282, y 40..72.
+    const near = base.withPlayer(new Player({ ...base.player, position: { x: 230, y: 56 } }))
+    expect(texts(build(near, 0))).toContain('Jayson')
+    const far = base.withPlayer(new Player({ ...base.player, position: { x: 40, y: 56 } }))
+    expect(texts(build(far, 0))).not.toContain('Jayson')
+  })
+
   it('draws the TV percent and ghost desks, but not the token count', () => {
     const base = makeState()
     const state = new GameState({
@@ -324,10 +341,10 @@ describe('buildDrawList hit effects', () => {
     expect(trollBounds(lunged)).toEqual(
       trollBounds(still).map((bounds) => ({ ...bounds, x: bounds.x + LOOK.hitLungeDistance })),
     )
-    // The troll's shadow only: Jayson's, far to the right (x 568), does not move.
+    // The troll's shadow only: Jayson's, to the right (x 266), does not move.
     const shadowCentres = (list: readonly DrawCommand[]) =>
       list.flatMap((c) =>
-        c.kind === 'circle' && c.color === COLORS.shadow && c.center.x > 190 && c.center.x < 400 ? [c.center.x] : [],
+        c.kind === 'circle' && c.color === COLORS.shadow && c.center.x > 190 && c.center.x < 250 ? [c.center.x] : [],
       )
     expect(shadowCentres(lunged)).toEqual(shadowCentres(still).map((x) => x + LOOK.hitLungeDistance))
   })

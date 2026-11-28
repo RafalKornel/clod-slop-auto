@@ -221,6 +221,8 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 | Tier: Free → Pro, Pro → Max, Max → Ultra, Ultra → Mythical, Mythical → AGI | 1.5K, 600K, 18M, 600M, 18B |
 | Whip to level 1, 2, 3, 4 | 30K, 1M, 30M, 3B |
 
+**Office upgrades** are bought from Jayson, the tenant who stands beside the sofa from office level 1. Walking up to him shows his name and the upgrade prompt. He does not block movement.
+
 **Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
 
 *Not active:* **desk spots**, empty places where a desk is bought and which open with milestones. The code is kept (with its prices in `tuning.shop.deskPrices`) in case they return, but no office level has any.
@@ -301,7 +303,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - At a Clod: upgrade its subscription.
   - At an empty desk: buy a Clod.
   - At an empty desk spot: buy a desk (no spots now, section 7).
-  - At the Maestro's desk: see the tokens and upgrade the office.
+  - At Jayson, the tenant beside the sofa: upgrade the office. *This replaces the Maestro's desk, which is removed (#49).*
   - At the drum kit: upgrade the whip.
 - **Subscription tiers per Clod:** Free → Pro → Max → Ultra → Mythical → AGI. Each tier gives a bigger motivation bar that drains slower and a bigger whip payout.
 - **Stages and office levels:**
@@ -309,7 +311,7 @@ Decided: Vite + React + TypeScript, **plain Canvas 2D** for the game world, Reac
   - Completing a stage starts the next one at once.
   - Completing a stage also unlocks a paid office upgrade, which brings a bigger room with one more desk.
   - Work needed grows exponentially and prices rise with the office level, so to progress well the player must invest in more Clods and better subscriptions.
-- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e).*
+- **Tokens are on the Maestro's computer:** the Maestro has his own desk, and its screen shows the token count. There is no token counter in the HUD. *Replaced by a UI counter (section 13e), and the desk is removed (#49).*
 - **Progress is on a TV in the office:** its screen shows the percent, the current sub-stage and a small progress bar. Standing near it opens a detailed view of all stages and milestones.
 
 ## 13b. Feedback from the second playtest (2026-11-26)
@@ -329,7 +331,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro out of its reach.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
-- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, the Maestro's desk, the drum kit, tokens, office and whip upgrades. Open: a step-by-step first run, contextual hints, or both.
+- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, Jayson, the drum kit, tokens, office and whip upgrades. Open: a step-by-step first run, contextual hints, or both.
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 
@@ -419,7 +421,7 @@ Built. It is the only way the port advances. Start values, to be playtested; the
 
 Tasks are listed in `TODO.md`. Built.
 
-- **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count.
+- **Yellow tokens in the UI (J1):** tokens are yellow and shown in a UI element on screen, not on an in-world desk or TV. The Maestro's desk no longer shows the count. *The desk is since removed (#49).*
 - **Compact desk layout (J2):** desks sit closer together, so one swing reaches more Clods.
 - **Rate limit by tier (J3):** the duration depends on the Clod's tier. Starting values: about 1 s on Free and 0.1 s on Ultra, configurable. Pro is 0.7 s and Max 0.4 s. Mythical and AGI are 0.1 s, as Ultra.
 - **Troll kills pay (J4):** whipping a troll to zero health pays by troll level (section 6.2), times the whip level multiplier and the highest tier bonus among your Clods. Shown as a pop-up at the troll. Critical hits do not apply.

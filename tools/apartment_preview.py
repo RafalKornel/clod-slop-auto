@@ -8,9 +8,9 @@ as text, so the placement files must keep their plain one-line entries:
 
     src/rendering/apartment/rooms.ts      ROOMS, HOUSE, OUTER_WALL, INTERIOR_WALL
     src/rendering/apartment/walls.ts      WALLS, DOORS, RAILINGS
-    src/rendering/apartment/furniture.ts  FURNITURE, CEILING_FAN_SPOT, JAYSON_SPOT
+    src/rendering/apartment/furniture.ts  FURNITURE, CEILING_FAN_SPOT
     src/rendering/apartment/windows.ts    WINDOWS (sunlight-commands.ts: SUN_SWEEP, STRIP)
-    src/scenes/office-layout.ts           first desk, TV, Maestro desk, drum kit
+    src/scenes/office-layout.ts           first desk, TV, Jayson, drum kit
     src/scenes/office-levels.ts           desks 2-6 (`desk(centerX, top)`) and the level bounds
 
 Sprites come from `src/assets/art/*.ts` (parsed by tools/sprite_preview.py). A sprite id is the kebab-case
@@ -328,12 +328,11 @@ def main():
         r"\{ layer: '(\w+)', look: \{ kind: '(\w+)', (?:sprite|animation): '([\w-]+)' \}, x: " + NUM + r", y: " + NUM
         + r" \}", furniture_ts)]
     fan = tuple(num(v) for v in re.search(r"CEILING_FAN_SPOT: Vec2 = \{ x: " + NUM + r", y: " + NUM, furniture_ts).groups())
-    jayson = tuple(num(v) for v in re.search(r"JAYSON_SPOT: Vec2 = \{ x: " + NUM + r", y: " + NUM, furniture_ts).groups())
     first = re.search(r"FIRST_DESK: DeskPlace = \{ centerX: " + NUM + r", top: " + NUM, layout_ts)
     desks = [(num(first.group(1)), num(first.group(2)))] + [
         (num(a), num(b)) for a, b in re.findall(r"desk\(" + NUM + r", " + NUM + r"\)", levels_ts)]
-    tv, maestro, drum = (tuple(num(v) for v in rect_pattern(name + r": \{ bounds: ").search(layout_ts).groups())
-                         for name in ("tv", "maestroDesk", "drumKit"))
+    tv, jayson, drum = (tuple(num(v) for v in rect_pattern(name + r": \{ bounds: ").search(layout_ts).groups())
+                        for name in ("tv", "jayson", "drumKit"))
     levels = [(num(w), num(h)) for w, h in re.findall(
         r"bounds: \{ x: 0, y: 0, width: " + NUM + r", height: " + NUM + r" \}", levels_ts)]
     windows = [(m.group(1), *(num(v) for v in m.groups()[1:])) for m in re.finditer(
@@ -412,18 +411,17 @@ def main():
     outer = (house[0] - outer_wall, house[1] - outer_wall, house[2] + 2 * outer_wall, house[3] + 2 * outer_wall)
     for area in rect_difference(outer, unlocked):
         canvas.fill(*area, LOCKED)
-    # Fixed game objects: TV on its stand, Maestro desk, drum kit, the Clod desks of every level.
+    # Fixed game objects: TV on its stand, drum kit, the Clod desks of every level.
     stand = img("tv-stand")
     canvas.standing(stand, tv[0] + tv[2] / 2 - len(stand[0]) / 2, tv[1] - TV_STAND_RISE)
     canvas.fill(*tv, sprite_preview.parse_color(TV_FRAME))
     canvas.fill(tv[0] + 3, tv[1] + 3, tv[2] - 6, tv[3] - 6, sprite_preview.parse_color(TV_SCREEN))
-    canvas.standing(img("maestro-desk"), maestro[0], maestro[1], size=(maestro[2], maestro[3]))
     canvas.standing(img("drum-kit"), drum[0], drum[1], size=(drum[2], drum[3]))
     for number, (center_x, desk_top) in enumerate(desks[:args.level], start=1):
         canvas.standing(img("work-desk-0"), center_x - 24, desk_top, size=(48, 32))
     # Jayson (frame 0, with his shadow), then the ceiling fan above the figures.
     canvas.circle(jayson[0] + 16, jayson[1] + 31, JAYSON_SHADOW * 0.9, SHADOW)
-    canvas.sprite(img("jayson-idle-0"), *jayson)
+    canvas.sprite(img("jayson-idle-0"), jayson[0], jayson[1])
     canvas.sprite(img("ceiling-fan-0"), *fan, alpha=FAN_ALPHA)
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

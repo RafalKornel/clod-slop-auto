@@ -36,6 +36,10 @@ export function drumKitTooltip(): TooltipLines {
   return { title: 'Drum kit', subtitles: [] }
 }
 
+export function jaysonTooltip(): TooltipLines {
+  return { title: 'Jayson', subtitles: [] }
+}
+
 /** The troll's name, and its level on the second line (for example "Lv 2"). */
 export function trollTooltip(troll: Troll): TooltipLines {
   return { title: trollName(troll), subtitles: [`Lv ${troll.level}`] }

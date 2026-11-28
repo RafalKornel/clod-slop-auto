@@ -94,11 +94,11 @@ describe('upgrade-whip', () => {
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
   })
 
-  it("is refused at the Maestro's desk", () => {
-    // Just below the desk (330..378, 80..112), out of range of the drum kit.
+  it('is refused at Jayson', () => {
+    // Just below Jayson (330..362, 80..112), out of range of the drum kit.
     const base = makeState({ tokens: 100 })
-    const atDesk = base.withPlayer(new Player({ ...base.player, position: { x: 340, y: 120 } }))
-    const result = rule(withLevel(atDesk, 0), makeInput({ actions: [upgrade] }))
+    const atJayson = base.withPlayer(new Player({ ...base.player, position: { x: 340, y: 120 } }))
+    const result = rule(withLevel(atJayson, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.player.whipLevel).toBe(0)
     expect(result.events).toEqual([{ kind: 'purchase-rejected', reason: 'out-of-range' }])
   })
