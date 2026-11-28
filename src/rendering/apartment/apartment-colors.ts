@@ -6,8 +6,10 @@ export const APARTMENT_COLORS = {
   wallCore: ART_PALETTE.o,
   /** Light trim along both faces of a wall. */
   wallTrim: ART_PALETTE.E,
-  /** Square post cap at wall ends and door jambs, and its outline. */
-  post: ART_PALETTE.F,
+  /** Square post cap at wall ends and door jambs (face, lit top-left edge, shaded bottom-right edge), and its outline. */
+  post: ART_PALETTE.E,
+  postLight: ART_PALETTE.F,
+  postShade: ART_PALETTE.C,
   outline: ART_PALETTE.O,
   /** Door leaves and stair steps. */
   wood: ART_PALETTE.h,

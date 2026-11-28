@@ -109,6 +109,18 @@ export function runDrawList(
         )
         break
       }
+      case 'sprite-shadow': {
+        const screen = snapToScreen(camera, command.bounds)
+        surface.drawPixelSilhouette(
+          getSpriteImage(command.sprite),
+          screen.x,
+          screen.y,
+          screen.width,
+          screen.height,
+          command.color,
+        )
+        break
+      }
       case 'text': {
         const position = worldToScreen(camera, command.position)
         surface.fillText(command.text, position.x, position.y, command.size * camera.scale, command.color)

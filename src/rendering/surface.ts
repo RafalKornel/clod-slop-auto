@@ -66,6 +66,18 @@ export type DrawingSurface = {
     width: number,
     height: number,
   ) => void
+  /**
+   * Draws the image's silhouette (every opaque pixel) in one `color`, stretched to the rectangle,
+   * without smoothing. Implementations may cache per image and colour.
+   */
+  readonly drawPixelSilhouette: (
+    image: SpriteImage,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: string,
+  ) => void
   /** Text centered horizontally on `x`, with `y` as the vertical middle. */
   readonly fillText: (text: string, x: number, y: number, sizePx: number, color: string) => void
 }

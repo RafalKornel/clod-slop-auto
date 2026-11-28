@@ -1,6 +1,7 @@
 import { getSpriteImage } from '../assets'
 import type { Rect, Tv } from '../core'
 import type { DrawCommand } from './draw-command'
+import { dropShadow } from './drop-shadow'
 
 /** The stand reaches this far above the TV, so the TV sits on its top. */
 const RISE = 4
@@ -16,7 +17,8 @@ export function tvStandBounds(tv: Tv): Rect {
   }
 }
 
-/** The low wooden stand under the code-drawn TV. */
+/** The low wooden stand under the code-drawn TV, with its drop shadow. */
 export function tvStandCommands(tv: Tv): readonly DrawCommand[] {
-  return [{ kind: 'sprite', sprite: 'tv-stand', bounds: tvStandBounds(tv), flipX: false, alpha: 1 }]
+  const bounds = tvStandBounds(tv)
+  return [dropShadow('tv-stand', bounds), { kind: 'sprite', sprite: 'tv-stand', bounds, flipX: false, alpha: 1 }]
 }

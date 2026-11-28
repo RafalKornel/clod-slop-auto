@@ -1,3 +1,4 @@
+import type { Rect } from '../../core'
 import type { DrawCommand } from '../draw-command'
 import { APARTMENT_COLORS } from './apartment-colors'
 import { axisRect } from './axis-rect'
@@ -22,18 +23,24 @@ function band(segment: WallLine, inset: number, color: string): DrawCommand {
   }
 }
 
-/** A square post cap, a little wider than the wall, on each end of a segment. */
+function square(x: number, y: number, side: number): Rect {
+  return { x, y, width: side, height: side }
+}
+
+/**
+ * A square post cap, a little wider than the wall, on each end of a segment: an outline, then a
+ * bevel lit from the top-left (shade on the whole inside, light on the top-left part, face in the middle).
+ */
 function postCommands(segment: WallLine): readonly DrawCommand[] {
   const side = segment.thickness + 2
   return [segment.from, segment.to].flatMap((end): DrawCommand[] => {
     const box = axisRect(segment.axis, end - side / 2, side, segment.at - side / 2, side)
+    const inner = side - 2
     return [
       { kind: 'rect', bounds: box, color: APARTMENT_COLORS.outline },
-      {
-        kind: 'rect',
-        bounds: { x: box.x + 1, y: box.y + 1, width: box.width - 2, height: box.height - 2 },
-        color: APARTMENT_COLORS.post,
-      },
+      { kind: 'rect', bounds: square(box.x + 1, box.y + 1, inner), color: APARTMENT_COLORS.postShade },
+      { kind: 'rect', bounds: square(box.x + 1, box.y + 1, inner - 1), color: APARTMENT_COLORS.postLight },
+      { kind: 'rect', bounds: square(box.x + 2, box.y + 2, inner - 2), color: APARTMENT_COLORS.post },
     ]
   })
 }

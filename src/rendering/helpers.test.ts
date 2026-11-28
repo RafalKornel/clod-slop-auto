@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { ANIMATIONS } from '../assets'
 import { PortProgress, Player, STAGE_MILESTONES, STAGE_ORDER } from '../core'
 import { deskSpotCommands } from './desk-spots'
+import { dropShadow } from './drop-shadow'
 import { drumKitCommands } from './drum-kit'
 import { highlightedInteractable } from './highlight'
 import { maestroDeskCommands } from './maestro-desk'
@@ -98,18 +100,22 @@ describe('TV', () => {
 })
 
 describe('Maestro desk', () => {
-  it('draws its sprite over the desk bounds and no text, so the token count is not on the screen', () => {
+  it('draws its drop shadow, then its sprite over the desk bounds, and no text, so the token count is not on the screen', () => {
     const bounds = { x: 40, y: 280, width: 64, height: 32 }
     const commands = maestroDeskCommands({ bounds })
     expect(commands.some((c) => c.kind === 'text')).toBe(false)
-    expect(commands).toEqual([{ kind: 'sprite', sprite: 'maestro-desk', bounds, flipX: false, alpha: 1 }])
+    expect(commands).toEqual([
+      dropShadow('maestro-desk', bounds),
+      { kind: 'sprite', sprite: 'maestro-desk', bounds, flipX: false, alpha: 1 },
+    ])
   })
 })
 
 describe('drum kit', () => {
-  it('draws its sprite over the kit bounds', () => {
+  it('draws its drop shadow, then its sprite over the kit bounds', () => {
     const bounds = { x: 10, y: 20, width: 64, height: 40 }
     expect(drumKitCommands({ bounds })).toEqual([
+      dropShadow('drum-kit', bounds),
       { kind: 'sprite', sprite: 'drum-kit', bounds, flipX: false, alpha: 1 },
     ])
   })
@@ -118,20 +124,21 @@ describe('drum kit', () => {
 describe('work desk', () => {
   const desk = { id: 'desk-1', bounds: { x: 216, y: 100, width: 48, height: 32 }, seat: { x: 240, y: 140 } } as const
   const sprite = (time: number): string => {
-    const [command] = workDeskCommands(desk, time)
+    const command = workDeskCommands(desk, time).find((c) => c.kind === 'sprite')
     return command?.kind === 'sprite' ? command.sprite : ''
   }
 
-  it('fills the desk bounds with the animated desk sprite', () => {
+  it('fills the desk bounds with the animated desk sprite, over its drop shadow', () => {
     expect(workDeskCommands(desk, 0)).toEqual([
+      expect.objectContaining({ kind: 'sprite-shadow' }),
       expect.objectContaining({ kind: 'sprite', bounds: desk.bounds, alpha: 1 }),
     ])
-    expect(sprite(0)).toMatch(/^work-desk-[01]$/)
+    expect(sprite(0)).toMatch(/^work-desk-\d+$/)
   })
 
-  it('flickers between both frames', () => {
-    const frames = new Set([0, 0.25, 0.5, 0.75, 1].map(sprite))
-    expect(frames).toEqual(new Set(['work-desk-0', 'work-desk-1']))
+  it('flickers through every frame', () => {
+    const frames = new Set([0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(sprite))
+    expect(frames).toEqual(new Set(ANIMATIONS['work-desk'].frames))
   })
 })
 

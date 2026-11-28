@@ -56,3 +56,16 @@ describe('runDrawList sprite parts', () => {
     ])
   })
 })
+
+describe('runDrawList sprite shadows', () => {
+  it('draws the silhouette in its colour into the scaled screen rectangle', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    const camera: Camera = { scale: 2, offset: { x: 10, y: 0 } }
+    runDrawList(surface, camera, [
+      { kind: 'sprite-shadow', sprite: 'drum-kit', bounds: { x: 2, y: 3, width: 64, height: 40 }, color: '#000' },
+    ])
+    expect(surface.calls).toEqual([
+      { method: 'drawPixelSilhouette', args: [getSpriteImage('drum-kit'), 14, 6, 128, 80, '#000'] },
+    ])
+  })
+})

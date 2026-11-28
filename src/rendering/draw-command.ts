@@ -59,6 +59,16 @@ export type DrawCommand =
       readonly bounds: Rect
     }
   | {
+      /**
+       * The sprite's silhouette (its opaque pixels) filled with one `color` and stretched to
+       * `bounds`: a drop shadow drawn just before the sprite, a little offset.
+       */
+      readonly kind: 'sprite-shadow'
+      readonly sprite: SpriteId
+      readonly bounds: Rect
+      readonly color: string
+    }
+  | {
       readonly kind: 'text'
       readonly text: string
       /** Middle of the text. */

@@ -1,6 +1,7 @@
 import type { Vec2 } from '../core'
 import { get2dContext } from './canvas-context'
 import { createPixelImageCache } from './pixel-image-cache'
+import { createPixelSilhouetteCache } from './pixel-silhouette-cache'
 import type { DrawingSurface, Viewport } from './surface'
 
 /**
@@ -12,6 +13,7 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
   const context = get2dContext(canvas)
   context.imageSmoothingEnabled = false
   const pixelImage = createPixelImageCache()
+  const silhouette = createPixelSilhouetteCache()
 
   return {
     viewport(): Viewport {
@@ -87,6 +89,10 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
     drawPixelImagePart(image, part, x, y, width, height) {
       context.imageSmoothingEnabled = false
       context.drawImage(pixelImage(image), part.x, part.y, part.width, part.height, x, y, width, height)
+    },
+    drawPixelSilhouette(image, x, y, width, height, color) {
+      context.imageSmoothingEnabled = false
+      context.drawImage(silhouette(image, color), x, y, width, height)
     },
     fillText(text, x, y, sizePx, color) {
       context.fillStyle = color

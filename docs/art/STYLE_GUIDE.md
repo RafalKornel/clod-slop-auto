@@ -26,6 +26,12 @@ existing game. Parody names only (the NPC is "Jayson"). See `ART_AUDIO.md` secti
   deliberate textures (carpet, concrete, sand). Prefer 2 px details over 1 px.
 - Leave transparent pixels around objects that are not full tiles. Do not paint floor under
   furniture; the floor tile is drawn separately underneath.
+- **Do not paint drop shadows.** The renderer draws each piece's silhouette 2 px right and 3 px
+  down in ink at 30 % (`src/rendering/drop-shadow.ts`), and an ellipse under every character.
+- **Shading ramps**: each material uses 3-4 steps from the palette (highlight, base, shade, dark),
+  e.g. wood `k H h W`, teal `A a T t`, pink `P p M m`, purple `v Q q o`, skin `S i I j`.
+  Shading follows the light, not the outline (no pillow shading).
+- Floors are background: lower contrast than furniture and characters, so those pop.
 
 ## Sizes
 
@@ -99,9 +105,14 @@ check seams: `magick tmp/preview/<file>/NAME.png -write mpr:t +delete -size 768x
 
 ## Animation
 
-- 2 to 4 frames, played at about 4 fps (idle) or 8 fps (busy).
-- Small moves: 1 px breathing, blinking, a screen flicker, a fan turning. The outline stays put
-  so the sprite does not jitter.
+- Idles and props: 4 frames at about 4 fps (busy props up to 8 fps). Small moves: 1 px breathing,
+  a blink on one frame, a screen flicker, a fan turning. The outline stays put so the sprite does
+  not jitter.
+- Walks and runs: 6 frames at 7-10 fps (contact, down, passing, twice), 1 px head bob on the down
+  frames, arms opposite the legs.
+- Secondary motion (arms, cloth, paper, smoke) lags the body by one frame. 1 px squash and stretch
+  for impacts and landings.
+- Frame 0 is the rest pose: static previews show it.
 
 ## Registering sprites in the game
 
