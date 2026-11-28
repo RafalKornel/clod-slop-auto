@@ -27,6 +27,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [55](tasks/ready/55-remove-ceiling-fan-rotate-bed.md) | Remove ceiling fan, rotate bed 180° | ready | — | — | `rendering`, `assets` |  |
 | [56](tasks/ready/56-dim-non-interactable-environment.md) | Dim non-interactable environment | ready | — | Dim strength; interactable list if unclear | `rendering` |  |
 | [57](tasks/ready/57-animated-water-and-boat-bob.md) | Animated water and boat bobbing on waves | ready | — | Frame count, speed, bob amount | `rendering`, `assets` |  |
+| [58](tasks/ready/58-clod-tier-box-and-longer-hit-animation.md) | Clod tier box removed, longer hit animation | ready | — | Hit animation duration; tier label position without the box | `rendering`, `assets`? |  |
 
 ## Backlog
 
