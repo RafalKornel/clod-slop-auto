@@ -162,7 +162,7 @@ Built:
 - Whipping a troll to zero health pays tokens by its level (table above) times the whip level multiplier and the highest token multiplier among your Clods' tiers (section 7), shown as a `+N T` pop-up at the troll. It does not depend on tiers and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
-- Each troll hit is visible: the troll lunges, and the Clod shakes and flashes.
+- Each troll hit is visible: the troll lunges, and the Clod shakes and flashes red over its shape.
 - 💡 Ban trolls as a second way to remove them.
 - 💡 Variants: "ETA??" guy, "will it run on my old GPU?" guy, fake download poster.
 
@@ -262,7 +262,7 @@ Built:
 - Motivation bars over Clods, health bars over enemies, tooltips over enemies. Clods have no tooltip
 - Tooltips look like the plain top-right HUD in both HUD styles: outlined HUD-font text over a soft dark shadow, with a bold title and dimmer lines under it, at the HUD's text size whatever the zoom.
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
-- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
+- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. An attacked Clod's face is tinted red: lightly while an enemy spams it, with a smooth, stronger flash after each hit. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
 - GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
   - The Claude icons.
   - Tokens and income on one line: `Tokens: 1.25K · +3/s`. The count is in the big number style, the income smaller (whole number; `0/s` when no Clod works; J5).
@@ -404,7 +404,7 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 - **Frenzy:** a whip hit that leaves a Clod's bar full starts a 6 s frenzy. That hit pays the normal amount. In frenzy, passive tokens are ×3 and whip tokens are ×3. Motivation drains and refills as before.
 - **No refresh:** hits during frenzy do not extend it. After it ends, 6 s pass before that Clod can enter frenzy again.
 - **Enemy hits:** the first enemy hit on a frenzied Clod cancels the frenzy and starts the 6 s pause.
-- **Feedback:** the Clod vibrates and glows (see `ART_AUDIO.md`), a short sound plays at the start, and the HUD income rate includes the multiplier.
+- **Feedback:** the Clod vibrates and shifts between pink and blue (see `ART_AUDIO.md`), a short sound plays at the start, and the HUD income rate includes the multiplier.
 - All frenzy values are in `tuning.frenzy`. Start values, to be playtested.
 
 ## 13h. Subagents (2026-11-27)

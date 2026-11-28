@@ -15,8 +15,10 @@ import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
 import { highlightCommands } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
-import { frenzyGlowCommands, frenzyShake } from './frenzy-effect'
-import { COLORS, HIT_FLASH_RGB, LOOK } from './palette'
+import { frenzyShake, frenzyTintCommands } from './frenzy-effect'
+import { COLORS, HIT_TINT_COLOR, LOOK } from './palette'
+import { spriteTintCommands } from './sprite-tint'
+import type { SpriteCommand } from './sprite-tint'
 import type { DebugView, RenderConfig } from './render-config'
 import { impactCommands, knockOffset, struckWithin } from './impact'
 import type { Impact } from './impact'
@@ -86,27 +88,13 @@ function clodLabel(clod: Clod): string {
 }
 
 /**
- * Hit reaction of a Clod at this frame: sprite shake, red flash opacity, and whether a recent
+ * Hit reaction of a Clod at this frame: sprite shake, red tint opacity, and whether a recent
  * whip or enemy hit still shows (the whipped animation).
  */
 type ClodHitMotion = {
   readonly shake: Vec2
   readonly flash: number
   readonly struck: boolean
-}
-
-/** The flash circle over a hit Clod. Nothing once the flash has faded out. */
-function hitFlashCommands(center: Vec2, alpha: number): readonly DrawCommand[] {
-  if (alpha <= 0) return []
-  const { r, g, b } = HIT_FLASH_RGB
-  return [
-    {
-      kind: 'circle',
-      center,
-      radius: LOOK.hitFlashRadius,
-      color: `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
-    },
-  ]
 }
 
 function clodFigure(
@@ -123,21 +111,23 @@ function clodFigure(
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
+  const sprite: SpriteCommand = {
+    kind: 'sprite',
+    sprite: animationFrame(ANIMATIONS[look.animation], timeSeconds, animationPhase(clod.id)),
+    bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
+    flipX: look.flipX,
+    alpha: 1,
+  }
   return {
     sortY: position.y + LOOK.clodSize / 2,
     body: [
-      ...frenzyGlowCommands(clod, center, timeSeconds),
-      {
-        kind: 'sprite',
-        sprite: animationFrame(ANIMATIONS[look.animation], timeSeconds, animationPhase(clod.id)),
-        bounds: centeredRect(center, LOOK.clodSize, LOOK.clodSize),
-        flipX: look.flipX,
-        alpha: 1,
-      },
+      sprite,
+      ...frenzyTintCommands(clod, sprite, timeSeconds),
+      // Over the frenzy colours, so a hit still reads on a frenzied Clod.
+      ...spriteTintCommands(sprite, HIT_TINT_COLOR, hit.flash),
       ...tierBadgeCommands(clod.tier, center),
     ],
     overlay: [
-      ...hitFlashCommands(center, hit.flash),
       ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
       ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
     ],

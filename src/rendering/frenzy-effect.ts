@@ -1,6 +1,8 @@
 import type { Clod, Vec2 } from '../core'
 import type { DrawCommand } from './draw-command'
-import { FRENZY, FRENZY_RGB } from './palette'
+import { FRENZY } from './palette'
+import { spriteTintCommands } from './sprite-tint'
+import type { SpriteCommand } from './sprite-tint'
 
 const NO_OFFSET: Vec2 = { x: 0, y: 0 }
 
@@ -30,20 +32,15 @@ export function frenzyShake(clod: Clod, timeSeconds: number): Vec2 {
 }
 
 /**
- * The halo behind a frenzied Clod's sprite, centred on `center` and pulsing in opacity. Nothing
- * while calm or cooling down.
+ * The colours of a frenzied Clod, laid over its `sprite`: a pink tint and a blue one that cross
+ * fade smoothly into each other, so the total strength stays the same. Nothing while calm or
+ * cooling down.
  */
-export function frenzyGlowCommands(clod: Clod, center: Vec2, timeSeconds: number): readonly DrawCommand[] {
+export function frenzyTintCommands(clod: Clod, sprite: SpriteCommand, timeSeconds: number): readonly DrawCommand[] {
   if (!clod.isFrenzied) return []
-  const wave = (1 + Math.sin(2 * Math.PI * (timeSeconds * FRENZY.glowHertz + phaseOfId(clod.id)))) / 2
-  const alpha = FRENZY.glowAlphaLow + (FRENZY.glowAlphaHigh - FRENZY.glowAlphaLow) * wave
-  const { r, g, b } = FRENZY_RGB
+  const blue = (1 - Math.cos(2 * Math.PI * (timeSeconds * FRENZY.colorHertz + phaseOfId(clod.id)))) / 2
   return [
-    {
-      kind: 'circle',
-      center,
-      radius: FRENZY.glowRadius,
-      color: `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
-    },
+    ...spriteTintCommands(sprite, FRENZY.pink, FRENZY.tintAlpha * (1 - blue)),
+    ...spriteTintCommands(sprite, FRENZY.blue, FRENZY.tintAlpha * blue),
   ]
 }

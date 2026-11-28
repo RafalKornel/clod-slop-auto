@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { Clod, DmcaAgent, Subagent, TIER_ORDER, Troll } from '../core'
-import type { ClodActivity, ClodId, EnemyActivity, EnemyData, SubscriptionTier } from '../core'
+import type {
+  ClodActivity,
+  ClodId,
+  EnemyActivity,
+  EnemyData,
+  GameState,
+  SubscriptionTier,
+} from '../core'
 import { CLAUDE_SLOTS, deriveClaudePanel } from './claude-panel-model'
 import type { ClaudeFace, ClaudeSlot } from './claude-panel-model'
 import { makeState } from './test-state'
@@ -48,8 +55,14 @@ const RATE_LIMITED: ClodActivity = { kind: 'rate-limited', remainingSeconds: 1, 
 
 type TakenSlot = Extract<ClaudeSlot, { kind: 'claude' }>
 
+const hitInterval = () => 1
+
+function panel(state: GameState, reach = Infinity): readonly ClaudeSlot[] {
+  return deriveClaudePanel(state, reach, hitInterval)
+}
+
 function taken(...args: Parameters<typeof makeState>): readonly TakenSlot[] {
-  return deriveClaudePanel(makeState(...args), Infinity).filter((slot) => slot.kind === 'claude')
+  return panel(makeState(...args)).filter((slot) => slot.kind === 'claude')
 }
 
 function faces(...args: Parameters<typeof makeState>): readonly ClaudeFace[] {
@@ -114,6 +127,11 @@ describe('deriveClaudePanel face', () => {
 })
 
 describe('deriveClaudePanel fill and nearest', () => {
+  it('reddens only the spammed Clod', () => {
+    const state = { clods: [clod('clod-0'), clod('clod-1')], enemies: [spamming('clod-1')] }
+    expect(taken('tv', state).map((slot) => slot.hurt > 0)).toEqual([false, true])
+  })
+
   it('passes the motivation on', () => {
     const clods = [clod('clod-0').withMotivation(0.4)]
     expect(taken('tv', { clods }).map((slot) => slot.motivation)).toEqual([0.4])
@@ -138,7 +156,7 @@ describe('deriveClaudePanel fill and nearest', () => {
   ])('marks a Clod 110 away with a reach of %i: %j', (reach, marked) => {
     const position = { x: 300, y: 10 }
     const state = makeState('tv', { clods: [clod('clod-0', { kind: 'returning', position })] })
-    const slots = deriveClaudePanel(state, reach).filter((slot) => slot.kind === 'claude')
+    const slots = panel(state, reach).filter((slot) => slot.kind === 'claude')
     expect(slots.map((slot) => slot.nearest)).toEqual(marked)
   })
 
@@ -155,7 +173,7 @@ describe('deriveClaudePanel level and slots', () => {
   })
 
   it('fills the first slot and leaves the rest empty', () => {
-    const slots = deriveClaudePanel(makeState('tv', {}), Infinity)
+    const slots = panel(makeState('tv', {}))
     expect(slots.map((slot) => slot.kind)).toEqual([
       'claude',
       'empty',
@@ -173,7 +191,7 @@ describe('deriveClaudePanel level and slots', () => {
 
   it('fills another slot after a Clod is added', () => {
     const state = makeState('tv', {}).addClod(clod('clod-10'))
-    const slots = deriveClaudePanel(state, Infinity)
+    const slots = panel(state)
     expect(slots).toHaveLength(CLAUDE_SLOTS)
     expect(slots.flatMap((slot) => (slot.kind === 'claude' ? [slot.id] : []))).toEqual([
       'clod-0',

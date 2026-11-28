@@ -1,6 +1,8 @@
 import { TIER_ORDER, distance } from '../core'
 import type { Clod, ClodId, Enemy, GameState } from '../core'
 import type { ClaudeTone } from './claude-fill'
+import { hurtStrength } from './claude-hurt'
+import type { HitInterval } from './claude-hurt'
 
 /** What a Claude's face shows: its activity, plus `being-attacked` and `frenzy`. */
 export type ClaudeFace =
@@ -25,6 +27,8 @@ export type ClaudeSlot =
       readonly tone: ClaudeTone
       /** The Claude closest to the player among those within reach. */
       readonly nearest: boolean
+      /** Opacity of the red over the icon, from 0 (not attacked) to 1. */
+      readonly hurt: number
     }
 
 /** Slots always shown: one per desk of the fully upgraded office. */
@@ -77,7 +81,12 @@ function nearestClodId(state: GameState, reach: number): ClodId | null {
   return nearest
 }
 
-function claudeSlot(clod: Clod, enemies: readonly Enemy[], nearest: ClodId | null): ClaudeSlot {
+function claudeSlot(
+  clod: Clod,
+  enemies: readonly Enemy[],
+  nearest: ClodId | null,
+  hitInterval: HitInterval,
+): ClaudeSlot {
   return {
     kind: 'claude',
     id: clod.id,
@@ -86,6 +95,7 @@ function claudeSlot(clod: Clod, enemies: readonly Enemy[], nearest: ClodId | nul
     motivation: clod.motivation,
     tone: claudeTone(clod),
     nearest: clod.id === nearest,
+    hurt: hurtStrength(clod.id, enemies, hitInterval),
   }
 }
 
@@ -93,9 +103,13 @@ function claudeSlot(clod: Clod, enemies: readonly Enemy[], nearest: ClodId | nul
  * The Claude row: the Clods in the order they were bought, then the empty slots. Subagents
  * take no slot.
  */
-export function deriveClaudePanel(state: GameState, reach: number): readonly ClaudeSlot[] {
+export function deriveClaudePanel(
+  state: GameState,
+  reach: number,
+  hitInterval: HitInterval,
+): readonly ClaudeSlot[] {
   const nearest = nearestClodId(state, reach)
-  const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies, nearest))
+  const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies, nearest, hitInterval))
   const free = Math.max(0, CLAUDE_SLOTS - taken.length)
   return [...taken, ...Array.from({ length: free }, (): ClaudeSlot => ({ kind: 'empty' }))]
 }

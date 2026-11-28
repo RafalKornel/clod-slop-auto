@@ -1,3 +1,4 @@
+import { ART_PALETTE } from '../assets'
 import type { ModelKind, SubscriptionTier } from '../core'
 
 /** Placeholder colors and drawing sizes (world units). Tuning for looks only. */
@@ -125,29 +126,27 @@ export const WIND = {
   fadeSeconds: 0.6,
 } as const
 
-/** Glow colour of a frenzied Clod (cyan-white, so it is not mistaken for the red hit flash), as rgb. */
-export const FRENZY_RGB = { r: 110, g: 230, b: 255 } as const
-
 /**
- * Look of a frenzied Clod: a small fast shake and a pulsing halo. Distances are world units. Each
- * Clod's shake and pulse start at their own phase, so a crowd does not move in step.
+ * Look of a frenzied Clod: a small fast shake, and a tint that shifts between pink and blue like
+ * its HUD icon. Distances are world units. Each Clod's shake and colours start at their own phase,
+ * so a crowd does not move in step.
  */
 export const FRENZY = {
   /** Largest offset of the shake on each axis. */
   shakeDistance: 1.5,
   /** Full shake cycles per second. */
   shakeHertz: 14,
-  /** Radius of the halo around the sprite centre. */
-  glowRadius: 24,
-  /** Halo opacity at its dimmest and brightest; it pulses between them. */
-  glowAlphaLow: 0.2,
-  glowAlphaHigh: 0.45,
-  /** Full pulses per second. */
-  glowHertz: 2,
+  /** The two tint colours: `M` and `B` of the art palette, as on the HUD icon. */
+  pink: ART_PALETTE.M,
+  blue: ART_PALETTE.B,
+  /** Opacity of the tint. */
+  tintAlpha: 0.55,
+  /** Pink to blue and back, per second: one cycle in 1.2 s, as on the HUD icon. */
+  colorHertz: 1 / 1.2,
 } as const
 
-/** Flash over a Clod that an enemy just hit, as rgb so alpha can fade. */
-export const HIT_FLASH_RGB = { r: 255, g: 40, b: 40 } as const
+/** Tint over a Clod that an enemy just hit. */
+export const HIT_TINT_COLOR = '#ff2828'
 
 /** Translucent fills for the hitbox debug view (`window.showHitboxes`). */
 export const HITBOX = {
@@ -227,10 +226,8 @@ export const LOOK = {
   hitShakeDistance: 2,
   /** Full side-to-side swings of the shake within one hit effect. */
   hitShakeCycles: 3,
-  /** Flash opacity at the moment of the hit; fades to 0 over the effect. */
+  /** Opacity of the red tint at the moment of the hit; fades to 0 over the effect. */
   hitFlashAlpha: 0.6,
-  /** Radius of the flash circle drawn over a hit Clod. */
-  hitFlashRadius: 20,
   dashLength: 4,
   dashGap: 3,
   outlineThickness: 1,

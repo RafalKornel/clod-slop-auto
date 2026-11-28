@@ -75,6 +75,17 @@ export type DrawCommand =
       readonly color: string
     }
   | {
+      /** The sprite's silhouette in one `color` at `alpha`, laid over the sprite to tint it. */
+      readonly kind: 'sprite-tint'
+      readonly sprite: SpriteId
+      readonly bounds: Rect
+      readonly flipX: boolean
+      /** An opaque colour: strength comes from `alpha`, so few silhouettes need caching. */
+      readonly color: string
+      /** Opacity from 0 (invisible) to 1 (opaque). */
+      readonly alpha: number
+    }
+  | {
       /** `commands` turned as a group about `pivot`. */
       readonly kind: 'rotated'
       readonly pivot: Vec2

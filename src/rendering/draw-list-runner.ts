@@ -119,7 +119,23 @@ export function runDrawList(
           screen.width,
           screen.height,
           command.color,
+          false,
         )
+        break
+      }
+      case 'sprite-tint': {
+        const screen = snapToScreen(camera, command.bounds)
+        surface.setAlpha(command.alpha)
+        surface.drawPixelSilhouette(
+          getSpriteImage(command.sprite),
+          screen.x,
+          screen.y,
+          screen.width,
+          screen.height,
+          command.color,
+          command.flipX,
+        )
+        surface.setAlpha(1)
         break
       }
       case 'tooltip':

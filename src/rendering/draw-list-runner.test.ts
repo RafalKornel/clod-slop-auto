@@ -65,7 +65,23 @@ describe('runDrawList sprite shadows', () => {
       { kind: 'sprite-shadow', sprite: 'drum-kit', bounds: { x: 2, y: 3, width: 64, height: 40 }, color: '#000' },
     ])
     expect(surface.calls).toEqual([
-      { method: 'drawPixelSilhouette', args: [getSpriteImage('drum-kit'), 14, 6, 128, 80, '#000'] },
+      { method: 'drawPixelSilhouette', args: [getSpriteImage('drum-kit'), 14, 6, 128, 80, '#000', false] },
+    ])
+  })
+})
+
+describe('runDrawList sprite tints', () => {
+  it('draws the mirrored silhouette at its opacity, then restores full opacity', () => {
+    const surface = makeRecordingSurface(VIEWPORT)
+    const camera: Camera = { scale: 2, offset: { x: 10, y: 0 } }
+    const bounds = { x: 2, y: 3, width: 32, height: 32 }
+    runDrawList(surface, camera, [
+      { kind: 'sprite-tint', sprite: 'clod-working-0', bounds, flipX: true, color: '#f00', alpha: 0.4 },
+    ])
+    expect(surface.calls).toEqual([
+      { method: 'setAlpha', args: [0.4] },
+      { method: 'drawPixelSilhouette', args: [getSpriteImage('clod-working-0'), 14, 6, 64, 64, '#f00', true] },
+      { method: 'setAlpha', args: [1] },
     ])
   })
 })

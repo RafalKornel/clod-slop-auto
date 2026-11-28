@@ -68,7 +68,8 @@ export type DrawingSurface = {
   ) => void
   /**
    * Draws the image's silhouette (every opaque pixel) in one `color`, stretched to the rectangle,
-   * without smoothing. Implementations may cache per image and colour.
+   * without smoothing, at the current alpha. `flipX` mirrors it left to right. Implementations may
+   * cache per image and colour.
    */
   readonly drawPixelSilhouette: (
     image: SpriteImage,
@@ -77,6 +78,7 @@ export type DrawingSurface = {
     width: number,
     height: number,
     color: string,
+    flipX: boolean,
   ) => void
   /** Runs `draw` with everything it draws turned by `angle` radians (clockwise) about x, y. */
   readonly drawRotated: (x: number, y: number, angle: number, draw: () => void) => void

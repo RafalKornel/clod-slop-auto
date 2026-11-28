@@ -1,10 +1,11 @@
-import type { GameState, IncomeMultiplier, ProgressRate, System, TierRates } from '../core'
+import type { Enemy, GameState, IncomeMultiplier, ProgressRate, System, TierRates } from '../core'
 import {
   DEFAULT_GAME_TUNING,
   clodWhipReach,
   createGameSystem,
   currentProgressStealRate,
   currentTokenProgressRate,
+  enemyTuning,
   globalMultiplier,
   whipStats,
 } from '../game'
@@ -27,6 +28,8 @@ export type SceneConfig = {
   readonly interactionRange: number
   /** How far the player's whip reaches a Clod now; for the HUD's nearest Clod mark. */
   readonly clodReach: (state: GameState) => number
+  /** Seconds between an enemy's hits on the Clod it spams; for the HUD's red over that Clod. */
+  readonly hitInterval: (enemy: Enemy) => number
   /** Whip hit rectangles; for the hitbox debug view. */
   readonly hitBoxes: HitBoxes
   /** Values that give a floating number its regular size. */
@@ -60,6 +63,7 @@ export function createOfficeScene(): Scene {
     levels: OFFICE_LEVELS,
     interactionRange: DEFAULT_GAME_TUNING.interaction.range,
     clodReach: (state) => clodWhipReach(state, DEFAULT_GAME_TUNING),
+    hitInterval: (enemy) => enemyTuning(DEFAULT_GAME_TUNING, enemy).hitIntervalSeconds,
     hitBoxes: {
       clod: DEFAULT_GAME_TUNING.whip.clodHitBox,
       subagent: {

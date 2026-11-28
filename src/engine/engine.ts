@@ -1,4 +1,4 @@
-import type { ActionSink, GameState, IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
+import type { ActionSink, Enemy, GameState,IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
@@ -26,6 +26,8 @@ export type Engine = {
   readonly interactionRange: number
   /** For the HUD's nearest Clod mark: how far the whip reaches a Clod now. */
   readonly clodReach: (state: GameState) => number
+  /** For the HUD's red over an attacked Clod: seconds between an enemy's hits. */
+  readonly hitInterval: (enemy: Enemy) => number
   /** For the HUD's token income line: tokens per second of a working Clod, per tier. */
   readonly tokenRates: TierRates
   /** For the HUD's token income line: multiplier on all income. */
@@ -118,6 +120,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
     clodReach: scene.config.clodReach,
+    hitInterval: scene.config.hitInterval,
     tokenRates: scene.config.tokenRates,
     incomeMultiplier: scene.config.incomeMultiplier,
     frenzyIncomeMultiplier: scene.config.frenzyIncomeMultiplier,

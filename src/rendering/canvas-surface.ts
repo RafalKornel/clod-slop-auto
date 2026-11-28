@@ -16,6 +16,28 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
   const pixelImage = createPixelImageCache()
   const silhouette = createPixelSilhouetteCache()
 
+  /** Draws a cached sprite canvas into the rectangle, mirrored left to right when `flipX`. */
+  function drawStretched(
+    source: HTMLCanvasElement,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    flipX: boolean,
+  ): void {
+    // Resizing the canvas resets the context, so turn smoothing off on every draw.
+    context.imageSmoothingEnabled = false
+    if (!flipX) {
+      context.drawImage(source, x, y, width, height)
+      return
+    }
+    context.save()
+    context.translate(x + width, y)
+    context.scale(-1, 1)
+    context.drawImage(source, 0, 0, width, height)
+    context.restore()
+  }
+
   return {
     viewport(): Viewport {
       const ratio = window.devicePixelRatio
@@ -74,26 +96,14 @@ export function createCanvasSurface(canvas: HTMLCanvasElement): DrawingSurface {
       context.stroke()
     },
     drawPixelImage(image, x, y, width, height, flipX) {
-      const source = pixelImage(image)
-      // Resizing the canvas resets the context, so turn smoothing off on every draw.
-      context.imageSmoothingEnabled = false
-      if (!flipX) {
-        context.drawImage(source, x, y, width, height)
-        return
-      }
-      context.save()
-      context.translate(x + width, y)
-      context.scale(-1, 1)
-      context.drawImage(source, 0, 0, width, height)
-      context.restore()
+      drawStretched(pixelImage(image), x, y, width, height, flipX)
     },
     drawPixelImagePart(image, part, x, y, width, height) {
       context.imageSmoothingEnabled = false
       context.drawImage(pixelImage(image), part.x, part.y, part.width, part.height, x, y, width, height)
     },
-    drawPixelSilhouette(image, x, y, width, height, color) {
-      context.imageSmoothingEnabled = false
-      context.drawImage(silhouette(image, color), x, y, width, height)
+    drawPixelSilhouette(image, x, y, width, height, color, flipX) {
+      drawStretched(silhouette(image, color), x, y, width, height, flipX)
     },
     drawRotated(x, y, angle, draw) {
       context.save()

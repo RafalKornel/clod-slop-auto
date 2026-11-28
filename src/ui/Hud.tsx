@@ -8,6 +8,7 @@ import { ProgressLine } from './ProgressLine'
 import { StealHud } from './StealHud'
 import { TokensHud } from './TokensHud'
 import { TvPanel } from './TvPanel'
+import type { HitInterval } from './claude-hurt'
 import { deriveClaudePanel } from './claude-panel-model'
 import { HUD_LOOKS, hudStyles } from './hud-styles'
 import type { HudStyle } from './hud-styles'
@@ -28,6 +29,8 @@ export type HudProps = {
   readonly interactionRange: number
   /** How far the whip reaches a Clod now. Same reach as the whip's auto-target in `game`. */
   readonly clodReach: (state: GameState) => number
+  /** Seconds between an enemy's hits on a Clod. Same value `game` hits with. */
+  readonly hitInterval: HitInterval
   /** Tokens per second of a working Clod, per tier, before multipliers. Same values `game` pays with. */
   readonly tokenRates: TierRates
   /** Multiplier on all income. Same function `game` pays with. */
@@ -112,6 +115,7 @@ export function Hud({
   dispatch,
   interactionRange,
   clodReach,
+  hitInterval,
   tokenRates,
   incomeMultiplier,
   frenzyIncomeMultiplier,
@@ -142,7 +146,10 @@ export function Hud({
       ) : null}
       <div style={{ ...hudStyles.corner, ...HUD_LOOKS[hudStyle].block }}>
         <div aria-hidden="true" style={{ ...hudStyles.backing, ...HUD_LOOKS[hudStyle].backing }} />
-        <ClaudePanel slots={deriveClaudePanel(state, clodReach(state))} look={HUD_LOOKS[hudStyle]} />
+        <ClaudePanel
+          slots={deriveClaudePanel(state, clodReach(state), hitInterval)}
+          look={HUD_LOOKS[hudStyle]}
+        />
         <TokensHud
           caption={status.tokensCaption}
           count={status.tokensCount}

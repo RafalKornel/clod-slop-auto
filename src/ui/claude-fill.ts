@@ -60,6 +60,9 @@ export const FRENZY_BLUE_SWAP: ColorSwap = headRamp(
   ART_PALETTE.q,
 )
 
+/** The red laid over an attacked Claude's head. */
+export const HURT_COLOR = '#ff2828'
+
 /** The border of the nearest Claude's head. */
 export const NEAREST_BORDER = ART_PALETTE.y
 

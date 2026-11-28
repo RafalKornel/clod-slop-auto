@@ -19,8 +19,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 |---|---|---|---|---|---|---|
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
-| [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | in progress | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) | Claude (hud-51) |
-| [52](tasks/ready/52-hover-outline-and-status-overlays.md) | Hover outline instead of box; damage and frenzy as overlays | ready | — | Outline and overlay colours | `rendering` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [58](tasks/ready/58-clod-tier-box-and-longer-hit-animation.md) | Clod tier box removed, longer hit animation | ready | — | Hit animation duration; tier label position without the box | `rendering`, `assets`? |  |
 | [61](tasks/ready/61-enemy-repel-less-and-cooldown.md) | Less enemy pushback on the player, with a cooldown after a push | ready | — | New repel distances per level; cooldown length; per enemy or shared | `game`, `physics` |  |

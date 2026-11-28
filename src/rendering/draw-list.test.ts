@@ -3,7 +3,7 @@ import { Clod, GameState, Office, Player } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import type { HitEffect } from './hit-effect'
-import { COLORS, FRENZY_RGB, LOOK } from './palette'
+import { COLORS, FRENZY, HIT_TINT_COLOR, LOOK } from './palette'
 import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
 import { whipCommands } from './whip-commands'
 import { windLineCommands } from './wind-lines'
@@ -371,7 +371,7 @@ describe('buildDrawList hit effects', () => {
   const clodX = (list: readonly DrawCommand[]) =>
     list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('clod-') ? [Math.round(c.bounds.x * 1000) / 1000] : []))
   const flashes = (list: readonly DrawCommand[]) =>
-    list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith('rgba(255, 40, 40,') ? [c.color] : []))
+    list.flatMap((c) => (c.kind === 'sprite-tint' && c.color === HIT_TINT_COLOR ? [c.alpha] : []))
 
   it('moves the troll body and its shadow during a lunge', () => {
     const still = build(state, MID)
@@ -416,19 +416,19 @@ describe('buildDrawList hit effects', () => {
     expect(clodX(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual(clodX(build(state, LOOK.hitEffectSeconds)))
   })
 
-  it('flashes the hit Clod during its effect and not after it', () => {
-    expect(flashes(build(state, MID, [clodHit()]))).toEqual(['rgba(255, 40, 40, 0.300)'])
+  it('reddens the hit Clod during its effect and not after it', () => {
+    expect(flashes(build(state, MID, [clodHit()]))).toEqual([LOOK.hitFlashAlpha / 2])
     expect(flashes(build(state, LOOK.hitEffectSeconds, [clodHit()]))).toEqual([])
     expect(flashes(build(state, MID))).toEqual([])
   })
 
-  it('draws the flash under the Clod motivation bar', () => {
+  it('lays the red over the shape of the Clod sprite', () => {
     const list = build(state, MID, [clodHit()])
-    const flashIndex = list.findIndex((c) => c.kind === 'circle' && c.color.startsWith('rgba(255, 40, 40,'))
-    // The Clod's motivation fill (0.5 is the middle tier).
-    const barIndex = list.findIndex((c) => c.kind === 'rect' && c.color === COLORS.barMid)
-    expect(flashIndex).toBeGreaterThanOrEqual(0)
-    expect(flashIndex).toBeLessThan(barIndex)
+    const spriteIndex = list.findIndex((c) => c.kind === 'sprite' && c.sprite.startsWith('clod-'))
+    const sprite = list[spriteIndex]
+    if (sprite?.kind !== 'sprite') throw new Error('no Clod sprite')
+    const { bounds, flipX } = sprite
+    expect(list[spriteIndex + 1]).toMatchObject({ kind: 'sprite-tint', sprite: sprite.sprite, bounds, flipX })
   })
 })
 
@@ -448,20 +448,21 @@ describe('buildDrawList frenzy', () => {
   /** Clod sprite x values in draw order. */
   const clodX = (list: readonly DrawCommand[]) =>
     list.flatMap((c) => (c.kind === 'sprite' && c.sprite.startsWith('clod-') ? [c.bounds.x] : []))
-  const halos = (list: readonly DrawCommand[]) =>
-    list.flatMap((c) => (c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `) ? [c] : []))
+  const tintColors = (list: readonly DrawCommand[]) =>
+    list.flatMap((c) => (c.kind === 'sprite-tint' ? [c.color] : []))
 
-  it('draws a halo only while frenzied', () => {
-    expect(halos(build(state, 0))).toEqual([])
-    expect(halos(build(frenziedState, 0))).toHaveLength(state.clods.length)
+  it('colours the Clod only while frenzied', () => {
+    expect(tintColors(build(state, 0.3))).toEqual([])
+    expect(tintColors(build(frenziedState, 0.3))).toEqual([FRENZY.pink, FRENZY.blue])
   })
 
-  it('draws the halo under the Clod sprite', () => {
-    const list = build(frenziedState, 0)
-    const haloIndex = list.findIndex((c) => c.kind === 'circle' && c.color.startsWith(`rgba(${FRENZY_RGB.r}, `))
-    const spriteIndex = list.findIndex((c) => isFrameOf(c, 'clod-working'))
-    expect(haloIndex).toBeGreaterThanOrEqual(0)
-    expect(haloIndex).toBeLessThan(spriteIndex)
+  it('draws no halo', () => {
+    const circles = (list: readonly DrawCommand[]) => list.filter((c) => c.kind === 'circle')
+    expect(circles(build(frenziedState, 0))).toHaveLength(circles(build(state, 0)).length)
+  })
+
+  it('lays the hit red over the frenzy colours', () => {
+    expect(tintColors(build(frenziedState, MID, [clodHit()])).at(-1)).toBe(HIT_TINT_COLOR)
   })
 
   it('shakes the frenzied Clod sprite', () => {

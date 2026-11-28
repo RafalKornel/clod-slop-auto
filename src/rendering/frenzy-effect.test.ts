@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { Clod } from '../core'
-import { frenzyGlowCommands, frenzyShake, phaseOfId } from './frenzy-effect'
-import { FRENZY, FRENZY_RGB, HIT_FLASH_RGB } from './palette'
+import { frenzyShake, frenzyTintCommands, phaseOfId } from './frenzy-effect'
+import { FRENZY } from './palette'
+import type { SpriteCommand } from './sprite-tint'
 import { makeState } from './test-fixtures'
 
-const CENTER = { x: 100, y: 80 }
+const SPRITE: SpriteCommand = {
+  kind: 'sprite',
+  sprite: 'clod-working-0',
+  bounds: { x: 84, y: 64, width: 32, height: 32 },
+  flipX: false,
+  alpha: 1,
+}
 
 function clod(): Clod {
   const found = makeState().clods[0]
@@ -63,31 +70,41 @@ describe('phaseOfId', () => {
   })
 })
 
-describe('frenzyGlowCommands', () => {
+describe('frenzyTintCommands', () => {
+  /** Opacity of the tint in `color` at `time`, 0 when it is not drawn. */
+  const alphaOf = (color: string, time: number): number =>
+    frenzyTintCommands(frenzied(), SPRITE, time).reduce(
+      (found, c) => (c.kind === 'sprite-tint' && c.color === color ? c.alpha : found),
+      0,
+    )
+  /** Two full colour cycles. */
+  const TIMES = Array.from({ length: 241 }, (_, index) => index * 0.01)
+
   it('draws nothing while calm or cooling down', () => {
-    expect(frenzyGlowCommands(clod(), CENTER, 1)).toEqual([])
-    expect(frenzyGlowCommands(coolingDown(), CENTER, 1)).toEqual([])
+    expect(frenzyTintCommands(clod(), SPRITE, 1)).toEqual([])
+    expect(frenzyTintCommands(coolingDown(), SPRITE, 1)).toEqual([])
   })
 
-  it('draws a halo circle around the centre while frenzied', () => {
-    const [halo, ...rest] = frenzyGlowCommands(frenzied(), CENTER, 1)
-    expect(rest).toEqual([])
-    expect(halo).toMatchObject({ kind: 'circle', center: CENTER, radius: FRENZY.glowRadius })
+  it('only tints the sprite while frenzied', () => {
+    const commands = frenzyTintCommands(frenzied(), SPRITE, 1)
+    expect(commands.length).toBeGreaterThan(0)
+    for (const command of commands) {
+      expect(command).toMatchObject({ kind: 'sprite-tint', sprite: SPRITE.sprite, bounds: SPRITE.bounds })
+    }
   })
 
-  it('uses a glow colour distinct from the red hit flash', () => {
-    const [halo] = frenzyGlowCommands(frenzied(), CENTER, 1)
-    expect(halo?.kind === 'circle' && halo.color.startsWith(`rgba(${HIT_FLASH_RGB.r}, ${HIT_FLASH_RGB.g}, ${HIT_FLASH_RGB.b},`)).toBe(false)
-    expect(halo?.kind === 'circle' && halo.color.startsWith(`rgba(${FRENZY_RGB.r}, ${FRENZY_RGB.g}, ${FRENZY_RGB.b},`)).toBe(true)
+  it.each([
+    ['pink', FRENZY.pink],
+    ['blue', FRENZY.blue],
+  ])('fades %s all the way in and out', (_, color) => {
+    const alphas = TIMES.map((time) => alphaOf(color, time))
+    expect(Math.min(...alphas)).toBeCloseTo(0, 2)
+    expect(Math.max(...alphas)).toBeCloseTo(FRENZY.tintAlpha, 2)
   })
 
-  it('pulses between the low and high opacity', () => {
-    const alphas = Array.from({ length: 100 }, (_, index) => {
-      const [halo] = frenzyGlowCommands(frenzied(), CENTER, index * 0.01)
-      const match = halo?.kind === 'circle' ? /, ([\d.]+)\)$/.exec(halo.color) : null
-      return Number(match?.[1])
-    })
-    expect(Math.min(...alphas)).toBeCloseTo(FRENZY.glowAlphaLow, 2)
-    expect(Math.max(...alphas)).toBeCloseTo(FRENZY.glowAlphaHigh, 2)
+  it('keeps the total strength while the colours cross fade', () => {
+    for (const time of TIMES) {
+      expect(alphaOf(FRENZY.pink, time) + alphaOf(FRENZY.blue, time)).toBeCloseTo(FRENZY.tintAlpha, 9)
+    }
   })
 })

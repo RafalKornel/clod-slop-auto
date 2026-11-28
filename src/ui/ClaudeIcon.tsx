@@ -1,6 +1,7 @@
 import type { PixelRun, SpriteId } from '../assets'
 import { PixelIcon } from './PixelIcon'
 import {
+  HURT_COLOR,
   FRENZY_BLUE_SWAP,
   FRENZY_PINK_SWAP,
   RUNNING_SWAP,
@@ -33,12 +34,10 @@ function withBorder(nearest: boolean, colorOf: (run: PixelRun) => string) {
   return (run: PixelRun) => (nearest && isHeadBorder(run) ? NEAREST_BORDER : colorOf(run))
 }
 
-/**
- * A Claude's face as its motivation bar, filled from the bottom up. A running Claude is grey all
- * over. A frenzied one glows and shifts colour: a blue copy fades in and out over the pink one.
- * The nearest Claude's border is yellow.
- */
-export function ClaudeIcon({ slot }: { readonly slot: Extract<ClaudeSlot, { kind: 'claude' }> }) {
+type TakenSlot = Extract<ClaudeSlot, { kind: 'claude' }>
+
+/** The face in the colours of its tone. */
+function TonedFace({ slot }: { readonly slot: TakenSlot }) {
   const sprite = FACE_SPRITES[slot.face]
   const top = firstFilledRow(slot.motivation)
   switch (slot.tone) {
@@ -74,4 +73,24 @@ export function ClaudeIcon({ slot }: { readonly slot: Extract<ClaudeSlot, { kind
         </div>
       )
   }
+}
+
+/**
+ * A Claude's face as its motivation bar, filled from the bottom up. A running Claude is grey all
+ * over. A frenzied one glows and shifts colour: a blue copy fades in and out over the pink one.
+ * An attacked one is reddened, more strongly just after a hit. The nearest Claude's border is
+ * yellow.
+ */
+export function ClaudeIcon({ slot }: { readonly slot: TakenSlot }) {
+  return (
+    <div style={hudStyles.claudeIcon}>
+      <TonedFace slot={slot} />
+      {/* Always there, so its opacity can ease in and out. The border keeps its colour. */}
+      <PixelIcon
+        sprite={FACE_SPRITES[slot.face]}
+        style={{ ...hudStyles.claudeHurtOverlay, opacity: slot.hurt }}
+        colorOf={(run) => (isHeadBorder(run) ? 'none' : HURT_COLOR)}
+      />
+    </div>
+  )
 }

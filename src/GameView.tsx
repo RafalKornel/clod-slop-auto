@@ -32,6 +32,7 @@ export function GameView() {
           dispatch={engine.dispatch}
           interactionRange={engine.interactionRange}
           clodReach={engine.clodReach}
+          hitInterval={engine.hitInterval}
           tokenRates={engine.tokenRates}
           incomeMultiplier={engine.incomeMultiplier}
           frenzyIncomeMultiplier={engine.frenzyIncomeMultiplier}

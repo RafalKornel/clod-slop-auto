@@ -122,6 +122,16 @@ export const hudStyles = {
     gap: 6,
   },
   claudeSlot: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 },
+  /** The face and the red laid over it. */
+  claudeIcon: { position: 'relative' },
+  /** Over the face; the short transition softens it as an attack starts and stops. */
+  claudeHurtOverlay: {
+    position: 'absolute',
+    inset: 0,
+    width: 48,
+    height: 48,
+    transition: 'opacity 0.12s linear',
+  },
   claudeFace: {
     display: 'block',
     width: 48,
