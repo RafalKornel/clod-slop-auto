@@ -8,6 +8,12 @@ A 2D top-down parody game about porting a console game to PC. TypeScript, React,
 - `ARCHITECTURE.md`: module boundaries, TypeScript and testing rules.
 - `GAME_DESIGN.md` and `ART_AUDIO.md`: what we are building.
 
+## Open questions in tickets
+
+- When you start work on a ticket in `tasks/`, first list every open question in it (unresolved decisions, TBD items, questions to the user) and ask them before you write code.
+- Never assume the answer to an open question. Exceptions: the answer is obvious, the prompt already answers it, or the question no longer applies. In those cases, state the answer you are using.
+- Wait for the answers before doing work that depends on them. Work that does not depend on them can go ahead.
+
 ## Non-negotiables
 
 - Modular code, one responsibility per file.
