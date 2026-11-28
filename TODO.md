@@ -20,8 +20,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | ready | — | Push distance and duration, scaling, boss resistance, collisions | `game`, `physics`, `rendering`? |  |
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [45](tasks/ready/45-player-always-on-top.md) | Player and whip always drawn on top of every entity | ready | — | — | `rendering` |  |
-| [46](tasks/ready/46-subagent-visuals-new-claude-sprites.md) | Subagent visuals match the new Claude sprites | in progress | — | Confirm "new Claude sprites" means the Clod art in `art/clod.ts` | `assets` | Claude (orchestrator) |
-| [47](tasks/ready/47-claude-count-and-status-hud.md) | Claude count and status in the top-right HUD | in progress | — | Confirm "level" means subscription tier; list of Clod states | `ui` | Claude (orchestrator) |
 | [48](tasks/ready/48-walls-doors-pathfinding.md) | Walls, wider doors and pathfinding | in progress | — | Core split if the wall layout enters `core` (rule 3) | `physics`, `rendering`, `game` | Claude (orchestrator) |
 | [49](tasks/ready/49-office-upgrades-via-jayson.md) | Remove the Maestro desk, office upgrades through Jayson | in progress | — | Core split for the `maestro-desk` interactable removal (rule 3) | `game`, `rendering`, `ui`, `headless` | Claude (orchestrator) |
 

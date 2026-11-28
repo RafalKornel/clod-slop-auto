@@ -257,6 +257,7 @@ Built:
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - GTA-style HUD: progress in the top-left corner. One box in the top-right corner with the yellow token count, the current total income under it (`+3/s`, a whole number, or `0/s` when no Clod works; J5), the stage name, percent and current sub-stage
 - One interaction panel, in the top-right corner under that box
+- A read-only Claude panel, last in the top-right column (under the interaction panel when one shows): `1 Claude` / `6 Claudes`, then one row per Clod with its status (Working, Being attacked while an enemy spams it, Fleeing, Returning), a Frenzy marker and its subscription tier name. Subagents are not counted.
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". They are small and partly see-through, and each whip hit on a subagent shows one too (section 13h).
 - Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
@@ -401,7 +402,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 - **Progress:** subagents affect it only through the tokens they earn (section 13i).
 - **Recursion (on by default):** each hit on a subagent, while its Clod is in frenzy, has a 20% chance to spawn another one for that Clod. Switched in the debug menu (O).
 - **Behaviour:** they wander near their Clod's desk, over desks, without stacking, and hurry while the Clod is not working. Trolls ignore them. They have no motivation or health.
-- **Look:** one sprite per model, from the small Haiku to the crowned Fable (placeholder art). Opus uses the Clod sprite.
+- **Look:** each model has its own walking sprite in the Clod art style, facing the camera and growing in size and detail: the tiny Haiku with a green sprout, Sonnet with a teal headset, Opus with a blue mortarboard, glasses and a bow tie, and Fable with a crown, a purple cape and a gold chain (placeholder art).
 - **Information:** a Clod's tooltip, shown only while the mouse is over it, counts its subagents per model. The debug menu shows live totals.
 
 ## 13i. Progress driven by tokens 

@@ -63,6 +63,28 @@ export const hudStyles = {
   /** The income line under the token count: smaller, same colour. */
   tokenRate: { fontSize: 13, fontWeight: 'normal' },
   statusSubStage: { textAlign: 'right', color: 'var(--hud-orange)' },
+  /**
+   * The Claude panel, last in the top-right column. Same box look as `statusHud`, with small
+   * text so six rows stay compact. Inherits `pointer-events: none` from the root.
+   */
+  claudePanel: {
+    minWidth: 200,
+    boxSizing: 'border-box',
+    background: 'var(--hud-panel-bg)',
+    border: 'var(--hud-edge)',
+    borderRadius: 'var(--hud-radius)',
+    boxShadow: 'var(--hud-glow)',
+    padding: '4px 8px',
+    fontSize: 11,
+    whiteSpace: 'nowrap',
+  },
+  /** Status, frenzy marker and tier columns, aligned over all rows. */
+  claudeRows: { display: 'grid', gridTemplateColumns: '1fr auto auto', columnGap: 8 },
+  claudeRow: { display: 'contents' },
+  claudeStatus: {},
+  claudeAttacked: { color: 'var(--hud-pink-light)' },
+  claudeFrenzy: { color: 'var(--hud-number)' },
+  claudeTier: { textAlign: 'right', color: 'var(--hud-orange)' },
   /** Top-left port progress box. Same box look as `statusHud`, fixed width. */
   progressHud: {
     position: 'absolute',

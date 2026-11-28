@@ -1,10 +1,12 @@
 import type { ActionSink, IncomeMultiplier, ProgressRate, StateReader, TierRates } from '../core'
 import { ActionButton } from './ActionButton'
+import { ClaudePanel } from './ClaudePanel'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
 import { ProgressHud } from './ProgressHud'
 import { StatusHud } from './StatusHud'
 import { TvPanel } from './TvPanel'
+import { deriveClaudePanel } from './claude-panel-model'
 import { hudStyles } from './hud-styles'
 import { derivePrompt } from './prompt-model'
 import type { OfficeRow, PromptView } from './prompt-model'
@@ -75,8 +77,9 @@ function PromptContent({
 
 /**
  * Overlay HUD. The top-left box shows port progress (always shown). A top-right
- * column holds the status box (tokens and progress, always shown) and, below it,
- * the panel for the nearest interactable. The panel is not drawn over the object. The O key shows
+ * column holds the status box (tokens and progress, always shown), below it
+ * the panel for the nearest interactable, and last the Claude panel (always shown).
+ * The interaction panel is not drawn over the object. The O key shows
  * the debug menu bottom-left. Mount inside a `position: relative` container over
  * the canvas.
  */
@@ -105,6 +108,7 @@ export function Hud({
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />
           </CornerPanel>
         )}
+        <ClaudePanel view={deriveClaudePanel(state)} />
       </div>
     </div>
   )
