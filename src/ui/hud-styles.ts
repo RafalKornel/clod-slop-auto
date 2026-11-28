@@ -64,27 +64,28 @@ export const hudStyles = {
   tokenRate: { fontSize: 13, fontWeight: 'normal' },
   statusSubStage: { textAlign: 'right', color: 'var(--hud-orange)' },
   /**
-   * The Claude panel, last in the top-right column. Same box look as `statusHud`, with small
-   * text so six rows stay compact. Inherits `pointer-events: none` from the root.
+   * The Claude face row, first in the top-right column and above every other HUD element. No
+   * box, like wanted stars, and filled from the right. Inherits `pointer-events: none` from
+   * the root.
    */
-  claudePanel: {
-    minWidth: 200,
-    boxSizing: 'border-box',
-    background: 'var(--hud-panel-bg)',
-    border: 'var(--hud-edge)',
-    borderRadius: 'var(--hud-radius)',
-    boxShadow: 'var(--hud-glow)',
-    padding: '4px 8px',
-    fontSize: 11,
-    whiteSpace: 'nowrap',
+  claudePanel: { display: 'flex', flexDirection: 'row-reverse', gap: 4, position: 'relative', zIndex: 1 },
+  claudeSlot: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 },
+  claudeFace: {
+    display: 'block',
+    width: 48,
+    height: 48,
+    filter: 'drop-shadow(2px 2px 0 var(--hud-ink))',
   },
-  /** Status, frenzy marker and tier columns, aligned over all rows. */
-  claudeRows: { display: 'grid', gridTemplateColumns: '1fr auto auto', columnGap: 8 },
-  claudeRow: { display: 'contents' },
-  claudeStatus: {},
-  claudeAttacked: { color: 'var(--hud-pink-light)' },
-  claudeFrenzy: { color: 'var(--hud-number)' },
-  claudeTier: { textAlign: 'right', color: 'var(--hud-orange)' },
+  claudeFaceFrenzied: {
+    display: 'block',
+    width: 48,
+    height: 48,
+    filter: 'drop-shadow(0 0 4px var(--hud-number)) drop-shadow(0 0 8px var(--hud-number))',
+  },
+  claudePips: { display: 'flex', gap: 1, padding: 1, background: 'var(--hud-ink)' },
+  claudePipsHidden: { display: 'flex', gap: 1, padding: 1, visibility: 'hidden' },
+  claudePip: { width: 6, height: 6, background: 'var(--hud-dusk-mid)' },
+  claudePipLit: { width: 6, height: 6, background: 'var(--hud-number)' },
   /** Top-left port progress box. Same box look as `statusHud`, fixed width. */
   progressHud: {
     position: 'absolute',

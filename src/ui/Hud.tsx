@@ -77,8 +77,8 @@ function PromptContent({
 
 /**
  * Overlay HUD. The top-left box shows port progress (always shown). A top-right
- * column holds the status box (tokens and progress, always shown), below it
- * the panel for the nearest interactable, and last the Claude panel (always shown).
+ * column holds the Claude face icons (always shown), below them the status box
+ * (tokens and progress, always shown) and last the panel for the nearest interactable.
  * The interaction panel is not drawn over the object. The O key shows
  * the debug menu bottom-left. Mount inside a `position: relative` container over
  * the canvas.
@@ -100,6 +100,7 @@ export function Hud({
       <ProgressHud state={state} tokenProgressRate={tokenProgressRate} />
       {debugOpen ? <DebugMenu state={state} dispatch={dispatch} /> : null}
       <div style={hudStyles.corner}>
+        <ClaudePanel slots={deriveClaudePanel(state)} />
         <StatusHud
           view={deriveStatus(state, tokenRates, frenzyIncomeMultiplier, incomeMultiplier(state))}
         />
@@ -108,7 +109,6 @@ export function Hud({
             <PromptContent prompt={prompt} state={state} dispatch={dispatch} />
           </CornerPanel>
         )}
-        <ClaudePanel view={deriveClaudePanel(state)} />
       </div>
     </div>
   )

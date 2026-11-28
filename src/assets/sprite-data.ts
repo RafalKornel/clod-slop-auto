@@ -10,6 +10,15 @@ import {
   PIZZA_BOXES,
   SNEAKERS,
 } from './art/clutter'
+import {
+  CLAUDE_FACE_ATTACKED,
+  CLAUDE_FACE_EMPTY,
+  CLAUDE_FACE_FLEEING,
+  CLAUDE_FACE_FRENZY,
+  CLAUDE_FACE_RATE_LIMITED,
+  CLAUDE_FACE_RETURNING,
+  CLAUDE_FACE_WORKING,
+} from './art/claude-faces'
 import { CLOD_FLEEING, CLOD_RATE_LIMITED, CLOD_SLACKING, CLOD_WHIPPED, CLOD_WORKING } from './art/clod'
 import { DMCA_AGENT_STAND, DMCA_AGENT_WALK, TROLL_HUGE_WALK, TROLL_SPAM, TROLL_WALK } from './art/enemies'
 import {
@@ -146,6 +155,14 @@ export const SPRITE_DATA = {
   'clod-whipped-1': spriteFrame(CLOD_WHIPPED, 1),
   'clod-whipped-2': spriteFrame(CLOD_WHIPPED, 2),
   'clod-whipped-3': spriteFrame(CLOD_WHIPPED, 3),
+  // Claude faces, the HUD icons (art/claude-faces.ts). 16x16.
+  'claude-face-working': CLAUDE_FACE_WORKING,
+  'claude-face-attacked': CLAUDE_FACE_ATTACKED,
+  'claude-face-fleeing': CLAUDE_FACE_FLEEING,
+  'claude-face-returning': CLAUDE_FACE_RETURNING,
+  'claude-face-rate-limited': CLAUDE_FACE_RATE_LIMITED,
+  'claude-face-frenzy': CLAUDE_FACE_FRENZY,
+  'claude-face-empty': CLAUDE_FACE_EMPTY,
   // Enemies (art/enemies.ts). 32x32, all facing the camera.
   'troll-walk-0': spriteFrame(TROLL_WALK, 0),
   'troll-walk-1': spriteFrame(TROLL_WALK, 1),

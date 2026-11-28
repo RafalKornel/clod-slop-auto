@@ -1,31 +1,32 @@
+import { TIER_ORDER } from '../core'
 import type { Clod, ClodId, Enemy, GameState } from '../core'
-import { TIER_LABELS } from './prompt-model'
 
-/** A Clod's activity, plus `being-attacked`, derived from the enemies. */
-export type ClaudeStatus = 'working' | 'being-attacked' | 'fleeing' | 'returning' | 'rate-limited'
+/** What a Claude's face shows: its activity, plus `being-attacked` and `frenzy`. */
+export type ClaudeFace =
+  | 'working'
+  | 'being-attacked'
+  | 'fleeing'
+  | 'returning'
+  | 'rate-limited'
+  | 'frenzy'
 
-export type ClaudeRow = {
-  readonly id: ClodId
-  readonly status: ClaudeStatus
-  readonly statusLabel: string
-  readonly tierLabel: string
-  /** Extra marker, shown beside the status. */
-  readonly frenzied: boolean
-}
+export type ClaudeSlot =
+  | { readonly kind: 'empty' }
+  | {
+      readonly kind: 'claude'
+      readonly id: ClodId
+      readonly face: ClaudeFace
+      /** The subscription tier as a number, from 1 to `CLAUDE_LEVELS`. */
+      readonly level: number
+      /** Also true while another face wins over the frenzy one. */
+      readonly frenzied: boolean
+    }
 
-export type ClaudePanelView = {
-  readonly countLabel: string
-  /** One row per Clod, in the order they were bought. */
-  readonly rows: readonly ClaudeRow[]
-}
+/** Slots always shown: one per desk of the fully upgraded office. */
+export const CLAUDE_SLOTS = 6
 
-const STATUS_LABELS: Readonly<Record<ClaudeStatus, string>> = {
-  working: 'Working',
-  'being-attacked': 'Being attacked',
-  fleeing: 'Fleeing',
-  returning: 'Returning',
-  'rate-limited': 'Rate limited',
-}
+/** The highest level: one per subscription tier. */
+export const CLAUDE_LEVELS = TIER_ORDER.length
 
 function isSpammed(clod: Clod, enemies: readonly Enemy[]): boolean {
   return enemies.some(
@@ -33,34 +34,35 @@ function isSpammed(clod: Clod, enemies: readonly Enemy[]): boolean {
   )
 }
 
-/** Fleeing and walking back win over an attack. An attack wins over the rest. */
-function claudeStatus(clod: Clod, enemies: readonly Enemy[]): ClaudeStatus {
+/** Fleeing and walking back win over an attack, an attack over frenzy, and frenzy over the rest. */
+function claudeFace(clod: Clod, enemies: readonly Enemy[]): ClaudeFace {
   switch (clod.activity.kind) {
     case 'fleeing':
     case 'returning':
       return clod.activity.kind
     case 'working':
     case 'rate-limited':
-      return isSpammed(clod, enemies) ? 'being-attacked' : clod.activity.kind
+      if (isSpammed(clod, enemies)) return 'being-attacked'
+      return clod.isFrenzied ? 'frenzy' : clod.activity.kind
   }
 }
 
-function claudeRow(clod: Clod, enemies: readonly Enemy[]): ClaudeRow {
-  const status = claudeStatus(clod, enemies)
+function claudeSlot(clod: Clod, enemies: readonly Enemy[]): ClaudeSlot {
   return {
+    kind: 'claude',
     id: clod.id,
-    status,
-    statusLabel: STATUS_LABELS[status],
-    tierLabel: TIER_LABELS[clod.tier],
+    face: claudeFace(clod, enemies),
+    level: TIER_ORDER.indexOf(clod.tier) + 1,
     frenzied: clod.isFrenzied,
   }
 }
 
-/** The Claude panel: how many Clods there are, and what each one is doing. Subagents are not counted. */
-export function deriveClaudePanel(state: GameState): ClaudePanelView {
-  const count = state.clods.length
-  return {
-    countLabel: `${count} ${count === 1 ? 'Claude' : 'Claudes'}`,
-    rows: state.clods.map((clod) => claudeRow(clod, state.enemies)),
-  }
+/**
+ * The Claude row: the Clods in the order they were bought, then the empty slots. Subagents
+ * take no slot.
+ */
+export function deriveClaudePanel(state: GameState): readonly ClaudeSlot[] {
+  const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies))
+  const free = Math.max(0, CLAUDE_SLOTS - taken.length)
+  return [...taken, ...Array.from({ length: free }, (): ClaudeSlot => ({ kind: 'empty' }))]
 }

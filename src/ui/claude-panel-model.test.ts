@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Clod, DmcaAgent, Subagent, TIER_ORDER, Troll } from '../core'
 import type { ClodActivity, ClodId, EnemyActivity, EnemyData, SubscriptionTier } from '../core'
-import { deriveClaudePanel } from './claude-panel-model'
+import { CLAUDE_SLOTS, deriveClaudePanel } from './claude-panel-model'
+import type { ClaudeFace, ClaudeSlot } from './claude-panel-model'
 import { makeState } from './test-state'
 
 function clod(
@@ -44,94 +45,107 @@ const FLEEING: ClodActivity = { kind: 'fleeing', position: AT, heading: 0, secon
 const RETURNING: ClodActivity = { kind: 'returning', position: AT }
 const RATE_LIMITED: ClodActivity = { kind: 'rate-limited', remainingSeconds: 1, position: null }
 
-function statusLabels(...args: Parameters<typeof makeState>): readonly string[] {
-  return deriveClaudePanel(makeState(...args)).rows.map((row) => row.statusLabel)
+type TakenSlot = Extract<ClaudeSlot, { kind: 'claude' }>
+
+function taken(...args: Parameters<typeof makeState>): readonly TakenSlot[] {
+  return deriveClaudePanel(makeState(...args)).filter((slot) => slot.kind === 'claude')
 }
 
-describe('deriveClaudePanel status', () => {
-  it.each<[string, ClodActivity]>([
-    ['Working', { kind: 'working' }],
-    ['Fleeing', FLEEING],
-    ['Returning', RETURNING],
-    ['Rate limited', RATE_LIMITED],
-  ])('shows %s from the activity', (label, activity) => {
-    expect(statusLabels('tv', { clods: [clod('clod-0', activity)] })).toEqual([label])
+function faces(...args: Parameters<typeof makeState>): readonly ClaudeFace[] {
+  return taken(...args).map((slot) => slot.face)
+}
+
+describe('deriveClaudePanel face', () => {
+  it.each<[ClaudeFace, ClodActivity]>([
+    ['working', { kind: 'working' }],
+    ['fleeing', FLEEING],
+    ['returning', RETURNING],
+    ['rate-limited', RATE_LIMITED],
+  ])('shows %s from the activity', (face, activity) => {
+    expect(faces('tv', { clods: [clod('clod-0', activity)] })).toEqual([face])
   })
 
-  it('shows Being attacked only for the Clod an enemy is spamming', () => {
+  it('shows being-attacked only for the Clod an enemy is spamming', () => {
     const state = { clods: [clod('clod-0'), clod('clod-1')], enemies: [spamming('clod-1')] }
-    expect(statusLabels('tv', state)).toEqual(['Working', 'Being attacked'])
+    expect(faces('tv', state)).toEqual(['working', 'being-attacked'])
   })
 
-  it('shows Being attacked for a spammed rate-limited Clod', () => {
+  it('shows being-attacked for a spammed rate-limited Clod', () => {
     const state = { clods: [clod('clod-0', RATE_LIMITED)], enemies: [spamming('clod-0')] }
-    expect(statusLabels('tv', state)).toEqual(['Being attacked'])
+    expect(faces('tv', state)).toEqual(['being-attacked'])
   })
 
-  it.each<[string, ClodActivity]>([
-    ['Fleeing', FLEEING],
-    ['Returning', RETURNING],
-  ])('keeps %s while an enemy is still spamming', (label, activity) => {
+  it.each<[ClaudeFace, ClodActivity]>([
+    ['fleeing', FLEEING],
+    ['returning', RETURNING],
+  ])('keeps %s while an enemy is still spamming', (face, activity) => {
     const state = { clods: [clod('clod-0', activity)], enemies: [spamming('clod-0')] }
-    expect(statusLabels('tv', state)).toEqual([label])
+    expect(faces('tv', state)).toEqual([face])
   })
 
   it('does not count an enemy that is still walking to the Clod', () => {
     const walker = troll({ kind: 'walking', target: AT, clodId: 'clod-0' })
-    expect(statusLabels('tv', { enemies: [walker] })).toEqual(['Working'])
+    expect(faces('tv', { enemies: [walker] })).toEqual(['working'])
   })
 
   it('does not count an enemy at the TV', () => {
     const agent = new DmcaAgent({ ...enemyData({ kind: 'at-tv' }), level: 1, stealTick: { seconds: 0, share: 0 } })
-    expect(statusLabels('tv', { enemies: [agent] })).toEqual(['Working'])
+    expect(faces('tv', { enemies: [agent] })).toEqual(['working'])
   })
 
-  it('marks frenzy beside the status, and not a cooldown', () => {
+  it.each<[string, ClodActivity]>([
+    ['working', { kind: 'working' }],
+    ['rate-limited', RATE_LIMITED],
+  ])('shows frenzy over %s', (_, activity) => {
+    const frenzied = clod('clod-0', activity).startFrenzy(6)
+    expect(faces('tv', { clods: [frenzied] })).toEqual(['frenzy'])
+  })
+
+  it('keeps the frenzy mark under another face, and not during a cooldown', () => {
     const frenzied = clod('clod-0', RETURNING).startFrenzy(6)
     const cooling = clod('clod-1').startFrenzy(6).endFrenzy(6)
-    const { rows } = deriveClaudePanel(makeState('tv', { clods: [frenzied, cooling] }))
-    expect(rows.map((row) => [row.statusLabel, row.frenzied])).toEqual([
-      ['Returning', true],
-      ['Working', false],
+    const slots = taken('tv', { clods: [frenzied, cooling] })
+    expect(slots.map((slot) => [slot.face, slot.frenzied])).toEqual([
+      ['returning', true],
+      ['working', false],
     ])
   })
 })
 
-describe('deriveClaudePanel tier and count', () => {
-  it('names every tier', () => {
+describe('deriveClaudePanel level and slots', () => {
+  it('numbers the tiers from 1', () => {
     const clods = TIER_ORDER.map((tier, i) => clod(`clod-${i}`, { kind: 'working' }, tier))
-    const { rows } = deriveClaudePanel(makeState('tv', { clods }))
-    expect(rows.map((row) => row.tierLabel)).toEqual([
-      'Free',
-      'Pro',
-      'Max',
-      'Ultra',
-      'Mythical',
-      'AGI',
+    expect(taken('tv', { clods }).map((slot) => slot.level)).toEqual([1, 2, 3, 4, 5, 6])
+  })
+
+  it('fills the first slot and leaves the rest empty', () => {
+    const slots = deriveClaudePanel(makeState('tv', {}))
+    expect(slots.map((slot) => slot.kind)).toEqual([
+      'claude',
+      'empty',
+      'empty',
+      'empty',
+      'empty',
+      'empty',
     ])
   })
 
-  it('says "1 Claude" for one Clod', () => {
-    const view = deriveClaudePanel(makeState('tv', {}))
-    expect(view.countLabel).toBe('1 Claude')
-    expect(view.rows).toHaveLength(1)
+  it('fills every slot with six Clods, in order', () => {
+    const clods = Array.from({ length: CLAUDE_SLOTS }, (_, i) => clod(`clod-${i}`))
+    expect(taken('tv', { clods }).map((slot) => slot.id)).toEqual(clods.map((c) => c.id))
   })
 
-  it('says "6 Claudes" for six Clods, in order', () => {
-    const clods = Array.from({ length: 6 }, (_, i) => clod(`clod-${i}`))
-    const view = deriveClaudePanel(makeState('tv', { clods }))
-    expect(view.countLabel).toBe('6 Claudes')
-    expect(view.rows.map((row) => row.id)).toEqual(clods.map((c) => c.id))
-  })
-
-  it('updates after a Clod is added', () => {
+  it('fills another slot after a Clod is added', () => {
     const state = makeState('tv', {}).addClod(clod('clod-10'))
-    const view = deriveClaudePanel(state)
-    expect(view.countLabel).toBe('2 Claudes')
-    expect(view.rows.map((row) => row.id)).toEqual(['clod-0', 'clod-10'])
+    const slots = deriveClaudePanel(state)
+    expect(slots).toHaveLength(CLAUDE_SLOTS)
+    expect(slots.flatMap((slot) => (slot.kind === 'claude' ? [slot.id] : []))).toEqual([
+      'clod-0',
+      'clod-10',
+    ])
   })
 
-  it('does not count subagents', () => {
+  it('gives subagents no slot', () => {
     const subagent = new Subagent({
       id: 'subagent-1',
       ownerId: 'clod-0',
@@ -140,6 +154,6 @@ describe('deriveClaudePanel tier and count', () => {
       target: AT,
       remainingSeconds: 1,
     })
-    expect(deriveClaudePanel(makeState('tv', { subagents: [subagent] })).countLabel).toBe('1 Claude')
+    expect(taken('tv', { subagents: [subagent] })).toHaveLength(1)
   })
 })
