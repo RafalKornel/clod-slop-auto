@@ -12,7 +12,7 @@ Reddit forum jokes relevant to this project. Add new entries at the top of the l
 
 - **Source:** Movie dialogue, quoted as a joke reference.
 - **Joke for the game:** A strict drum-teacher-style NPC who rejects the player's pace in a rhythm minigame or a tempo-based task.
-- **Note:** The character must not look or sound like the film's actor or character (see `CLAUDE.md`). Use an original sprite and an original voice line.
+- **Note:** The character may take the film's look (pixel art), but must have a different name from the film's character, must not use the actor's name or likeness, and needs an original voice line (see `CLAUDE.md`).
 
 #### "were you underwording or overwording"
 

@@ -13,7 +13,7 @@ A 2D top-down parody game about porting a console game to PC. TypeScript, React,
 - Modular code, one responsibility per file.
 - No `any`. No `undefined` in our own types unless an external library forces it, and then narrow it at the boundary.
 - Game logic ships with tests.
-- No real names, links, likenesses or leaked material in the game.
+- No real names, links, likenesses or leaked material in the game. Real people's names and likenesses are never used. A film character may be echoed by look (pixel art), but the game gives it its own name and an original voice.
 - Placeholder art only (AI-drawn pixel art and basic shapes) until a style is chosen.
 - **Worktrees live in `.claude/worktrees/`.** Always create them there (e.g. `git worktree add .claude/worktrees/<name> <branch>`), never as sibling folders of the repo.
 - **Never install, update or remove dependencies.** No `npm install`, `npm add`, `npx` of packages not already installed, or edits to the dependency lists in `package.json`. The user installs everything. If a task needs a package, propose it (name, version, why, alternatives) in the handoff note, mark the task `blocked` if needed, and stop.
