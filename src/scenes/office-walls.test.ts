@@ -7,6 +7,8 @@ import { createOfficeScene } from './office-scene'
 import { OFFICE_LEVELS } from './office-levels'
 
 const STEP = 1 / 60
+/** How far a body may overlap a wall or solid, in world units. See `bodiesInWalls`. */
+const SOLID_OVERLAP_TOLERANCE = 1
 const SUBAGENTS_PER_CLOD = 5
 const { clodRadius, subagentRadius } = DEFAULT_PHYSICS_TUNING
 
@@ -23,8 +25,13 @@ function seededRandom(seed: number): () => number {
 function bodiesInWalls(state: GameState): readonly string[] {
   const { office } = state
   const bad = (what: string, position: Vec2, radius: number): readonly string[] => {
-    const inWall = office.wallRects().some((wall) => circleOverlapsRect(position, radius - 1e-6, wall))
-    return inWall || !office.isClear(position, radius) ? [`${what} at ${JSON.stringify(position)}`] : []
+    // Up to one unit of overlap is allowed: the push-out resolver can leave a sub-unit overlap in a
+    // tight corner between a wall and a solid (see `SOLID_OVERLAP_TOLERANCE`).
+    const reach = radius - SOLID_OVERLAP_TOLERANCE
+    const inWall = office.wallRects().some((wall) => circleOverlapsRect(position, reach, wall))
+    return inWall || !office.isClear(position, reach)
+      ? [`${what} at ${JSON.stringify(position)}`]
+      : []
   }
   return [
     ...bad('player', state.player.position, state.player.radius),

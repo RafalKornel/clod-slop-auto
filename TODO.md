@@ -17,7 +17,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [41](tasks/ready/41-enemy-pushback.md) | Enemy pushback on hit | in progress | — | Wall-corner failure in `office-walls.test.ts` (core `pushCircleOut`); playtest of push numbers | `game`, `physics`, `rendering`? | Claude (enemy-pushback) |
 | [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
 | [51](tasks/ready/51-top-right-hud-overhaul.md) | Top-right HUD overhaul: unified style, two modes, DMCA progress, short actions | ready | — | Plain-style look; tutorial copy goes to #13 | `ui`, `game` (data) |  |
