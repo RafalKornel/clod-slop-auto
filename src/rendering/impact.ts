@@ -91,11 +91,16 @@ export function struckWithin(impacts: readonly Impact[], target: ImpactTarget, t
   })
 }
 
-/** Camera shake at `time`, in world units: the running impacts' shakes added up, each dying out. */
+/**
+ * Camera shake at `time`, in world units: the running impacts' shakes added up, each dying out.
+ * Only a spin's release shakes here; hits on Clods, subagents and enemies shake through the whip
+ * kicks (`whip-shake.ts`), so every hit feels the same.
+ */
 export function cameraShake(impacts: readonly Impact[], time: number): Vec2 {
   let x = 0
   let y = 0
   for (const impact of impacts) {
+    if (impact.target.kind !== 'none') continue
     const look = IMPACT_LOOK[impact.weight]
     const age = time - impact.startedAt
     if (look.shake <= 0 || age < 0 || age >= look.shakeSeconds) continue

@@ -219,3 +219,21 @@ export const LOOK = {
   dashGap: 3,
   outlineThickness: 1,
 } as const
+
+/**
+ * Screen shake of each hit on a Clod or subagent. Distances are world units.
+ * - A normal hit shakes `baseDistance` at whip level 0, and less at higher levels: divided by
+ *   `1 + baseDropPerLevel * level`.
+ * - A critical hit shakes `baseDistance * (1 + critRisePerLevel * level) * critMultiplier`, and
+ *   lasts `seconds * critSecondsMultiplier`: softer, spread over a longer time.
+ */
+export const WHIP_SHAKE = {
+  baseDistance: 0.6,
+  baseDropPerLevel: 0.2,
+  critRisePerLevel: 0.05,
+  /** 1.5 is 25% less than the old 2: a crit shakes 1.5 times the level-0 base. */
+  critMultiplier: 1.5,
+  /** Seconds one normal kick lasts. */
+  seconds: 0.12,
+  critSecondsMultiplier: 2,
+} as const
