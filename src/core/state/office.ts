@@ -57,7 +57,7 @@ export type Jayson = {
   readonly bounds: Rect
 }
 
-/** The drum kit. It is solid. The whip is upgraded here. */
+/** The drum kit. It is not solid. The whip is upgraded here. */
 export type DrumKit = {
   readonly bounds: Rect
 }
@@ -168,15 +168,10 @@ export class Office {
 
   /**
    * What blocks every character besides the bounds: the walls and railings, with their openings
-   * cut out, and the locked rooms. Furniture, desks and Jayson never block.
+   * cut out, and the locked rooms. Furniture, desks, Jayson and the drum kit never block.
    */
   wallRects(): readonly Rect[] {
     return this.#walls
-  }
-
-  /** What blocks the player: the walls and railings, and the drum kit. */
-  solidRects(): readonly Rect[] {
-    return [...this.#walls, this.drumKit.bounds]
   }
 
   /**

@@ -10,7 +10,7 @@ export type Motion = 'still' | 'walking'
 /**
  * A push an enemy gave the player. `game` starts it; `physics` slides the player
  * out to `distance` from `from`, along the line from `from` through the player,
- * stopped by walls and the drum kit. `physics` clears it on
+ * stopped by walls. `physics` clears it on
  * arrival or when it is stopped.
  */
 export type Repel =

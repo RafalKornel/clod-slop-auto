@@ -1,10 +1,10 @@
 import { pushCircleOut, type Office, type Vec2 } from '../core'
 import { findPath } from './find-path'
-import { navGraphFor, type Blockers } from './nav-cache'
+import { navGraphFor } from './nav-cache'
 import { seesClearly } from './nav-graph'
 
 /**
- * The points a body of `radius` at `from` heads for, in order, to reach `goal` around `blockers`:
+ * The points a body of `radius` at `from` heads for, in order, to reach `goal` around the walls:
  * just `[goal]` when the straight line is clear (as before walls existed). Otherwise the shortest
  * path to the nearest spot to `goal` where the body fits (a goal inside a wall is moved out of
  * it). Null when there is no route at all.
@@ -14,10 +14,9 @@ export function findRoute(
   from: Vec2,
   goal: Vec2,
   radius: number,
-  blockers: Blockers,
   clearance: number,
 ): readonly Vec2[] | null {
-  const graph = navGraphFor(office, radius, blockers, clearance)
+  const graph = navGraphFor(office, radius, clearance)
   if (seesClearly(graph, from, goal)) return [goal]
   const start = pushCircleOut(from, radius, graph.solids, graph.bounds)
   const end = pushCircleOut(goal, radius, graph.solids, graph.bounds)
@@ -33,8 +32,7 @@ export function routeTo(
   from: Vec2,
   goal: Vec2,
   radius: number,
-  blockers: Blockers,
   clearance: number,
 ): readonly Vec2[] {
-  return findRoute(office, from, goal, radius, blockers, clearance) ?? [goal]
+  return findRoute(office, from, goal, radius, clearance) ?? [goal]
 }

@@ -225,7 +225,7 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 
 **Office upgrades** are bought from Jayson, the tenant who stands beside the sofa from office level 1. Walking up to him shows his name and the upgrade prompt. He does not block movement.
 
-**The office is Jayson's apartment** (docs/art/APARTMENT_PLAN.md): each office level opens the next room (main room and porch, kitchen, upper deck, bedroom, concrete deck, then server room and toilet). Locked rooms are shown darkened. Walls, railings and locked rooms block everyone: the Maestro, Clods, subagents, trolls and DMCA agents. There are no doors: openings are about 100 wide, room for the biggest troll. Furniture, desks and Jayson block nobody; the drum kit blocks only the Maestro (#48).
+**The office is Jayson's apartment** (docs/art/APARTMENT_PLAN.md): each office level opens the next room (main room and porch, kitchen, upper deck, bedroom, concrete deck, then server room and toilet). Locked rooms are shown darkened. Walls, railings and locked rooms block everyone: the Maestro, Clods, subagents, trolls and DMCA agents. There are no doors: openings are about 100 wide, room for the biggest troll. Furniture, desks, Jayson and the drum kit block nobody.
 
 **Desks:** the office starts with one desk. Each office upgrade adds one new empty desk for free, and the player buys the Clod for it, up to six desks at office level 6.
 

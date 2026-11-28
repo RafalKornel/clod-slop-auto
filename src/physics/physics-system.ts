@@ -41,17 +41,17 @@ function moveEnemy(
   const { target } = enemy.activity
   if (distance(target, enemy.position) <= tuning.arrivalDistance) return enemy
   const speed = enemy.kind === 'dmca-agent' ? tuning.dmcaAgentSpeed : tuning.enemySpeed
-  // Around the walls by the shortest path; furniture (and the drum kit) does not block enemies.
+  // Around the walls by the shortest path; furniture does not block enemies.
   const position = walkTowards(enemy.position, target, enemy.radius, speed * stepSeconds, state.office, tuning)
   return enemy.movedTo(position)
 }
 
 /**
- * Slides the player along any push it was given, then moves it from `move` actions (blocked by walls and the drum
- * kit), walks enemies toward their target, roams enemies with no target, and moves fleeing and
+ * Slides the player along any push it was given, then moves it from `move` actions (blocked by
+ * walls), walks enemies toward their target, roams enemies with no target, and moves fleeing and
  * returning Clods, and walks subagents around their owners' desks. Walls and railings block
- * every body; walking bodies follow a path through the openings (`walkTowards`). Desks and other
- * furniture block nobody, and the drum kit blocks only the player.
+ * every body; walking bodies follow a path through the openings (`walkTowards`). Desks, the drum
+ * kit and other furniture block nobody.
  * Writes only the fields `System` allows. Pass `DEFAULT_PHYSICS_TUNING` for the standard feel.
  */
 export function createPhysicsSystem(tuning: PhysicsTuning): System {
@@ -65,7 +65,7 @@ export function createPhysicsSystem(tuning: PhysicsTuning): System {
       player.radius,
       delta,
       state.office.bounds,
-      state.office.solidRects(),
+      state.office.wallRects(),
       tuning.maxSubstepRadiusFraction,
     )
     const moving = intent.x !== 0 || intent.y !== 0

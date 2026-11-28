@@ -19,7 +19,7 @@ export function walkTowards(
   office: Office,
   tuning: PhysicsTuning,
 ): Vec2 {
-  const path = routeTo(office, from, goal, radius, 'walls', tuning.pathCornerClearance)
+  const path = routeTo(office, from, goal, radius, tuning.pathCornerClearance)
   const walls = office.wallRects()
   let position = from
   let left = travel
