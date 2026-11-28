@@ -20,7 +20,6 @@ export { createRenderer } from './renderer'
 export type {
   DebugView,
   HitBoxes,
-  MotivationCapacity,
   RenderConfig,
   WhipTimings,
 } from './render-config'

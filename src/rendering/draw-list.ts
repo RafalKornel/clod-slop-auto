@@ -31,7 +31,6 @@ import { enemyFigure } from './enemy-figure'
 import { flashAlpha, lungeOffset, shakeOffset } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { drumKitTooltip, tooltipCommands } from './tooltip'
-import { tierBadgeCommands } from './tier-badge'
 import { tvCommands } from './tv'
 import { tvStandCommands } from './tv-stand'
 import { windLineCommands } from './wind-lines'
@@ -45,25 +44,6 @@ function phaseOf(entityKey: string): number {
   let sum = 0
   for (const char of entityKey) sum += char.charCodeAt(0)
   return sum % 7
-}
-
-function motivationColor(motivation: number): string {
-  if (motivation >= 0.6) return COLORS.barHigh
-  if (motivation >= 0.3) return COLORS.barMid
-  return COLORS.barLow
-}
-
-function motivationBar(center: Vec2, motivation: number, width: number): readonly DrawCommand[] {
-  const fraction = Math.min(1, Math.max(0, motivation))
-  const bounds = centeredRect(center, width, LOOK.barHeight)
-  return [
-    { kind: 'rect', bounds, color: COLORS.barBack },
-    {
-      kind: 'rect',
-      bounds: { ...bounds, width: bounds.width * fraction },
-      color: motivationColor(fraction),
-    },
-  ]
 }
 
 /** Whole seconds rounded up from 1s, one decimal rounded up below 1s (0.35 -> "0.4s"). */
@@ -103,11 +83,8 @@ function clodFigure(
   seat: Vec2,
   timeSeconds: number,
   hit: ClodHitMotion,
-  config: RenderConfig,
 ): Figure {
   const look = clodAnimation(clod.activity, hit.struck, seat)
-  const capacity = config.motivationCapacity[clod.tier]
-  const barWidth = LOOK.barWidth * (capacity / config.motivationCapacity.free)
   const lift = clod.activity.kind === 'working' ? bob(timeSeconds, phaseOf(clod.id)) : 0
   const center = { x: position.x + hit.shake.x, y: position.y + lift + hit.shake.y }
   const top = position.y - LOOK.clodSize / 2
@@ -125,12 +102,8 @@ function clodFigure(
       ...frenzyTintCommands(clod, sprite, timeSeconds),
       // Over the frenzy colours, so a hit still reads on a frenzied Clod.
       ...spriteTintCommands(sprite, HIT_TINT_COLOR, hit.flash),
-      ...tierBadgeCommands(clod.tier, center),
     ],
-    overlay: [
-      ...motivationBar({ x: position.x, y: top - LOOK.barGap }, clod.motivation, barWidth),
-      ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.barGap - LOOK.labelSize }),
-    ],
+    overlay: labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.clodLabelGap }),
     tooltip: [],
   }
 }
@@ -201,7 +174,7 @@ export function buildDrawList(
       flash,
       struck: whipped || flash > 0,
     }
-    figures.push(clodFigure(clod, position, seat, timeSeconds, hit, config))
+    figures.push(clodFigure(clod, position, seat, timeSeconds, hit))
   }
   for (const subagent of state.subagents) {
     const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)

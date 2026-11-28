@@ -52,7 +52,6 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   const renderer = createRenderer(createCanvasSurface(canvas), {
     interactionRange: scene.config.interactionRange,
     hitBoxes: scene.config.hitBoxes,
-    motivationCapacity: scene.config.motivationCapacity,
     whip: scene.config.whipTimings,
   })
   const input = createInputState(renderer.screenToWorld)

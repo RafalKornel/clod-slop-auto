@@ -13,7 +13,6 @@ import type { GameTuning, OfficeLevels } from '../game'
 import type {
   FloaterBaselines,
   HitBoxes,
-  MotivationCapacity,
   WhipTimings,
 } from '../rendering'
 import { DEFAULT_PHYSICS_TUNING, createPhysicsSystem } from '../physics'
@@ -34,8 +33,6 @@ export type SceneConfig = {
   readonly hitBoxes: HitBoxes
   /** Values that give a floating number its regular size. */
   readonly floaterBaselines: FloaterBaselines
-  /** Motivation a full bar holds per tier, in points; for the bar. */
-  readonly motivationCapacity: MotivationCapacity
   /** Whip timings, so the renderer's crack spark and charge ring match the game. */
   readonly whipTimings: WhipTimings
   /** Steady token income per tier before multipliers, in tokens per second; for the HUD's income line. */
@@ -92,14 +89,6 @@ export function createOfficeScene(): Scene {
       tokens: DEFAULT_GAME_TUNING.whip.tokensPerHit,
       damage: whipStats(DEFAULT_GAME_TUNING, 0).enemyDamage,
       progress: 0.01,
-    },
-    motivationCapacity: {
-      free: DEFAULT_GAME_TUNING.tiers.free.motivationCapacity,
-      pro: DEFAULT_GAME_TUNING.tiers.pro.motivationCapacity,
-      max: DEFAULT_GAME_TUNING.tiers.max.motivationCapacity,
-      ultra: DEFAULT_GAME_TUNING.tiers.ultra.motivationCapacity,
-      mythical: DEFAULT_GAME_TUNING.tiers.mythical.motivationCapacity,
-      agi: DEFAULT_GAME_TUNING.tiers.agi.motivationCapacity,
     },
     whipTimings: {
       snapProgress: DEFAULT_GAME_TUNING.whip.snapProgress,

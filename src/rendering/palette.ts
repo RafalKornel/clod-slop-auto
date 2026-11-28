@@ -1,5 +1,5 @@
 import { ART_PALETTE } from '../assets'
-import type { ModelKind, SubscriptionTier } from '../core'
+import type { ModelKind } from '../core'
 
 /** Placeholder colors and drawing sizes (world units). Tuning for looks only. */
 export const COLORS = {
@@ -13,9 +13,6 @@ export const COLORS = {
   shadow: 'rgba(0, 0, 0, 0.25)',
   whip: '#ffe14d',
   barBack: '#1a1a1a',
-  barHigh: '#4cd964',
-  barMid: '#ffcc33',
-  barLow: '#ff4d4d',
   text: '#ffffff',
   enemyBarBack: '#2a0f0f',
   enemyBar: '#ff5e5e',
@@ -58,16 +55,6 @@ export const TOOLTIP = {
   /** Blur of the backing's edge. */
   blur: 6,
 } as const
-
-/** Tier badge under a Clod. Free is grey; each tier up is a different hue. */
-export const TIER_COLORS: Readonly<Record<SubscriptionTier, string>> = {
-  free: '#9aa3b2',
-  pro: '#4da3ff',
-  max: '#b36bff',
-  ultra: '#ff8c1a',
-  mythical: '#2ee6b8',
-  agi: '#ff4d6d',
-}
 
 /**
  * The DMCA agent's amber, as rgb so its floating numbers can fade. Orange enough to differ
@@ -165,15 +152,10 @@ export const LOOK = {
   clodSize: 32,
   /** A whipped Clod shows its whipped animation for this many seconds after the hit. */
   clodWhippedSeconds: 0.3,
-  /** The tier badge sits this far below a Clod's sprite, and is this big. */
-  tierBadgeGap: 1,
-  tierBadgeWidth: 16,
-  tierBadgeHeight: 4,
+  /** Gap from the top of a Clod's sprite to its label. */
+  clodLabelGap: 4,
   /** Sprite height as a multiple of a body radius times two. */
   bodySpriteFactor: 1.6,
-  barWidth: 28,
-  barHeight: 4,
-  barGap: 4,
   enemyBarGap: 3,
   /** Gap from an enemy's health bar, or the label over it, to the bottom of its tooltip. */
   enemyTagGap: 1,

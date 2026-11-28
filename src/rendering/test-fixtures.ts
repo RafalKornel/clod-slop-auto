@@ -1,17 +1,7 @@
 import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll } from '../core'
 import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
-import type { MotivationCapacity, RenderConfig } from './render-config'
-
-/** Motivation capacity per tier, in points, as the game tunes it. */
-export const TEST_CAPACITY: MotivationCapacity = {
-  free: 100,
-  pro: 125,
-  max: 150,
-  ultra: 200,
-  mythical: 225,
-  agi: 250,
-}
+import type { RenderConfig } from './render-config'
 
 const TROLL_BOX = { width: 36, height: 36 }
 const DMCA_BOX = { width: 38, height: 38 }
@@ -31,7 +21,6 @@ export const TEST_CONFIG: RenderConfig = {
       dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
     },
   },
-  motivationCapacity: TEST_CAPACITY,
   whip: { snapProgress: 0.4, chargedSeconds: 0.45, overchargedSeconds: 1.3, overchargeUnlockLevel: 4 },
 }
 

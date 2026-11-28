@@ -43,7 +43,7 @@ The game replicates that experience as a parody. You run a porting studio full o
 ## 3. Core loop
 
 1. Clods sit at desks and work. While at least one works, the port advances, faster the more tokens you hold (section 13i).
-2. Each Clod has a **motivation bar** above its head that drains over time.
+2. Each Clod has **motivation** that drains over time, shown on its Claude icon (section 9).
 3. The player walks around and **whips** Clods with low motivation.
 4. A useful whip restores motivation and earns **tokens**, the game's currency.
 5. Tokens buy upgrades: more Clods, better plans, a bigger office, a better whip.
@@ -96,7 +96,7 @@ Planned or open:
 - 💡 Barks short original lines when whipping.
 
 ### Clods
-- Sit at desks, type, show a motivation bar.
+- Sit at desks and type.
 - States: working, fleeing, returning, rate limited (unused). Frenzy is a separate state that can overlap them.
 - 💡 Hallucinating, offline.
 - 💡 Speech bubbles with vibe-coding jokes ("Great catch!", "Compiling shaders… 3%").
@@ -259,7 +259,7 @@ Rule: reference the joke, never name or picture the real person.
 ## 9. HUD and feedback
 
 Built:
-- Motivation bars over Clods, health bars over enemies, tooltips over enemies. Clods have no tooltip
+- Health bars over enemies, tooltips over enemies. Clods have no tooltip, motivation bar or tier badge in the office: the Claude icons show both
 - Tooltips look like the plain top-right HUD in both HUD styles: outlined HUD-font text over a soft dark shadow, with a bold title and dimmer lines under it, at the HUD's text size whatever the zoom.
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
 - Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. An attacked Clod's face is tinted red: lightly while an enemy spams it, with a smooth, stronger flash after each hit. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
@@ -378,10 +378,9 @@ Tasks are listed in `TODO.md`. Direction: lean towards **Vampire Survivors**: ch
 
 Tasks are listed in `TODO.md`. Built.
 
-- **Tiers look different (G1):** built. Each Clod has a coloured bar under its sprite for its tier (placeholder art): grey for Free, blue for Pro, purple for Max, orange for Ultra, green for Mythical and red for AGI.
+- **Tiers look different (G1):** replaced. The coloured bar under each Clod's sprite is removed; the pips on the Claude icons show the tier (section 9).
 - **Tiers unlock with progress (G1):** built. A tier unlocks as soon as its stage starts: stage 1 (It boots) offers only Free, It runs unlocks Pro, It renders unlocks Max, It performs unlocks Ultra, Native PC unlocks Mythical and Modding unlocks AGI, so all six are open in the last stage. Upgrades stop at the highest unlocked tier. A locked next tier shows as locked with its condition, not as maxed, and a top-tier Clod reads "Clod fully upgraded".
-- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation bar and depletes it more slowly. Free holds 100 points, Pro 125, Max 150, Ultra 200, Mythical 225 and AGI 250. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max, 0.4 on Ultra, 0.3 on Mythical and 0.25 on AGI, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30, 40, 45 and 50 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar. The bar over a Clod grows with capacity (Ultra is twice as wide).
-- **Critical hits (built):** a critical multiplies the result and shows a larger floating number in the same colour, ending with "!". There is no separate sound. All values are in `tuning.critical`.
+- **Higher tiers hold more, drain slower (I2):** built. A higher plan has a bigger motivation capacity and depletes it more slowly. Free holds 100 points, Pro 125, Max 150, Ultra 200, Mythical 225 and AGI 250. Drain is 8 points a second on Free, times 0.8 on Pro, 0.6 on Max, 0.4 on Ultra, 0.3 on Mythical and 0.25 on AGI, which is 6.4, 4.8 and 3.2 points a second. A full bar lasts 12.5, 19.53125, 31.25 and 62.5 seconds. A whip hit refills 20, 25, 30, 40, 45 and 50 points. A troll hit still takes 10 points on every tier, so it is a smaller share of a bigger bar. Whip damage to enemies does not change. Upgrading keeps a Clod's share of its bar.- **Critical hits (built):** a critical multiplies the result and shows a larger floating number in the same colour, ending with "!". There is no separate sound. All values are in `tuning.critical`.
 
   | Event | Chance | Multiplier | Scales with |
   |---|---|---|---|

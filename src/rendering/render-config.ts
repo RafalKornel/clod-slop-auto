@@ -1,7 +1,4 @@
-import type { DmcaLevel, HitBoxSize, ModelKind, SubscriptionTier, TrollLevel } from '../core'
-
-/** Motivation a full bar holds, per tier, in points. The Free value is the regular bar width. */
-export type MotivationCapacity = Readonly<Record<SubscriptionTier, number>>
+import type { DmcaLevel, HitBoxSize, ModelKind, TrollLevel } from '../core'
 
 /** Values the renderer needs from outside (`game` tuning is passed in by `engine`). */
 export type RenderConfig = {
@@ -9,8 +6,6 @@ export type RenderConfig = {
   readonly interactionRange: number
   /** Whip hit rectangles, for the hitbox debug view. */
   readonly hitBoxes: HitBoxes
-  /** Motivation capacity per tier: sizes the bar over a Clod. */
-  readonly motivationCapacity: MotivationCapacity
   /** Whip timings the drawing follows, so the crack spark and charge ring match the game. */
   readonly whip: WhipTimings
 }

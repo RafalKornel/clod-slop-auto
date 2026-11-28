@@ -112,8 +112,18 @@ describe('buildDrawList', () => {
     expect(player).toBeGreaterThan(clod)
   })
 
-  it('draws the whip over every Clod bar and label', () => {
-    const base = makeState()
+  it('draws the whip over every Clod label', () => {
+    const initial = makeState()
+    const base = initial.withClods([
+      new Clod({
+        id: 'clod-1',
+        deskId: 'desk-1',
+        tier: 'free',
+        motivation: 0,
+        activity: { kind: 'fleeing', position: { x: 150, y: 150 }, heading: 0, secondsUntilTurn: 1 },
+        frenzy: { kind: 'calm' },
+      }),
+    ])
     const swinging = new Player({
       position: { x: 100, y: 120 },
       radius: 12,
@@ -139,8 +149,9 @@ describe('buildDrawList', () => {
     if (firstWhip === undefined) throw new Error('no whip commands')
     const list = build(state, 0)
     const whipAt = list.findIndex((c) => JSON.stringify(c) === JSON.stringify(firstWhip))
-    const lastBar = list.reduce((found, c, index) => (c.kind === 'rect' && c.color === COLORS.barBack ? index : found), -1)
-    expect(whipAt).toBeGreaterThan(lastBar)
+    const labelAt = list.findIndex((c) => c.kind === 'text' && c.text === '!!')
+    expect(labelAt).toBeGreaterThanOrEqual(0)
+    expect(whipAt).toBeGreaterThan(labelAt)
   })
 
   it('animates the player walking and turns him furious while an enemy pushes him', () => {
@@ -265,23 +276,6 @@ describe('buildDrawList', () => {
     expect(lines(rope)).toBeGreaterThan(lines(idle) + 10)
     expect(rope.some((c) => c.kind === 'wedge')).toBe(false)
     expect(sweep.some((c) => c.kind === 'wedge')).toBe(true)
-  })
-
-  it('scales the motivation bar with motivation', () => {
-    const bars = build(makeState(), 0).flatMap((c) =>
-      c.kind === 'rect' && c.color === '#ffcc33' ? [c.bounds.width] : [],
-    )
-    expect(bars).toEqual([14])
-  })
-
-  it('widens the motivation bar with the tier capacity, Ultra twice Free, and keeps it centred', () => {
-    const base = makeState()
-    const ultra = base.withClods(base.clods.map((clod) => clod.upgradedTo('ultra')))
-    const backs = build(ultra, 0).flatMap((c) =>
-      c.kind === 'rect' && c.color === COLORS.barBack ? [c.bounds] : [],
-    )
-    const bar = backs.find((bounds) => bounds.x + bounds.width / 2 === 96)
-    expect(bar?.width).toBe(LOOK.barWidth * 2)
   })
 
   it('marks spamming enemies', () => {
