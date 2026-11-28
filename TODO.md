@@ -22,6 +22,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [62](tasks/ready/62-whip-jayson.md) | Make it possible to whip Jayson, with a new animation | ready | — | Effect of a hit (no reward assumed, as #50); hit animation look | `core` (check own ticket), `game`, `rendering`, `assets` |  |
 | [63](tasks/ready/63-tv-visual-rework.md) | TV rework: colours, layout and graphics | ready | — | Office TV only or also HUD panel; colour direction; layout | `rendering`, `ui`?, `assets`? |  |
+| [59](tasks/ready/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: porch, top corners of the upper deck, the boat | ready | — |  | `game` |  |
+| [60](tasks/ready/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | ready | — | Final delay values (playtest) | `game` |  |
 
 ## Backlog
 
@@ -38,8 +40,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [26](tasks/backlog/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | backlog | 21, 23 | Scope left after #21 and #23 | TBD |  |
 | [27](tasks/backlog/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | backlog | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/backlog/28-final-art-style.md) | Final art style | in progress | — | User review of the "Vice sunset" experiment (branch `art-style-28`); artist, budget | art | Claude (art-style) |
-| [59](tasks/backlog/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: top corners of the wooden deck, the boat for the concrete deck | backlog | — | Spawn point on office levels 1 and 2 (upper deck still locked); whether the porch counts as wooden deck | `game` |  |
-| [60](tasks/backlog/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | backlog | — | Base delay and random range per office level (playtest) | `game` |  |
 
 ## Handoff protocol
 

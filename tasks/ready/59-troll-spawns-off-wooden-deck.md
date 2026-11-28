@@ -6,7 +6,9 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 
 - **Wooden deck (upper deck, office level 3 and up): spawn at its top corners.** Trolls appear at the top-left and top-right corners of the wooden deck, far from the player's usual view. They do not appear in the middle of the deck.
 - **Concrete deck (office level 5 and up): spawn at the boat.** Trolls appear at the moored boat beside the concrete deck (`FLOOR_WATER`), not on the concrete floor.
-- Works together with #60: each troll of a group, and each troll of a swarm, spawns on its own at one of these points.
+- **Porch stays.** Trolls keep appearing at the porch on every office level. The porch does not get the top-corner rule.
+- **Spots by office level.** Levels 1 and 2: porch. Levels 3 and 4: porch and the two upper deck corners. Level 5 and up: porch, upper deck corners and boat.
+- Works together with #60: each troll of a group, and each troll of a swarm, picks its own spot among all those available.
 
 ## Current state
 
@@ -15,18 +17,14 @@ Status and dependencies: [`TODO.md`](../../TODO.md).
 - The concrete deck is `FLOOR_CONCRETE` at 0, 0, 600 x 112, unlocked at office level 5.
 - The boat is the `boat` sprite at x 300, y -52 (96 x 40) in `src/rendering/apartment/furniture.ts`, line 84.
 
-## Missing
-
-- Spawn point for office levels 1 and 2, when the upper deck is still locked. Options: porch only, or the main room porch below.
-- Whether the porch also counts as "wooden deck" and gets the top-corner rule.
-
 ## Module
 
 `game` (spawn entrance choice), with the points taken from the apartment layout. Tests for the spawn point per office level.
 
 ## Done when
 
-- From office level 3 to 4, trolls spawn only at the top-left or top-right corner of the upper deck.
-- From office level 5 up, trolls spawn only at the boat.
-- Below level 3, trolls spawn at the agreed fallback point only.
+- Below level 3, trolls spawn at the porch only.
+- On office levels 3 and 4, trolls spawn at the porch or at the top-left or top-right corner of the upper deck.
+- From office level 5 up, trolls spawn at the porch, the upper deck corners or the boat.
+- No troll spawns in the middle of the upper deck or on the concrete floor.
 - Tests in `game` cover the spawn point for each office level.
