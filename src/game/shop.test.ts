@@ -110,10 +110,11 @@ describe('buy-clod', () => {
   const buy: GameAction = { kind: 'buy-clod', deskId: 'desk-2' }
   const near = (tokens: number) => playerAt(stateWith({ tokens }), { x: 200, y: 140 })
 
-  it('buys a free Clod, pays and keeps the price', () => {
+  it('buys a free Clod, pays and moves to the next price', () => {
     const result = act(near(25), buy)
     expect(result.state.tokens).toBe(5)
-    expect(result.state.shop.clodPrice).toBe(20)
+    // Two Clods owned now: the third price of the default list.
+    expect(result.state.shop.clodPrice).toBe(tuning.shop.clodPrices[2])
     expect(result.state.nextEntityNumber).toBe(11)
     expect(result.state.clods[1]).toEqual(
       new Clod({
@@ -155,18 +156,6 @@ describe('buy-clod', () => {
   it('rejects when out of range, before checking tokens', () => {
     const state = stateWith({ tokens: 0 })
     expect(act(state, buy)).toEqual({ state, events: rejection('out-of-range') })
-  })
-
-  it('costs the same for every Clod at the same office level', () => {
-    const prices: number[] = []
-    let state = stateWith({ tokens: 100000 })
-    for (let desk = 2; desk <= 5; desk += 1) {
-      prices.push(state.shop.clodPrice)
-      const next = playerAt(state, { x: 200, y: 140 })
-      state = act(next.withClods([makeClod()]), buy).state
-    }
-    expect(prices).toEqual([20, 20, 20, 20])
-    expect(state.tokens).toBe(100000 - 80)
   })
 })
 

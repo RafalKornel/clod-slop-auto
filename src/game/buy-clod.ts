@@ -2,11 +2,13 @@ import { Clod } from '../core'
 import type { ClodId, DeskId, GameState, StepResult } from '../core'
 import { withinRange } from './interaction'
 import { rejected } from './purchase'
+import { withShopPrices } from './shop-prices'
 import type { GameTuning } from './tuning'
 
 /**
  * Buys a free-tier Clod at an empty desk. Checks, in order: desk exists, player
- * in range, desk empty, enough tokens. The price does not change.
+ * in range, desk empty, enough tokens. The next Clod's price follows the new
+ * number of owned Clods.
  */
 export function buyClod(
   state: GameState,
@@ -32,7 +34,7 @@ export function buyClod(
     frenzy: { kind: 'calm' },
   })
   return {
-    state: state.pay(state.shop.clodPrice).addClod(clod),
+    state: withShopPrices(state.pay(state.shop.clodPrice).addClod(clod), tuning.shop),
     events: [{ kind: 'clod-purchased', clodId }],
   }
 }

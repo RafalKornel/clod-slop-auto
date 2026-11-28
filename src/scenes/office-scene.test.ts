@@ -34,7 +34,7 @@ describe('createOfficeState', () => {
   })
 
   it('starts with the documented prices and locked upgrades', () => {
-    expect(state.shop.clodPrice).toBe(200)
+    expect(state.shop.clodPrice).toBe(15_000)
     expect(state.shop.tierUpgradePrices).toEqual({ free: 1_500, pro: 600_000, max: 18_000_000, ultra: 600_000_000, mythical: 18_000_000_000 })
     expect(state.shop.officeUpgrade).toEqual({ kind: 'locked' })
     expect(state.shop.whipUpgrade).toEqual({ kind: 'locked', stage: 'it-boots' })

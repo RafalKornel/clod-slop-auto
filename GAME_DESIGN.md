@@ -211,12 +211,15 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 
 **Start:** one Clod on a free subscription, at the one desk.
 
-**Prices** are flat per level, set in `tuning.shop`, `tuning.office` and `tuning.whip.upgrade`. Buying does not raise them. K is a thousand, M a million, B a billion.
+**Prices** are fixed, set in `tuning.shop`, `tuning.office` and `tuning.whip.upgrade`. Only the Clod price rises with buying: it depends on the number of Clods owned, not on the office level. K is a thousand, M a million, B a billion.
 
-| Office level | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|
-| Clod (at this office level) | 200 | 15K | 500K | 15M | 1.5B | 80B |
-| Office upgrade to this level | | 750 | 300K | 9M | 300M | 9B |
+| Clods owned | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Next Clod | 15K | 500K | 15M | 1.5B | 80B |
+
+| Office level | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Office upgrade to this level | 750 | 300K | 9M | 300M | 9B |
 
 | Upgrade | Price |
 |---|---|

@@ -4,15 +4,16 @@ import type { GameTuning } from './tuning'
 
 /**
  * The one place that writes the Clod price, desk price and tier upgrade prices:
- * derives them from `office.level` and the tuning. Called when the office is
- * set up and when it is upgraded, so prices change only with the office level.
+ * derives them from the number of owned Clods (Clod price), `office.level`
+ * (desk price) and the tuning. Called when the office is set up or upgraded and
+ * when a Clod is bought.
  */
 export function withShopPrices(state: GameState, tuning: GameTuning['shop']): GameState {
-  const { level } = state.office
   return state.withShop(
     state.shop.withPrices({
-      clodPrice: valueAtLevel(tuning.clodPrices, level),
-      deskPrice: valueAtLevel(tuning.deskPrices, level),
+      // `valueAtLevel` counts from 1, so no Clods owned reads the first price.
+      clodPrice: valueAtLevel(tuning.clodPrices, state.clods.length + 1),
+      deskPrice: valueAtLevel(tuning.deskPrices, state.office.level),
       tierUpgradePrices: tuning.tierUpgradePrices,
     }),
   )

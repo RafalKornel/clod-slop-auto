@@ -415,11 +415,14 @@ export type GameTuning = {
   }
   readonly shop: {
     /**
-     * Clod price per office level, in tokens. Index 0 is level 1. A level above
-     * the list uses the last price. Prices only change when the office does.
+     * Clod price by the number of Clods already owned, in tokens. Index 0 is no
+     * Clods. A count past the list uses the last price. The office level has no effect.
      */
     readonly clodPrices: readonly [number, ...number[]]
-    /** Desk price per office level, in tokens, with the same rule as `clodPrices`. */
+    /**
+     * Desk price per office level, in tokens. Index 0 is level 1. A level above
+     * the list uses the last price.
+     */
     readonly deskPrices: readonly [number, ...number[]]
     /** Price to move a Clod out of each tier, in tokens. Fixed for the whole game. */
     readonly tierUpgradePrices: Readonly<Record<UpgradableTier, number>>
