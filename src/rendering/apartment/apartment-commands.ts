@@ -7,6 +7,7 @@ import { placementCommand, standingPieceCommands } from './furniture-commands'
 import { railingCommands } from './railing-commands'
 import { HOUSE, INTERIOR_WALL, OUTER_WALL, ROOMS, SCENERY_REACH, WATER } from './rooms'
 import { openingCommands } from './stair-commands'
+import { dimmedScenery } from './scenery-dim'
 import { sunlightCommands } from './sunlight-commands'
 import { tileCommands } from './tiles'
 import { wallCommands } from './wall-commands'
@@ -32,14 +33,14 @@ const FLOORS: readonly DrawCommand[] = [
   ...ROOMS.map((room): DrawCommand => ({ kind: 'rect', bounds: room.bounds, color: APARTMENT_COLORS.floorShade })),
 ]
 
-/** Railings, walls with their posts and windows, then the stairs. */
+/** Railings, walls with their posts and windows, then the stairs. Dimmed as scenery. */
 function structureCommands(house: HouseLayout): readonly DrawCommand[] {
-  return [
+  return dimmedScenery([
     ...railingCommands(house.railings, house.openings),
     ...wallCommands(house.walls, house.openings),
     ...WINDOWS.flatMap((wallWindow) => windowCommands(wallWindow, OUTER_WALL)),
     ...house.openings.flatMap(openingCommands),
-  ]
+  ])
 }
 
 /** The structure of the last house drawn: the house never changes during a game. */
@@ -53,12 +54,12 @@ const PIECES = [...AFLOAT, ...FURNITURE.filter((placement) => placement.layer ==
 
 /** The whole apartment's floor: sand and water outside, tiles in every room, rugs, then the sunlight on top. */
 export function apartmentFloorCommands(timeSeconds: number): readonly DrawCommand[] {
-  return [...FLOORS, ...RUGS.map((rug) => placementCommand(rug, timeSeconds)), ...SUNLIGHT]
+  return [...FLOORS, ...dimmedScenery(RUGS.map((rug) => placementCommand(rug, timeSeconds))), ...SUNLIGHT]
 }
 
-/** Every piece of furniture with its drop shadow, animated ones at this moment. Drawn before the walls. */
+/** Every piece of furniture with its drop shadow, animated ones at this moment, dimmed as scenery. Drawn before the walls. */
 export function apartmentFurnitureCommands(timeSeconds: number): readonly DrawCommand[] {
-  return PIECES.flatMap((piece) => standingPieceCommands(piece, timeSeconds))
+  return dimmedScenery(PIECES.flatMap((piece) => standingPieceCommands(piece, timeSeconds)))
 }
 
 /**
