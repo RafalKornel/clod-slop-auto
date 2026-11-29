@@ -4,7 +4,7 @@ import { menuItems } from './menu-model'
 import { menuStyles } from './menu-styles'
 import { useMenuKeys } from './use-menu-keys'
 
-const AUTHOR_URL = 'https://github.com/RafalKornel'
+const AUTHOR_URL = 'https://github.com/RafalKornel/clod-slop-auto'
 
 function heading(screen: Exclude<MenuScreen, 'playing'>): string {
   switch (screen) {
