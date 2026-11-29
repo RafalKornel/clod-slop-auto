@@ -11,6 +11,7 @@ import {
   TEST_OFFICE_LEVELS,
 } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
+import { whipStats } from './whip-stats'
 
 const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 
@@ -30,7 +31,7 @@ describe('game system', () => {
       makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] }),
     )
     // The facing whip reaches the seat only once the sweep passes it, at the end of the swing.
-    const whipped = system(cracked.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
+    const whipped = system(cracked.state, makeInput({ stepSeconds: whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds }))
     expect(whipped.state.clods[0]?.activity.kind).toBe('working')
     expect(whipped.events).toContainEqual(
       expect.objectContaining({ kind: 'clod-whipped', tokensEarned: 10 }),
@@ -46,7 +47,7 @@ describe('game system', () => {
     expect(ignored.state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: 1 })
     expect(ignored.events.some((event) => event.kind === 'whip-cracked')).toBe(false)
 
-    const { swingSeconds } = DEFAULT_GAME_TUNING.whip
+    const { swingSeconds } = whipStats(DEFAULT_GAME_TUNING, 0)
     const ready = system(ignored.state, makeInput({ stepSeconds: swingSeconds }))
     const second = system(ready.state, press)
     expect(second.state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: 2 })
@@ -108,9 +109,9 @@ describe('game system', () => {
       reason: 'not-enough-tokens',
     })
     // The sweep reaches desk 1's seat at the end of the swing.
-    const swung = system(result.state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
-    // The hit, plus the steady income of the swing.
-    expect(swung.state.tokens).toBe(12 + 10 + 2)
+    const swung = system(result.state, makeInput({ stepSeconds: whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds }))
+    // The hit, plus the steady income of the swing (a little longer than before the speed cut).
+    expect(swung.state.tokens).toBe(12 + 10 + 3)
   })
 
   it('does not pay a Clod that runs out of motivation this step', () => {

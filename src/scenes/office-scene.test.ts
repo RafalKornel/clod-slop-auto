@@ -8,7 +8,7 @@ import {
   distance,
 } from '../core'
 import type { Desk, GameEvent, System, Vec2 } from '../core'
-import { DEFAULT_GAME_TUNING } from '../game'
+import { DEFAULT_GAME_TUNING, whipStats } from '../game'
 import { withoutTickEvents } from '../game/testing'
 import { chainSystems } from './chain-systems'
 import { createOfficeState } from './office-layout'
@@ -162,7 +162,7 @@ describe('createOfficeScene', () => {
     // The sweep reaches the seat only at the end of the swing.
     const swung = scene.step(cracked.state, {
       ...baseInput,
-      stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds,
+      stepSeconds: whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds,
     })
     expect(swung.events.some((event) => event.kind === 'clod-whipped')).toBe(true)
     expect(swung.state.tokens).toBeGreaterThan(0)
@@ -246,7 +246,7 @@ describe('createOfficeScene', () => {
       })
       const ran = scene.step(cracked.state, {
         ...baseInput,
-        stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds,
+        stepSeconds: whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds,
       })
       current = ran.state
       events.push(...cracked.events.map((event) => event.kind))

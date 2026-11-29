@@ -30,11 +30,12 @@ export function whipStats(tuning: GameTuning, level: number): WhipStats {
   const refillBonus = steps * whip.upgrade.refillStep
   const refill = tuning.tiers.free.refillPerHit + refillBonus
   const rangeBonus = valueAtLevel(whip.upgrade.rangeBonusByLevel, steps + 1)
+  const speedLoss = valueAtLevel(whip.upgrade.swingSpeedLossByLevel, steps + 1)
   const autoSlowdown = hasAutoAttack(level, whip) ? whip.auto.swingSecondsMultiplier : 1
   return {
     range: (whip.range + steps * whip.upgrade.rangeStep) * (1 + rangeBonus),
     arcWidth: whip.arcWidth + steps * whip.upgrade.arcStep,
-    swingSeconds: (whip.swingSeconds - steps * whip.upgrade.swingSecondsStep) * autoSlowdown,
+    swingSeconds: ((whip.swingSeconds - steps * whip.upgrade.swingSecondsStep) / (1 - speedLoss)) * autoSlowdown,
     refillBonus,
     enemyDamage: Math.round(refill * POINTS_PER_UNIT),
     pushScale: 1 + steps * whip.upgrade.pushStep,

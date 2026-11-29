@@ -32,7 +32,7 @@ describe('auto attack', () => {
   })
 
   it('halves its speed: a lash takes the multiplier times as long as the same whip without it', () => {
-    const base = whip.swingSeconds - whip.upgrade.swingSecondsStep * AUTO
+    const base = (whip.swingSeconds - whip.upgrade.swingSecondsStep * AUTO) / 0.67
     expect(whipStats(tuning, AUTO).swingSeconds).toBeCloseTo(base * whip.auto.swingSecondsMultiplier)
     expect(whip.auto.swingSecondsMultiplier).toBe(2)
   })

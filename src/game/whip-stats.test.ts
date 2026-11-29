@@ -10,7 +10,7 @@ describe('whipStats', () => {
     expect(whipStats(tuning, 0)).toEqual({
       range: expect.closeTo(46.2),
       arcWidth: whip.arcWidth,
-      swingSeconds: whip.swingSeconds,
+      swingSeconds: expect.closeTo(whip.swingSeconds / 0.9),
       refillBonus: 0,
       enemyDamage: 20,
       pushScale: 1,
@@ -28,16 +28,23 @@ describe('whipStats', () => {
     const start = whipStats(tuning, 0)
     expect(start.range).toBeCloseTo(46.2)
     expect(start.arcWidth).toBe(1.6)
-    expect(start.swingSeconds).toBe(0.55)
+    expect(start.swingSeconds).toBeCloseTo(0.55 / 0.9)
   })
 
-  it('grows the reach and the arc at every level, and shortens the swing below the auto attack', () => {
+  it('grows the reach and the arc at every level', () => {
     for (let level = 1; level <= whip.upgrade.maxLevel; level += 1) {
       const before = whipStats(tuning, level - 1)
       const after = whipStats(tuning, level)
       expect(after.range).toBeGreaterThan(before.range)
       expect(after.arcWidth).toBeGreaterThan(before.arcWidth)
-      if (level < whip.auto.unlockLevel) expect(after.swingSeconds).toBeLessThan(before.swingSeconds)
+    }
+  })
+
+  it('swings 10% slower at the starting whip and 33% slower at every level above it', () => {
+    const unslowed = (level: number) => whip.swingSeconds - whip.upgrade.swingSecondsStep * level
+    expect(whipStats(tuning, 0).swingSeconds).toBeCloseTo(unslowed(0) / 0.9)
+    for (let level = 1; level < whip.auto.unlockLevel; level += 1) {
+      expect(whipStats(tuning, level).swingSeconds).toBeCloseTo(unslowed(level) / 0.67)
     }
   })
 
@@ -45,7 +52,7 @@ describe('whipStats', () => {
     const below = whipStats(tuning, whip.auto.unlockLevel - 1)
     const auto = whipStats(tuning, whip.auto.unlockLevel)
     const unslowed = whip.swingSeconds - whip.upgrade.swingSecondsStep * whip.auto.unlockLevel
-    expect(auto.swingSeconds).toBeCloseTo(unslowed * 2)
+    expect(auto.swingSeconds).toBeCloseTo((unslowed / 0.67) * 2)
     expect(auto.swingSeconds).toBeGreaterThan(below.swingSeconds)
   })
 
@@ -59,7 +66,7 @@ describe('whipStats', () => {
     const top = whipStats(tuning, whip.upgrade.maxLevel)
     expect(top.range).toBeCloseTo(135.2)
     expect(top.arcWidth).toBeCloseTo(2.85)
-    expect(top.swingSeconds).toBeCloseTo(0.35)
+    expect(top.swingSeconds).toBeCloseTo((0.175 / 0.5695) * 2)
     expect(top.range).toBeGreaterThan(2 * start.range)
     // The sweep's angle test only handles arcs narrower than half a turn.
     expect(top.arcWidth).toBeLessThan(Math.PI)

@@ -20,6 +20,7 @@ const rule = createWhipRule(DEFAULT_GAME_TUNING)
 const { whip: tuning } = DEFAULT_GAME_TUNING
 const TROLL_HEALTH = DEFAULT_GAME_TUNING.enemies.troll[1].maxHealth
 const damageAt = (level: number): number => whipStats(DEFAULT_GAME_TUNING, level).enemyDamage
+const SWING = whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds
 const whipInput = makeInput({
   actions: [{ kind: 'whip', aim: { kind: 'facing' } }],
 })
@@ -45,7 +46,7 @@ function swingOut(
   whipRule: typeof rule = rule,
 ): StepResult {
   const cracked = whipRule(state, crackInput)
-  const done = whipRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds }))
+  const done = whipRule(cracked.state, makeInput({ stepSeconds: SWING }))
   return { state: done.state, events: withoutSnaps([...cracked.events, ...done.events]) }
 }
 
@@ -325,7 +326,7 @@ describe('swing timing', () => {
 
   it('ignores a whip press mid-swing: no restart and no events, and the swing moves on', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
-    const stepSeconds = tuning.swingSeconds / 2
+    const stepSeconds = SWING / 2
     const pressed = rule(swung, makeInput({ actions: whipInput.actions, stepSeconds }))
     expect(withoutSnaps(pressed.events)).toEqual([])
     expect(pressed.state.player.whip).toMatchObject({ kind: 'swinging', progress: 0.5 })
@@ -334,7 +335,7 @@ describe('swing timing', () => {
 
   it('does not queue a press made on the step that ends the swing', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
-    const last = makeInput({ actions: whipInput.actions, stepSeconds: tuning.swingSeconds })
+    const last = makeInput({ actions: whipInput.actions, stepSeconds: SWING })
     const done = rule(swung, last)
     expect(withoutSnaps(done.events)).toEqual([])
     expect(done.state.player.whip).toEqual({ kind: 'ready' })
@@ -359,11 +360,11 @@ describe('swing timing', () => {
       .withClods([makeClod({ motivation: 0.2 })])
     const cracked = pointRule(state, whipInput)
     expect(cracked.state.clods[0]?.motivation).toBe(0.2)
-    const early = pointRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.05 }))
+    const early = pointRule(cracked.state, makeInput({ stepSeconds: SWING * 0.05 }))
     expect(early.state.clods[0]?.motivation).toBe(0.2)
-    const passed = pointRule(early.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.4 }))
+    const passed = pointRule(early.state, makeInput({ stepSeconds: SWING * 0.4 }))
     expect(passed.state.clods[0]?.motivation).toBeCloseTo(0.4)
-    const rest = pointRule(passed.state, makeInput({ stepSeconds: tuning.swingSeconds }))
+    const rest = pointRule(passed.state, makeInput({ stepSeconds: SWING }))
     const whipped = [...cracked.events, ...early.events, ...passed.events, ...rest.events]
       .filter((event) => event.kind === 'clod-whipped')
     expect(whipped).toHaveLength(1)
@@ -377,11 +378,11 @@ describe('swing timing', () => {
     // it from early in the arc to late in the arc, ahead of the leading edge again.
     const state = makeState({ clods, enemies, player: playerAt(100, 140) })
     const cracked = pointRule(state, whipInput)
-    const first = pointRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.2 }))
+    const first = pointRule(cracked.state, makeInput({ stepSeconds: SWING * 0.2 }))
     const moved = first.state.withPlayer(
       first.state.player.movedTo({ x: 60, y: 100 }, 'right', 'walking'),
     )
-    const rest = pointRule(moved, makeInput({ stepSeconds: tuning.swingSeconds * 0.7 }))
+    const rest = pointRule(moved, makeInput({ stepSeconds: SWING * 0.7 }))
     const hits = [...cracked.events, ...first.events, ...rest.events].filter((event) => event.kind === hit)
     expect(hits).toHaveLength(1)
   })
@@ -397,7 +398,7 @@ describe('swing timing', () => {
 
   it('advances progress during the swing', () => {
     const swung = rule(makeState({ clods: [] }), whipInput).state
-    const next = rule(swung, makeInput({ stepSeconds: tuning.swingSeconds / 2 })).state
+    const next = rule(swung, makeInput({ stepSeconds: SWING / 2 })).state
     expect(next.player.whip.kind === 'swinging' && next.player.whip.progress).toBeCloseTo(0.5)
   })
 
@@ -413,7 +414,7 @@ describe('whip randomness', () => {
     // A draw of 0.02 is under every critical chance (enemy damage 0.05), so the hit is critical.
     const low = () => 0.02
     const cracked = rule(state, makeInput({ actions: whipInput.actions, random: low }))
-    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random: low }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: SWING, random: low }))
     const hit = [...cracked.events, ...done.events].find((event) => event.kind === 'enemy-hit')
     const spread = DEFAULT_GAME_TUNING.enemies.troll[1].randomness.damageTaken
     const scattered = Math.max(1, Math.round(spreadBy(damageAt(0), spread, low)))
@@ -431,7 +432,7 @@ describe('whip randomness', () => {
     const state = makeState({ clods: [], enemies: [makeTroll('enemy-7', 100, 100)] })
     const middle = () => 0.5
     const cracked = rule(state, makeInput({ actions: whipInput.actions, random: middle }))
-    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random: middle }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: SWING, random: middle }))
     const hit = [...cracked.events, ...done.events].find((event) => event.kind === 'enemy-hit')
     expect(hit).toMatchObject({ kind: 'enemy-hit', damage: damageAt(0), critical: false })
   })
@@ -442,7 +443,7 @@ describe('whip randomness', () => {
     const healthAt = (roll: number): number => {
       const random = () => roll
       const cracked = plainRule(state, makeInput({ actions: whipInput.actions, random }))
-      const done = plainRule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
+      const done = plainRule(cracked.state, makeInput({ stepSeconds: SWING, random }))
       return done.state.enemies[0]?.health ?? NaN
     }
     const spread = DEFAULT_GAME_TUNING.enemies.troll[1].randomness.damageTaken
@@ -494,7 +495,7 @@ describe('whip and subagents', () => {
   /** A whole swing with `random` for both of its steps. */
   const swing = (state: GameState, random: RandomSource = () => 0): StepResult => {
     const cracked = rule(state, makeInput({ ...critical, random }))
-    const done = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds, random }))
+    const done = rule(cracked.state, makeInput({ stepSeconds: SWING, random }))
     return { state: done.state, events: withoutSnaps([...cracked.events, ...done.events]) }
   }
   const ids = (result: StepResult) => result.state.subagents.map((subagent) => subagent.id)
@@ -520,7 +521,7 @@ describe('whip and subagents', () => {
   it('records the spawned subagent on the swing', () => {
     const state = makeState({ clods: [makeClod({ frenzy: frenzied })] })
     const cracked = rule(state, critical)
-    const stepped = rule(cracked.state, makeInput({ stepSeconds: tuning.swingSeconds * 0.9, random: () => 0 }))
+    const stepped = rule(cracked.state, makeInput({ stepSeconds: SWING * 0.9, random: () => 0 }))
     expect(stepped.state.subagents).toHaveLength(1)
     expect(stepped.state.player.whip).toMatchObject({ hitIds: ['clod-1', 'subagent-2'] })
   })
@@ -584,7 +585,7 @@ describe('whip and subagents', () => {
       enemies: [makeTroll('enemy-7', 100, 90)],
       subagents: [inReach],
     })
-    const result = rule(rule(state, whipInput).state, makeInput({ stepSeconds: tuning.swingSeconds }))
+    const result = rule(rule(state, whipInput).state, makeInput({ stepSeconds: SWING }))
     expect(kinds(result)).toEqual(['clod-whipped', 'enemy-hit', 'subagent-whipped'])
   })
 

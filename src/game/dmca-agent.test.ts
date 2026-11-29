@@ -11,6 +11,7 @@ import {
   TEST_OFFICE_LEVELS,
 } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
+import { whipStats } from './whip-stats'
 
 const system = createGameSystem(DEFAULT_GAME_TUNING, TEST_OFFICE_LEVELS)
 
@@ -36,7 +37,7 @@ describe('DMCA agent in the game system', () => {
     })
     const first = system(state, makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] }))
     state = first.state
-    const second = system(state, makeInput({ stepSeconds: DEFAULT_GAME_TUNING.whip.swingSeconds }))
+    const second = system(state, makeInput({ stepSeconds: whipStats(DEFAULT_GAME_TUNING, 0).swingSeconds }))
     expect(second.state.enemies).toEqual([])
     expect(second.state.tokens).toBe(0)
     expect([...first.events, ...second.events]).toContainEqual({

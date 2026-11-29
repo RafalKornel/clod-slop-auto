@@ -304,8 +304,8 @@ export type GameTuning = {
     /** Full width of the starting whip's sweep arc, in radians (about 92 degrees). */
     readonly arcWidth: number
     /**
-     * Seconds a swing of the starting whip lasts, which is also its cooldown: presses during a
-     * swing are ignored.
+     * Seconds a swing of the starting whip lasts before `swingSpeedLossByLevel`, which is also its
+     * cooldown: presses during a swing are ignored.
      */
     readonly swingSeconds: number
     /** Tokens a hit on a Clod pays before the tier, frenzy and income multipliers. */
@@ -337,6 +337,11 @@ export type GameTuning = {
       readonly arcStep: number
       /** Seconds each level takes off a swing. At the highest level the swing must stay above 0. */
       readonly swingSecondsStep: number
+      /**
+       * Share of the swing speed lost at each level, as a fraction (0.33 is 33% slower). Index 0 is
+       * the starting whip; a level above the list uses the last entry. Applied after `swingSecondsStep`.
+       */
+      readonly swingSpeedLossByLevel: readonly [number, ...number[]]
       /**
        * Extra motivation a hit on a Clod refills per level (added to the tier's refill).
        * It also adds the same amount of damage to an enemy hit, since damage is the refill.
@@ -762,6 +767,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       rangeBonusByLevel: [0.05, 0.07, 0.1, 0.13, 0.15, 0.3],
       arcStep: 0.25,
       swingSecondsStep: 0.075,
+      swingSpeedLossByLevel: [0.1, 0.33, 0.33, 0.33, 0.397, 0.4305],
       refillStep: 0.05,
       pushStep: 0.2,
     },
