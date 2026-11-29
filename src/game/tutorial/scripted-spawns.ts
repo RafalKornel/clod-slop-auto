@@ -9,7 +9,7 @@ import type {
 } from '../../core'
 import { spawnDmcaAgent } from '../dmca-spawner'
 import { engageSpot } from '../engage-spot'
-import { groupPosition } from '../troll-group'
+import { entranceSpot } from '../entrance-spot'
 import { pickVariant } from '../troll-variants'
 import type { GameTuning } from '../tuning'
 
@@ -20,7 +20,10 @@ import type { GameTuning } from '../tuning'
 export function holdSpawns(state: GameState, seen: readonly LessonId[], tuning: GameTuning): GameState {
   let next = state
   if (!seen.includes('troll')) {
-    next = next.withTrollSchedule({ secondsUntilNext: tuning.tutorial.heldTrollSeconds })
+    next = next.withTrollSchedule({
+      ...next.trollSchedule,
+      secondsUntilNext: tuning.tutorial.heldTrollSeconds,
+    })
   }
   if (!seen.includes('dmca')) {
     next = next.withDmcaSchedule({ secondsUntilNext: tuning.tutorial.heldDmcaSeconds })
@@ -73,7 +76,7 @@ function spawnTroll(state: GameState, input: StepInput, tuning: GameTuning): Gam
     variant: pickVariant(input.random()),
     level: 1,
     position: state.office.clearSpotNear(
-      groupPosition(entrance.at, 0, 1, 0, body.radius, entrance.area),
+      entranceSpot(entrance, body.radius),
       body.radius,
     ),
     radius: body.radius,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, Subagent, Troll, circleOverlapsRect } from '../core'
+import { EMPTY_SWARM_BAG, Clod, Subagent, Troll, circleOverlapsRect } from '../core'
 import type { GameAction, GameEvent, GameState, Vec2 } from '../core'
 import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
 import { DEFAULT_PHYSICS_TUNING } from '../physics'
@@ -103,7 +103,7 @@ describe('walls over a long run', () => {
         problems.push(...bodiesInWalls(state).map((problem) => `upgrade to ${level}: ${problem}`))
       }
       state = staffDesks(state)
-        .withTrollSchedule({ secondsUntilNext: 1 })
+        .withTrollSchedule({ secondsUntilNext: 1, swarm: EMPTY_SWARM_BAG })
         .withDmcaSchedule({ secondsUntilNext: 5 })
       for (let step = 0; step < 60 * 40; step += 1) {
         if (step % 600 === 300) {
@@ -163,7 +163,7 @@ describe('a troll chasing across the apartment', () => {
         }),
       ])
       .withEnemies([huge])
-      .withTrollSchedule({ secondsUntilNext: 1e9 })
+      .withTrollSchedule({ secondsUntilNext: 1e9, swarm: EMPTY_SWARM_BAG })
       .withDmcaSchedule({ secondsUntilNext: 1e9 })
     const random = seededRandom(5)
     let seconds = 0

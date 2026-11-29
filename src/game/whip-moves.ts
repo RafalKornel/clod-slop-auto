@@ -1,3 +1,4 @@
+import { clamp } from '../core'
 import type { ChargeLevel, SpinPower, WhipMove } from '../core'
 import type { GameTuning, SpinTuning } from './tuning'
 
@@ -6,7 +7,19 @@ export function hasBackhand(level: number, tuning: GameTuning['whip']): boolean 
   return level >= tuning.backhand.unlockLevel
 }
 
-/** Whether holding the whip after a lash charges a spin at whip `level`. */
+/** Whether the whip lashes by itself at whip `level`. */
+export function hasAutoAttack(level: number, tuning: GameTuning['whip']): boolean {
+  return level >= tuning.auto.unlockLevel
+}
+
+/** The reach of a spin of `power` at whip `level`, in world units. Levels are clamped to 0..max. */
+export function spinRange(power: SpinPower, level: number, tuning: GameTuning['whip']): number {
+  const steps = clamp(level, 0, tuning.upgrade.maxLevel)
+  const { range, rangeStep } = tuning.charge
+  return (range + steps * rangeStep) * tuning.charge[power].rangeMultiplier
+}
+
+/** Whether holding the whip charges a spin at whip `level`. */
 export function canCharge(level: number, tuning: GameTuning['whip']): boolean {
   return level >= tuning.charge.charged.unlockLevel
 }
@@ -38,6 +51,7 @@ export function chargeRose(previous: ChargeLevel, next: ChargeLevel): boolean {
 export function moveUnlockedAt(level: number, tuning: GameTuning['whip']): WhipMove {
   if (level === tuning.charge.overcharged.unlockLevel) return 'long-charge'
   if (level === tuning.charge.charged.unlockLevel) return 'charge-spin'
+  if (level === tuning.auto.unlockLevel) return 'auto-attack'
   if (level === tuning.backhand.unlockLevel) return 'backhand'
   return 'none'
 }

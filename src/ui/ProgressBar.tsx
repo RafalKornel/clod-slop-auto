@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { FULL_SPEED_PULSE_SECONDS } from '../core'
 import { hudStyles } from './hud-styles'
-import { FULL_SPEED_PULSE_SECONDS } from './progress-pulse-model'
 
 /** The pulse enters from the left of the bar and leaves on the right. */
 const PULSE_KEYFRAMES = [{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }]

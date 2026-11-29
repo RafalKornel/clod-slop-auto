@@ -5,7 +5,7 @@ import type { GameTuning } from './tuning'
 import { aimWhip } from './whip-aim'
 import { hitWhipTargets } from './whip-hits'
 import type { Reach } from './whip-hits'
-import { spinTuning } from './whip-moves'
+import { spinRange, spinTuning } from './whip-moves'
 import { whipStats } from './whip-stats'
 
 /** Before the spin: a turn count just below 0, so a target right at the start angle is hit at once. */
@@ -65,9 +65,8 @@ export function startSpin(
   random: RandomSource,
 ): StepResult {
   const level = state.player.whipLevel
-  const stats = whipStats(tuning, level)
   const spin = spinTuning(power, tuning.whip)
-  const range = stats.range * spin.rangeMultiplier
+  const range = spinRange(power, level, tuning.whip)
   const turns = spin.turns + Math.max(0, level - spin.unlockLevel) * spin.turnsPerLevel
   const { aimAngle } = aimWhip(state, tuning, range)
   const start = { power, startAngle: aimAngle, turns, range, seconds: turns * spin.secondsPerTurn }

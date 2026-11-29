@@ -110,20 +110,15 @@ export type DmcaTuning = {
   readonly popSeconds: number
 }
 
-/** Which trolls one spawn sends. */
+/** Which trolls come: one at a time, whichever kind. */
 export type TrollWave =
-  /** A group whose size, and the level of each of its trolls, are rolled by weight. */
+  /** Each troll's level is rolled by weight. */
   | {
       readonly kind: 'random'
-      /**
-       * Weight of each group size in a spawn's pick. Index 0 is the weight of spawning 1 troll,
-       * index 1 of 2 trolls, and so on. A size with weight 0 is never picked.
-       */
-      readonly groupSizeWeights: readonly [number, ...number[]]
       /** Weight of each troll level in a spawn's pick. A level with weight 0 never spawns from this entry. */
       readonly levelWeights: Readonly<Record<TrollLevel, number>>
     }
-  /** A fixed group: this many trolls of each level. */
+  /** A fixed mix, repeating: this many trolls of each level, in a random order. */
   | {
       readonly kind: 'swarm'
       readonly counts: Readonly<Record<TrollLevel, number>>
@@ -133,9 +128,12 @@ export type TrollWave =
 export type TrollSpawn = {
   /** No new troll spawns while this many trolls are in the office. */
   readonly maxSimultaneous: number
-  /** Seconds between spawns are drawn from this range. */
-  readonly minIntervalSeconds: number
-  readonly maxIntervalSeconds: number
+  /**
+   * Seconds from one troll to the next: this, plus a random extra from 0 up to
+   * `randomDelaySeconds`. The average wait is `baseDelaySeconds + randomDelaySeconds / 2`.
+   */
+  readonly baseDelaySeconds: number
+  readonly randomDelaySeconds: number
   readonly wave: TrollWave
 }
 
@@ -180,7 +178,7 @@ export type SpinTuning = {
   readonly turns: number
   /** Extra turns for each whip level above the unlock level. */
   readonly turnsPerLevel: number
-  /** Reach as a multiple of the lash's reach at the same whip level. */
+  /** Reach as a multiple of the spin reach at the same whip level (see `charge.range`). */
   readonly rangeMultiplier: number
   /** Seconds each turn takes. */
   readonly secondsPerTurn: number
@@ -297,11 +295,6 @@ export type GameTuning = {
   readonly troll: {
     /** Spawn rules per office level. Index 0 is office level 1. A higher level uses the last entry. */
     readonly byOfficeLevel: readonly [TrollSpawn, ...TrollSpawn[]]
-    /**
-     * World units between trolls of one group, side by side at the entrance. A single troll stands
-     * exactly at the entrance.
-     */
-    readonly groupSpacing: number
   }
   readonly whip: {
     /** How far from the player the starting whip reaches. */
@@ -332,8 +325,14 @@ export type GameTuning = {
       readonly maxLevel: number
       /** Price in tokens of the upgrade to each level. Index 0 is level 1. */
       readonly prices: readonly [number, ...number[]]
-      /** Extra reach per level, in world units. */
+      /** Extra reach per level, in world units, before `rangeBonusByLevel`. */
       readonly rangeStep: number
+      /**
+       * Bonus on the swing's reach at each level, as a fraction of that level's reach (0.05 is +5%).
+       * Index 0 is the starting whip; a level above the list uses the last entry. Spins have their
+       * own reach (see `charge.range`).
+       */
+      readonly rangeBonusByLevel: readonly [number, ...number[]]
       /** Extra arc width per level, in radians. At the highest level the arc must stay below PI. */
       readonly arcStep: number
       /** Seconds each level takes off a swing. At the highest level the swing must stay above 0. */
@@ -356,12 +355,24 @@ export type GameTuning = {
       readonly windowStart: number
     }
     /**
-     * Charge attacks (#14, #40): keep the whip button held after a lash and release to spin.
-     * The hold is counted from the end of the lash.
+     * The auto attack: the whip lashes by itself while something is in reach, chaining backhands,
+     * and presses no longer lash.
+     */
+    readonly auto: {
+      /** Whip level that unlocks it. */
+      readonly unlockLevel: number
+    }
+    /**
+     * Charge attacks (#14, #40): keep the whip button held and release to spin. Below the auto
+     * attack the hold is counted from the end of a lash; from it, from the moment the button is held.
      */
     readonly charge: {
       /** Walking speed multiplier while charging. */
       readonly walkMultiplier: number
+      /** A spin's reach at whip level 0, before its `rangeMultiplier`. Independent of the swing's reach. */
+      readonly range: number
+      /** Extra spin reach per whip level, before its `rangeMultiplier`. */
+      readonly rangeStep: number
       /** The charge spin (#14). */
       readonly charged: SpinTuning
       /** The long charge (#40): a longer hold for a bigger, stronger spin. */
@@ -676,61 +687,57 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     popSeconds: 0.5,
   },
   troll: {
+    // Average waits (seconds): 14.375, 9.2, 8.33, 6.75, 3.75, 3.125, each spread ±25%.
     byOfficeLevel: [
       {
         maxSimultaneous: 2,
-        minIntervalSeconds: 11.25,
-        maxIntervalSeconds: 17.5,
+        baseDelaySeconds: 10.78,
+        randomDelaySeconds: 7.19,
         wave: {
           kind: 'random',
-          groupSizeWeights: [1],
           levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 },
         },
       },
       {
         maxSimultaneous: 2,
-        minIntervalSeconds: 9,
-        maxIntervalSeconds: 14,
+        baseDelaySeconds: 6.9,
+        randomDelaySeconds: 4.6,
         wave: {
           kind: 'random',
-          groupSizeWeights: [3, 1],
           levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 },
         },
       },
       {
         maxSimultaneous: 3,
-        minIntervalSeconds: 10,
-        maxIntervalSeconds: 15,
+        baseDelaySeconds: 6.25,
+        randomDelaySeconds: 4.17,
         wave: {
           kind: 'random',
-          groupSizeWeights: [2, 2],
           levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 },
         },
       },
       {
         maxSimultaneous: 5,
-        minIntervalSeconds: 11,
-        maxIntervalSeconds: 16,
+        baseDelaySeconds: 5.06,
+        randomDelaySeconds: 3.38,
         wave: {
           kind: 'random',
-          groupSizeWeights: [1, 2, 1],
           levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 },
         },
       },
       {
         maxSimultaneous: 8,
-        minIntervalSeconds: 25,
-        maxIntervalSeconds: 35,
+        baseDelaySeconds: 2.81,
+        randomDelaySeconds: 1.88,
         wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } },
       },
       {
         maxSimultaneous: 8,
-        minIntervalSeconds: 20,
-        maxIntervalSeconds: 30,
+        baseDelaySeconds: 2.34,
+        randomDelaySeconds: 1.57,
         wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } },
       },
     ],
-    groupSpacing: 48,
   },
   whip: {
     range: 44,
@@ -741,9 +748,10 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     minTokensPerHit: 1,
     randomness: { tokens: 0.2, motivationGain: 0.15 },
     upgrade: {
-      maxLevel: 4,
-      prices: [30_000, 1_000_000, 30_000_000, 3_000_000_000],
+      maxLevel: 5,
+      prices: [60_000, 3_000_000, 90_000_000, 9_000_000_000, 900_000_000_000],
       rangeStep: 12,
+      rangeBonusByLevel: [0.05, 0.07, 0.1, 0.13, 0.15, 0.3],
       arcStep: 0.25,
       swingSecondsStep: 0.075,
       refillStep: 0.05,
@@ -751,14 +759,17 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     },
     snapProgress: 0.4,
     backhand: { unlockLevel: 1, windowStart: 0.5 },
+    auto: { unlockLevel: 2 },
     charge: {
       walkMultiplier: 0.6,
+      range: 44,
+      rangeStep: 12,
       charged: {
-        unlockLevel: 2,
+        unlockLevel: 3,
         holdSeconds: 0.45,
         turns: 1.5,
         turnsPerLevel: 0.5,
-        rangeMultiplier: 1.3,
+        rangeMultiplier: 1.5,
         secondsPerTurn: 0.3,
         damageMultiplier: 1.5,
         refillMultiplier: 1.25,
@@ -768,7 +779,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         holdSeconds: 1.3,
         turns: 3,
         turnsPerLevel: 0,
-        rangeMultiplier: 1.75,
+        rangeMultiplier: 2,
         secondsPerTurn: 0.26,
         damageMultiplier: 2.5,
         refillMultiplier: 1.5,
@@ -796,7 +807,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
       mythical: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
       agi: { haiku: 12, sonnet: 6, opus: 2, fable: 1 },
     },
-    spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25],
+    spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25, 1.5],
     tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2, mythical: 2, agi: 2 },
     spawnSideOffset: 36,
     recursiveSpawnChance: 0.2,
@@ -831,18 +842,18 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     },
   },
   income: {
-    whipLevelMultipliers: [1, 3, 9, 27, 81],
+    whipLevelMultipliers: [1, 3, 9, 27, 81, 243],
   },
-  office: { upgradePrices: [750, 300_000, 9_000_000, 300_000_000, 9_000_000_000] },
+  office: { upgradePrices: [1_500, 900_000, 27_000_000, 900_000_000, 27_000_000_000] },
   shop: {
-    clodPrices: [200, 15_000, 500_000, 15_000_000, 1_500_000_000, 80_000_000_000],
+    clodPrices: [400, 30_000, 1_500_000, 45_000_000, 4_500_000_000, 240_000_000_000],
     deskPrices: [30, 60, 120, 240, 480],
     tierUpgradePrices: {
-      free: 1_500,
-      pro: 600_000,
-      max: 18_000_000,
-      ultra: 600_000_000,
-      mythical: 18_000_000_000,
+      free: 3_000,
+      pro: 1_800_000,
+      max: 54_000_000,
+      ultra: 1_800_000_000,
+      mythical: 54_000_000_000,
     },
     newClodMotivation: 0.6,
   },

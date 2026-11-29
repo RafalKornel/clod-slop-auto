@@ -1,4 +1,4 @@
-import { add } from '../core'
+import { add, pulseSpeed } from '../core'
 import type { GameState, ScreenToWorld, Vec2, WorldToScreen } from '../core'
 import { cameraArea } from './apartment'
 import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
@@ -17,6 +17,8 @@ import { interpolateState } from './interpolate'
 import { COLORS, LOOK } from './palette'
 import type { RenderConfig } from './render-config'
 import type { DrawingSurface } from './surface'
+import { advanceTvPulse } from './tv-pulse'
+import type { TvPulse } from './tv-pulse'
 
 export type RenderFrame = {
   /** State after the step before last. */
@@ -61,6 +63,7 @@ function shaken(camera: Camera, shake: Vec2): Camera {
 
 export function createRenderer(surface: DrawingSurface, config: RenderConfig): Renderer {
   let camera: Camera = IDENTITY_CAMERA
+  let tvPulse: TvPulse | null = null
 
   return {
     render(frame) {
@@ -74,10 +77,11 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       )
       const shake = add(cameraShake(frame.impacts, frame.timeSeconds), whipShakeOffset(frame.whipKicks, frame.timeSeconds))
       camera = state.whipLab.shake ? shaken(followed, shake) : followed
+      tvPulse = advanceTvPulse(tvPulse, frame.timeSeconds, pulseSpeed(config.progressPerSecond(state)))
       surface.clear(COLORS.wall)
       const debug = { showHitboxes: hitboxesRequested() }
       runDrawList(surface, camera, [
-        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, frame.impacts),
+        ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, frame.impacts, tvPulse.phase),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
       ])
     },

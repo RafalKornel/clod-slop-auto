@@ -1,7 +1,15 @@
 import type { Entrances } from '../core'
 import type { NewDesk, OfficeLevelLayout } from '../game'
 import { placeBounds, placeSeat } from './desk-place'
-import { MAP_BOUNDS, PORCH_ENTRANCE, UNLOCKABLE_ROOMS, UPPER_DECK_ENTRANCE } from './office-rooms'
+import {
+  BOAT_SPOT,
+  MAP_BOUNDS,
+  PORCH_ENTRANCE,
+  UNLOCKABLE_ROOMS,
+  UPPER_DECK_ENTRANCE,
+  UPPER_DECK_LEFT_SPOT,
+  UPPER_DECK_RIGHT_SPOT,
+} from './office-rooms'
 
 /**
  * The six office levels as plain data. The office is Jayson's apartment (docs/art/APARTMENT_PLAN.md):
@@ -23,7 +31,9 @@ import { MAP_BOUNDS, PORCH_ENTRANCE, UNLOCKABLE_ROOMS, UPPER_DECK_ENTRANCE } fro
  * and clear of the TV, Jayson and the drum kit in the main room, which never move. Where a wall
  * leaves no room for a troll's spot below a Clod, the troll stands beside it instead (`engageSpot`
  * in `game`).
- * Visitors come up the porch; once the upper deck is open (level 3) they come from there too.
+ * DMCA agents come up the porch; once the upper deck is open (level 3) they come from there too.
+ * Trolls come up the porch, from level 3 also at the upper deck's two top corners, and from level 5
+ * also off the boat moored beside the concrete deck.
  * Every seat, entrance and spot can be reached through the openings at every level
  * (`office-reachability.test.ts`).
  * Level 1 starts with one desk (see `office-layout.ts`) and every later level adds one empty desk,
@@ -38,12 +48,16 @@ function desk(centerX: number, top: number): NewDesk {
 const { kitchen, upperDeck, bedroom, concreteDeck, serverRoom, toilet } = UNLOCKABLE_ROOMS
 const PORCH_ONLY: Entrances = [PORCH_ENTRANCE]
 const PORCH_AND_DECK: Entrances = [PORCH_ENTRANCE, UPPER_DECK_ENTRANCE]
+const PORCH_SPOTS: Entrances = [PORCH_ENTRANCE]
+const PORCH_AND_CORNERS: Entrances = [PORCH_ENTRANCE, UPPER_DECK_LEFT_SPOT, UPPER_DECK_RIGHT_SPOT]
+const ALL_SPOTS: Entrances = [...PORCH_AND_CORNERS, BOAT_SPOT]
 
 export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
   {
     bounds: MAP_BOUNDS,
     lockedRooms: [kitchen, upperDeck, bedroom, concreteDeck, serverRoom, toilet],
     entrances: PORCH_ONLY,
+    trollEntrances: PORCH_SPOTS,
     newDesks: [],
     newSpots: [],
   },
@@ -51,6 +65,7 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
     bounds: MAP_BOUNDS,
     lockedRooms: [upperDeck, bedroom, concreteDeck, serverRoom, toilet],
     entrances: PORCH_ONLY,
+    trollEntrances: PORCH_SPOTS,
     newDesks: [desk(528, 320)],
     newSpots: [],
   },
@@ -58,6 +73,7 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
     bounds: MAP_BOUNDS,
     lockedRooms: [bedroom, concreteDeck, serverRoom, toilet],
     entrances: PORCH_AND_DECK,
+    trollEntrances: PORCH_AND_CORNERS,
     newDesks: [desk(456, 136)],
     newSpots: [],
   },
@@ -65,6 +81,7 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
     bounds: MAP_BOUNDS,
     lockedRooms: [concreteDeck, serverRoom, toilet],
     entrances: PORCH_AND_DECK,
+    trollEntrances: PORCH_AND_CORNERS,
     newDesks: [desk(76, 576)],
     newSpots: [],
   },
@@ -72,6 +89,7 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
     bounds: MAP_BOUNDS,
     lockedRooms: [serverRoom, toilet],
     entrances: PORCH_AND_DECK,
+    trollEntrances: ALL_SPOTS,
     newDesks: [desk(168, 32)],
     newSpots: [],
   },
@@ -79,6 +97,7 @@ export const OFFICE_LEVELS: readonly OfficeLevelLayout[] = [
     bounds: MAP_BOUNDS,
     lockedRooms: [],
     entrances: PORCH_AND_DECK,
+    trollEntrances: ALL_SPOTS,
     newDesks: [desk(76, 316)],
     newSpots: [],
   },

@@ -1,4 +1,4 @@
-import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll, TUTORIAL_OFF } from '../core'
+import { EMPTY_SWARM_BAG, APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, DmcaAgent, GameState, Office, Player, PortProgress, Shop, Subagent, Troll, TUTORIAL_OFF } from '../core'
 import type { DmcaAgentData, SubagentData } from '../core'
 import type { DrawingSurface, Viewport } from './surface'
 import type { RenderConfig } from './render-config'
@@ -22,6 +22,7 @@ export const TEST_CONFIG: RenderConfig = {
     },
   },
   whip: { snapProgress: 0.4, chargedSeconds: 0.45, overchargedSeconds: 1.3, overchargeUnlockLevel: 4 },
+  progressPerSecond: () => 0,
 }
 
 /** A Haiku of `clod-1` with some life left. */
@@ -61,6 +62,7 @@ export function makeState(): GameState {
       lockedRooms: [],
       house: APARTMENT_HOUSE,
       entrances: [{ at: { x: 160, y: 192 }, area: { x: 0, y: 0, width: 320, height: 192 } }],
+      trollEntrances: [{ at: { x: 160, y: 192 }, area: { x: 0, y: 0, width: 320, height: 192 } }],
       desks: [
         {
           id: 'desk-1',
@@ -105,7 +107,7 @@ export function makeState(): GameState {
         activity: { kind: 'walking', target: { x: 10, y: 10 }, clodId: 'clod-1' },
       }),
     ],
-    trollSchedule: { secondsUntilNext: 30 },
+    trollSchedule: { secondsUntilNext: 30, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

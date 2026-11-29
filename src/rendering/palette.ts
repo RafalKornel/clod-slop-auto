@@ -18,10 +18,16 @@ export const COLORS = {
   enemyBar: '#ff5e5e',
   /** Body of an enemy kind that has no figure of its own yet. */
   enemyPlaceholder: '#9b59b6',
-  tvFrame: '#14161c',
-  tvScreen: '#0e2a33',
-  tvBar: '#5ec8ff',
-  tvText: '#9ff0ff',
+  // The office TV, in the HUD's colours (see `--hud-*` in `src/index.css`).
+  tvEdge: '#1a1023',
+  tvFrame: '#57d0c6',
+  tvScreen: '#2e1f3e',
+  tvText: '#f58cbc',
+  tvBarBack: '#1a1023',
+  /** The ends of the progress gradient and the pulse's light, as rgb so they can be mixed. */
+  tvBarFrom: [108, 151, 196],
+  tvBarTo: [204, 111, 156],
+  tvBarPulse: [251, 246, 239],
   drumRug: '#4a3542',
   drumShell: '#b8323c',
   drumHead: '#f0e9d8',

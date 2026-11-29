@@ -8,7 +8,7 @@ const { whip } = tuning
 describe('whipStats', () => {
   it('is the starting whip at level 0, with damage equal to the free refill in points', () => {
     expect(whipStats(tuning, 0)).toEqual({
-      range: whip.range,
+      range: expect.closeTo(46.2),
       arcWidth: whip.arcWidth,
       swingSeconds: whip.swingSeconds,
       refillBonus: 0,
@@ -19,14 +19,14 @@ describe('whipStats', () => {
 
   it('adds one step of each stat per level, and the refill step adds to the damage too', () => {
     const level2 = whipStats(tuning, 2)
-    expect(level2.range).toBe(whip.range + 2 * whip.upgrade.rangeStep)
+    expect(level2.range).toBeCloseTo((whip.range + 2 * whip.upgrade.rangeStep) * 1.1)
     expect(level2.refillBonus).toBeCloseTo(2 * whip.upgrade.refillStep)
     expect(level2.enemyDamage).toBe(30)
   })
 
   it('starts small and slow', () => {
     const start = whipStats(tuning, 0)
-    expect(start.range).toBe(44)
+    expect(start.range).toBeCloseTo(46.2)
     expect(start.arcWidth).toBe(1.6)
     expect(start.swingSeconds).toBe(0.55)
   })
@@ -41,12 +41,17 @@ describe('whipStats', () => {
     }
   })
 
+  it('adds its percentage to the reach of each level', () => {
+    const reaches = [0, 1, 2, 3, 4, 5].map((level) => whipStats(tuning, level).range)
+    expect(reaches).toEqual([46.2, 59.92, 74.8, 90.4, 105.8, 135.2].map((reach) => expect.closeTo(reach)))
+  })
+
   it('at the maximum level has over twice the reach and under half the swing time of the start', () => {
     const start = whipStats(tuning, 0)
     const top = whipStats(tuning, whip.upgrade.maxLevel)
-    expect(top.range).toBe(92)
-    expect(top.arcWidth).toBeCloseTo(2.6)
-    expect(top.swingSeconds).toBeCloseTo(0.25)
+    expect(top.range).toBeCloseTo(135.2)
+    expect(top.arcWidth).toBeCloseTo(2.85)
+    expect(top.swingSeconds).toBeCloseTo(0.175)
     expect(top.range).toBeGreaterThan(2 * start.range)
     expect(top.swingSeconds).toBeLessThan(start.swingSeconds / 2)
     // The sweep's angle test only handles arcs narrower than half a turn.

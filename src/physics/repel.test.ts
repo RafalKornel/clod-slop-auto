@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF, type OfficeData } from '../core'
+import { EMPTY_SWARM_BAG, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF, type OfficeData } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -13,6 +13,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
@@ -23,7 +24,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     player,
     clods: [],
     enemies: [],
-    trollSchedule: { secondsUntilNext: 10 },
+    trollSchedule: { secondsUntilNext: 10, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

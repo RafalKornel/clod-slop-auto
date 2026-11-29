@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Troll } from '../core'
 import type { GameState, Office, Rect, Vec2 } from '../core'
-import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, engageSpot, groupPosition } from '../game'
+import { DEFAULT_GAME_TUNING, applyOfficeLevel, dmcaStandPoint, engageSpot, entranceSpot } from '../game'
 import { DEFAULT_PHYSICS_TUNING, findRoute } from '../physics'
 import { createOfficeState } from './office-layout'
 import { OFFICE_LEVELS } from './office-levels'
@@ -61,22 +61,18 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
     const state = stateAt(level)
     const { office } = state
     const seats = office.desks.map((desk) => desk.seat)
-    const spawn = tuning.troll.byOfficeLevel[level - 1]
-    if (spawn === undefined) throw new Error(`no spawn rule for level ${level}`)
 
     const entrances = office.entrances.map((entrance) => entrance.at)
 
-    /** Every place a troll of `radius` appears at, in any group up to the level's limit. */
+    /** Where a troll of `radius` first stands on the floor, from each of the level's troll spots. */
     function trollSpawns(radius: number): readonly Vec2[] {
-      return office.entrances.flatMap(({ at, area }) =>
-        Array.from({ length: spawn?.maxSimultaneous ?? 1 }, (_, size) =>
-          Array.from({ length: size + 1 }, (__, index) => {
-            // The spacing the spawner uses: closer together where the area is narrow.
-            const spacing = Math.min(tuning.troll.groupSpacing, (area.width - radius * 2) / Math.max(1, size))
-            return office.clearSpotNear(groupPosition(at, index, size + 1, spacing, radius, area), radius)
-          }),
-        ).flat(),
-      )
+      return office.trollEntrances.map((entrance) => {
+        const spot = entranceSpot(entrance, radius)
+        // One off the boat first walks straight down onto the floor.
+        return office.isOverboard(spot, radius)
+          ? { x: spot.x, y: office.bounds.y + radius }
+          : office.clearSpotNear(spot, radius)
+      })
     }
 
     it('lets every troll reach every Clod it may spam, from every spawn and spot', () => {
@@ -103,7 +99,7 @@ for (let level = 1; level <= OFFICE_LEVELS.length; level += 1) {
       for (const agentLevel of DMCA_LEVELS) {
         const { radius } = tuning.enemies.dmcaAgent[agentLevel]
         for (const { at, area } of office.entrances) {
-          const from = office.clearSpotNear(groupPosition(at, 0, 1, 0, radius, area), radius)
+          const from = office.clearSpotNear(entranceSpot({ at, area }, radius), radius)
           const stand = dmcaStandPoint(from, radius, office.tv.bounds, tvGap, office.bounds)
           expect(blocked(office, [from, stand], radius)).toEqual([])
           expect(unreachable(office, [from, stand], radius)).toEqual([])

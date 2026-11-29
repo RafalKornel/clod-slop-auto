@@ -21,7 +21,7 @@ describe('withShopPrices', () => {
   it('sets the starting prices at office level 1', () => {
     const shop = withShopPrices(atLevel(1), tuning).shop
     expect(shop.deskPrice).toBe(30)
-    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
+    expect(shop.tierUpgradePrices).toEqual({ free: 3000, pro: 1.8e6, max: 54e6, ultra: 1.8e9, mythical: 54e9 })
   })
 
   it.each([
@@ -35,20 +35,20 @@ describe('withShopPrices', () => {
   })
 
   it.each([
-    [0, 200],
-    [1, 15e3],
-    [2, 500e3],
-    [3, 15e6],
-    [4, 1.5e9],
-    [5, 80e9],
-    [8, 80e9],
+    [0, 400],
+    [1, 30e3],
+    [2, 1.5e6],
+    [3, 45e6],
+    [4, 4.5e9],
+    [5, 240e9],
+    [8, 240e9],
   ])('sets the Clod price with %i Clods owned', (owned, clodPrice) => {
     expect(withShopPrices(withClodCount(1, owned), tuning).shop.clodPrice).toBe(clodPrice)
   })
 
   it('sets the same Clod price at every office level', () => {
     const prices = [1, 3, 6].map((level) => withShopPrices(withClodCount(level, 1), tuning).shop.clodPrice)
-    expect(prices).toEqual([15e3, 15e3, 15e3])
+    expect(prices).toEqual([30e3, 30e3, 30e3])
   })
 
   it('uses the last desk price for a level above the list', () => {

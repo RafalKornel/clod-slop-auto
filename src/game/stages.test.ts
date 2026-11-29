@@ -97,7 +97,7 @@ describe('stage progress values', () => {
 describe('whip upgrade unlock', () => {
   it('offers the first whip level when the first stage is finished', () => {
     const locked = at('it-boots', 0.9999, { shop: makeShop({ whipUpgrade: { kind: 'locked', stage: 'it-boots' } }) })
-    expect(advance(locked).state.shop.whipUpgrade).toMatchObject({ kind: 'available', price: 30_000 })
+    expect(advance(locked).state.shop.whipUpgrade).toMatchObject({ kind: 'available', price: 60_000 })
   })
 })
 
@@ -105,14 +105,14 @@ describe('office upgrade unlock', () => {
   it('unlocks the next level and offers it, capped at the last level', () => {
     const first = advance(at('it-boots', 0.9999)).state
     expect(first.shop.unlockedOfficeLevel).toBe(2)
-    expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 750 })
+    expect(first.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
     const second = advance(first.withProgress(first.progress.withCompletion(0.9999))).state
     expect(second.shop.unlockedOfficeLevel).toBe(3)
     // Only three test levels, so stage 3 cannot unlock more.
     const third = advance(second.withProgress(second.progress.withCompletion(0.9999))).state
     expect(third.shop.unlockedOfficeLevel).toBe(3)
     // The office is still level 1, so the offer is the level 2 price.
-    expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 750 })
+    expect(third.shop.officeUpgrade).toEqual({ kind: 'available', price: 1_500 })
   })
 
   it('stays locked when the unlocked level is already built, and shows max level', () => {

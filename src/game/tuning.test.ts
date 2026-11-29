@@ -15,16 +15,16 @@ describe('DEFAULT_GAME_TUNING', () => {
     expect(Object.values(tiers).map((tier) => tier.tokenMultiplier)).toEqual([1, 160, 1280, 12800, 76800, 2304000])
     expect(Object.values(tiers).map((tier) => tier.bonusMultiplier)).toEqual([1, 40, 80, 200, 1200, 36000])
     expect(whip.tokensPerHit).toBe(10)
-    expect(income.whipLevelMultipliers).toEqual([1, 3, 9, 27, 81])
+    expect(income.whipLevelMultipliers).toEqual([1, 3, 9, 27, 81, 243])
   })
 
   it('gives a price for every Clod, tier, whip and office purchase', () => {
     const { shop, whip, office } = DEFAULT_GAME_TUNING
-    expect(shop.clodPrices).toEqual([200, 15e3, 500e3, 15e6, 1.5e9, 80e9])
-    expect(shop.tierUpgradePrices).toEqual({ free: 1500, pro: 600e3, max: 18e6, ultra: 600e6, mythical: 18e9 })
-    expect(whip.upgrade.prices).toEqual([30e3, 1e6, 30e6, 3e9])
+    expect(shop.clodPrices).toEqual([400, 30e3, 1.5e6, 45e6, 4.5e9, 240e9])
+    expect(shop.tierUpgradePrices).toEqual({ free: 3000, pro: 1.8e6, max: 54e6, ultra: 1.8e9, mythical: 54e9 })
+    expect(whip.upgrade.prices).toEqual([60e3, 3e6, 90e6, 9e9, 900e9])
     expect(whip.upgrade.prices).toHaveLength(whip.upgrade.maxLevel)
-    expect(office.upgradePrices).toEqual([750, 300e3, 9e6, 300e6, 9e9])
+    expect(office.upgradePrices).toEqual([1500, 900e3, 27e6, 900e6, 27e9])
   })
 
   it('has the frenzy values, with a whole-number passive multiplier', () => {
@@ -57,12 +57,16 @@ describe('DEFAULT_GAME_TUNING', () => {
   it('gives each office level its troll spawn values', () => {
     const entries = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     expect(entries).toHaveLength(6)
-    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 11.25, maxIntervalSeconds: 17.5, wave: { kind: 'random', groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } } })
-    expect(entries[1]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [3, 1], levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 } } })
-    expect(entries[2]).toEqual({ maxSimultaneous: 3, minIntervalSeconds: 10, maxIntervalSeconds: 15, wave: { kind: 'random', groupSizeWeights: [2, 2], levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } } })
-    expect(entries[3]).toEqual({ maxSimultaneous: 5, minIntervalSeconds: 11, maxIntervalSeconds: 16, wave: { kind: 'random', groupSizeWeights: [1, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 } } })
-    expect(entries[4]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 25, maxIntervalSeconds: 35, wave: { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } } })
-    expect(entries[5]).toEqual({ maxSimultaneous: 8, minIntervalSeconds: 20, maxIntervalSeconds: 30, wave: { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } } })
+    expect(entries.map((entry) => entry.maxSimultaneous)).toEqual([2, 2, 3, 5, 8, 8])
+    expect(entries.map((entry) => [entry.baseDelaySeconds, entry.randomDelaySeconds])).toEqual([[10.78, 7.19], [6.9, 4.6], [6.25, 4.17], [5.06, 3.38], [2.81, 1.88], [2.34, 1.57]])
+    expect(entries.map((entry) => entry.wave)).toEqual([
+      { kind: 'random', levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } },
+      { kind: 'random', levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 } },
+      { kind: 'random', levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } },
+      { kind: 'random', levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 } },
+      { kind: 'swarm', counts: { 1: 5, 2: 2, 3: 0, 4: 1 } },
+      { kind: 'swarm', counts: { 1: 5, 2: 0, 3: 2, 4: 1 } },
+    ])
   })
 
   it('gives each DMCA agent level its body values, with the same health and no tokens for a defeat', () => {
@@ -85,9 +89,5 @@ describe('DEFAULT_GAME_TUNING', () => {
 
   it('has the DMCA values, near the TV within the interaction range', () => {
     expect(DEFAULT_GAME_TUNING.dmca).toEqual({ minOfficeLevel: 2, maxSimultaneous: 1, minIntervalSeconds: 30, maxIntervalSeconds: 50, stealShareByLevel: { 1: 0.75, 2: 1, 3: 1.25, 4: 1.5 }, nearRadius: DEFAULT_GAME_TUNING.interaction.range, tvGap: 4, popSeconds: 0.5 })
-  })
-
-  it('places a group at the entrance with a 48 unit spacing', () => {
-    expect(DEFAULT_GAME_TUNING.troll.groupSpacing).toBe(48)
   })
 })

@@ -1,4 +1,5 @@
 import {
+  EMPTY_SWARM_BAG,
   DEFAULT_WHIP_LAB,
   GameState,
   Office,
@@ -42,6 +43,7 @@ export function houseState(house: HouseLayout, bodies: Partial<Bodies> = {}): Ga
       lockedRooms: [],
       house,
       entrances: [{ at: { x: 100, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 100, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [{ id: 'desk-1', bounds: { x: 276, y: 20, width: 48, height: 32 }, seat: { x: 300, y: 60 } }],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
@@ -61,7 +63,7 @@ export function houseState(house: HouseLayout, bodies: Partial<Bodies> = {}): Ga
     }),
     clods: bodies.clods ?? [],
     enemies: bodies.enemies ?? [],
-    trollSchedule: { secondsUntilNext: 100 },
+    trollSchedule: { secondsUntilNext: 100, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 100 },
     subagents: bodies.subagents ?? [],
     officeTick: { seconds: 0, share: 0 },

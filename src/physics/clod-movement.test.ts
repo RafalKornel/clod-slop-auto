@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, TUTORIAL_OFF, type Vec2 } from '../core'
+import { EMPTY_SWARM_BAG, Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, TUTORIAL_OFF, type Vec2 } from '../core'
 import { moveFleeingClod, walkBackClod } from './clod-movement'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
@@ -39,6 +39,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         {
           id: 'desk-1',
@@ -64,7 +65,7 @@ function makeState(clod: Clod, player: Vec2, enemies: readonly Troll[] = []): Ga
     }),
     clods: [clod],
     enemies,
-    trollSchedule: { secondsUntilNext: 10 },
+    trollSchedule: { secondsUntilNext: 10, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

@@ -29,6 +29,7 @@ const data: OfficeData = {
   lockedRooms: [],
   house: EMPTY_HOUSE,
   entrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
+  trollEntrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
   desks: [desk1, desk2],
   deskSpots: [spot],
   tv: { bounds: { x: 400, y: 0, width: 32, height: 32 } },
@@ -187,6 +188,7 @@ describe('Office', () => {
         bounds,
         lockedRooms: [{ x: 600, y: -100, width: 200, height: 400 }],
         entrances: [{ at: { x: 400, y: 290 }, area: bounds }],
+        trollEntrances: [{ at: { x: 400, y: 290 }, area: bounds }],
       } as const
       const office = new Office(data).withLevel(2, area, [], [newSpot])
       expect(office.level).toBe(2)

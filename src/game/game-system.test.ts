@@ -54,9 +54,9 @@ describe('game system', () => {
   })
 
   it('keeps stacking at every level when each swing is pressed as soon as the last ends', () => {
-    const { maxLevel } = DEFAULT_GAME_TUNING.whip.upgrade
+    const { unlockLevel } = DEFAULT_GAME_TUNING.whip.auto
     const press = makeInput({ actions: [{ kind: 'whip', aim: { kind: 'facing' } }] })
-    for (let level = 0; level <= maxLevel; level += 1) {
+    for (let level = 0; level < unlockLevel; level += 1) {
       let state: GameState = makeState({ clods: [], player: makePlayer({ whipLevel: level }) })
       for (let swings = 0; swings < DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks; swings += 1) {
         state = system(state, press).state
@@ -66,6 +66,15 @@ describe('game system', () => {
         kind: 'boosted',
         stacks: DEFAULT_GAME_TUNING.whip.speedBoost.maxStacks,
       })
+    }
+  })
+
+  it('stacks from the auto attack at every level that has it, with no presses', () => {
+    const { auto, upgrade, speedBoost } = DEFAULT_GAME_TUNING.whip
+    for (let level = auto.unlockLevel; level <= upgrade.maxLevel; level += 1) {
+      let state: GameState = makeState({ player: makePlayer({ whipLevel: level }) })
+      for (let step = 0; step < 120; step += 1) state = system(state, makeInput({ stepSeconds: 1 / 60 })).state
+      expect(state.player.speedBoost).toMatchObject({ kind: 'boosted', stacks: speedBoost.maxStacks })
     }
   })
 

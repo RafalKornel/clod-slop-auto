@@ -21,7 +21,7 @@ describe('globalMultiplier', () => {
   })
 
   it('keeps the last value above the list', () => {
-    expect(globalMultiplier(at(9), income)).toBe(81)
+    expect(globalMultiplier(at(9), income)).toBe(243)
   })
 })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Office, PortProgress } from '../../core'
+import { EMPTY_SWARM_BAG, Office, PortProgress } from '../../core'
 import type { GameState, TutorialWaits } from '../../core'
 import { makeDmcaAgent, makeInput, makePlayer, makeState } from '../testing'
 import { DEFAULT_GAME_TUNING } from '../tuning'
@@ -33,6 +33,7 @@ function bigOffice(playerY: number): GameState {
       { at: { x: 200, y: 290 }, area: office.bounds },
       { at: { x: 200, y: 10 }, area: office.bounds },
     ],
+    trollEntrances: office.trollEntrances,
     desks: office.desks,
     deskSpots: [],
     tv: office.tv,
@@ -49,7 +50,7 @@ function spawn(state: GameState, waits: TutorialWaits = NO_WAITS) {
 describe('holdSpawns', () => {
   it('holds back only the enemies not taught yet', () => {
     const state = makeState({
-      trollSchedule: { secondsUntilNext: 0 },
+      trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG },
       dmcaSchedule: { secondsUntilNext: 0 },
     })
     const held = holdSpawns(state, ['troll'], tuning)

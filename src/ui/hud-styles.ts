@@ -180,16 +180,6 @@ export const hudStyles = {
   claudePipLit: { width: 6, height: 6, background: 'var(--hud-number)' },
   /** Space above the interaction panel. The divider line comes from `HudLook.divider`. */
   actions: { marginTop: 12, paddingTop: 10 },
-  /** The TV panel is left aligned, except the percent and sub-stage, which centre. */
-  tvPanel: { textAlign: 'left' },
-  tvPercent: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    lineHeight: 1.1,
-    color: 'var(--hud-number)',
-  },
-  tvSubStage: { fontSize: 13, textAlign: 'center', color: 'var(--hud-text-dim)' },
   /**
    * A line flush right in the column: it takes its content's width and sits at the right edge.
    * Works in a flex column and in a block, so it is set on the line's own element.
@@ -218,7 +208,6 @@ export const hudStyles = {
   gapAboveSteal: { marginTop: 2 },
   gapBelowHeading: { marginBottom: 4 },
   gapAboveCondition: { marginTop: 2 },
-  gapBelowStage: { marginBottom: 2 },
   /** Bottom-left, clear of the top-right column. Always boxed, whatever the HUD style. */
   debugMenu: {
     position: 'absolute',
@@ -300,21 +289,9 @@ export const hudStyles = {
   },
   /** The key of an action the player cannot afford. */
   keyHintDim: { background: 'var(--hud-text-locked)', boxShadow: '0 0 0 1px var(--hud-ink)' },
-  /** TV stage rows: done and locked are dim, the current one is bold and primary. */
-  stageRow: { display: 'flex', gap: 6 },
-  stageDone: { fontSize: 11, color: 'var(--hud-text-dim)' },
-  stageCurrent: { fontSize: 13, fontWeight: 'bold', color: 'var(--hud-text)' },
-  stageLocked: { fontSize: 11, color: 'var(--hud-text-dim)' },
+  /** The TV panel's milestones: the ones not reached yet are dim. */
   milestoneDone: { fontSize: 11, color: 'var(--hud-text)' },
   milestoneLocked: { fontSize: 11, color: 'var(--hud-text-dim)' },
-  track: {
-    height: 8,
-    margin: '6px 0',
-    background: 'var(--hud-ink)',
-    border: '2px solid var(--hud-aqua)',
-    borderRadius: 2,
-  },
-  fill: { height: '100%', background: 'var(--hud-sunset)' },
 } as const satisfies Record<string, CSSProperties>
 
 /** The two looks of the HUD. Same layout in both: only paint, text shadow and dimming differ. */
@@ -324,7 +301,7 @@ export type HudStyle = 'boxed' | 'plain'
 export type HudLook = {
   /** The top-right column box, around all of its elements. Its text shadow is inherited. */
   readonly block: CSSProperties
-  /** Text shadow of the token count and the TV percent. */
+  /** Text shadow of the token count. */
   readonly number: CSSProperties
   /** Action buttons, affordable. */
   readonly button: CSSProperties

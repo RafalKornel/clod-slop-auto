@@ -62,24 +62,28 @@ The game replicates that experience as a parody. You run a porting studio full o
 
 Built:
 
-- The whip is a melee sweep: an arc (about 92° at the start, 149° at the last level) that hits each target in it once, as the leading edge passes over it.
+- The whip is a melee sweep: an arc (about 92° at the start, 163° at the last level) that hits each target in it once, as the leading edge passes over it.
+- **Reach:** 46, 60, 75, 90, 106 and 135 world units at whip levels 0 to 5 (a step of 12 a level from 44, then +5%, +7%, +10%, +13%, +15% and +30%).
 - **Auto-target:** on a press the whip turns to a target in reach. Enemies come first, then the Clod with the lowest motivation (the nearest among equals). With nothing in reach it swings about the facing. Mouse aim is not used.
 - **Right-handed swing:** a targeted swing starts a quarter of the arc behind the aim and sweeps on past it.
-- **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.25 s at the last level.
+- **Cooldown:** a swing is also the cooldown. A press during a swing is ignored. A swing takes 0.55 s at the start and 0.175 s at the last level.
 - Tokens do not follow motivation: a hit pays 10 tokens times the tier's multiplier and the whip level's (section 7), with a random spread. Every paying hit gives at least 1 token. Configurable in tuning.
 - **Frenzy:** a whip hit that fills a Clod's bar puts it in frenzy for 6 s: passive tokens ×3 and whip tokens ×3 (section 13g).
 - *Not active:* the **"Rate limited"** freeze that used to trigger on a full Clod is unplugged from motivation. The code stays for a later mechanic. Its tier durations are kept in tuning: 1 s on Free, 0.7 s on Pro, 0.4 s on Max and 0.1 s on Ultra.
 - Values such as tokens, refill and damage vary a little from hit to hit.
-- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level multiplies income (section 7), adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Four levels, with fixed prices. Level n can be bought only after n stages are finished; until then the drum kit says which stage to finish. The debug menu is not restricted.
+- **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level multiplies income (section 7), adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Five levels, with fixed prices. Level n can be bought only after n stages are finished; until then the drum kit says which stage to finish. The debug menu is not restricted.
 - **Whip moves by level** (#14, #17, #40), inspired by God of War (PSP version). Each level also changes the whip's colour and thickness:
   - Level 1: **backhand combo**. A press in the second half of a lash chains a lash straight back the other way.
-  - Level 2: **charge spin**. Keep holding after a lash: a ring fills (0.45 s) and pings. Release to spin 1.5 turns at 1.3× reach; each hit does ×1.5 damage and ×1.25 refill. Level 3 adds half a turn.
-  - Level 4: **long charge**. Keep holding until a second, red ring fills (1.3 s). Release for 3 turns at 1.75× reach, ×2.5 damage and ×1.5 refill, with a shockwave ring.
+  - Level 2: **auto attack**. The whip lashes by itself while something is in reach (an enemy, a Clod or a subagent), chaining backhands. Presses no longer start lashes, and it does not lash while a tutorial card that only explains is up.
+  - Level 3: **whirl** (charge spin). Hold the whip at any time: auto lashes pause, a ring fills (0.45 s) and pings. Release to spin 1.5 turns; each hit does ×1.5 damage and ×1.25 refill. Levels 4 and 5 add half a turn each.
+  - Level 4: **long whirl** (long charge). Keep holding until a second, red ring fills (1.3 s). Release for 3 turns, ×2.5 damage and ×1.5 refill, with a shockwave ring.
+  - Level 5: no new move, only stronger stats, most of all reach.
+  - Spin reach has its own scale, 44 plus 12 a level, times 1.5 for the whirl and 2 for the long whirl: whirl 120, 138 and 156 at levels 3 to 5, long whirl 184 and 208 at levels 4 and 5.
   - A spin hits each target once per turn. Walking speed is ×0.6 while charging. Releasing before the ring fills does nothing.
   - A press held during a spin queues the next charge: it starts as soon as the spin ends. Releasing before then cancels it.
-  - The drum kit prompt names the move the next level unlocks. All values are in `tuning.whip` (`backhand`, `charge`, `snapProgress`).
+  - The drum kit prompt names the move the next level unlocks. All values are in `tuning.whip` (`backhand`, `auto`, `charge`, `snapProgress`).
 - **Whip look and feel:** the whip is drawn as a tapered rope that curls behind the hand and snaps straight, with a tip trail and a crack spark and sound when the tip snaps. Hits show a white burst and knock the target's figure back (drawing only). Enemy hits, defeats and spin releases shake the screen. Hit-stop (a 45 to 100 ms freeze of the game on those) is off by default. The debug menu's whip lab sets the level directly and switches the look (rope, old sweep, both), hit-stop and shake for A/B tests.
-- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +66%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
+- **Speed from whipping:** each swing adds a walking speed stack (up to 3), and all stacks expire 1.5 s after the last swing. A stack is +10% at whip level 0 and +3% more per level, so full stacks give +30% to +75%. While boosted and walking, wind lines trail behind the player; a stronger boost draws more, longer and brighter lines, and they fade out as the boost expires.
 - **Critical hits:** see section 13d.
 
 Planned or open:
@@ -147,18 +151,19 @@ Built:
   | 3 | 16 | 350 | 20 | 90 |
   | 4 | 26 | 900 | 25 | 600 |
 
-- **Trolls follow the office level:** the first troll comes after 10 s. Office levels 1 to 4 send small random groups, with more trolls and higher levels as the office grows. Office levels 5 and 6 send a swarm instead: a fixed mix, less often, led by one huge troll. All values are in `tuning.troll`.
+- **Trolls follow the office level (#60):** the first troll comes after 10 s, and trolls always arrive one at a time. Each wait is a base delay plus a random extra. Office levels 1 to 4 pick each troll's level at random, with more trolls and higher levels as the office grows. Office levels 5 and 6 send a swarm instead: a steady trickle in random order that keeps the same mix over every 8 trolls, one of them huge. All values are in `tuning.troll`.
 
-  | Office level | Most at once | Seconds between spawns | Group | Troll levels |
-  |---|---|---|---|---|
-  | 1 | 2 | 11.25-17.5 | 1 troll | level 1 |
-  | 2 | 2 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 3, 1) |
-  | 3 | 3 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
-  | 4 | 5 | 11-16 | 1 to 3 (weights 1, 2, 1) | levels 1, 2, 3 (weights 1, 2, 2) |
-  | 5 | 8 | 25-35 | swarm of 8 | one level 4, two level 2, five level 1 |
-  | 6 | 8 | 20-30 | swarm of 8 | one level 4, two level 3, five level 1 |
+  | Office level | Most at once | Seconds between trolls | Troll levels |
+  |---|---|---|---|
+  | 1 | 2 | 10.78-17.97 | level 1 |
+  | 2 | 2 | 6.9-11.5 | levels 1, 2 (weights 3, 1) |
+  | 3 | 3 | 6.25-10.42 | levels 1, 2, 3 (weights 1, 2, 1) |
+  | 4 | 5 | 5.06-8.44 | levels 1, 2, 3 (weights 1, 2, 2) |
+  | 5 | 8 | 2.81-4.69 | every 8: one level 4, two level 2, five level 1 |
+  | 6 | 8 | 2.34-3.91 | every 8: one level 4, two level 3, five level 1 |
 
-- A group or swarm is cut to the room left under the limit; a swarm loses its smallest trolls first. A spawn needs at least one unclaimed Clod; trolls in a group beyond the free Clods roam until one is free. Trolls of one group arrive side by side at one entrance: the porch below the main room, or, from office level 3, the porch or the upper deck at random.
+- A troll due while the office is at the limit is skipped; a skipped swarm troll stays in the mix. At office levels 1 to 4 a spawn needs an unclaimed Clod. Swarm trolls come anyway and roam until a Clod is free.
+- **Where trolls appear (#59):** each troll picks its own spot, every open spot equally likely. Office levels 1 and 2: the porch below the main room. Levels 3 and 4: also the top-left and top-right corners of the upper (wooden) deck, never its middle. Level 5 and above: also the boat. A boat troll appears standing on the boat and walks ashore onto the concrete deck; it cannot be pushed until it is ashore.
 - Whipping a troll to zero health pays tokens by its level (table above) times the whip level multiplier and the highest token multiplier among your Clods' tiers (section 7), shown as a `+N T` pop-up at the troll. It does not depend on tiers and never crits. It is set in tuning. A troll that leaves without being defeated (no Clod to spam) pays nothing.
 
 Planned or open:
@@ -168,7 +173,7 @@ Planned or open:
 
 ### 6.2a DMCA agent
 A publisher agent who goes for the progress TV instead of the Clods. Built (the name is a working name):
-- From office level 2, one agent at a time walks in from an entrance (the same ones as the trolls'; round the walls, through the openings) and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
+- From office level 2, one agent at a time walks in from an entrance (the porch, or from office level 3 also the middle of the upper deck; round the walls, through the openings) and stands beside the TV. The first comes after 30 s of such time, later ones after 30 to 50 s. The timer pauses while an agent is in the office.
 - Agents come in four levels, set by the office level when they spawn and fixed after: level 1 at office level 2, level 2 at 3, level 3 at 4, level 4 at 5 and above. A higher level is bigger (body radius 11, 13, 15 or 17 world units) and drains more.
 - While an agent is near the TV (the range at which the player can use it), progress adds nothing. Tokens and motivation are unaffected.
 - A near agent also removes progress, whether or not the Clods are working. The rate is its level's share of the office's progress rate from the tokens held (section 13i, criticals not counted), never below the start of the current stage. Office level 2, 3, 4 and 5+ give 75%, 100%, 125% and 150% (`tuning.dmca.stealShareByLevel`).
@@ -203,9 +208,9 @@ The player keeps a channel open and clean so progress can be communicated.
 - **Tier bonus** (applies to the subagents that Clod owns, and to troll defeats through the highest tier): Free ×1, Pro ×40, Max ×80, Ultra ×200, Mythical ×1200, AGI ×36000.
 - **Whip level** multiplies all income: Clod and subagent steady income, whip hits on Clods and subagents, and troll defeats. A troll defeat also uses the highest tier bonus among your Clods (1 with none). The whip level multiplier applies to passive income too. A subagent's income and hits use its owner's tier multiplier.
 
-| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|---|
-| Whip level multiplier | ×1 | ×3 | ×9 | ×27 | ×81 | | |
+| Level | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Whip level multiplier | ×1 | ×3 | ×9 | ×27 | ×81 | ×243 |
 
 Steady income (J5): only working Clods pay; fleeing, walking back and rate-limited Clods pay nothing. Income is paid in whole tokens (a fraction carries over). Each working Clod shows it as a `+N T` pop-up at the Clod every second, with the whole tokens it earned since the last pop-up; no sound. The HUD shows the current total rate, multipliers included.
 
@@ -215,16 +220,16 @@ Steady income (J5): only working Clods pay; fleeing, walking back and rate-limit
 
 | Clods owned | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Next Clod | 15K | 500K | 15M | 1.5B | 80B |
+| Next Clod | 30K | 1.5M | 45M | 4.5B | 240B |
 
 | Office level | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
-| Office upgrade to this level | 750 | 300K | 9M | 300M | 9B |
+| Office upgrade to this level | 1.5K | 900K | 27M | 900M | 27B |
 
 | Upgrade | Price |
 |---|---|
-| Tier: Free → Pro, Pro → Max, Max → Ultra, Ultra → Mythical, Mythical → AGI | 1.5K, 600K, 18M, 600M, 18B |
-| Whip to level 1, 2, 3, 4 | 30K, 1M, 30M, 3B |
+| Tier: Free → Pro, Pro → Max, Max → Ultra, Ultra → Mythical, Mythical → AGI | 3K, 1.8M, 54M, 1.8B, 54B |
+| Whip to level 1, 2, 3, 4, 5 | 60K, 3M, 90M, 9B, 900B |
 
 **Office upgrades** are bought from Jayson, the tenant who stands beside the sofa from office level 1. Walking up to him shows his name and the upgrade prompt. He does not block movement.
 
@@ -264,7 +269,8 @@ Rule: reference the joke, never name or picture the real person.
 Built:
 - Health bars over enemies, tooltips over enemies. Clods have no tooltip, motivation bar or tier badge in the office: the Claude icons show both
 - Tooltips look like the plain top-right HUD in both HUD styles: outlined HUD-font text over a soft dark shadow, with a bold title and dimmer lines under it, at the HUD's text size whatever the zoom.
-- Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
+- Port progress on the TV in the office: a dark screen in an aqua frame with pink text, showing the percent, the current sub-stage (the milestone being worked towards, `Complete` after the last) and the same gradient bar with its pulse as the top-right corner.
+- Near the TV the interaction panel shows the detail: the progress bar, the phase name, the percent and the phase's milestones.
 - Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. An empty slot whose desk already stands in the office, waiting for its Clod, is whiter than a slot with no desk yet. In the office, a small green up arrow at the top right of a Clod's head marks one whose next tier is unlocked and affordable (while the tutorial runs, only after the Clod upgrade lesson). The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. An attacked Clod's face is tinted red: lightly while an enemy spams it, with a smooth, stronger flash after each hit. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
 - GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
   - The Claude icons.
@@ -361,7 +367,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
 - **Whip feel:**
   - A press during a swing is ignored, so the swing is also the cooldown. The sweep hits progressively (section 3).
   - An arc of about 92° at the start and 149° at the last level, with a right-handed swing that starts in front of the Maestro and continues over his shoulder.
-  - *Built since:* the rope look, per-level moves (backhand, charge spin, long charge) and hit feel are in section 3.
+  - *Built since:* the rope look, per-level moves (backhand, auto attack, whirl, long whirl) and hit feel are in section 3.
 - **Whip upgrades:** range, motivation refilled per hit on a Clod, and damage to trolls. Bought at the drum kit.
 - **Fleeing Clods:** at 0 motivation a Clod leaves its desk and flees. This replaces slacking completely. One whip hit sends it walking back to its seat, where it works again. It can be whipped again on the way back.
   - It runs away from the player, or from the nearest troll, whenever one is within a flee radius (about 2 whip lengths, a hardcoded constant not linked to the whip range).
@@ -415,7 +421,7 @@ Tasks are listed in `TODO.md`. Built.
   | Progress tick | 2.5% | ×3 | Nothing |
   | Troll drain on a Clod | 5% | ×1.5 | Nothing |
 
-  - Each whip level step adds 25% to the base chance and 10% to the base multiplier. At whip level 4, token criticals are 10% for ×2.8.
+  - Each whip level step adds 25% to the base chance and 10% to the base multiplier. At whip level 5, token criticals are 11.25% for ×3.
   - Tokens and motivation roll separately for each Clod hit. Progress rolls once per 0.5 s office tick, and a critical multiplies that tick.
   - Steady income and troll defeat tokens never crit.
 - **Number size follows progression (built):** each kind of number is sized against a rolling average of recent values, never below its starting baseline. The size cap is unchanged.
@@ -436,7 +442,7 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 
 Built. Start values, to be playtested; they are in `tuning.subagents`, and movement values are in the physics tuning.
 
-- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1 or 1.25 subagents at whip levels 0 to 4, times the tier's multiplier (1, 1.25, 1.5, 2, 2, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
+- **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1, 1.25 or 1.5 subagents at whip levels 0 to 5, times the tier's multiplier (1, 1.25, 1.5, 2, 2, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
 - **Where:** beside the Clod, 36 units from it and within the whip's reach of the player, on the side the next forehand sweeps (the other side if a wall is in the way). A subagent spawned by another subagent appears at that one's spot.
 - **Models by tier:** Free spawns Haiku only. Pro adds Sonnet, Max adds Opus and Ultra adds Fable. Mythical and AGI spawn the same as Ultra. The pick is random, weighted Haiku 1 on Free; 3 Haiku, 1 Sonnet on Pro; 6, 3, 1 on Max; 12 Haiku, 6 Sonnet, 2 Opus, 1 Fable on Ultra.
 - **No maximum alive.** The weights above can be turned into maximums with `limitAlive`.

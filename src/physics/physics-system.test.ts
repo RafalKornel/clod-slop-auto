@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WHIP_LAB, DmcaAgent, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, TUTORIAL_OFF, type Enemy, type GameAction } from '../core'
+import { EMPTY_SWARM_BAG, DEFAULT_WHIP_LAB, DmcaAgent, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, TUTORIAL_OFF, type Enemy, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -17,6 +17,7 @@ function makeState(
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         {
           id: 'desk-1',
@@ -42,7 +43,7 @@ function makeState(
     }),
     clods: [],
     enemies,
-    trollSchedule: { secondsUntilNext: 10 },
+    trollSchedule: { secondsUntilNext: 10, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },
@@ -274,5 +275,27 @@ describe('DMCA agent movement', () => {
 
   it('stands still at the TV', () => {
     expect(stepAgent({ kind: 'at-tv' })?.position).toEqual({ x: 100, y: 200 })
+  })
+})
+
+describe('a troll on the boat', () => {
+  it('walks straight down onto the floor, past any push, then on to its target', () => {
+    const troll = new Troll({
+      id: 'enemy-1',
+      variant: 'eta-guy',
+      level: 1,
+      position: { x: 250, y: -32 },
+      radius: 10,
+      health: 100,
+      maxHealth: 100,
+      push: { kind: 'none' },
+      activity: { kind: 'walking', target: { x: 100, y: 100 }, clodId: 'clod-1' },
+    })
+    const start = makeState(300, 250, [troll])
+    const first = run(start, [], 1).enemies[0]
+    expect(first?.position.x).toBe(250)
+    expect(first?.position.y).toBeCloseTo(-32 + DEFAULT_PHYSICS_TUNING.enemySpeed * STEP)
+    const arrived = run(start, [], 900).enemies[0]
+    expect(Math.hypot((arrived?.position.x ?? 0) - 100, (arrived?.position.y ?? 0) - 100)).toBeLessThan(2)
   })
 })

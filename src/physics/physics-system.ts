@@ -17,6 +17,13 @@ import { moveSubagents } from './subagent-movement'
 import type { PhysicsTuning } from './tuning'
 import { walkTowards } from './walk-towards'
 
+/** Straight down towards the floor's top edge, past no wall: there is none along it. */
+function walkAshore(enemy: Enemy, state: GameState, stepSeconds: number, tuning: PhysicsTuning): Enemy {
+  const floorY = state.office.bounds.y + enemy.radius
+  const y = Math.min(floorY, enemy.position.y + tuning.enemySpeed * stepSeconds)
+  return enemy.movedTo({ x: enemy.position.x, y })
+}
+
 function moveEnemy(
   enemy: Enemy,
   state: GameState,
@@ -24,6 +31,10 @@ function moveEnemy(
   random: RandomSource,
   tuning: PhysicsTuning,
 ): Enemy {
+  // A troll still on the boat walks onto the floor first; nothing pushes it around out there.
+  if (state.office.isOverboard(enemy.position, enemy.radius)) {
+    return walkAshore(enemy.withPush({ kind: 'none' }), state, stepSeconds, tuning)
+  }
   // A whip push owns the enemy's position until it ends; its walk resumes afterwards.
   if (enemy.push.kind === 'pushed') return pushStep(enemy, state, stepSeconds, tuning)
   if (enemy.activity.kind === 'roaming') {

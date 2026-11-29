@@ -1,4 +1,4 @@
-import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
+import { EMPTY_SWARM_BAG, Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
 import type { ClodId, DeskId, DeskSpotId, GameStateData, Vec2 } from '../core'
 
 export type Where =
@@ -34,6 +34,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 0, y: 0 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 0, y: 0 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         { id: deskId(0), bounds: box(0), seat: { x: 0, y: 0 } },
         { id: deskId(1), bounds: box(100), seat: { x: 0, y: 0 } },
@@ -65,7 +66,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       }),
     ],
     enemies: [],
-    trollSchedule: { secondsUntilNext: 10 },
+    trollSchedule: { secondsUntilNext: 10, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

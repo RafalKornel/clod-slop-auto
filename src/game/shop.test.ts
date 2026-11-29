@@ -329,10 +329,10 @@ describe('upgrade-office', () => {
   it('refreshes the Clod and desk prices for the new level only', () => {
     const state = atJayson(available)
     const result = act(state, upgrade)
-    expect(result.state.shop.clodPrice).toBe(15_000)
+    expect(result.state.shop.clodPrice).toBe(30_000)
     expect(result.state.shop.deskPrice).toBe(60)
     expect(result.state.shop.tierUpgradePrices).toEqual(tuning.shop.tierUpgradePrices)
-    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(15_000)
+    expect(act(result.state, { kind: 'buy-clod', deskId: 'desk-2' }).state.shop.clodPrice).toBe(30_000)
   })
 
   it('keeps the prices when the upgrade is refused', () => {
@@ -411,7 +411,7 @@ describe('upgrade-office', () => {
       tokens: 1_000_000,
     })
     const second = act(state, upgrade).state
-    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 300_000 })
+    expect(second.shop.officeUpgrade).toEqual({ kind: 'available', price: 900_000 })
     const third = act(second, upgrade)
     expect(third.state.office.level).toBe(3)
     expect(third.state.shop.officeUpgrade).toEqual({ kind: 'max-level' })

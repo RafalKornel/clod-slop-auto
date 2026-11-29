@@ -1,5 +1,5 @@
 import { ANIMATIONS } from '../assets'
-import { add, canUpgradeClod, closestPointInRect, distance, isUntaught } from '../core'
+import { add, canUpgradeClod, closestPointInRect, distance, isUntaught, pulseSpeed } from '../core'
 import type { Clod, DrumKit, GameState, Player, Rect, Vec2, WhipLook } from '../core'
 import { animationFrame } from './animation-frame'
 import {
@@ -178,6 +178,8 @@ export function buildDrawList(
   debug: DebugView,
   hits: readonly HitEffect[],
   impacts: readonly Impact[],
+  /** Where the pulse of the TV's progress bar is in its crossing (see `tv-pulse.ts`). */
+  tvPulsePhase = 0,
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
   const figures: Figure[] = []
@@ -221,7 +223,10 @@ export function buildDrawList(
     ...lockedOverlayCommands(state.office.lockedRooms),
     ...state.office.deskSpots.flatMap((spot) => deskSpotCommands(spot, state.progress)),
     ...tvStandCommands(state.office.tv),
-    ...tvCommands(state.office.tv, state.progress),
+    ...tvCommands(state.office.tv, state.progress, {
+      phase: tvPulsePhase,
+      speed: pulseSpeed(config.progressPerSecond(state)),
+    }),
     ...drumKitCommands(state.office.drumKit),
     ...state.office.desks.flatMap((desk) => workDeskCommands(desk, timeSeconds)),
     ...highlightCommands(state, config.interactionRange, timeSeconds),

@@ -9,8 +9,9 @@ import type { GameTuning } from './tuning'
 const EXPIRY_EPSILON = 1e-9
 
 /**
- * The walking speed boost from whip swings. A press that starts a swing adds a stack (up to the cap)
- * and restarts the timer for all stacks. Other steps, including those with a press ignored mid-swing,
+ * The walking speed boost from whip swings. A swing that starts (by a press, or by the auto attack)
+ * adds a stack (up to the cap) and restarts the timer for all stacks. Other steps, including those
+ * with a press ignored mid-swing,
  * count the timer down, and at zero the boost ends. Runs before the whip rule (see `startsSwing`).
  * The multiplier uses the whip level at the swing, so an upgrade counts from the next swing.
  */

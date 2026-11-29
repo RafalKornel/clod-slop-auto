@@ -13,7 +13,7 @@ import { Office } from './state/office'
 import { Player } from './state/player'
 import { PortProgress } from './state/progress'
 import { Shop } from './state/shop'
-import { GameState } from './state/game-state'
+import { EMPTY_SWARM_BAG, GameState } from './state/game-state'
 
 const RANGE = 24
 
@@ -42,6 +42,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
+      trollEntrances: [{ at: { x: 300, y: 250 }, area: { x: 0, y: -100, width: 600, height: 400 } }],
       desks: [
         { id: 'desk-1', bounds: rect(0, 0), seat: { x: 16, y: 16 } },
         { id: 'desk-2', bounds: rect(100, 0), seat: { x: 116, y: 16 } },
@@ -66,7 +67,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     }),
     clods,
     enemies: [],
-    trollSchedule: { secondsUntilNext: 30 },
+    trollSchedule: { secondsUntilNext: 30, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

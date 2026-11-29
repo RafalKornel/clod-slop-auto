@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pulseSpeed } from './progress-pulse-model'
+import { pulseSpeed } from './progress-pulse'
 
 describe('pulseSpeed', () => {
   it('stops when nothing advances', () => {

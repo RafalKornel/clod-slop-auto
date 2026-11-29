@@ -3,7 +3,11 @@ import type { PortProgress, Rect, Tv } from '../core'
 import type { DrawCommand } from './draw-command'
 import { COLORS } from './palette'
 import { textWidth } from './text-metrics'
+import { tvBarCommands } from './tv-bar'
+import type { TvBarPulse } from './tv-bar'
 
+/** The frame: a dark outer edge, then the coloured rim. */
+const EDGE = 1
 const FRAME = 3
 const PERCENT_SIZE = 9
 const LABEL_SIZE = 6
@@ -21,6 +25,10 @@ function clamp01(value: number): number {
 /** The size `label` is drawn at: the normal one, or smaller so that it fits the screen. */
 function labelSize(label: string, screenWidth: number): number {
   return Math.min(LABEL_SIZE, (screenWidth - 2) / textWidth(label, 1))
+}
+
+function inset(rect: Rect, by: number): Rect {
+  return { x: rect.x + by, y: rect.y + by, width: rect.width - by * 2, height: rect.height - by * 2 }
 }
 
 /** The milestone being worked towards, or an empty string when it would not fit on the screen. */
@@ -41,14 +49,9 @@ export function tvBarFraction(progress: PortProgress): number {
 }
 
 /** The wall TV: a frame, a dark screen, a large percent, the sub-stage and a progress bar. */
-export function tvCommands(tv: Tv, progress: PortProgress): readonly DrawCommand[] {
+export function tvCommands(tv: Tv, progress: PortProgress, pulse: TvBarPulse): readonly DrawCommand[] {
   const { bounds } = tv
-  const screen: Rect = {
-    x: bounds.x + FRAME,
-    y: bounds.y + FRAME,
-    width: bounds.width - FRAME * 2,
-    height: bounds.height - FRAME * 2,
-  }
+  const screen = inset(bounds, FRAME)
   const bar: Rect = {
     x: screen.x + BAR_MARGIN,
     y: screen.y + screen.height - BAR_HEIGHT - 0.5,
@@ -64,11 +67,11 @@ export function tvCommands(tv: Tv, progress: PortProgress): readonly DrawCommand
   })
   const subStage = tvSubStage(progress, screen.width)
   return [
-    { kind: 'rect', bounds, color: COLORS.tvFrame },
+    { kind: 'rect', bounds, color: COLORS.tvEdge },
+    { kind: 'rect', bounds: inset(bounds, EDGE), color: COLORS.tvFrame },
     { kind: 'rect', bounds: screen, color: COLORS.tvScreen },
     text(tvPercent(progress), PERCENT_SIZE, 0.5),
     ...(subStage === '' ? [] : [text(subStage, labelSize(subStage, screen.width), PERCENT_SIZE + 0.5)]),
-    { kind: 'rect', bounds: bar, color: COLORS.barBack },
-    { kind: 'rect', bounds: { ...bar, width: bar.width * tvBarFraction(progress) }, color: COLORS.tvBar },
+    ...tvBarCommands(bar, tvBarFraction(progress), pulse),
   ]
 }

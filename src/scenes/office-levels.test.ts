@@ -209,6 +209,17 @@ describe('office levels data', () => {
         }
       })
 
+      it('sends trolls to the porch, the upper deck corners from level 3, the boat from level 5', () => {
+        const porch = { x: 304, y: 746 }
+        const corners = [
+          { x: 40, y: 153 },
+          { x: 560, y: 153 },
+        ]
+        const boat = { x: 348, y: -32 }
+        const expected = [porch, ...(level >= 3 ? corners : []), ...(level >= 5 ? [boat] : [])]
+        expect(office.trollEntrances.map((entrance) => entrance.at)).toEqual(expected)
+      })
+
       it('lets the player reach every desk and spot to interact and to whip', () => {
         const cells = reachable(state)
         expect(cells.length).toBeGreaterThan(0)

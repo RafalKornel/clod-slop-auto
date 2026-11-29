@@ -9,7 +9,7 @@ import { countSubagents, subagentCountLabel } from './subagent-count-model'
 const TOKEN_AMOUNTS: readonly number[] = [100, 1_000, 1_000_000, 1_000_000_000, 1_000_000_000_000]
 const PROGRESS_PERCENTS: readonly number[] = [1, 20]
 /** Whip levels to jump to. The game clamps to its highest level. */
-const WHIP_LEVELS: readonly number[] = [0, 1, 2, 3, 4]
+const WHIP_LEVELS: readonly number[] = [0, 1, 2, 3, 4, 5]
 const WHIP_LOOKS: readonly { readonly look: WhipLook; readonly label: string }[] = [
   { look: 'rope', label: 'Rope' },
   { look: 'sweep', label: 'Old sweep' },
@@ -59,8 +59,8 @@ function WhipLabSection({ state, dispatch }: { readonly state: GameState; readon
         />
       </div>
       <div style={hudStyles.info}>
-        Lv1 backhand: press again late in a lash. Lv2 spin: keep holding after a lash, release when the
-        ring is full. Lv4 long charge: keep holding until the red ring fills.
+        Lv1 backhand: press again late in a lash. Lv2 auto attack: lashes by itself in reach. Lv3 spin:
+        hold, release when the ring is full. Lv4 long charge: hold until the red ring fills. Lv5: stats.
       </div>
     </>
   )

@@ -24,8 +24,10 @@ export type OfficeLevelLayout = {
   readonly bounds: Rect
   /** The rooms still closed at this level. A level never closes a room again. */
   readonly lockedRooms: readonly Rect[]
-  /** Where visitors appear at this level. */
+  /** Where DMCA agents and the tutorial's visitors appear at this level. */
   readonly entrances: Entrances
+  /** Where trolls appear at this level, each spot as likely as any other. */
+  readonly trollEntrances: Entrances
   /** Empty desks the player gets for free when the level is reached. */
   readonly newDesks: readonly NewDesk[]
   /** Empty desk spots added when the level is reached. */

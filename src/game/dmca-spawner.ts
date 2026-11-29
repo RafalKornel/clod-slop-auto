@@ -4,7 +4,7 @@ import { dmcaLevelFor } from './dmca-level'
 import { dmcaStandPoint } from './dmca-stand-point'
 import { pickEntrance } from './pick-entrance'
 import type { Rule } from './step-result'
-import { groupPosition } from './troll-group'
+import { entranceSpot } from './entrance-spot'
 import type { GameTuning } from './tuning'
 
 /** Whether an agent could spawn now. The spawn timer only counts down while this holds. */
@@ -22,9 +22,9 @@ export function spawnDmcaAgent(state: GameState, entrance: Entrance, tuning: Gam
   const level = dmcaLevelFor(state.office.level, tuning.dmca.minOfficeLevel)
   const body = tuning.enemies.dmcaAgent[level]
   const { bounds, tv } = state.office
-  // A group of one: exactly on the entrance, kept inside its area and off any wall.
+  // On the entrance, kept inside its area and off any wall.
   const position = state.office.clearSpotNear(
-    groupPosition(entrance.at, 0, 1, 0, body.radius, entrance.area),
+    entranceSpot(entrance, body.radius),
     body.radius,
   )
   const target = dmcaStandPoint(position, body.radius, tv.bounds, tuning.dmca.tvGap, bounds)

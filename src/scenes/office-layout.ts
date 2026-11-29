@@ -1,4 +1,4 @@
-import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
+import { EMPTY_SWARM_BAG, APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
 import type { Desk, DeskId } from '../core'
 import {
   DEFAULT_GAME_TUNING,
@@ -37,6 +37,7 @@ export function createOfficeState(): GameState {
       lockedRooms: first.lockedRooms,
       house: APARTMENT_HOUSE,
       entrances: first.entrances,
+      trollEntrances: first.trollEntrances,
       desks: [makeDesk(1, FIRST_DESK)],
       deskSpots: [],
       tv: { bounds: { x: 170, y: 244, width: 80, height: 24 } },
@@ -66,7 +67,7 @@ export function createOfficeState(): GameState {
       }),
     ],
     enemies: [],
-    trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL },
+    trollSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_TROLL, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: SECONDS_UNTIL_FIRST_DMCA_AGENT },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },

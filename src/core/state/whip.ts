@@ -10,7 +10,7 @@ export type ChargeLevel = 'none' | 'charged' | 'overcharged'
 export type SpinPower = Exclude<ChargeLevel, 'none'>
 
 /** Something a whip upgrade level unlocks. */
-export type WhipMove = 'none' | 'backhand' | 'charge-spin' | 'long-charge'
+export type WhipMove = 'none' | 'backhand' | 'auto-attack' | 'charge-spin' | 'long-charge'
 
 /** What a whip hit can be: a Clod, an enemy or a subagent. */
 export type WhipTargetId = ClodId | EnemyId | SubagentId
@@ -21,7 +21,7 @@ export type WhipTargetId = ClodId | EnemyId | SubagentId
  * - `ready`: nothing going on, a press lashes.
  * - `swinging`: a lash, an arc sweep from the player's body out to `range`, `arcWidth` wide,
  *   starting at `startAngle` and sweeping in `direction`. It points at `aimAngle`.
- * - `charging`: the whip button is still held after a lash; releasing it spins if the charge got far enough.
+ * - `charging`: the whip button is held; releasing it spins if the charge got far enough.
  * - `spinning`: a charged spin, `turns` full turns around the player out to `range`.
  */
 export type Whip =

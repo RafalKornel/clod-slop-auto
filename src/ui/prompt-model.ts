@@ -135,6 +135,7 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
 const WHIP_MOVE_LABELS: Readonly<Record<WhipMove, string>> = {
   none: '',
   backhand: 'Backhand combo',
+  'auto-attack': 'Auto attack',
   'charge-spin': 'Charge spin',
   'long-charge': 'Long charge',
 }

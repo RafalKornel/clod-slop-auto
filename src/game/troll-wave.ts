@@ -1,44 +1,41 @@
-import type { RandomSource, TrollLevel } from '../core'
-import { pickGroupSize } from './group-size'
+import type { RandomSource, SwarmBag, TrollLevel } from '../core'
 import { TROLL_LEVELS, pickTrollLevel } from './troll-level'
 import type { TrollWave } from './tuning'
 
-/** One troll a wave is about to send: its level, and the rolls for the Clod it takes and its variant. */
-export type PlannedTroll = {
+/** The level of the next troll, and the swarm bag it leaves behind. */
+export type NextTroll = {
   readonly level: TrollLevel
-  readonly clodRoll: number
-  readonly variantRoll: number
+  readonly swarm: SwarmBag
+}
+
+/** One whole mix of a swarm: each level as many times as its count. */
+function fullMix(counts: Readonly<Record<TrollLevel, number>>): readonly TrollLevel[] {
+  return TROLL_LEVELS.flatMap((level) => Array.from({ length: counts[level] }, () => level))
 }
 
 /**
- * The trolls of one wave, before the cap on trolls in the office. It draws `random` for all of
- * them in this order:
- * - `random`: group size, then for each troll Clod choice, variant, level (1 + 3 * size draws);
- * - `swarm`: for each troll Clod choice, variant (2 * size draws). Its trolls are listed
- *   biggest level first, so a cap cuts the smallest ones.
+ * The level of the next troll of `wave`. It draws `random` once:
+ * - `random`: by the level weights; the bag stays as it is;
+ * - `swarm`: any troll still in the bag, taken out of it, so every full mix comes in a random
+ *   order. A new mix starts when the bag is empty or belongs to another office level.
  */
-export function planWave(wave: TrollWave, random: RandomSource): readonly PlannedTroll[] {
-  const planned: PlannedTroll[] = []
+export function nextTroll(
+  wave: TrollWave,
+  swarm: SwarmBag,
+  officeLevel: number,
+  random: RandomSource,
+): NextTroll {
+  const roll = random()
   switch (wave.kind) {
-    case 'random': {
-      const size = pickGroupSize(random(), wave.groupSizeWeights)
-      for (let index = 0; index < size; index++) {
-        const clodRoll = random()
-        const variantRoll = random()
-        const level = pickTrollLevel(random(), wave.levelWeights)
-        planned.push({ level, clodRoll, variantRoll })
-      }
-      return planned
-    }
+    case 'random':
+      return { level: pickTrollLevel(roll, wave.levelWeights), swarm }
     case 'swarm': {
-      for (const level of [...TROLL_LEVELS].reverse()) {
-        for (let index = 0; index < wave.counts[level]; index++) {
-          const clodRoll = random()
-          const variantRoll = random()
-          planned.push({ level, clodRoll, variantRoll })
-        }
-      }
-      return planned
+      const stale = swarm.officeLevel !== officeLevel || swarm.remaining.length === 0
+      const bag = stale ? fullMix(wave.counts) : swarm.remaining
+      const index = Math.max(0, Math.min(bag.length - 1, Math.floor(roll * bag.length)))
+      // An all-zero mix has nothing to take: level 1 comes.
+      const level = bag[index] ?? 1
+      return { level, swarm: { officeLevel, remaining: bag.filter((_, other) => other !== index) } }
     }
   }
 }

@@ -21,11 +21,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [62](tasks/ready/62-whip-jayson.md) | Make it possible to whip Jayson, with a new animation | ready | — | Effect of a hit (no reward assumed, as #50); hit animation look | `core` (check own ticket), `game`, `rendering`, `assets` |  |
-| [63](tasks/ready/63-tv-visual-rework.md) | TV rework: colours, layout and graphics | ready | — | Office TV only or also HUD panel; colour direction; layout | `rendering`, `ui`?, `assets`? |  |
-| [59](tasks/ready/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: porch, top corners of the upper deck, the boat | ready | — |  | `game` |  |
-| [60](tasks/ready/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | ready | — | Final delay values (playtest) | `game` |  |
-| [64](tasks/ready/64-balance-whip-whirl-and-tv-popup.md) | Balance: upgrade prices by phase, 6 whip levels with whirl at level 1, whip and whirl range, HUD TV popup | ready | — | Price curve per phase; whip move list per level; whip range step mapping; whirl range scope; TV popup scope vs #63 | `core`?, `game`, `ui`, design |  |
-| [65](tasks/ready/65-mobile-layout.md) | Mobile layout: joystick, whip and interact buttons, both orientations, debug switch and mobile debug button | ready | 64 | Whip hold behaviour (after #64); interact scope; joystick style; debug switch location | `input`, `ui` |  |
+| [65](tasks/ready/65-mobile-layout.md) | Mobile layout: joystick, whip and interact buttons, both orientations, debug switch and mobile debug button | ready | — | Whip hold behaviour (after #64); interact scope; joystick style; debug switch location | `input`, `ui` |  |
 
 ## Backlog
 

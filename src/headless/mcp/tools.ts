@@ -63,7 +63,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       style: {
         type: 'string',
         enum: ['lash', 'spin', 'long-spin'],
-        description: 'spin needs whip level 2, long-spin needs level 4. Default lash.',
+        description: 'spin needs whip level 3, long-spin needs level 4. Default lash.',
       },
       untilFull: { type: 'boolean', description: 'Stop once the targeted Clod is fully motivated.' },
     }),

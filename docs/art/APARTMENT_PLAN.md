@@ -89,8 +89,12 @@ against the main room's right wall, between the kitchen and toilet openings.
 
 ## Entrances
 
-Visitors appear on the porch (centre 304, 746) and, from level 3, also on the upper deck
-(centre 304, 170).
+DMCA agents and tutorial visitors appear on the porch (centre 304, 746) and, from level 3, also on
+the upper deck (centre 304, 170).
+
+Trolls appear on the porch; from level 3 also in the top corners of the upper deck (centres 40, 153
+and 560, 153); from level 5 also on the boat (centre 348, -32, above the floor), from which they
+walk down onto the concrete deck.
 
 ## Jayson (NPC, sells the office upgrade)
 

@@ -12,7 +12,7 @@ import type {
 } from '../../core'
 import type { GameTuning } from '../tuning'
 import { isAnyAgentNearTv } from '../near-tv'
-import { canCharge, hasBackhand } from '../whip-moves'
+import { canCharge, hasAutoAttack, hasBackhand } from '../whip-moves'
 
 export type TriggerContext = {
   readonly state: GameState
@@ -164,7 +164,12 @@ const TRIGGERS: Readonly<Record<LessonId, (context: TriggerContext) => Trigger>>
     reachedInFirstStage(context, context.tuning.tutorial.criticalProgress)
       ? criticalHit(context)
       : WAIT,
-  backhand: ({ state, tuning }) => when(hasBackhand(state.player.whipLevel, tuning.whip)),
+  // With the auto attack the backhand chains by itself, so there is nothing left to try.
+  backhand: ({ state, tuning }) =>
+    when(
+      hasBackhand(state.player.whipLevel, tuning.whip) &&
+        !hasAutoAttack(state.player.whipLevel, tuning.whip),
+    ),
   charge: ({ state, tuning }) => when(canCharge(state.player.whipLevel, tuning.whip)),
   overcharge: ({ state, tuning }) =>
     when(state.player.whipLevel >= tuning.whip.charge.overcharged.unlockLevel),

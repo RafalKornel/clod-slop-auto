@@ -1,7 +1,6 @@
-import { clamp } from '../core'
+import { clamp, pulseSpeed } from '../core'
 import type { GameState, TierRates } from '../core'
 import { phaseTitle } from './phase-title'
-import { pulseSpeed } from './progress-pulse-model'
 import { tokenCounterLabel, tokenRateLabel, tokensPerSecond } from './token-counter-model'
 import { deriveTv } from './tv-model'
 

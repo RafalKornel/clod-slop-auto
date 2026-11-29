@@ -20,7 +20,7 @@ export type WhipStyle = {
 /**
  * One style per whip level, index 0 is the starting whip. Each level is heavier and brighter, so an
  * upgrade is visible on the very next swing: plain leather, oiled leather, braided red, hot orange,
- * and a glowing last whip.
+ * glowing amber and a pink last whip.
  */
 export const WHIP_STYLES: readonly [WhipStyle, ...WhipStyle[]] = [
   {
@@ -72,6 +72,16 @@ export const WHIP_STYLES: readonly [WhipStyle, ...WhipStyle[]] = [
     glow: { r: 255, g: 120, b: 40 },
     trailSamples: 9,
     sparkRays: 8,
+  },
+  {
+    name: 'encore whip',
+    rope: '#ff77c8',
+    outline: '#3a0026',
+    handWidth: 3.4,
+    tipWidth: 1.5,
+    glow: { r: 255, g: 90, b: 190 },
+    trailSamples: 11,
+    sparkRays: 10,
   },
 ]
 

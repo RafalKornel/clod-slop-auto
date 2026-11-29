@@ -2,9 +2,11 @@ import type { Charging, GameEvent, GameState, Spin, StepInput, StepResult, Swing
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
 import type { GameTuning } from './tuning'
+import { findSwingTarget } from './whip-aim'
 import { advanceLash, crack } from './whip-lash'
-import { canCharge, chargeLevelAt, chargeRose, hasBackhand } from './whip-moves'
+import { canCharge, chargeLevelAt, chargeRose, hasAutoAttack, hasBackhand } from './whip-moves'
 import { advanceSpin, startSpin } from './whip-spin'
+import { whipStats } from './whip-stats'
 
 function pressed(input: StepInput): boolean {
   return input.actions.some((candidate) => candidate.kind === 'whip')
@@ -14,20 +16,43 @@ function held(input: StepInput): boolean {
   return input.actions.some((candidate) => candidate.kind === 'whip-held')
 }
 
-/** Whether a press now, during `swing`, chains a backhand: unlocked, and late enough in the lash. */
-function chainsBackhand(state: GameState, swing: Swing, tuning: GameTuning): boolean {
+/** Whether `swing` is late enough for a backhand to chain off it, with the backhand unlocked. */
+function isChainable(state: GameState, swing: Swing, tuning: GameTuning): boolean {
   return hasBackhand(state.player.whipLevel, tuning.whip) && swing.progress >= tuning.whip.backhand.windowStart
 }
 
+/** Whether a tutorial card that only explains is up: the whip must not hit anything by itself. */
+function isExplaining({ tutorial }: GameState): boolean {
+  return tutorial.kind === 'on' && tutorial.card.kind === 'step' && tutorial.card.mode === 'explain'
+}
+
+/** Whether the auto attack lashes now: unlocked, and something is in reach. */
+function autoAttacks(state: GameState, tuning: GameTuning): boolean {
+  if (isExplaining(state)) return false
+  const { range } = whipStats(tuning, state.player.whipLevel)
+  return findSwingTarget(state, tuning, range) !== null
+}
+
 /**
- * Whether this step's input starts a new lash: a whip press while the whip is ready, or a press
- * late in a lash once the backhand is unlocked. `state` is the state before the whip rule runs.
+ * Whether holding the button begins a charge at once, from ready or in the middle of a lash: the
+ * way to spin once the whip lashes by itself.
+ */
+function chargesAtOnce(state: GameState, input: StepInput, tuning: GameTuning): boolean {
+  const level = state.player.whipLevel
+  return hasAutoAttack(level, tuning.whip) && canCharge(level, tuning.whip) && held(input)
+}
+
+/**
+ * Whether this step starts a new lash, from ready or late in a lash once the backhand is unlocked.
+ * Below the auto attack a whip press starts it; from the auto attack something in reach does, and
+ * presses do not. `state` is the state before the whip rule runs.
  */
 export function startsSwing(state: GameState, input: StepInput, tuning: GameTuning): boolean {
-  if (!pressed(input)) return false
-  const { whip } = state.player
-  if (whip.kind === 'ready') return true
-  return whip.kind === 'swinging' && chainsBackhand(state, whip, tuning)
+  const { whip, whipLevel } = state.player
+  const free = whip.kind === 'ready' || (whip.kind === 'swinging' && isChainable(state, whip, tuning))
+  if (!free) return false
+  if (!hasAutoAttack(whipLevel, tuning.whip)) return pressed(input)
+  return !chargesAtOnce(state, input, tuning) && autoAttacks(state, tuning)
 }
 
 /** A lash moves on; when it ends with the button still held and charging unlocked, the charge begins. */
@@ -77,21 +102,26 @@ function chargeStep(state: GameState, charge: Charging, input: StepInput, tuning
 
 /**
  * The whip, one step at a time:
- * - ready: a press lashes (forehand).
- * - lashing: the lash advances. A press late in it chains a backhand once unlocked; other presses
- *   are ignored (not queued), so the lash is its own cooldown. Still holding when it ends, with the
- *   charge unlocked, starts charging.
+ * - ready: a lash (forehand) starts, see `startsSwing`.
+ * - lashing: the lash advances. A new lash late in it chains a backhand once unlocked; other presses
+ *   are ignored (not queued), so the lash is its own cooldown. Below the auto attack, still holding
+ *   when it ends, with the charge unlocked, starts charging.
  * - charging: holding builds the charge, releasing spins (or lets go if not charged yet).
  * - spinning: the spin advances; presses never lash, but a press held to the end queues a charge.
+ *
+ * From the auto attack level, lashes start by themselves while something is in reach, and holding
+ * the button charges at once from ready or lashing, so no lash starts while charging.
  */
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
     const { whip } = state.player
     switch (whip.kind) {
       case 'ready':
-        return pressed(input) ? crack(state, 1, tuning, input.random) : unchanged(state)
+        if (chargesAtOnce(state, input, tuning)) return unchanged(beginCharge(state, tuning))
+        return startsSwing(state, input, tuning) ? crack(state, 1, tuning, input.random) : unchanged(state)
       case 'swinging':
-        if (pressed(input) && chainsBackhand(state, whip, tuning)) {
+        if (chargesAtOnce(state, input, tuning)) return unchanged(beginCharge(state, tuning))
+        if (startsSwing(state, input, tuning)) {
           return crack(state, whip.direction === 1 ? -1 : 1, tuning, input.random)
         }
         return lashStep(state, whip, input, tuning)

@@ -47,8 +47,8 @@ function powerOf(style: Exclude<WhipStyle, 'lash'>): SpinPower {
 
 /**
  * Whips a target (walking into reach first) until it is gone, or until the run's duration ends.
- * `lash` presses as soon as it can, chaining the backhand once unlocked. The spin styles hold the
- * button until the charge is ready, then release.
+ * `lash` presses as soon as it can, chaining the backhand once unlocked; with the auto attack it
+ * only gets in reach. The spin styles hold the button until the charge is ready, then release.
  */
 export function whipController(order: WhipOrder, tuning: GameTuning, stepSeconds: number): Controller {
   let readySeconds = 0
@@ -72,19 +72,24 @@ export function whipController(order: WhipOrder, tuning: GameTuning, stepSeconds
       if (!inReach) actions.push({ kind: 'move', direction: directionTo(state, aimed.position) })
     }
     first = false
-    readySeconds = whip.kind === 'ready' ? readySeconds + stepSeconds : 0
+    // With the auto attack the whip is rarely ready, and a charge can start mid-lash.
+    const auto = whipLevel >= tuning.whip.auto.unlockLevel
+    const free = whip.kind === 'ready' || (auto && whip.kind === 'swinging')
+    readySeconds = free ? readySeconds + stepSeconds : 0
 
     const press: GameAction = { kind: 'whip', aim: { kind: 'facing' } }
     const hold: GameAction = { kind: 'whip-held' }
     const due = inReach && readySeconds >= PRESS_DELAY_SECONDS
     if (order.style === 'lash') {
+      // The auto attack lashes by itself: standing in reach is enough.
+      if (auto) return act(actions)
       const chain =
         whip.kind === 'swinging' &&
         whip.direction === 1 &&
         whipLevel >= tuning.whip.backhand.unlockLevel &&
         whip.progress >= tuning.whip.backhand.windowStart
       if (due || (inReach && chain)) actions.push(press)
-    } else if (whip.kind === 'ready') {
+    } else if (free) {
       if (due) actions.push(press, hold)
     } else if (whip.kind === 'swinging') {
       actions.push(hold)

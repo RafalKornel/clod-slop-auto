@@ -90,7 +90,7 @@ describe('sweep', () => {
       startAngle: -Math.PI / 2 - tuning.arcWidth / 2,
       arcWidth: tuning.arcWidth,
       direction: 1,
-      range: tuning.range,
+      range: whipStats(DEFAULT_GAME_TUNING, 0).range,
       progress: 0,
       hitIds: [],
     })
@@ -108,14 +108,15 @@ describe('sweep', () => {
   })
 
   it('reaches a Clod exactly at the range and misses one just beyond', () => {
+    const { range } = whipStats(DEFAULT_GAME_TUNING, 0)
     const at = makeState({
       clods: [makeClod({ motivation: 0.2 })],
-      player: playerAt(100, 100 + tuning.range),
+      player: playerAt(100, 100 + range),
     })
     expect(swingOut(at).state.clods[0]?.motivation).toBeCloseTo(0.4)
     const beyond = makeState({
       clods: [makeClod({ motivation: 0.2 })],
-      player: playerAt(100, 100 + tuning.range + tuning.clodHitBox.height / 2 + 1),
+      player: playerAt(100, 100 + range + tuning.clodHitBox.height / 2 + 1),
     })
     expect(swingOut(beyond).state.clods[0]?.motivation).toBe(0.2)
   })
@@ -312,13 +313,10 @@ describe('swing timing', () => {
   it("swings with the whip level's arc, reach and duration", () => {
     const level = DEFAULT_GAME_TUNING.whip.upgrade.maxLevel
     const stats = whipStats(DEFAULT_GAME_TUNING, level)
-    const state = makeState({ clods: [], player: makePlayer({ whipLevel: level }) })
-    const swung = rule(state, whipInput).state
-    expect(swung.player.whip).toMatchObject({
-      startAngle: -Math.PI / 2 - stats.arcWidth / 2,
-      arcWidth: stats.arcWidth,
-      range: stats.range,
-    })
+    // The top whip lashes by itself at the Clod in reach; it is then removed so no backhand chains.
+    const state = makeState({ player: makePlayer({ whipLevel: level }) })
+    const swung = rule(state, makeInput({ stepSeconds: 0 })).state.withClods([])
+    expect(swung.player.whip).toMatchObject({ arcWidth: stats.arcWidth, range: stats.range })
     const almost = rule(swung, makeInput({ stepSeconds: stats.swingSeconds * 0.9 })).state
     expect(almost.player.whip.kind).toBe('swinging')
     const done = rule(almost, makeInput({ stepSeconds: stats.swingSeconds * 0.2 })).state

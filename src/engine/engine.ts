@@ -54,6 +54,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     interactionRange: scene.config.interactionRange,
     hitBoxes: scene.config.hitBoxes,
     whip: scene.config.whipTimings,
+    progressPerSecond: scene.config.tokenProgressRate,
   })
   const input = createInputState(renderer.screenToWorld)
   const store = () => target.localStorage

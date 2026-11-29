@@ -1,3 +1,4 @@
+import { valueAtLevel } from './level-values'
 import { POINTS_PER_UNIT } from './tuning'
 import type { GameTuning } from './tuning'
 
@@ -27,8 +28,9 @@ export function whipStats(tuning: GameTuning, level: number): WhipStats {
   const steps = Math.min(Math.max(level, 0), whip.upgrade.maxLevel)
   const refillBonus = steps * whip.upgrade.refillStep
   const refill = tuning.tiers.free.refillPerHit + refillBonus
+  const rangeBonus = valueAtLevel(whip.upgrade.rangeBonusByLevel, steps + 1)
   return {
-    range: whip.range + steps * whip.upgrade.rangeStep,
+    range: (whip.range + steps * whip.upgrade.rangeStep) * (1 + rangeBonus),
     arcWidth: whip.arcWidth + steps * whip.upgrade.arcStep,
     swingSeconds: whip.swingSeconds - steps * whip.upgrade.swingSecondsStep,
     refillBonus,

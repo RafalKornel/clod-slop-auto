@@ -66,22 +66,37 @@ describe('TV', () => {
   const progress = new PortProgress({ stage: 'it-runs', completion: 0.25, completedStages: ['it-boots'] })
   const texts = (commands: ReturnType<typeof tvCommands>) =>
     commands.flatMap((c) => (c.kind === 'text' ? [c] : []))
+  const still = { phase: 0, speed: 0 }
+  const barSteps = (commands: ReturnType<typeof tvCommands>) =>
+    commands.flatMap((c) => (c.kind === 'rect' && c.color.startsWith('rgb(') ? [c] : []))
   it('shows a large percent, the sub-stage and a bar filled to completion', () => {
-    const commands = tvCommands(tv, progress)
+    const commands = tvCommands(tv, progress, still)
     const [percent, subStage] = texts(commands)
     expect(percent?.text).toBe('25%')
     expect(subStage?.text).toBe('Player model')
     expect(percent?.size).toBeGreaterThan(subStage?.size ?? Infinity)
-    const fill = commands.filter((c) => c.kind === 'rect' && c.color === '#5ec8ff')
-    expect(fill[0]).toMatchObject({ bounds: { width: 66 * 0.25 } })
+    const filled = barSteps(commands).reduce((width, step) => width + step.bounds.width, 0)
+    expect(filled).toBeCloseTo(66 * 0.25)
     expect(tvBarFraction(progress)).toBe(0.25)
+  })
+  it('runs a gradient from blue to pink along the bar', () => {
+    const done = new PortProgress({ stage: 'modding', completion: 1, completedStages: STAGE_ORDER })
+    const steps = barSteps(tvCommands(tv, done, still))
+    expect(steps[0]?.color).toBe('rgb(109, 151, 196)')
+    expect(steps.at(-1)?.color).toBe('rgb(203, 111, 156)')
+  })
+  it('lightens the filled part where the pulse is, only while progress advances', () => {
+    const colors = (speed: number) => barSteps(tvCommands(tv, progress, { phase: 0.5, speed })).map((c) => c.color)
+    const middle = Math.floor(colors(0).length / 2)
+    expect(colors(1)[middle]).not.toBe(colors(0)[middle])
+    expect(colors(1)[0]).toBe(colors(0)[0])
   })
   it('fits every sub-stage and keeps the text inside the screen', () => {
     for (const stage of STAGE_ORDER) {
       for (const milestone of STAGE_MILESTONES[stage]) {
         const at = new PortProgress({ stage, completion: milestone.reachedAt - 0.01, completedStages: [] })
         expect(tvSubStage(at, 74)).toBe(milestone.label)
-        for (const { position, size } of texts(tvCommands(tv, at))) {
+        for (const { position, size } of texts(tvCommands(tv, at, still))) {
           expect(position.y - size / 2).toBeGreaterThanOrEqual(3)
           expect(position.y + size / 2).toBeLessThanOrEqual(21)
         }

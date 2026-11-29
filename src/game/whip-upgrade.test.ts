@@ -9,7 +9,7 @@ import { whipUpgradePrice, withWhipOffer } from './whip-offer'
 const tuning = DEFAULT_GAME_TUNING
 const rule = createShopRule(tuning, TEST_OFFICE_LEVELS)
 const upgrade = { kind: 'upgrade-whip' } as const
-const FIRST_PRICE = 30_000
+const FIRST_PRICE = 60_000
 
 /** Progress with the first `count` stages finished. */
 function finished(count: number): PortProgress {
@@ -37,8 +37,8 @@ function withLevel(state: GameState, whipLevel: number): GameState {
 
 describe('whipUpgradePrice', () => {
   it('takes the price of each level from the list', () => {
-    expect([1, 2, 3, 4].map((level) => whipUpgradePrice(level, tuning.whip))).toEqual([
-      30_000, 1_000_000, 30_000_000, 3_000_000_000,
+    expect([1, 2, 3, 4, 5].map((level) => whipUpgradePrice(level, tuning.whip))).toEqual([
+      60_000, 3_000_000, 90_000_000, 9_000_000_000, 900_000_000_000,
     ])
   })
 })
@@ -76,7 +76,7 @@ describe('upgrade-whip', () => {
     const result = rule(withLevel(state, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.tokens).toBe(60)
     expect(result.state.player.whipLevel).toBe(1)
-    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 1_000_000, unlocks: 'charge-spin' })
+    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 3_000_000, unlocks: 'auto-attack' })
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
   })
 

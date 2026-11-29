@@ -72,7 +72,7 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
   ),
   'tv-visit': action(
     'The TV',
-    'The TV shows the progress too. Walk up to it to see all phases.',
+    'The TV shows the progress too. Walk up to it to see the steps of the phase.',
     'W A S D or arrows',
   ),
   'rotate-clods': info(
@@ -148,7 +148,7 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
   ),
   'charge-try': action(
     'Try the spin',
-    'Keep holding after a swing until the ring is full, then let go.',
+    'Hold until the ring is full, then let go.',
     'Hold Space',
   ),
   'overcharge-try': action(
@@ -187,7 +187,10 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
     'Walk up to the drum kit and buy it. Each level raises all income and hits harder.',
     USE_KEY,
   ),
-  'tv-stages': info('Phases', 'The panel lists every phase of the port and where you are.'),
+  'tv-stages': info(
+    'Phase',
+    'The panel shows the phase of the port you are on and how far along it is.',
+  ),
   'tv-milestones': info(
     'Steps',
     'Below are the steps of the current phase, ticked off as the bar fills.',

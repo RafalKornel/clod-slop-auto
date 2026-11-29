@@ -3,6 +3,7 @@ import { Player, Troll, type GameState, type PlayerData } from '../core'
 import { makeClod, makePlayer, makeState } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { clodWhipReach, findWhipTarget, planSwing } from './whip-aim'
+import { whipStats } from './whip-stats'
 
 const tuning = DEFAULT_GAME_TUNING
 const { arcWidth } = tuning.whip
@@ -31,13 +32,11 @@ describe('clodWhipReach', () => {
   const halfBox = Math.max(tuning.whip.clodHitBox.width, tuning.whip.clodHitBox.height) / 2
 
   it('is the whip range plus half the Clod box', () => {
-    expect(clodWhipReach(withPlayer({ whipLevel: 0 }), tuning)).toBe(range + halfBox)
+    expect(clodWhipReach(withPlayer({ whipLevel: 0 }), tuning)).toBe(whipStats(tuning, 0).range + halfBox)
   })
 
   it('grows with the whip level', () => {
-    expect(clodWhipReach(withPlayer({ whipLevel: 2 }), tuning)).toBe(
-      range + 2 * tuning.whip.upgrade.rangeStep + halfBox,
-    )
+    expect(clodWhipReach(withPlayer({ whipLevel: 2 }), tuning)).toBe(whipStats(tuning, 2).range + halfBox)
   })
 })
 

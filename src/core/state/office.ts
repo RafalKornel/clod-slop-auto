@@ -89,8 +89,10 @@ export type OfficeData = {
   readonly lockedRooms: readonly Rect[]
   /** The walls, railings and openings of the whole house, the same at every level. */
   readonly house: HouseLayout
-  /** Where visitors appear. */
+  /** Where DMCA agents and the tutorial's visitors appear. */
   readonly entrances: Entrances
+  /** Where trolls appear. A spot may lie above the floor's top edge (see `isOverboard`). */
+  readonly trollEntrances: Entrances
   readonly desks: readonly Desk[]
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
@@ -113,8 +115,10 @@ export class Office {
   readonly lockedRooms: readonly Rect[]
   /** The walls, railings and openings of the whole house (see `OfficeData.house`). */
   readonly house: HouseLayout
-  /** Where visitors appear. */
+  /** Where DMCA agents and the tutorial's visitors appear. */
   readonly entrances: Entrances
+  /** Where trolls appear (see `OfficeData.trollEntrances`). */
+  readonly trollEntrances: Entrances
   readonly desks: readonly Desk[]
   /** Empty desk spots of the current level. A locked one cannot be bought yet. */
   readonly deskSpots: readonly DeskSpot[]
@@ -130,6 +134,7 @@ export class Office {
     this.lockedRooms = data.lockedRooms
     this.house = data.house
     this.entrances = data.entrances
+    this.trollEntrances = data.trollEntrances
     this.desks = data.desks
     this.deskSpots = data.deskSpots
     this.tv = data.tv
@@ -195,6 +200,14 @@ export class Office {
     return this.#walls.some((wall) => segmentCrossesRect(from, to, wall))
   }
 
+  /**
+   * Whether a body of `radius` at `position` sticks out above the floor's top edge: a troll still
+   * on the boat. It walks straight down onto the floor before anything else moves it.
+   */
+  isOverboard(position: Vec2, radius: number): boolean {
+    return position.y < this.bounds.y + radius - TOUCH
+  }
+
   /** The nearest place to `position` where a body of `radius` stands clear of walls, inside the floor. */
   clearSpotNear(position: Vec2, radius: number): Vec2 {
     return pushCircleOut(position, radius, this.#walls, this.bounds)
@@ -214,12 +227,12 @@ export class Office {
 
   /**
    * This office moved to `level`: the map is `bounds` with `lockedRooms` still closed, visitors
-   * appear at `entrances`, and `newDesks` and `newSpots` are added after the ones already there.
+   * appear at `entrances` (trolls at `trollEntrances`), and `newDesks` and `newSpots` are added after the ones already there.
    * Existing desks, the TV, Jayson and the drum kit never move.
    */
   withLevel(
     level: number,
-    area: Pick<OfficeData, 'bounds' | 'lockedRooms' | 'entrances'>,
+    area: Pick<OfficeData, 'bounds' | 'lockedRooms' | 'entrances' | 'trollEntrances'>,
     newDesks: readonly Desk[],
     newSpots: readonly DeskSpot[],
   ): Office {
@@ -228,6 +241,7 @@ export class Office {
       bounds: area.bounds,
       lockedRooms: area.lockedRooms,
       entrances: area.entrances,
+      trollEntrances: area.trollEntrances,
       desks: [...this.desks, ...newDesks],
       deskSpots: [...this.deskSpots, ...newSpots],
     })
@@ -240,6 +254,7 @@ export class Office {
       lockedRooms: this.lockedRooms,
       house: this.house,
       entrances: this.entrances,
+      trollEntrances: this.trollEntrances,
       desks: this.desks,
       deskSpots: this.deskSpots,
       tv: this.tv,

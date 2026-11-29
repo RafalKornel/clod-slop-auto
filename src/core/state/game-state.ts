@@ -6,11 +6,23 @@ import type { Player } from './player'
 import type { PortProgress, ProgressTick } from './progress'
 import type { Shop } from './shop'
 import type { Subagent } from './subagent'
+import type { TrollLevel } from './troll'
 import type { Tutorial } from './tutorial'
 import type { WhipLab } from './whip-lab'
 
+/** What is still to come of a swarm's mix of troll levels. */
+export type SwarmBag = {
+  /** The office level whose mix this is. 0 before the first swarm. */
+  readonly officeLevel: number
+  /** One entry per troll still to come, in no particular order. */
+  readonly remaining: readonly TrollLevel[]
+}
+
+export const EMPTY_SWARM_BAG: SwarmBag = { officeLevel: 0, remaining: [] }
+
 export type TrollSchedule = {
   readonly secondsUntilNext: number
+  readonly swarm: SwarmBag
 }
 
 export type DmcaSchedule = {

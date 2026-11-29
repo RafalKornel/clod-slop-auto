@@ -84,9 +84,12 @@ function PromptContent({
   state,
   hudStyle,
   dispatch,
+  pulseSpeed,
 }: {
   readonly prompt: PromptView
   readonly state: GameState
+  /** For the TV panel's progress bar, the same as in the progress lines. */
+  readonly pulseSpeed: number
   readonly hudStyle: HudStyle
   readonly dispatch: ActionSink
 }) {
@@ -109,7 +112,7 @@ function PromptContent({
         </>
       )
     case 'tv':
-      return <TvPanel view={deriveTv(state)} look={HUD_LOOKS[hudStyle]} />
+      return <TvPanel view={deriveTv(state)} pulseSpeed={pulseSpeed} />
   }
 }
 
@@ -184,7 +187,7 @@ export function Hud({
           <CornerPanel
             tutorialTarget="prompt"
             style={{
-              ...(prompt.kind === 'tv' ? hudStyles.tvPanel : hudStyles.alignRight),
+              ...hudStyles.alignRight,
               ...hudStyles.actions,
               ...HUD_LOOKS[hudStyle].divider,
             }}
@@ -194,6 +197,7 @@ export function Hud({
               state={state}
               hudStyle={hudStyle}
               dispatch={dispatch}
+              pulseSpeed={status.pulseSpeed}
             />
           </CornerPanel>
         )}

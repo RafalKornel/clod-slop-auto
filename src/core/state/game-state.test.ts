@@ -3,7 +3,7 @@ import { EMPTY_HOUSE } from '../house/house'
 import { DEFAULT_WHIP_LAB } from './whip-lab'
 import { TUTORIAL_OFF } from './tutorial'
 import { Clod } from './clod'
-import { GameState, type GameStateData } from './game-state'
+import { EMPTY_SWARM_BAG, GameState, type GameStateData } from './game-state'
 import { Office } from './office'
 import { Player } from './player'
 import { PortProgress } from './progress'
@@ -47,6 +47,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       lockedRooms: [],
       house: EMPTY_HOUSE,
       entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [
         { id: 'desk-1', bounds: { x: 0, y: 0, width: 32, height: 32 }, seat: { x: 16, y: 16 } },
         { id: 'desk-2', bounds: { x: 100, y: 0, width: 32, height: 32 }, seat: { x: 116, y: 16 } },
@@ -69,7 +70,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     }),
     clods: [clod1, clod2],
     enemies: [],
-    trollSchedule: { secondsUntilNext: 30 },
+    trollSchedule: { secondsUntilNext: 30, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents: [],
     officeTick: { seconds: 0, share: 0 },
@@ -259,8 +260,8 @@ describe('GameState setters', () => {
 
   it('sets the troll schedule and keeps the rest', () => {
     const state = makeState()
-    const next = state.withTrollSchedule({ secondsUntilNext: 5 })
-    expect(next.trollSchedule).toEqual({ secondsUntilNext: 5 })
+    const next = state.withTrollSchedule({ secondsUntilNext: 5, swarm: EMPTY_SWARM_BAG })
+    expect(next.trollSchedule).toEqual({ secondsUntilNext: 5, swarm: EMPTY_SWARM_BAG })
     expect(next.progress).toBe(state.progress)
   })
 })
@@ -276,7 +277,7 @@ describe('GameState immutability', () => {
       state.addClod(clod1),
       state.withEnemies([]),
       state.withoutEnemy('enemy-1'),
-      state.withTrollSchedule({ secondsUntilNext: 1 }),
+      state.withTrollSchedule({ secondsUntilNext: 1, swarm: EMPTY_SWARM_BAG }),
     ]
     for (const next of changes) {
       expect(next).toBeInstanceOf(GameState)
@@ -286,6 +287,6 @@ describe('GameState immutability', () => {
     expect(state.clods).toEqual([clod1, clod2])
     expect(state.nextEntityNumber).toBe(3)
     expect(state.enemies).toEqual([])
-    expect(state.trollSchedule).toEqual({ secondsUntilNext: 30 })
+    expect(state.trollSchedule).toEqual({ secondsUntilNext: 30, swarm: EMPTY_SWARM_BAG })
   })
 })

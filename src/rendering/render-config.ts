@@ -1,4 +1,4 @@
-import type { DmcaLevel, HitBoxSize, ModelKind, TrollLevel } from '../core'
+import type { DmcaLevel, HitBoxSize, ModelKind, ProgressRate, TrollLevel } from '../core'
 
 /** Values the renderer needs from outside (`game` tuning is passed in by `engine`). */
 export type RenderConfig = {
@@ -8,6 +8,8 @@ export type RenderConfig = {
   readonly hitBoxes: HitBoxes
   /** Whip timings the drawing follows, so the crack spark and charge ring match the game. */
   readonly whip: WhipTimings
+  /** Port progress per second, for the pulse of the TV's progress bar. Same rate as the HUD's. */
+  readonly progressPerSecond: ProgressRate
 }
 
 /** Whip timings from the game tuning. */

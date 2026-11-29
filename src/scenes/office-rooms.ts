@@ -27,3 +27,19 @@ export const UPPER_DECK_ENTRANCE: Entrance = {
   at: { x: 304, y: 170 },
   area: { x: 16, y: 121, width: 568, height: 96 },
 }
+
+/** The upper deck's two top corners, just below the railing, clear of the side railings. */
+export const UPPER_DECK_LEFT_SPOT: Entrance = {
+  at: { x: 40, y: 153 },
+  area: { x: 16, y: 121, width: 64, height: 64 },
+}
+export const UPPER_DECK_RIGHT_SPOT: Entrance = {
+  at: { x: 560, y: 153 },
+  area: { x: 520, y: 121, width: 64, height: 64 },
+}
+
+/** The boat on the water above the concrete deck, where `rendering` draws it: off the floor. */
+export const BOAT_SPOT: Entrance = {
+  at: { x: 348, y: -32 },
+  area: { x: 300, y: -60, width: 96, height: 56 },
+}

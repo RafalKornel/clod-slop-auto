@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  EMPTY_SWARM_BAG,
   Clod,
   DEFAULT_WHIP_LAB,
   EMPTY_HOUSE,
@@ -67,6 +68,7 @@ function makeState(
       lockedRooms: [],
       house,
       entrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
+      trollEntrances: [{ at: { x: 200, y: 290 }, area: { x: 0, y: 0, width: 400, height: 300 } }],
       desks: [{ id: 'desk-1', bounds: { x: 180, y: 130, width: 40, height: 30 }, seat: SEAT }],
       deskSpots: [],
       tv: { bounds: { x: 20, y: 0, width: 40, height: 16 } },
@@ -86,7 +88,7 @@ function makeState(
     }),
     clods,
     enemies: [],
-    trollSchedule: { secondsUntilNext: 10 },
+    trollSchedule: { secondsUntilNext: 10, swarm: EMPTY_SWARM_BAG },
     dmcaSchedule: { secondsUntilNext: 30 },
     subagents,
     officeTick: { seconds: 0, share: 0 },

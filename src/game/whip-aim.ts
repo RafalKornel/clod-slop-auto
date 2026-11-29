@@ -2,6 +2,7 @@ import { distance, swingStartAngle } from '../core'
 import type { Direction, GameState, HitBoxSize, SweepDirection, Vec2 } from '../core'
 import { enemyTuning } from './enemy-tuning'
 import type { GameTuning } from './tuning'
+import { hasAutoAttack } from './whip-moves'
 import { whipStats } from './whip-stats'
 
 /** Radians for each facing, 0 points right (+x), growing towards down (+y). */
@@ -76,6 +77,21 @@ export function findWhipTarget(state: GameState, tuning: GameTuning, range: numb
 }
 
 /**
+ * What a new swing turns to: the auto-target (see `findWhipTarget`). With the auto attack, which
+ * lashes at anything in reach, the nearest subagent in reach when there is no such target.
+ * Null if nothing is in reach.
+ */
+export function findSwingTarget(state: GameState, tuning: GameTuning, range: number): Vec2 | null {
+  const target = findWhipTarget(state, tuning, range)
+  if (target !== null || !hasAutoAttack(state.player.whipLevel, tuning.whip)) return target
+  const subagents: Candidate[] = state.subagents.map((subagent) => ({
+    center: subagent.position,
+    halfSize: largerSide(tuning.subagents.models[subagent.model].hitBox) / 2,
+  }))
+  return nearestInReach(subagents, state.player.position, range)
+}
+
+/**
  * The Clod in reach with the lowest motivation. Among equal motivation, the
  * nearest. Null if none is in reach.
  */
@@ -104,13 +120,14 @@ function largerSide(size: HitBoxSize): number {
 }
 
 /**
- * Where the whip points: at the auto-target in `range`, or along the player's facing when there is
- * none. A target on the player's own centre has no direction, so it takes the facing too.
+ * Where the whip points: at the target of a swing in `range` (see `findSwingTarget`), or along the
+ * player's facing when there is none. A target on the player's own centre has no direction, so it
+ * takes the facing too.
  */
 export function aimWhip(state: GameState, tuning: GameTuning, range: number): { readonly aimAngle: number; readonly targeted: boolean } {
   const origin = state.player.position
   const facing = FACING_ANGLES[state.player.facing]
-  const target = findWhipTarget(state, tuning, range)
+  const target = findSwingTarget(state, tuning, range)
   if (target === null) return { aimAngle: facing, targeted: false }
   if (distance(origin, target) === 0) return { aimAngle: facing, targeted: true }
   return { aimAngle: Math.atan2(target.y - origin.y, target.x - origin.x), targeted: true }

@@ -35,10 +35,12 @@ const FIXED: readonly Rect[] = [
   ].map(([centerX = 0, top = 0]) => ({ x: centerX - 24, y: top, width: 48, height: DESK_AND_CLOD_HEIGHT })),
 ]
 
-/** Where visitors appear (the porch and the upper deck) and where the player starts. */
+/** Where visitors appear (the porch, the upper deck and its corners) and where the player starts. */
 const ENTRANCES = [
   { x: 304, y: 746 },
   { x: 304, y: 170 },
+  { x: 40, y: 153 },
+  { x: 560, y: 153 },
   { x: 304, y: 580 },
 ]
 

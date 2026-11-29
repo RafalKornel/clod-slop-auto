@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Troll, distance, type ClodId, type GameState, type GameStateData, type Vec2 } from '../core'
+import { EMPTY_SWARM_BAG, Troll, distance, type ClodId, type GameState, type GameStateData, type Vec2 } from '../core'
 import { makeClod, makeInput, makeState, withoutCriticals } from './testing'
 import { createEnemyRule, damageEnemy, removeEnemy } from './enemies'
 import { spreadBy } from './randomness'
@@ -45,14 +45,14 @@ function spammingTroll(clodId: ClodId): Troll {
 
 describe('troll schedule', () => {
   it('counts down without spawning before it reaches zero', () => {
-    const state = makeState({ trollSchedule: { secondsUntilNext: 5 } })
+    const state = makeState({ trollSchedule: { secondsUntilNext: 5, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput({ stepSeconds: 1 }))
     expect(result.state.trollSchedule.secondsUntilNext).toBe(4)
     expect(result.state.enemies).toHaveLength(0)
   })
 
   it('spawns a troll at the entrance walking to the spot beside its Clod', () => {
-    const state = makeState({ trollSchedule: { secondsUntilNext: 0.5 } })
+    const state = makeState({ trollSchedule: { secondsUntilNext: 0.5, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput({ stepSeconds: 1, random: () => 0 }))
     const [troll] = result.state.enemies
     expect(troll?.id).toBe('enemy-2')
@@ -64,29 +64,29 @@ describe('troll schedule', () => {
     expect(troll.activity.target.x).toBeCloseTo(109.31, 2)
     expect(troll.activity.target.y).toBeCloseTo(117.7, 2)
     expect(result.state.nextEntityNumber).toBe(3)
-    expect(result.state.trollSchedule.secondsUntilNext).toBe(spawn.minIntervalSeconds)
+    expect(result.state.trollSchedule.secondsUntilNext).toBe(spawn.baseDelaySeconds)
   })
 
-  it('picks the variant from the fourth random draw and the level from the fifth', () => {
-    const state = makeState({ trollSchedule: { secondsUntilNext: 0 } })
-    const draws = [0.5, 0, 0, 0.99, 0]
+  it('picks the level from the second random draw and the variant from the fourth', () => {
+    const state = makeState({ trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
+    const draws = [0.5, 0, 0, 0.99]
     let next = 0
     const random = () => draws[next++] ?? 0
     const result = rule(state, makeInput({ random }))
-    expect(next).toBe(5)
+    expect(next).toBe(4)
     const spawned = result.state.enemies[0]
     expect(spawned instanceof Troll && spawned.variant).toBe('fake-download-guy')
   })
 
-  it('draws the next interval from the range using the random source', () => {
-    const state = makeState({ trollSchedule: { secondsUntilNext: 0 } })
+  it('draws the next delay using the random source', () => {
+    const state = makeState({ trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput({ random: () => 0.5 }))
-    const middle = (spawn.minIntervalSeconds + spawn.maxIntervalSeconds) / 2
+    const middle = spawn.baseDelaySeconds + spawn.randomDelaySeconds / 2
     expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(middle)
   })
 
   it('does not spawn without Clods, but resets the timer', () => {
-    const state = makeState({ clods: [], trollSchedule: { secondsUntilNext: 0 } })
+    const state = makeState({ clods: [], trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput())
     expect(result.state.enemies).toHaveLength(0)
     expect(result.state.trollSchedule.secondsUntilNext).toBeGreaterThan(0)
@@ -96,7 +96,7 @@ describe('troll schedule', () => {
     const state = makeState({
       clods: [makeClod(), makeClod({ id: 'clod-2', deskId: 'desk-2' })],
       enemies: [walkingTroll({ x: 0, y: 0 }, 'enemy-8'), walkingTroll({ x: 0, y: 0 }, 'enemy-9')],
-      trollSchedule: { secondsUntilNext: 0 },
+      trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG },
     })
     const capped = {
       ...DEFAULT_GAME_TUNING,
@@ -109,7 +109,7 @@ describe('troll schedule', () => {
   it('does not send a second troll to a Clod that is already claimed', () => {
     const state = makeState({
       enemies: [walkingTroll({ x: 0, y: 0 })],
-      trollSchedule: { secondsUntilNext: 0 },
+      trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG },
     })
     const result = rule(state, makeInput())
     expect(result.state.enemies).toHaveLength(1)
@@ -433,31 +433,31 @@ describe('troll spawns by office level', () => {
     return state.withOffice(office)
   }
 
-  it('uses the spawn entry for the office level: its cap and its interval', () => {
+  it('uses the spawn entry for the office level: its cap and its delay', () => {
     const twoIdle = [idleTroll('enemy-8'), idleTroll('enemy-9')]
-    // Office level 3 allows 3 trolls at once, so two in the office still get a spawn (cut to the room for 1).
-    const level3 = atOfficeLevel(3, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
+    // Office level 3 allows 3 trolls at once, so two in the office still get a spawn.
+    const level3 = atOfficeLevel(3, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const spawnedAt3 = rule(level3, makeInput({ random: () => 0.5 }))
     expect(spawnedAt3.state.enemies).toHaveLength(3)
-    // Interval range 10 to 15 seconds: the middle is 12.5.
-    expect(spawnedAt3.state.trollSchedule.secondsUntilNext).toBeCloseTo(12.5)
+    // 6.25 seconds plus half of up to 4.17 more.
+    expect(spawnedAt3.state.trollSchedule.secondsUntilNext).toBeCloseTo(8.335)
     // Office level 1 allows 2, so the same two trolls stop the spawn.
-    const level1 = atOfficeLevel(1, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0 } })
+    const level1 = atOfficeLevel(1, { enemies: twoIdle, trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     expect(rule(level1, makeInput()).state.enemies).toHaveLength(2)
   })
 
   it('uses the last entry for a level above the list', () => {
     const fiveIdle = [8, 9, 10, 11, 12].map((n) => idleTroll(`enemy-${n}`))
-    // Office level 9 uses the level-6 entry: 8 at once, intervals from 20 to 30 seconds.
-    const state = atOfficeLevel(9, { enemies: fiveIdle, trollSchedule: { secondsUntilNext: 0 } })
+    // Office level 9 uses the level-6 entry: 8 at once, 2.34 seconds at the least.
+    const state = atOfficeLevel(9, { enemies: fiveIdle, trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput({ random: () => 0 }))
-    expect(result.state.enemies).toHaveLength(8)
-    expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(20)
+    expect(result.state.enemies).toHaveLength(6)
+    expect(result.state.trollSchedule.secondsUntilNext).toBeCloseTo(2.34)
   })
 
   it('gives a spawned troll the body values of its level', () => {
     // Office level 3 weights the levels 1:2:1, so a level roll of 0.99 picks level 3.
-    const state = atOfficeLevel(3, { trollSchedule: { secondsUntilNext: 0 } })
+    const state = atOfficeLevel(3, { trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const result = rule(state, makeInput({ random: () => 0.99 }))
     const [spawned] = result.state.enemies
     const body = DEFAULT_GAME_TUNING.enemies.troll[3]
@@ -471,7 +471,7 @@ describe('troll spawns by office level', () => {
   })
 
   it('spawns level 1 at office level 1, whatever the level roll', () => {
-    const state = atOfficeLevel(1, { trollSchedule: { secondsUntilNext: 0 } })
+    const state = atOfficeLevel(1, { trollSchedule: { secondsUntilNext: 0, swarm: EMPTY_SWARM_BAG } })
     const [spawned] = rule(state, makeInput({ random: () => 0.99 })).state.enemies
     expect(spawned instanceof Troll && spawned.level).toBe(1)
   })
