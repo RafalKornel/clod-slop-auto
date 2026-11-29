@@ -66,6 +66,17 @@
   }
 }
 
+/* The tutorial arrow nudging along its own direction, towards what it points at. */
+@keyframes hud-tutorial-bob {
+  0%,
+  100% {
+    transform: translateX(-14px);
+  }
+  50% {
+    transform: translateX(0);
+  }
+}
+
 html,
 body,
 #root {

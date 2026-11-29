@@ -1,6 +1,7 @@
 import type { Vec2 } from '../math/vec2'
 import type { ClodId, DeskId, DeskSpotId } from '../state/ids'
 import type { StageId } from '../state/progress'
+import type { TutorialStepId } from '../state/tutorial'
 import type { WhipLab } from '../state/whip-lab'
 
 export type WhipAim =
@@ -21,6 +22,15 @@ export type DebugCommand =
   /** Sets the whip feel switches for A/B testing. */
   | { readonly kind: 'set-whip-lab'; readonly lab: WhipLab }
   | { readonly kind: 'toggle-recursive-subagents' }
+  /** Starts the tutorial again with nothing taught yet. */
+  | { readonly kind: 'restart-tutorial' }
+  /** Turns the whole tutorial off. */
+  | { readonly kind: 'skip-tutorial' }
+
+/** What the player tells the tutorial's card. */
+export type TutorialCommand =
+  /** Moves on from the explaining card `step`. Ignored if another card is on screen. */
+  { readonly kind: 'next'; readonly step: TutorialStepId }
 
 /** What the player wants to do during one simulation step. */
 export type GameAction =
@@ -39,3 +49,4 @@ export type GameAction =
   | { readonly kind: 'upgrade-office' }
   | { readonly kind: 'upgrade-whip' }
   | { readonly kind: 'debug'; readonly command: DebugCommand }
+  | { readonly kind: 'tutorial'; readonly command: TutorialCommand }

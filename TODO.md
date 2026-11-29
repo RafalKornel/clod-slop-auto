@@ -17,7 +17,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | 13 | User playtest of the new numbers; tutorial (#13) | `core`, `game`, `ui`, design | Claude (rebalance) |
+| [44](tasks/ready/44-rebalance-levels-token-curve.md) | Rebalance: levels with sub-levels, tokens from tens to trillions | in progress | — | User playtest of the new numbers | `core`, `game`, `ui`, design | Claude (rebalance) |
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [62](tasks/ready/62-whip-jayson.md) | Make it possible to whip Jayson, with a new animation | ready | — | Effect of a hit (no reward assumed, as #50); hit animation look | `core` (check own ticket), `game`, `rendering`, `assets` |  |
@@ -29,8 +29,7 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 
 | ID | Ticket | Status | Depends on | Missing | Module | Owner |
 |---|---|---|---|---|---|---|
-| [13](tasks/backlog/13-tutorial.md) | Tutorial | backlog | — | Format: first run, contextual hints or both | `ui`, `game`? |  |
-| [18](tasks/backlog/18-brainstorm-direction.md) | Brainstorm: direction | backlog | 13 | How the game plays | design |  |
+| [18](tasks/backlog/18-brainstorm-direction.md) | Brainstorm: direction | backlog | — | How the game plays | design |  |
 | [20](tasks/backlog/20-power-ups.md) | Power-ups | backlog | 18 | Which power-ups, duration | `core`, `game`, `rendering` |  |
 | [21](tasks/backlog/21-errands-git-servers-dmcas-more.md) | Errands (git servers, DMCAs, more) | backlog | 18 | Errand list and rules | design, then `core`, `game`, `rendering`, `ui` |  |
 | [22](tasks/backlog/22-stars-heat.md) | Stars (heat) | backlog | 18 | Thresholds, effects, decay | `core`, `game`, `ui` |  |

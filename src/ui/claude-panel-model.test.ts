@@ -182,6 +182,19 @@ describe('deriveClaudePanel level and slots', () => {
     ])
   })
 
+  it('tells an empty slot with a desk waiting from one without', () => {
+    const state = makeState('tv', {})
+    const open = panel(state).flatMap((slot) => (slot.kind === 'empty' ? [slot.hasDesk] : []))
+    const waiting = state.office.desks.length - state.clods.length
+    expect(open).toEqual([0, 1, 2, 3, 4].map((index) => index < waiting))
+  })
+
+  it('shows a desk without a Clod as a waiting slot', () => {
+    const slots = panel(makeState('tv', { clods: [] }))
+    expect(slots[0]).toEqual({ kind: 'empty', hasDesk: true })
+    expect(slots.at(-1)).toEqual({ kind: 'empty', hasDesk: false })
+  })
+
   it('fills every slot with six Clods, in order', () => {
     const clods = Array.from({ length: CLAUDE_SLOTS }, (_, i) => clod(`clod-${i}`))
     expect(taken('tv', { clods }).map((slot) => slot.id)).toEqual(clods.map((c) => c.id))

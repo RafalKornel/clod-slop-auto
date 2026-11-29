@@ -9,6 +9,7 @@ import {
   PortProgress,
   Shop,
   Subagent,
+  TUTORIAL_OFF,
 } from '../core'
 import type { GameEvent } from '../core'
 import type {
@@ -125,6 +126,7 @@ export function makeState(overrides: Partial<GameStateData> = {}): GameState {
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 0,
     tokenRemainder: 0,
     shop: makeShop(),

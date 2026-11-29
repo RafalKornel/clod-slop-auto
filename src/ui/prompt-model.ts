@@ -41,7 +41,7 @@ export type OfficeRow =
   | {
       readonly kind: 'locked'
       /** What cannot be upgraded yet. */
-      readonly subject: 'Clod' | 'Building' | 'Whip'
+      readonly subject: 'Clod' | 'House' | 'Whip'
       readonly condition: string
     }
   | { readonly kind: 'info'; readonly text: string }
@@ -113,7 +113,7 @@ function levelChange(name: string, level: number): string {
 
 function officeRow(state: GameState, action: GameAction): OfficeRow {
   const upgrade = state.shop.officeUpgrade
-  const change = levelChange('office', state.office.level)
+  const change = levelChange('house', state.office.level)
   switch (upgrade.kind) {
     case 'available':
       return {
@@ -123,11 +123,11 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
     case 'locked':
       return {
         kind: 'locked',
-        subject: 'Building',
+        subject: 'House',
         condition: finishCondition(state.progress.stage, state.progress.stage),
       }
     case 'max-level':
-      return { kind: 'info', text: 'Building fully upgraded' }
+      return { kind: 'info', text: 'House fully upgraded' }
   }
 }
 

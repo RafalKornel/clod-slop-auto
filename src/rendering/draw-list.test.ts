@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Clod, GameState, Office, Player } from '../core'
+import { Clod, GameState, Office, Player, PortProgress, startTutorial } from '../core'
 import type { DrawCommand } from './draw-command'
 import { buildDrawList } from './draw-list'
 import { CLOD_HIT_SECONDS } from './hit-effect'
@@ -42,6 +42,22 @@ describe('buildDrawList', () => {
   it('is deterministic', () => {
     const state = makeState()
     expect(build(state, 1)).toEqual(build(state, 1))
+  })
+
+  it('marks a Clod with an up arrow only once its upgrade is unlocked and affordable', () => {
+    const arrow = expect.objectContaining({ kind: 'rect', color: COLORS.upgradeArrow })
+    const base = makeState()
+    const progress = new PortProgress({
+      stage: 'it-runs',
+      completion: 0,
+      completedStages: ['it-boots'],
+    })
+    const ready = base.withProgress(progress).earn(1_000_000)
+    expect(build(base, 0)).not.toContainEqual(arrow)
+    expect(build(base.earn(1_000_000), 0)).not.toContainEqual(arrow)
+    expect(build(ready, 0)).toContainEqual(arrow)
+    expect(build(ready.withTutorial(startTutorial([])), 0)).not.toContainEqual(arrow)
+    expect(build(ready.withTutorial(startTutorial(['upgrade-clod'])), 0)).toContainEqual(arrow)
   })
 
   it('draws the apartment floor first and covers the rooms outside the office', () => {

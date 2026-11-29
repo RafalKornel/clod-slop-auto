@@ -57,7 +57,7 @@ describe('DEFAULT_GAME_TUNING', () => {
   it('gives each office level its troll spawn values', () => {
     const entries = DEFAULT_GAME_TUNING.troll.byOfficeLevel
     expect(entries).toHaveLength(6)
-    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } } })
+    expect(entries[0]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 11.25, maxIntervalSeconds: 17.5, wave: { kind: 'random', groupSizeWeights: [1], levelWeights: { 1: 1, 2: 0, 3: 0, 4: 0 } } })
     expect(entries[1]).toEqual({ maxSimultaneous: 2, minIntervalSeconds: 9, maxIntervalSeconds: 14, wave: { kind: 'random', groupSizeWeights: [3, 1], levelWeights: { 1: 3, 2: 1, 3: 0, 4: 0 } } })
     expect(entries[2]).toEqual({ maxSimultaneous: 3, minIntervalSeconds: 10, maxIntervalSeconds: 15, wave: { kind: 'random', groupSizeWeights: [2, 2], levelWeights: { 1: 1, 2: 2, 3: 1, 4: 0 } } })
     expect(entries[3]).toEqual({ maxSimultaneous: 5, minIntervalSeconds: 11, maxIntervalSeconds: 16, wave: { kind: 'random', groupSizeWeights: [1, 2, 1], levelWeights: { 1: 1, 2: 2, 3: 2, 4: 0 } } })

@@ -110,7 +110,7 @@ describe('derivePrompt', () => {
       kind: 'jayson',
       office: {
         kind: 'locked',
-        subject: 'Building',
+        subject: 'House',
         condition: 'Finish current phase to unlock',
       },
     })
@@ -185,7 +185,7 @@ describe('derivePrompt', () => {
     expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'action',
       row: {
-        label: 'Upgrade office Lv 1 → 2',
+        label: 'Upgrade house Lv 1 → 2',
         price: '100',
         detail: '',
         action: { kind: 'upgrade-office' },
@@ -194,7 +194,7 @@ describe('derivePrompt', () => {
     })
   })
 
-  it('says the building is fully upgraded', () => {
+  it('says the house is fully upgraded', () => {
     const base = makeState('jayson', {})
     const state = makeState('jayson', {
       shop: base.shop.withOfficeUpgrade({ kind: 'max-level' }),
@@ -202,7 +202,7 @@ describe('derivePrompt', () => {
     const prompt = derivePrompt(state, RANGE)
     expect(prompt?.kind === 'jayson' && prompt.office).toEqual({
       kind: 'info',
-      text: 'Building fully upgraded',
+      text: 'House fully upgraded',
     })
   })
 

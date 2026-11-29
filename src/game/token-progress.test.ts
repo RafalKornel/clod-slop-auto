@@ -100,7 +100,7 @@ describe('token progress rule', () => {
 
   it('counts a critical bonus towards a milestone it crosses', () => {
     // Just under the 25% milestone: the tick's own share does not reach it, the bonus does.
-    const progress = new PortProgress({ stage: 'it-boots', completion: 0.2485, completedStages: [] })
+    const progress = new PortProgress({ stage: 'it-boots', completion: 0.2475, completedStages: [] })
     const state = makeState({ progress })
     const step = { stepSeconds: tickSeconds }
     expect(withoutTickEvents(rule(state, makeInput(step)).events)).toEqual([])

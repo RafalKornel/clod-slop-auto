@@ -1,5 +1,5 @@
 import { ANIMATIONS } from '../assets'
-import { add, closestPointInRect, distance } from '../core'
+import { add, canUpgradeClod, closestPointInRect, distance, isUntaught } from '../core'
 import type { Clod, DrumKit, GameState, Player, Rect, Vec2, WhipLook } from '../core'
 import { animationFrame } from './animation-frame'
 import {
@@ -33,6 +33,7 @@ import type { HitEffect } from './hit-effect'
 import { drumKitTooltip, tooltipCommands } from './tooltip'
 import { tvCommands } from './tv'
 import { tvStandCommands } from './tv-stand'
+import { upgradeArrowCommands } from './upgrade-arrow'
 import { windLineCommands } from './wind-lines'
 import { workDeskCommands } from './work-desk'
 
@@ -89,6 +90,7 @@ function clodFigure(
   seat: Vec2,
   timeSeconds: number,
   hit: ClodHitMotion,
+  upgradable: boolean,
 ): Figure {
   const look = clodAnimation(clod.activity, hit.age !== null, seat)
   const animation = ANIMATIONS[look.animation]
@@ -114,7 +116,13 @@ function clodFigure(
       // Over the frenzy colours, so a hit still reads on a frenzied Clod.
       ...spriteTintCommands(sprite, HIT_TINT_COLOR, hit.flash),
     ],
-    overlay: labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.clodLabelGap }),
+    overlay: [
+      ...labelCommands(clodLabel(clod), { x: position.x, y: top - LOOK.clodLabelGap }),
+      // Above the head's top right corner, beside the label.
+      ...(upgradable
+        ? upgradeArrowCommands({ x: center.x + LOOK.clodSize / 2, y: top + lift - LOOK.clodLabelGap })
+        : []),
+    ],
     tooltip: [],
   }
 }
@@ -185,7 +193,10 @@ export function buildDrawList(
       flash: flashAlpha(hits, clod.id, timeSeconds),
       age: latestAge(whipped, drained),
     }
-    figures.push(clodFigure(clod, position, seat, timeSeconds, hit))
+    // Like the HUD's notice, the arrow waits until the upgrade has been taught.
+    const upgradable =
+      !isUntaught(state.tutorial, 'upgrade-clod') && canUpgradeClod(state, clod)
+    figures.push(clodFigure(clod, position, seat, timeSeconds, hit, upgradable))
   }
   for (const subagent of state.subagents) {
     const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)

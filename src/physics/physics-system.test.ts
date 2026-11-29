@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WHIP_LAB, DmcaAgent, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, type Enemy, type GameAction } from '../core'
+import { DEFAULT_WHIP_LAB, DmcaAgent, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, Troll, TUTORIAL_OFF, type Enemy, type GameAction } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -48,6 +48,7 @@ function makeState(
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

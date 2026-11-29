@@ -115,6 +115,22 @@ export const hudStyles = {
     fontSize: 11,
     color: 'var(--hud-text-dim)',
   },
+  progressGroup: { position: 'relative' },
+  /** Left of the progress lines, outside the column. */
+  phaseNotice: {
+    position: 'absolute',
+    right: 'calc(100% + 16px)',
+    top: -14,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    textAlign: 'right',
+  },
+  phaseNoticeTitle: { fontSize: 20, fontWeight: 'bold', color: 'var(--hud-number)' },
+  phaseNoticeArrow: { overflow: 'visible' },
+  /** What can be bought now, under the progress lines. */
+  upgradeNotices: { marginTop: 10, textAlign: 'right' },
+  upgradeNotice: { fontSize: 11, fontWeight: 'bold', color: 'var(--hud-pink-light)' },
   /** DMCA steal line: a warning colour, 2px under the progress lines. */
   warning: { fontSize: 11, color: 'var(--hud-pink-light)' },
   /**
@@ -318,6 +334,8 @@ export type HudLook = {
   readonly divider: CSSProperties
   /** An empty Claude face slot. */
   readonly emptyFace: CSSProperties
+  /** An empty Claude face slot whose desk is waiting: whiter, so it stands out. */
+  readonly openFace: CSSProperties
   /** The soft backing behind the top-right column (`hudStyles.backing`). Hidden in boxed. */
   readonly backing: CSSProperties
 }
@@ -339,6 +357,7 @@ export const HUD_LOOKS: Readonly<Record<HudStyle, HudLook>> = {
     buttonDim: hudStyles.actionButtonDim,
     divider: { borderTop: '1px solid var(--hud-divider)' },
     emptyFace: { opacity: 0.3 },
+    openFace: { opacity: 0.7, filter: 'brightness(1.7)' },
     backing: { display: 'none' },
   },
   plain: {
@@ -360,6 +379,7 @@ export const HUD_LOOKS: Readonly<Record<HudStyle, HudLook>> = {
     buttonDim: {},
     divider: { borderTop: '1px solid transparent' },
     emptyFace: { opacity: 0.45 },
+    openFace: { opacity: 0.85, filter: 'brightness(1.7)' },
     backing: {
       background: 'var(--hud-backing)',
       filter: 'blur(10px)',

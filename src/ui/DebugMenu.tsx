@@ -115,7 +115,7 @@ export function DebugMenu({
       <div style={hudStyles.heading}>Debug (O to close)</div>
       <div style={hudStyles.debugRow}>
         <DebugButton
-          label={`Office +1 (level ${office.level})`}
+          label={`House +1 (level ${office.level})`}
           command={{ kind: 'upgrade-office' }}
           dim={shop.officeUpgrade.kind === 'max-level'}
           dispatch={dispatch}
@@ -173,6 +173,21 @@ export function DebugMenu({
             dispatch={dispatch}
           />
         ))}
+      </div>
+      <div style={hudStyles.heading}>Tutorial</div>
+      <div style={hudStyles.debugRow}>
+        <DebugButton
+          label="Restart tutorial"
+          command={{ kind: 'restart-tutorial' }}
+          dim={false}
+          dispatch={dispatch}
+        />
+        <DebugButton
+          label="Skip tutorial"
+          command={{ kind: 'skip-tutorial' }}
+          dim={state.tutorial.kind === 'off'}
+          dispatch={dispatch}
+        />
       </div>
       <div style={hudStyles.heading}>HUD</div>
       <div style={hudStyles.debugRow}>

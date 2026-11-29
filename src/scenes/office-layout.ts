@@ -1,4 +1,4 @@
-import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop } from '../core'
+import { APARTMENT_HOUSE, Clod, DEFAULT_WHIP_LAB, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
 import type { Desk, DeskId } from '../core'
 import {
   DEFAULT_GAME_TUNING,
@@ -84,6 +84,8 @@ export function createOfficeState(): GameState {
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),
+    // Off here, so headless runs and tests have none. `engine` turns it on in the browser.
+    tutorial: TUTORIAL_OFF,
     nextEntityNumber: 2,
   })
   // The prices and offers are derived, never hand-written: `withShopPrices`, `withOfficeOffer`

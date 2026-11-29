@@ -6,6 +6,7 @@ import type { Player } from './player'
 import type { PortProgress, ProgressTick } from './progress'
 import type { Shop } from './shop'
 import type { Subagent } from './subagent'
+import type { Tutorial } from './tutorial'
 import type { WhipLab } from './whip-lab'
 
 export type TrollSchedule = {
@@ -40,6 +41,8 @@ export type GameStateData = {
   readonly recursiveSubagents: boolean
   /** Whip feel switches for A/B testing (debug menu). Never change the rules. */
   readonly whipLab: WhipLab
+  /** What the player has been taught and the card on screen. */
+  readonly tutorial: Tutorial
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 }
@@ -72,6 +75,8 @@ export class GameState {
   readonly recursiveSubagents: boolean
   /** Whip feel switches for A/B testing (debug menu). Never change the rules. */
   readonly whipLab: WhipLab
+  /** What the player has been taught and the card on screen. */
+  readonly tutorial: Tutorial
   /** Number for the next new entity id. Increment when used. */
   readonly nextEntityNumber: number
 
@@ -90,6 +95,7 @@ export class GameState {
     this.subagents = data.subagents
     this.recursiveSubagents = data.recursiveSubagents
     this.whipLab = data.whipLab
+    this.tutorial = data.tutorial
     this.nextEntityNumber = data.nextEntityNumber
   }
 
@@ -191,6 +197,11 @@ export class GameState {
     return this.with({ whipLab })
   }
 
+  /** This state with the tutorial set to `tutorial`. */
+  withTutorial(tutorial: Tutorial): GameState {
+    return this.with({ tutorial })
+  }
+
   /** This state with `price` tokens paid. The caller checks there are enough. */
   pay(price: number): GameState {
     return this.with({ tokens: this.tokens - price })
@@ -262,6 +273,7 @@ export class GameState {
       subagents: this.subagents,
       recursiveSubagents: this.recursiveSubagents,
       whipLab: this.whipLab,
+      tutorial: this.tutorial,
       nextEntityNumber: this.nextEntityNumber,
       ...changes,
     })

@@ -14,7 +14,8 @@ export type ClaudeFace =
   | 'frenzy'
 
 export type ClaudeSlot =
-  | { readonly kind: 'empty' }
+  /** `hasDesk`: the office has a desk waiting for this Clod. */
+  | { readonly kind: 'empty'; readonly hasDesk: boolean }
   | {
       readonly kind: 'claude'
       readonly id: ClodId
@@ -100,8 +101,8 @@ function claudeSlot(
 }
 
 /**
- * The Claude row: the Clods in the order they were bought, then the empty slots. Subagents
- * take no slot.
+ * The Claude row: the Clods in the order they were bought, then the empty slots, those with a
+ * desk first. Subagents take no slot.
  */
 export function deriveClaudePanel(
   state: GameState,
@@ -111,5 +112,10 @@ export function deriveClaudePanel(
   const nearest = nearestClodId(state, reach)
   const taken = state.clods.map((clod) => claudeSlot(clod, state.enemies, nearest, hitInterval))
   const free = Math.max(0, CLAUDE_SLOTS - taken.length)
-  return [...taken, ...Array.from({ length: free }, (): ClaudeSlot => ({ kind: 'empty' }))]
+  const emptyDesks = state.office.desks.length - taken.length
+  const empty = Array.from(
+    { length: free },
+    (_, index): ClaudeSlot => ({ kind: 'empty', hasDesk: index < emptyDesks }),
+  )
+  return [...taken, ...empty]
 }

@@ -210,6 +210,36 @@ export type GameTuning = {
      */
     readonly range: number
   }
+  /** The tutorial's scripted moments. */
+  readonly tutorial: {
+    /** First stage completion at which the scripted troll comes. */
+    readonly trollProgress: number
+    /** Office level from which the scripted DMCA agent can come. */
+    readonly dmcaOfficeLevel: number
+    /** Stage completion the scripted DMCA agent waits for, so there is something to steal. */
+    readonly dmcaProgress: number
+    /** How far below the TV the player must be for the agent to arrive unseen. */
+    readonly dmcaPlayerBelowTv: number
+    /** After this long without that, the agent comes anyway. */
+    readonly dmcaFallbackSeconds: number
+    /** How long a Clod runs before the lesson on running away starts. */
+    readonly fleeLessonSeconds: number
+    /** How long a whipped Clod walks back before the lesson on returning starts. */
+    readonly returnLessonSeconds: number
+    /** First stage completion at which the TV lesson starts. */
+    readonly tvLessonProgress: number
+    /** First stage completion from which the next critical hit starts its lesson. */
+    readonly criticalProgress: number
+    /** Completion of the second stage from which the Clod upgrade is walked through. */
+    readonly clodUpgradeProgress: number
+    /** Completion of the second stage from which the house and whip upgrades are walked through. */
+    readonly houseUpgradeProgress: number
+    /** Seconds of normal play after a lesson before the next non-urgent one can start. */
+    readonly lessonPauseSeconds: number
+    /** Troll and DMCA spawn timers are kept at these until the player has had that lesson. */
+    readonly heldTrollSeconds: number
+    readonly heldDmcaSeconds: number
+  }
   /**
    * Subagents: spawned by chance on a whip hit on a frenzied Clod (and, when recursion is on, on
    * one of its subagents).
@@ -229,6 +259,8 @@ export type GameTuning = {
     readonly spawnsPerHitByWhipLevel: readonly [number, ...number[]]
     /** Multiplies `spawnsPerHitByWhipLevel` by the Clod's tier. */
     readonly tierSpawnMultiplier: Readonly<Record<SubscriptionTier, number>>
+    /** How far apart from its Clod a subagent appears, so the Clod does not hide it. */
+    readonly spawnSideOffset: number
     /** Chance that a whip hit on a subagent spawns another, when recursive spawning is on. */
     readonly recursiveSpawnChance: number
     /** Whether `maxPerTier` caps the alive subagents. Off, a Clod can have any number. */
@@ -459,6 +491,22 @@ const INTERACTION_RANGE = 48
 export const DEFAULT_GAME_TUNING: GameTuning = {
   repelCooldownSeconds: 2,
   interaction: { range: INTERACTION_RANGE },
+  tutorial: {
+    trollProgress: 0.2,
+    dmcaOfficeLevel: 3,
+    dmcaProgress: 0.05,
+    dmcaPlayerBelowTv: 220,
+    dmcaFallbackSeconds: 60,
+    fleeLessonSeconds: 2,
+    returnLessonSeconds: 0.75,
+    tvLessonProgress: 0.05,
+    criticalProgress: 0.12,
+    clodUpgradeProgress: 0.01,
+    houseUpgradeProgress: 0.025,
+    lessonPauseSeconds: 10,
+    heldTrollSeconds: 10,
+    heldDmcaSeconds: 30,
+  },
   tiers: {
     free: {
       motivationCapacity: 100,
@@ -631,8 +679,8 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     byOfficeLevel: [
       {
         maxSimultaneous: 2,
-        minIntervalSeconds: 9,
-        maxIntervalSeconds: 14,
+        minIntervalSeconds: 11.25,
+        maxIntervalSeconds: 17.5,
         wave: {
           kind: 'random',
           groupSizeWeights: [1],
@@ -750,6 +798,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     },
     spawnsPerHitByWhipLevel: [0.375, 0.5, 0.75, 1, 1.25],
     tierSpawnMultiplier: { free: 1, pro: 1.25, max: 1.5, ultra: 2, mythical: 2, agi: 2 },
+    spawnSideOffset: 36,
     recursiveSpawnChance: 0.2,
     limitAlive: false,
     recursiveByDefault: false,
@@ -773,7 +822,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     baseShare: 0.25,
     maxTokenFactor: 2,
     stages: {
-      'it-boots': { seconds: 120, tokenScale: 3e3 },
+      'it-boots': { seconds: 80, tokenScale: 3e3 },
       'it-runs': { seconds: 130, tokenScale: 1e6 },
       'it-renders': { seconds: 155, tokenScale: 3e7 },
       'it-performs': { seconds: 165, tokenScale: 1e9 },

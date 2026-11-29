@@ -22,13 +22,17 @@ function stopMouseDown(event: {
  */
 export function CornerPanel({
   style,
+  tutorialTarget,
   children,
 }: {
   readonly style: CSSProperties
+  /** The name the tutorial finds this panel by. */
+  readonly tutorialTarget?: 'prompt'
   readonly children: ReactNode
 }) {
   return (
     <div
+      data-tutorial={tutorialTarget}
       style={{
         ...hudStyles.panel,
         ...style,

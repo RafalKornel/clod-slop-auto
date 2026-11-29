@@ -1,5 +1,5 @@
 import { DmcaAgent } from '../core'
-import type { GameState, RandomSource, StepInput } from '../core'
+import type { Entrance, GameState, StepInput } from '../core'
 import { dmcaLevelFor } from './dmca-level'
 import { dmcaStandPoint } from './dmca-stand-point'
 import { pickEntrance } from './pick-entrance'
@@ -17,12 +17,11 @@ function canSpawn(state: GameState, tuning: GameTuning): boolean {
   )
 }
 
-/** A new agent at one of the entrances, walking to its spot beside the TV. */
-function spawnAgent(state: GameState, random: RandomSource, tuning: GameTuning): GameState {
+/** A new agent at `entrance`, walking to its spot beside the TV. */
+export function spawnDmcaAgent(state: GameState, entrance: Entrance, tuning: GameTuning): GameState {
   const level = dmcaLevelFor(state.office.level, tuning.dmca.minOfficeLevel)
   const body = tuning.enemies.dmcaAgent[level]
   const { bounds, tv } = state.office
-  const entrance = pickEntrance(state.office.entrances, random)
   // A group of one: exactly on the entrance, kept inside its area and off any wall.
   const position = state.office.clearSpotNear(
     groupPosition(entrance.at, 0, 1, 0, body.radius, entrance.area),
@@ -50,7 +49,8 @@ function runSchedule(state: GameState, input: StepInput, tuning: GameTuning): Ga
   if (remaining > 0) return state.withDmcaSchedule({ secondsUntilNext: remaining })
   const { minIntervalSeconds, maxIntervalSeconds } = tuning.dmca
   const next = minIntervalSeconds + input.random() * (maxIntervalSeconds - minIntervalSeconds)
-  return spawnAgent(state, input.random, tuning).withDmcaSchedule({ secondsUntilNext: next })
+  const entrance = pickEntrance(state.office.entrances, input.random)
+  return spawnDmcaAgent(state, entrance, tuning).withDmcaSchedule({ secondsUntilNext: next })
 }
 
 /**

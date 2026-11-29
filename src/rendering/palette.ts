@@ -31,6 +31,8 @@ export const COLORS = {
   lockedSpotFill: 'rgba(0, 0, 0, 0.18)',
   lockedSpotMark: 'rgba(20, 20, 30, 0.55)',
   highlight: '#fff27a',
+  upgradeArrow: '#7dff8a',
+  upgradeArrowEdge: '#1a1023',
   wallTrim: '#3d3d4d',
 } as const
 

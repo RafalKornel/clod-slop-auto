@@ -5,6 +5,7 @@ import {
   Player,
   PortProgress,
   Shop,
+  TUTORIAL_OFF,
   circleOverlapsRect,
 } from '../core'
 import type { Clod, Opening, Enemy, HouseLayout, Subagent, Vec2, WallLine } from '../core'
@@ -66,6 +67,7 @@ export function houseState(house: HouseLayout, bodies: Partial<Bodies> = {}): Ga
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

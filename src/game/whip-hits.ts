@@ -15,6 +15,7 @@ import { pushEnemy } from './enemy-push'
 import { spreadBy } from './randomness'
 import { defeatMultiplier, globalMultiplier } from './income-multiplier'
 import { hitSubagent } from './subagent-hit'
+import { besideClod } from './subagent-position'
 import { spawnSubagent } from './subagent-spawn'
 import type { GameTuning } from './tuning'
 import type { WhipStats } from './whip-stats'
@@ -28,6 +29,9 @@ export type HitPower = {
 }
 
 export const LASH_POWER: HitPower = { damageMultiplier: 1, refillMultiplier: 1 }
+
+/** Room a new subagent needs from walls: the same as its body in `physics`. */
+const SUBAGENT_CLEARANCE = 6
 
 /** Whether the whip reaches a hit box of `size` at `center` this step. */
 export type Reach = (center: Vec2, size: HitBoxSize) => boolean
@@ -85,7 +89,14 @@ export function hitWhipTargets(
     events.push(...hit.events)
     tokens += hit.tokens
     for (let spawn = 0; spawn < hit.subagentsToSpawn; spawn += 1) {
-      spawners.push({ owner: hit.clod, origin: at })
+      spawners.push({
+        owner: hit.clod,
+        origin: besideClod(state.office, at, state.player.position, {
+          offset: subagents.spawnSideOffset,
+          reach: stats.range,
+          radius: SUBAGENT_CLEARANCE,
+        }),
+      })
     }
     return hit.clod
   })

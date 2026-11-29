@@ -22,7 +22,8 @@ export function ProgressLine({
   readonly children: ReactNode
 }) {
   return (
-    <>
+    // The phase notice is placed against this box.
+    <div data-tutorial="progress" style={hudStyles.progressGroup}>
       <ProgressBar completion={completion} speed={pulseSpeed} />
       <div
         style={{
@@ -37,6 +38,6 @@ export function ProgressLine({
         {subStageLabel}
       </div>
       {children}
-    </>
+    </div>
   )
 }

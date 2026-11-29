@@ -2,11 +2,14 @@ import type { Enemy, GameState, IncomeMultiplier, ProgressRate, System, TierRate
 import {
   DEFAULT_GAME_TUNING,
   clodWhipReach,
+  createFrozenGameSystem,
   createGameSystem,
+  createTutorialSystem,
   currentProgressStealRate,
   currentTokenProgressRate,
   enemyTuning,
   globalMultiplier,
+  holdWorld,
   whipStats,
 } from '../game'
 import type { GameTuning, OfficeLevels } from '../game'
@@ -109,12 +112,15 @@ export function createOfficeScene(): Scene {
     tokenProgressRate: (state) => currentTokenProgressRate(state, DEFAULT_GAME_TUNING),
     progressStealRate: (state) => currentProgressStealRate(state, DEFAULT_GAME_TUNING),
   }
+  const physics = createPhysicsSystem(DEFAULT_PHYSICS_TUNING)
+  const running = chainSystems([physics, createGameSystem(config.tuning, config.levels)])
+  const frozen = chainSystems([
+    holdWorld(physics),
+    createFrozenGameSystem(config.tuning, config.levels),
+  ])
   return {
     config,
     initialState: createOfficeState(),
-    step: chainSystems([
-      createPhysicsSystem(DEFAULT_PHYSICS_TUNING),
-      createGameSystem(config.tuning, config.levels),
-    ]),
+    step: createTutorialSystem(running, frozen, config.tuning),
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_HOUSE } from '../house/house'
 import { DEFAULT_WHIP_LAB } from './whip-lab'
+import { TUTORIAL_OFF } from './tutorial'
 import { Clod } from './clod'
 import { GameState, type GameStateData } from './game-state'
 import { Office } from './office'
@@ -74,6 +75,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 10,
     tokenRemainder: 0,
     shop: new Shop({

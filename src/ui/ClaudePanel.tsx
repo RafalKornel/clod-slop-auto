@@ -6,7 +6,7 @@ import { hudStyles } from './hud-styles'
 import type { HudLook } from './hud-styles'
 
 /** One pip per level, lit up to the Claude's own. An empty slot keeps the height, unseen. */
-function LevelPips({ level }: { readonly level: number }) {
+export function LevelPips({ level }: { readonly level: number }) {
   return (
     <div style={level === 0 ? hudStyles.claudePipsHidden : hudStyles.claudePips}>
       {Array.from({ length: CLAUDE_LEVELS }, (_, index) => (
@@ -22,7 +22,10 @@ function Slot({ slot, look }: { readonly slot: ClaudeSlot; readonly look: HudLoo
       {slot.kind === 'empty' ? (
         <PixelIcon
           sprite="claude-face-empty"
-          style={{ ...hudStyles.claudeFaceEmpty, ...look.emptyFace }}
+          style={{
+            ...hudStyles.claudeFaceEmpty,
+            ...(slot.hasDesk ? look.openFace : look.emptyFace),
+          }}
         />
       ) : (
         <ClaudeIcon slot={slot} />
@@ -35,7 +38,8 @@ function Slot({ slot, look }: { readonly slot: ClaudeSlot; readonly look: HudLoo
 /**
  * The Claudes as a row of face icons, like the wanted stars of an open-world crime game: the
  * expression shows the state, the fill of the head the motivation, and the pips the level.
- * The nearest Claude within whip reach has a yellow border. An empty slot is dimmed by the look.
+ * The nearest Claude within whip reach has a yellow border. An empty slot is dimmed by the look,
+ * less so when a desk waits for its Claude.
  * Read only: it takes no pointer events, so clicks pass through to the canvas.
  */
 export function ClaudePanel({
@@ -46,7 +50,10 @@ export function ClaudePanel({
   readonly look: HudLook
 }) {
   return (
-    <div style={{ ...hudStyles.claudePanel, ...hudStyles.rowEnd, ...hudStyles.gapBelowFaces }}>
+    <div
+      data-tutorial="claude-panel"
+      style={{ ...hudStyles.claudePanel, ...hudStyles.rowEnd, ...hudStyles.gapBelowFaces }}
+    >
       {slots.map((slot, index) => (
         <Slot key={slot.kind === 'empty' ? `empty-${index}` : slot.id} slot={slot} look={look} />
       ))}

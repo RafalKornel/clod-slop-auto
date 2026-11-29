@@ -151,7 +151,7 @@ Built:
 
   | Office level | Most at once | Seconds between spawns | Group | Troll levels |
   |---|---|---|---|---|
-  | 1 | 2 | 9-14 | 1 troll | level 1 |
+  | 1 | 2 | 11.25-17.5 | 1 troll | level 1 |
   | 2 | 2 | 9-14 | 1 or 2 (weights 3, 1) | levels 1, 2 (weights 3, 1) |
   | 3 | 3 | 10-15 | 1 or 2 (weights 2, 2) | levels 1, 2, 3 (weights 1, 2, 1) |
   | 4 | 5 | 11-16 | 1 to 3 (weights 1, 2, 1) | levels 1, 2, 3 (weights 1, 2, 2) |
@@ -265,7 +265,7 @@ Built:
 - Health bars over enemies, tooltips over enemies. Clods have no tooltip, motivation bar or tier badge in the office: the Claude icons show both
 - Tooltips look like the plain top-right HUD in both HUD styles: outlined HUD-font text over a soft dark shadow, with a bold title and dimmer lines under it, at the HUD's text size whatever the zoom.
 - Port progress on the TV: a large percent and the current sub-stage (the milestone being worked towards, `Complete` after the last); detail view when near
-- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. An attacked Clod's face is tinted red: lightly while an enemy spams it, with a smooth, stronger flash after each hit. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
+- Claude icons (read-only, a nod to GTA wanted stars): first in the top-right corner, above every other HUD element, with no text. A row of six slots, one face icon per Clod, filled from the right in the order bought, the rest dim. An empty slot whose desk already stands in the office, waiting for its Clod, is whiter than a slot with no desk yet. In the office, a small green up arrow at the top right of a Clod's head marks one whose next tier is unlocked and affordable (while the tutorial runs, only after the Clod upgrade lesson). The expression shows the state: working, being attacked (while an enemy spams it), fleeing, returning, rate limited (grey, asleep) or frenzy. The head is also the motivation bar: orange from the bottom up to the Clod's motivation, a flat, see-through grey above. A fleeing Clod's head is all solid grey. A frenzied Clod's filled part shifts smoothly between pink and blue, with a glow in the same colours. An attacked Clod's face is tinted red: lightly while an enemy spams it, with a smooth, stronger flash after each hit. The nearest Clod within the whip's reach (the starting move's range at the current whip level) has a yellow head border instead of the dark one. With none in reach, no head is marked. Six pips under each face show the subscription tier. Subagents are not shown.
 - GTA-style HUD: one box in the top-right corner wraps the whole column, top to bottom:
   - The Claude icons.
   - Tokens and income on one line: `Tokens: 1.25K · +3/s`. The count is in the big number style, the income smaller (whole number; `0/s` when no Clod works; J5).
@@ -273,19 +273,40 @@ Built:
   - Phase on the first progress line under the bar: `Phase: 1 - It boots` (the stage's place in the order, then its name).
   - The sub-stage on the second line, smaller and dim: `Black screen`.
   - A DMCA line, `DMCA stealing -0.40%/s`, only while an agent at the TV is removing progress (section 6.2a).
+  - A line for each purchase that is unlocked and affordable now: `House upgrade available`, `Clod upgrade available`, `Whip upgrade available`, `New Clod available`. While the tutorial runs, a line appears only after the lesson on that purchase.
   - The interaction panel.
+- A finished phase is announced for a few seconds beside the progress bar (`Phase complete!`, the phase, a pink arrow pointing at the bar). The game goes on.
 - The stat lines have no box of their own. Only the interaction panel and the debug menu take clicks; the rest of the column passes them to the canvas.
 - Two HUD styles with the same layout and type: boxed (the column box has background, edge and glow) and plain (default: no box or edge; outlined text over one soft dark shadow behind the whole column). A debug menu button switches them; the choice is kept for the browser session. The debug menu keeps its own box in both.
-- Action wording: upgrades name what changes, with the price: `Upgrade Free → Pro`, `Upgrade office Lv 1 → 2`, `Upgrade whip Lv 0 → 1` (whip upgrades add the unlocked move on a second line). A locked upgrade is plain dim text, `Clod upgrade locked` (or `Building`, `Whip`), with the condition on a second line: `Finish current phase to unlock`, or the phase by number and name when it is another one. Buying reads `Buy Clod` or `Buy desk`. At the highest level: `Clod fully upgraded`, `Building fully upgraded` or `Whip fully upgraded`.
+- Action wording: upgrades name what changes, with the price: `Upgrade Free → Pro`, `Upgrade house Lv 1 → 2`, `Upgrade whip Lv 0 → 1` (whip upgrades add the unlocked move on a second line). A locked upgrade is plain dim text, `Clod upgrade locked` (or `House`, `Whip`), with the condition on a second line: `Finish current phase to unlock`, or the phase by number and name when it is another one. Buying reads `Buy Clod` or `Buy desk`. At the highest level: `Clod fully upgraded`, `House fully upgraded` or `Whip fully upgraded`.
 - Action buttons have no border. The E key is a solid keycap, greyed when the player lacks the tokens, and the price turns pink.
 - Floating numbers: tokens and motivation gained or lost at the Clod, damage at the enemy, the office's progress share at the TV (every 0.5 s), progress a DMCA agent removes at the TV (every 0.5 s, section 6.2a), and each working Clod's steady income at the Clod (every second, whole tokens). Bigger values show bigger numbers, measured against a rolling average per kind, so numbers do not keep growing on screen. Criticals keep the colour of their kind, are larger and end with "!". Regular numbers are small and mostly see-through (opacity 0.3), criticals nearly solid (0.85), and each whip hit on a subagent shows one too (section 13h).
 - Big numbers: token amounts (counter, income, prices, pop-ups, debug buttons) read as whole numbers below 1000, then like `1.25K`, `124M`, `3.1B`, `1.2T` (three significant digits, no unit word). Headless JSON keeps raw numbers.
 
+Tutorial (built, #13; see section 9a).
+
 Planned:
-- Tutorial (TODO #13)
 - Announcement channel panel
 - Alerts for raid, takedown and spam
 - 💡 Minimap or off-screen arrows once the office grows
+
+## 9a. Tutorial
+
+An interactive first run, in short lessons that appear when their mechanic does.
+
+- **Cards.** A lesson is a few cards, one point each. A card dims the screen except the player and what it talks about (in the office or in the HUD), and a soft glowing pink arrow points at it, from the screen edge when it is off screen. A card either **explains** (only E moves on, shown as `Next (E)`; not Space, so that whipping does not skip a card) or asks for an **action** (walk, whip, buy, a whip move), shows its keys in the same place and waits for it. Clicks do not advance the tutorial.
+- **Look.** Cards share the soft, rounded backing of the top-right menu, without a border. Example icons stand right of the text, except on the cards about the Claude faces, motivation and plan pips, which put them in one row under the text. The cards about a defeated enemy and about critical hits highlight the number itself in the office. The lit areas are well rounded. A Clod being explained is lit together with its desk, with the arrow on the Clod; the frenzy and subagent lessons light the Clod too.
+- **Pacing.** After a lesson there are at least 10 s of play before the next one starts. One whose moment passes during that pause comes at the next occurrence. Lessons about something happening right now skip the pause: a Clod walking back, the troll, the DMCA agent, frenzy, taking turns between Clods, the tokens for a kill, critical hits, and the whip moves.
+- **Frozen world.** While a card is on screen, everything but the player stands still: no motivation drain, income, progress, enemy or subagent movement. The player can walk; whipping and buying work only on action cards.
+- **Lessons:** welcome (who you are, walking, the Clod, whipping, tokens and tokens per second, the Claude icons part by part, progress, phase), a Clod running away (after 2 s of running, so it is seen on the run) and walking back (0.75 s after being caught), the first troll, the first DMCA agent, the first frenzy (with its cooldown), subagents, moving between two Clods to catch more frenzies, the first enemy that paid tokens, being shoved, critical hits, each new whip move (the backhand right after the whip upgrade that unlocks it; later the charge attack), the upgrade walkthrough, and Jayson and the drum kit when first approached.
+- **TV.** At 5% of the first phase the player is asked to walk to it, then its panel is explained.
+- **Critical hits** are explained at the first critical whip hit (on a Clod's tokens, a subagent or an enemy) from 12% of the first phase.
+- **Upgrade walkthrough**, after the first phase: the Clod upgrade (which also spawns more capable subagents) from 1% of the second phase; the house and whip upgrades from 2.5%. Buying a Clod is taught as soon as one is affordable. The percentages only time the lessons, not what the shop unlocks. Buying lessons start once the player can afford the thing; no tokens are given. One the player can no longer afford closes and comes back later. No buying lesson, and no TV, frenzy or subagent lesson, starts while an enemy is in the office, so it does not distract from a fight.
+- **Scripted enemies** (from the welcome lesson until each enemy is taught, no ordinary one of its kind spawns):
+  - The first troll comes at 20% of the first phase. The lesson starts the moment it appears.
+  - The first DMCA agent needs office level 3 and 5% of the phase. It enters on the upper deck when the player is far below the TV (after 60 s wherever the player is). The lesson starts the moment it begins draining, or at the first hit on it.
+  - Enemy lessons end at the first hit. The welcome whip lesson ends at the first hit on the Clod.
+- Runs once, saved in the browser. The debug menu has `Skip tutorial` and `Restart tutorial`; cards have no skip button. Off in headless mode.
 
 ## 10. MVP (first playable)
 
@@ -350,7 +371,7 @@ Tasks are listed in `TODO.md`. Built unless marked otherwise.
   - Trolls cannot catch a fleeing Clod, which runs faster than they walk. They catch it once it roams or walks back.
 - **Trolls act on the player:** a troll pushes the Maestro away, at most once every 2 s across all enemies.
   - Built (A9): the troll attack animation, on Clods and on the player. Each hit shows a lunge, timed to the motivation drop.
-- *Not built (#13):* **tutorial.** The game is hard to read. Explain each part: moving and whipping, motivation and fleeing, rate limiting, trolls, buying desks and Clods, tiers, the TV and stages, Jayson, the drum kit, tokens, office and whip upgrades. Open: a step-by-step first run, contextual hints, or both.
+- Built (#13): **tutorial** (section 9a).
 
 ## 13c. Vision feedback, round 3 (2026-11-26)
 
@@ -416,6 +437,7 @@ Built. This replaces the earlier rules that whip tokens grow as motivation falls
 Built. Start values, to be playtested; they are in `tuning.subagents`, and movement values are in the physics tuning.
 
 - **Spawn:** each whip hit on a Clod already in frenzy spawns, on average, 0.375, 0.5, 0.75, 1 or 1.25 subagents at whip levels 0 to 4, times the tier's multiplier (1, 1.25, 1.5, 2, 2, 2). Criticals do not affect it. The hit that starts the frenzy spawns none.
+- **Where:** beside the Clod, 36 units from it and within the whip's reach of the player, on the side the next forehand sweeps (the other side if a wall is in the way). A subagent spawned by another subagent appears at that one's spot.
 - **Models by tier:** Free spawns Haiku only. Pro adds Sonnet, Max adds Opus and Ultra adds Fable. Mythical and AGI spawn the same as Ultra. The pick is random, weighted Haiku 1 on Free; 3 Haiku, 1 Sonnet on Pro; 6, 3, 1 on Max; 12 Haiku, 6 Sonnet, 2 Opus, 1 Fable on Ultra.
 - **No maximum alive.** The weights above can be turned into maximums with `limitAlive`.
 - **Lifetime:** Haiku 3 s, Sonnet 5 s, Opus 8 s, Fable 12 s. A subagent outlives a frenzy that ends or is cancelled.
@@ -430,7 +452,7 @@ Built. Start values, to be playtested; they are in `tuning.subagents`, and movem
 
 Built. It is the only way the port advances. Start values, to be playtested; they are in `tuning.progress`.
 
-- **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 120, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
+- **Rate:** the stage advances by (0.25 + 0.75 × min(2, √(tokens / scale))) / seconds a second. Seconds for stages 1 to 6 are 80, 130, 155, 165, 185 and 190. The token scales for stages 1 to 6 are 3K, 1M, 30M, 1B, 30B and 1,000B. The tokens are the ones held now, so a purchase slows progress. A stage takes four times its seconds with no tokens, its seconds when holding the scale, and a little over half of them from four times the scale, where the token part stops growing.
 - **Clods:** at least one must be working. Their number, tiers and subagents change the rate only through the tokens they earn.
 - **Ticks and criticals:** the office has one tick every 0.5 s. It rolls a 2.5% critical for ×3.
 - **Feedback:** one `+N.NN%` pop-up at the TV per tick, and the pulse on the progress bar in the top-right corner, which runs faster at a higher rate and is gone while nothing advances (section 9).

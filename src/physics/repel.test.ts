@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, type OfficeData } from '../core'
+import { DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF, type OfficeData } from '../core'
 import { createPhysicsSystem } from './physics-system'
 import { DEFAULT_PHYSICS_TUNING } from './tuning'
 
@@ -29,6 +29,7 @@ function stateWithPlayer(player: Player, office: Partial<OfficeData> = {}): Game
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

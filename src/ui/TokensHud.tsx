@@ -19,7 +19,10 @@ export function TokensHud({
 }) {
   const look = HUD_LOOKS[hudStyle]
   return (
-    <div style={{ ...hudStyles.tokens, ...hudStyles.rowEnd, ...hudStyles.gapBelowTokens }}>
+    <div
+      data-tutorial="tokens"
+      style={{ ...hudStyles.tokens, ...hudStyles.rowEnd, ...hudStyles.gapBelowTokens }}
+    >
       <span style={hudStyles.tokensCaption}>{caption}</span>
       <span style={{ ...hudStyles.tokensCount, ...look.number }}>{` ${count}`}</span>
       <span style={hudStyles.tokensRate}>{` · ${rateLabel}`}</span>

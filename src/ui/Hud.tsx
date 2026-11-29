@@ -1,9 +1,22 @@
-import type { ActionSink, IncomeMultiplier, ProgressRate, StateReader, TierRates } from '../core'
+import type {
+  ActionSink,
+  IncomeMultiplier,
+  ProgressRate,
+  StateReader,
+  TierRates,
+  WorldToScreen,
+} from '../core'
+import { TutorialOverlay } from './tutorial/TutorialOverlay'
 import { ActionButton } from './ActionButton'
 import { ClaudePanel } from './ClaudePanel'
 import { CornerPanel } from './CornerPanel'
 import { DebugMenu } from './DebugMenu'
 import { LockedRow } from './LockedRow'
+import { PhaseNotice } from './PhaseNotice'
+import { UpgradeNotices } from './UpgradeNotices'
+import { phaseTitle } from './phase-title'
+import { deriveUpgradeNotices } from './upgrade-notices-model'
+import { usePhaseNotice } from './use-phase-notice'
 import { ProgressLine } from './ProgressLine'
 import { StealHud } from './StealHud'
 import { TokensHud } from './TokensHud'
@@ -41,6 +54,8 @@ export type HudProps = {
   readonly tokenProgressRate: ProgressRate
   /** Port progress per second removed by a DMCA agent at the TV. Same rate `game` removes with. */
   readonly progressStealRate: ProgressRate
+  /** World to CSS px over the canvas; for the tutorial's spotlights and arrow. */
+  readonly worldToScreen: WorldToScreen
 }
 
 /** An office row: an action button, a locked box with its condition, or a plain line of text. */
@@ -102,11 +117,12 @@ function PromptContent({
  * Overlay HUD. One box in the top-right corner (its paint depends on the style) wraps the whole
  * column, top to bottom: the Claude face icons (always shown), the tokens line (always shown),
  * the progress lines (always shown), the DMCA steal line (only while a DMCA agent steals
- * progress) and the panel for the nearest interactable: an action button, `Locked` with its
+ * progress), a line for each purchase the player can afford now and the panel for the nearest interactable: an action button, `Locked` with its
  * condition, or the TV progress. The stat lines have no box of their own. In plain style one soft
  * backing sits behind the whole column, a single shadow with even darkness. Only the interaction
  * panel takes pointer events; the rest of the column passes clicks to the canvas. The interaction
- * panel is not drawn over the object. The O key shows the debug menu bottom-left, with its own
+ * panel is not drawn over the object. A finished phase is announced for a few seconds left of the
+ * progress lines. The O key shows the debug menu bottom-left, with its own
  * box and the HUD style toggle. The style (boxed or plain) is chosen there and kept for the
  * session. Mount inside a `position: relative` container over the canvas.
  */
@@ -121,6 +137,7 @@ export function Hud({
   frenzyIncomeMultiplier,
   tokenProgressRate,
   progressStealRate,
+  worldToScreen,
 }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
@@ -134,16 +151,11 @@ export function Hud({
     tokenProgressRate(state),
   )
   const steal = deriveSteal(progressStealRate(state))
+  const { completedStages } = state.progress
+  const announcing = usePhaseNotice(completedStages.length)
+  const finished = completedStages.at(-1)
   return (
     <div style={hudStyles.root}>
-      {debugOpen ? (
-        <DebugMenu
-          state={state}
-          dispatch={dispatch}
-          hudStyle={hudStyle}
-          onToggleHudStyle={toggleHudStyle}
-        />
-      ) : null}
       <div style={{ ...hudStyles.corner, ...HUD_LOOKS[hudStyle].block }}>
         <div aria-hidden="true" style={{ ...hudStyles.backing, ...HUD_LOOKS[hudStyle].backing }} />
         <ClaudePanel
@@ -163,9 +175,14 @@ export function Hud({
           subStageLabel={status.subStageLabel}
         >
           {steal.kind === 'stealing' ? <StealHud label={steal.label} /> : null}
+          {announcing && finished !== undefined ? (
+            <PhaseNotice phaseName={phaseTitle(finished)} />
+          ) : null}
         </ProgressLine>
+        <UpgradeNotices notices={deriveUpgradeNotices(state)} />
         {prompt === null ? null : (
           <CornerPanel
+            tutorialTarget="prompt"
             style={{
               ...(prompt.kind === 'tv' ? hudStyles.tvPanel : hudStyles.alignRight),
               ...hudStyles.actions,
@@ -181,6 +198,22 @@ export function Hud({
           </CornerPanel>
         )}
       </div>
+      {state.tutorial.kind === 'on' && state.tutorial.card.kind === 'step' ? (
+        <TutorialOverlay
+          card={state.tutorial.card}
+          reader={reader}
+          dispatch={dispatch}
+          worldToScreen={worldToScreen}
+        />
+      ) : null}
+      {debugOpen ? (
+        <DebugMenu
+          state={state}
+          dispatch={dispatch}
+          hudStyle={hudStyle}
+          onToggleHudStyle={toggleHudStyle}
+        />
+      ) : null}
     </div>
   )
 }

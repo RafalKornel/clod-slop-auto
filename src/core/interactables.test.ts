@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_HOUSE } from './house/house'
 import { DEFAULT_WHIP_LAB } from './state/whip-lab'
+import { TUTORIAL_OFF } from './state/tutorial'
 import {
   listInteractables,
   nearestInteractable,
@@ -71,6 +72,7 @@ function makeState(playerX: number, clods: readonly Clod[] = [makeClod()]) {
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 0,
     tokenRemainder: 0,
     shop: new Shop({

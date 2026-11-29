@@ -1,5 +1,8 @@
 /** Rules: motivation, whip, tokens, progress, shop. Pure: imports only `core`. */
 export { createGameSystem } from './game-system'
+export { createFrozenGameSystem } from './tutorial/frozen-game-system'
+export { holdWorld } from './tutorial/hold-world'
+export { createTutorialSystem } from './tutorial/tutorial-system'
 export { DEFAULT_GAME_TUNING, POINTS_PER_UNIT } from './tuning'
 export type { GameTuning, ModelTuning } from './tuning'
 export { applyOfficeLevel } from './office-levels'

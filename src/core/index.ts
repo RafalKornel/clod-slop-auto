@@ -82,5 +82,16 @@ export { Subagent } from './state/subagent'
 export type { SubagentData } from './state/subagent'
 export { Troll } from './state/troll'
 export type { TrollData, TrollLevel, TrollVariant } from './state/troll'
+export { LESSON_IDS, TUTORIAL_OFF, isUntaught, startTutorial } from './state/tutorial'
+export type {
+  LessonId,
+  Tutorial,
+  TutorialCard,
+  TutorialStepId,
+  TutorialStepMode,
+  TutorialSubject,
+  TutorialWaits,
+} from './state/tutorial'
 export { TIER_ORDER, TIER_UNLOCK_STAGE, isTierUnlocked, nextTier } from './tiers'
 export type { NextTier } from './tiers'
+export { canUpgradeClod } from './upgrades'

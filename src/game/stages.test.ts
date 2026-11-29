@@ -90,7 +90,7 @@ describe('stage progress values', () => {
 
   it('gives each stage a longer time at the token scale', () => {
     const seconds = STAGE_ORDER.map((stage) => DEFAULT_GAME_TUNING.progress.stages[stage].seconds)
-    expect(seconds).toEqual([120, 130, 155, 165, 185, 190])
+    expect(seconds).toEqual([80, 130, 155, 165, 185, 190])
   })
 })
 

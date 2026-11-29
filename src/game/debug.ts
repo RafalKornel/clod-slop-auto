@@ -1,4 +1,4 @@
-import { PortProgress, STAGE_ORDER } from '../core'
+import { PortProgress, STAGE_ORDER, TUTORIAL_OFF, startTutorial } from '../core'
 import type { DebugCommand, GameState, StageId, StepResult } from '../core'
 import type { OfficeLevels } from './office-levels'
 import { withOfficeOffer } from './office-offer'
@@ -62,5 +62,9 @@ export function performDebug(
       return unchanged(state.withWhipLab(command.lab))
     case 'toggle-recursive-subagents':
       return unchanged(state.withRecursiveSubagents(!state.recursiveSubagents))
+    case 'restart-tutorial':
+      return unchanged(state.withTutorial(startTutorial([])))
+    case 'skip-tutorial':
+      return unchanged(state.withTutorial(TUTORIAL_OFF))
   }
 }

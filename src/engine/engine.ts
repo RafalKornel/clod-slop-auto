@@ -15,6 +15,7 @@ import { createOfficeScene } from '../scenes'
 import { createBrowserFrameScheduler } from './browser-frame-scheduler'
 import { hitStopSeconds } from './hit-stop'
 import { createSimulation } from './simulation'
+import { createTutorialWriter, readTutorial } from './tutorial-storage'
 
 export type Engine = {
   /** For the HUD. */
@@ -55,11 +56,16 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     whip: scene.config.whipTimings,
   })
   const input = createInputState(renderer.screenToWorld)
+  const store = () => target.localStorage
   const simulation = createSimulation({
-    initialState: scene.initialState,
+    initialState: scene.initialState.withTutorial(readTutorial(store)),
     system: scene.step,
     actionSource: input,
     random: Math.random,
+  })
+  const writeTutorial = createTutorialWriter(store)
+  const detachTutorialSave = simulation.reader.subscribe(() => {
+    writeTutorial(simulation.reader.getState().tutorial)
   })
   const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const hitEffects = createHitEffectStore()
@@ -134,6 +140,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
       loop.stop()
       unbindInput()
       detachAudioUnlock()
+      detachTutorialSave()
     },
   }
 }

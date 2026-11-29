@@ -1,4 +1,4 @@
-import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop } from '../core'
+import { Clod, DEFAULT_WHIP_LAB, EMPTY_HOUSE, GameState, Office, Player, PortProgress, Shop, TUTORIAL_OFF } from '../core'
 import type { ClodId, DeskId, DeskSpotId, GameStateData, Vec2 } from '../core'
 
 export type Where =
@@ -71,6 +71,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
     officeTick: { seconds: 0, share: 0 },
     recursiveSubagents: false,
     whipLab: DEFAULT_WHIP_LAB,
+    tutorial: TUTORIAL_OFF,
     tokens: 50,
     tokenRemainder: 0,
     shop: new Shop({

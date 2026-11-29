@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  distance,
   Office,
   Player,
   Troll,
@@ -503,12 +504,14 @@ describe('whip and subagents', () => {
   /** A subagent in reach of the default player's swing, away from the Clod's seat. */
   const inReach = makeSubagent({ id: 'subagent-1', model: 'sonnet', position: { x: 100, y: 112 } })
 
-  it('spawns subagents at the Clod on a frenzied hit, which that swing cannot hit', () => {
+  it('spawns subagents beside the Clod on a frenzied hit, which that swing cannot hit', () => {
     const state = makeState({ clods: [makeClod({ tier: 'ultra', frenzy: frenzied })], nextEntityNumber: 5 })
     const result = swing(state)
     // Ultra at whip level 0 averages 0.75, so the lowest roll spawns one.
     expect(ids(result)).toEqual(['subagent-5'])
-    expect(result.state.subagents[0]).toMatchObject({ id: 'subagent-5', ownerId: 'clod-1', position: { x: 100, y: 100 } })
+    expect(result.state.subagents[0]).toMatchObject({ id: 'subagent-5', ownerId: 'clod-1' })
+    const spawned = result.state.subagents[0]?.position ?? { x: 0, y: 0 }
+    expect(distance(spawned, { x: 100, y: 100 })).toBeCloseTo(DEFAULT_GAME_TUNING.subagents.spawnSideOffset, 6)
     expect(kinds(result)).toEqual([
       'whip-cracked',
       'clod-whipped',

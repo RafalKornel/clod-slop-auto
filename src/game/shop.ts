@@ -39,6 +39,7 @@ function perform(
     case 'move':
     case 'whip':
     case 'whip-held':
+    case 'tutorial':
       return { state, events: [] }
   }
 }
