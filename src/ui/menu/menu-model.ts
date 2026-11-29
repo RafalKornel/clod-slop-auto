@@ -6,8 +6,9 @@ export type MenuItem = {
   readonly action: MenuAction
 }
 
-/** The settings the menus show as buttons. */
+/** What the menus' buttons depend on: the settings and whether there is progress to continue. */
 export type MenuView = {
+  readonly hasSave: boolean
   readonly soundOn: boolean
   readonly tutorialsOn: boolean
 }
@@ -28,16 +29,28 @@ export function menuItems(screen: MenuScreen, view: MenuView): readonly MenuItem
     label: `Tutorials: ${onOff(view.tutorialsOn)}`,
     action: { kind: 'toggle-tutorials' },
   }
+  const newGame: MenuItem = {
+    id: 'new-game',
+    label: 'New game',
+    action: { kind: 'ask-new-game' },
+  }
   switch (screen) {
-    case 'title':
-      return [{ id: 'start', label: 'Start game', action: { kind: 'start' } }, sound, tutorials]
+    case 'title': {
+      const start: MenuItem = {
+        id: 'start',
+        label: view.hasSave ? 'Continue' : 'Start game',
+        action: { kind: 'start' },
+      }
+      return view.hasSave ? [start, newGame, sound, tutorials] : [start, sound, tutorials]
+    }
     case 'pause':
       return [
         { id: 'resume', label: 'Resume', action: { kind: 'resume' } },
-        { id: 'new-game', label: 'New game', action: { kind: 'ask-new-game' } },
+        newGame,
         sound,
         tutorials,
       ]
+    case 'title-confirm-new-game':
     case 'confirm-new-game':
       return [
         { id: 'confirm', label: 'Yes, start over', action: { kind: 'new-game' } },

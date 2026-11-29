@@ -1,9 +1,11 @@
 import type { MenuAction, MenuControl, MenuState } from '../core'
-import { nextMenuScreen } from './menu-flow'
+import { isNewGameConfirmation, nextMenuScreen } from './menu-flow'
 
 export type MenuDeps = {
   /** Sound as last saved. */
   readonly soundOn: boolean
+  /** Whether saved progress was loaded. */
+  readonly hasSave: boolean
   /** Applies and saves the sound setting. */
   readonly setSoundOn: (on: boolean) => void
   readonly toggleTutorials: () => void
@@ -15,7 +17,7 @@ export type MenuDeps = {
 
 /** Owns the menu screen and the sound setting. The game starts on the title screen. */
 export function createMenuControl(deps: MenuDeps): MenuControl {
-  let state: MenuState = { screen: 'title', soundOn: deps.soundOn }
+  let state: MenuState = { screen: 'title', soundOn: deps.soundOn, hasSave: deps.hasSave }
   const listeners = new Set<() => void>()
 
   const publish = (next: MenuState) => {
@@ -44,7 +46,7 @@ export function createMenuControl(deps: MenuDeps): MenuControl {
         return
       }
       // Only the confirmation starts a new game, so a stray `new-game` cannot wipe progress.
-      if (action.kind === 'new-game' && state.screen === 'confirm-new-game') deps.newGame()
+      if (action.kind === 'new-game' && isNewGameConfirmation(state.screen)) deps.newGame()
       const screen = nextMenuScreen(state.screen, action)
       if (screen === state.screen) return
       deps.resetInput()

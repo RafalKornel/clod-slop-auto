@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { menuItems, moveSelection } from './menu-model'
 
-const on = { soundOn: true, tutorialsOn: true }
+const on = { hasSave: false, soundOn: true, tutorialsOn: true }
 
 describe('menuItems', () => {
   it('offers start, sound and tutorials on the title screen', () => {
@@ -12,8 +12,20 @@ describe('menuItems', () => {
     ])
   })
 
+  it('offers continue and new game on the title screen when there is a save', () => {
+    const items = menuItems('title', { ...on, hasSave: true })
+    expect(items.map((item) => item.label)).toEqual([
+      'Continue',
+      'New game',
+      'Sound: on',
+      'Tutorials: on',
+    ])
+    expect(items[0]?.action).toEqual({ kind: 'start' })
+    expect(items[1]?.action).toEqual({ kind: 'ask-new-game' })
+  })
+
   it('offers resume and new game in the pause menu, and shows settings as off', () => {
-    const items = menuItems('pause', { soundOn: false, tutorialsOn: false })
+    const items = menuItems('pause', { hasSave: false, soundOn: false, tutorialsOn: false })
     expect(items.map((item) => item.label)).toEqual([
       'Resume',
       'New game',

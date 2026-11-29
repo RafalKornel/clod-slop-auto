@@ -90,7 +90,13 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     writeTutorial(simulation.reader.getState().tutorial)
   })
   const writeGame = createGameWriter(store)
-  const saveGame = () => writeGame(simulation.reader.getState())
+  const saveGame = () => {
+    // Nothing is saved before the game is started, so a visit that stops at the title leaves no
+    // save to continue.
+    const { screen } = menu.getState()
+    if (screen === 'title' || screen === 'title-confirm-new-game') return
+    writeGame(simulation.reader.getState())
+  }
   // The state changes every step, so the game is saved on a timer and once more when the page goes.
   const saveTimer = target.setInterval(saveGame, SAVE_INTERVAL_SECONDS * 1000)
   target.addEventListener('pagehide', saveGame)
@@ -110,6 +116,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   })
   const menu = createMenuControl({
     soundOn,
+    hasSave: restored !== null,
     setSoundOn: (on) => {
       sfx.setMuted(!on)
       writeSoundOn(store, on)

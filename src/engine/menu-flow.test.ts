@@ -32,6 +32,13 @@ describe('nextMenuScreen', () => {
     expect(nextMenuScreen('pause', { kind: 'new-game' })).toBe('pause')
   })
 
+  it('confirms a new game from the title screen and goes back there', () => {
+    expect(nextMenuScreen('title', { kind: 'ask-new-game' })).toBe('title-confirm-new-game')
+    expect(nextMenuScreen('title-confirm-new-game', { kind: 'cancel-new-game' })).toBe('title')
+    expect(nextMenuScreen('title-confirm-new-game', { kind: 'escape' })).toBe('title')
+    expect(nextMenuScreen('title-confirm-new-game', { kind: 'new-game' })).toBe('playing')
+  })
+
   it('leaves the screen alone for settings', () => {
     for (const screen of ['title', 'playing', 'pause', 'confirm-new-game'] as const) {
       expect(nextMenuScreen(screen, { kind: 'toggle-sound' })).toBe(screen)

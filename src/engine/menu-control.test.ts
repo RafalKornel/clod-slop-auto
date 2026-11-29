@@ -6,6 +6,7 @@ function fakeDeps(soundOn = true) {
   const calls: string[] = []
   const deps: MenuDeps = {
     soundOn,
+    hasSave: false,
     setSoundOn: (on) => calls.push(`sound:${on}`),
     toggleTutorials: () => calls.push('tutorials'),
     newGame: () => calls.push('new-game'),
@@ -17,7 +18,11 @@ function fakeDeps(soundOn = true) {
 describe('createMenuControl', () => {
   it('starts on the title screen with the saved sound setting', () => {
     const { deps } = fakeDeps(false)
-    expect(createMenuControl(deps).getState()).toEqual({ screen: 'title', soundOn: false })
+    expect(createMenuControl(deps).getState()).toEqual({
+      screen: 'title',
+      soundOn: false,
+      hasSave: false,
+    })
   })
 
   it('walks title, game, pause and back, clearing input on each change', () => {
@@ -58,7 +63,7 @@ describe('createMenuControl', () => {
     const { deps, calls } = fakeDeps(true)
     const menu = createMenuControl(deps)
     menu.send({ kind: 'toggle-sound' })
-    expect(menu.getState()).toEqual({ screen: 'title', soundOn: false })
+    expect(menu.getState()).toEqual({ screen: 'title', soundOn: false, hasSave: false })
     expect(calls).toEqual(['sound:false'])
   })
 

@@ -1,5 +1,11 @@
 /** Which screen is up. `playing` means no menu: the game runs underneath. */
-export type MenuScreen = 'title' | 'playing' | 'pause' | 'confirm-new-game'
+export type MenuScreen =
+  | 'title'
+  /** The new game confirmation opened from the title screen. Going back returns there. */
+  | 'title-confirm-new-game'
+  | 'playing'
+  | 'pause'
+  | 'confirm-new-game'
 
 /** What the player asks of the menus. Settings keep their value whichever screen is up. */
 export type MenuAction =
@@ -16,6 +22,8 @@ export type MenuAction =
 export type MenuState = {
   readonly screen: MenuScreen
   readonly soundOn: boolean
+  /** Whether saved progress was loaded, so the title screen offers to continue it. */
+  readonly hasSave: boolean
 }
 
 /** The menus: read by `ui` through `useSyncExternalStore`, changed through `send`. */

@@ -12,6 +12,7 @@ function heading(screen: Exclude<MenuScreen, 'playing'>): string {
       return ''
     case 'pause':
       return 'Paused'
+    case 'title-confirm-new-game':
     case 'confirm-new-game':
       return 'New game?'
   }
@@ -34,8 +35,8 @@ export function MenuLayer({
 }) {
   const { screen } = state
   const items = useMemo(
-    () => menuItems(screen, { soundOn: state.soundOn, tutorialsOn }),
-    [screen, state.soundOn, tutorialsOn],
+    () => menuItems(screen, { hasSave: state.hasSave, soundOn: state.soundOn, tutorialsOn }),
+    [screen, state.hasSave, state.soundOn, tutorialsOn],
   )
   // The selection belongs to one screen: a different screen starts again at its first button.
   const [chosen, setChosen] = useState({ screen, index: 0 })
@@ -48,7 +49,7 @@ export function MenuLayer({
   if (screen === 'playing') return null
   const send = menu.send
   const title = screen === 'title'
-  const confirming = screen === 'confirm-new-game'
+  const confirming = screen === 'confirm-new-game' || screen === 'title-confirm-new-game'
   return (
     <div style={menuStyles.overlay}>
       <div role="dialog" aria-modal="true" style={menuStyles.panel}>
