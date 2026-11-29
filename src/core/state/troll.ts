@@ -1,6 +1,6 @@
 import { Enemy, type EnemyData } from './enemy'
 
-/** Parody types of community troll, shown in the tooltip. */
+/** Parody types of community troll. Not shown on screen; kept on the data for later use. */
 export type TrollVariant = 'eta-guy' | 'old-gpu-guy' | 'fake-download-guy'
 
 /** How strong a troll is (4 is the huge one). Set at spawn; the office level decides which levels spawn. */

@@ -14,7 +14,7 @@ import { trollFigure } from './troll-figure'
  * that face the TV; `timeSeconds` drives the sprite animations.
  */
 export function enemyFigure(enemy: Enemy, near: boolean, tv: Tv, timeSeconds: number): Figure {
-  if (enemy instanceof Troll) return trollFigure(enemy, near, timeSeconds)
+  if (enemy instanceof Troll) return trollFigure(enemy, timeSeconds)
   if (enemy instanceof DmcaAgent) return dmcaAgentFigure(enemy, near, tv, timeSeconds)
   const size = bodySize(enemy.radius)
   const top = enemy.position.y - size / 2

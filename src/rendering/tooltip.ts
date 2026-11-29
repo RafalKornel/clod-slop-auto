@@ -1,7 +1,7 @@
-import { DmcaAgent, Troll } from '../core'
+import { DmcaAgent } from '../core'
 import type { Enemy, Vec2 } from '../core'
 import type { DrawCommand, TooltipLines } from './draw-command'
-import { DMCA_AGENT_NAME, enemyName, trollName } from './names'
+import { DMCA_AGENT_NAME, enemyName } from './names'
 
 export type { TooltipLines }
 
@@ -13,18 +13,12 @@ export function jaysonTooltip(): TooltipLines {
   return { title: 'Jayson', subtitles: [] }
 }
 
-/** The troll's name, and its level on the second line (for example "Lv 2"). */
-export function trollTooltip(troll: Troll): TooltipLines {
-  return { title: trollName(troll), subtitles: [`Lv ${troll.level}`] }
-}
-
 export function dmcaAgentTooltip(): TooltipLines {
   return { title: DMCA_AGENT_NAME, subtitles: ['Steals progress of decomp'] }
 }
 
-/** The tooltip of any enemy: content of its own for trolls and DMCA agents, a plain name otherwise. */
+/** The tooltip of any enemy: content of its own for DMCA agents, a plain name otherwise. Trolls have none. */
 export function enemyTooltip(enemy: Enemy): TooltipLines {
-  if (enemy instanceof Troll) return trollTooltip(enemy)
   if (enemy instanceof DmcaAgent) return dmcaAgentTooltip()
   return { title: enemyName(enemy), subtitles: [] }
 }

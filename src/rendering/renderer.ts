@@ -5,6 +5,10 @@ import { IDENTITY_CAMERA, createScreenToWorld, followCamera, viewZoom, worldToSc
 import type { Camera, ViewZoom } from './camera'
 import { buildDrawList } from './draw-list'
 import { floaterCommands } from './floater-commands'
+import { bodySize } from './figure'
+import type { Speech } from './speech-store'
+import { LOOK } from './palette'
+import { tooltipCommands } from './tooltip'
 import type { Floater } from './floater'
 import type { HitEffect } from './hit-effect'
 import { cameraShake } from './impact'
@@ -14,8 +18,9 @@ import type { WhipKick } from './whip-shake'
 import { hitboxesRequested } from './hitbox-flag'
 import { runDrawList } from './draw-list-runner'
 import { interpolateState } from './interpolate'
-import { COLORS, LOOK } from './palette'
+import { COLORS } from './palette'
 import type { RenderConfig } from './render-config'
+import type { DrawCommand } from './draw-command'
 import type { DrawingSurface } from './surface'
 import { advanceTvPulse } from './tv-pulse'
 import type { TvPulse } from './tv-pulse'
@@ -31,6 +36,8 @@ export type RenderFrame = {
   readonly timeSeconds: number
   /** Floating numbers still on screen (see `floater-store.ts`). */
   readonly floaters: readonly Floater[]
+  /** The Maestro's line on screen, if any (see `speech-store.ts`). */
+  readonly speech: Speech | null
   /** Enemy hit effects still running (see `hit-effect-store.ts`). */
   readonly hits: readonly HitEffect[]
   /** Whip impacts still running (see `impact-store.ts`). */
@@ -51,6 +58,13 @@ export type Renderer = {
   readonly worldToScreen: WorldToScreen
 }
 
+
+/** The Maestro's line in a bubble over his head, drawn like a tooltip. */
+function speechCommands(speech: Speech | null, position: Vec2, radius: number): readonly DrawCommand[] {
+  if (speech === null) return []
+  const anchor = { x: position.x, y: position.y - bodySize(radius) / 2 - LOOK.enemyTagGap }
+  return tooltipCommands({ title: speech.text, subtitles: [] }, anchor)
+}
 
 /** `camera` moved by `shake` world units, rounded to whole pixels so sprites stay crisp. */
 function shaken(camera: Camera, shake: Vec2): Camera {
@@ -86,6 +100,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
       runDrawList(surface, camera, [
         ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, frame.impacts, tvPulse.phase),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
+        ...speechCommands(frame.speech, state.player.position, state.player.radius),
       ])
     },
     setZoom: (next) => {

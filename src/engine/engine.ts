@@ -6,6 +6,7 @@ import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
 import {
   createCanvasSurface,
   createFloaterStore,
+  createSpeechStore,
   createHitEffectStore,
   createImpactStore,
   createRenderer,
@@ -75,6 +76,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     writeTutorial(simulation.reader.getState().tutorial)
   })
   const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
+  const speech = createSpeechStore(Math.random)
   const hitEffects = createHitEffectStore()
   const impacts = createImpactStore()
   const whipKicks = createWhipKickStore()
@@ -102,6 +104,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
         sfx.handleEvents(events)
         const { previous, current } = simulation.frame()
         floaters.record(events, previous, current, now)
+        speech.record(events, now)
         hitEffects.record(events, previous, current, now)
         impacts.record(events, previous, current, now)
         whipKicks.record(events, current, now)
@@ -117,6 +120,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
           alpha: timeSeconds < frozenUntil ? 1 : alpha,
           timeSeconds,
           floaters: floaters.live(timeSeconds),
+          speech: speech.live(timeSeconds),
           hits: hitEffects.live(timeSeconds),
           impacts: impacts.live(timeSeconds),
           whipKicks: whipKicks.live(timeSeconds),

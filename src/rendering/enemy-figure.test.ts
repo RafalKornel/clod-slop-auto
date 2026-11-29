@@ -39,6 +39,16 @@ describe('enemyFigure', () => {
     expect(enemyFigure(troll, false, tv, 0).body).toContainEqual(spriteMatching(/^troll-spam-\d$/))
   })
 
+  it('shows every troll its line in a tooltip-style bubble, from any distance and whatever it does', () => {
+    const bubble = expect.objectContaining({
+      kind: 'tooltip',
+      lines: { title: expect.stringMatching(/\S/), subtitles: [] },
+    })
+    const spamming = new Troll({ ...data, variant: 'eta-guy', level: 1 }).startSpamming('clod-1')
+    expect(enemyFigure(spamming, false, tv, 0).tooltip).toContainEqual(bubble)
+    expect(enemyFigure(new Troll({ ...data, variant: 'eta-guy', level: 1 }), false, tv, 0).tooltip).toContainEqual(bubble)
+  })
+
   it('draws an enemy without visuals of its own as a placeholder circle', () => {
     const figure = enemyFigure(new Gremlin(data), false, tv, 0)
     expect(figure.body).toContainEqual(expect.objectContaining({ kind: 'circle', radius: 10 }))

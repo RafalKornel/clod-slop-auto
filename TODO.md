@@ -34,7 +34,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [24](tasks/backlog/24-adaptive-drumming-audio.md) | Adaptive drumming audio | backlog | — | Layer design, beat combo | `audio` |  |
 | [25](tasks/backlog/25-police-raids.md) | Police raids | backlog | — | Whole design | TBD |  |
 | [26](tasks/backlog/26-takedown-notice-and-announcement-channel-remainder.md) | Takedown notice and announcement channel, remainder | backlog | 21, 23 | Scope left after #21 and #23 | TBD |  |
-| [27](tasks/backlog/27-easter-eggs.md) | Easter eggs (all of `INSIDE_JOKES.md`), and `+1 FPS` pop-ups | backlog | — | Final list from the user, then beats and endings | `game`, `ui`, `rendering` |  |
 | [28](tasks/backlog/28-final-art-style.md) | Final art style | in progress | — | User review of the "Vice sunset" experiment (branch `art-style-28`); artist, budget | art | Claude (art-style) |
 
 ## Handoff protocol

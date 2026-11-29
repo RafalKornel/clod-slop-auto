@@ -6,6 +6,7 @@ import { CLOD_HIT_SECONDS } from './hit-effect'
 import type { HitEffect } from './hit-effect'
 import { COLORS, FRENZY, HIT_TINT_COLOR, LOOK } from './palette'
 import { TEST_CONFIG, makeSubagent, makeState } from './test-fixtures'
+import { TROLL_LINES } from './troll-lines'
 import { whipCommands } from './whip-commands'
 import { windLineCommands } from './wind-lines'
 
@@ -317,7 +318,7 @@ describe('buildDrawList', () => {
   it('marks spamming enemies', () => {
     const base = makeState()
     const state = base.withEnemies(base.enemies.map((troll) => troll.startSpamming('clod-1')))
-    expect(texts(build(state, 0))).toContain('@#!?')
+    expect(texts(build(state, 0)).some((text) => TROLL_LINES.includes(text))).toBe(true)
   })
 
   it('draws a troll health bar from health over max', () => {
@@ -329,16 +330,10 @@ describe('buildDrawList', () => {
     expect(widths).toEqual([8])
   })
 
-  it('hides a troll name when the player is far', () => {
-    const base = makeState()
-    const far = base.withPlayer(new Player({ ...base.player, position: { x: 300, y: 180 } }))
-    expect(texts(build(far, 0))).not.toContain('ETA?? guy')
-  })
-
-  it('shows a troll variant name when the player is close', () => {
+  it('gives a troll no name tag, even when the player is close', () => {
     const base = makeState()
     const state = base.withPlayer(new Player({ ...base.player, position: { x: 190, y: 120 } }))
-    expect(texts(build(state, 0))).toContain('ETA?? guy')
+    expect(texts(build(state, 0))).not.toContain('ETA?? guy')
   })
 
   it('names the drum kit only when the player is close to it', () => {
