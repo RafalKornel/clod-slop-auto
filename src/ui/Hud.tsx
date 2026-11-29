@@ -2,11 +2,13 @@ import { useEffect } from 'react'
 import type {
   ActionSink,
   IncomeMultiplier,
+  MenuControl,
   ProgressRate,
   StateReader,
   TierRates,
   WorldToScreen,
 } from '../core'
+import { MenuLayer, useMenuState } from './menu'
 import { TutorialOverlay } from './tutorial/TutorialOverlay'
 import { ActionButton } from './ActionButton'
 import { ClaudePanel } from './ClaudePanel'
@@ -49,6 +51,8 @@ import { useTutorialNext } from './tutorial/use-tutorial-next'
 export type HudProps = {
   readonly reader: StateReader
   readonly dispatch: ActionSink
+  /** The title and pause menus, and the sound setting. */
+  readonly menu: MenuControl
   /** Where the on-screen controls send input. */
   readonly touch: TouchSink
   /** Called with the camera zoom the layout wants, when it changes. */
@@ -165,6 +169,7 @@ function PromptContent({
 export function Hud({
   reader,
   dispatch,
+  menu,
   touch,
   onZoomChange,
   interactionRange,
@@ -192,7 +197,9 @@ export function Hud({
   const { tutorial } = state
   const card = tutorial.kind === 'on' && tutorial.card.kind === 'step' ? tutorial.card : null
   const explaining = card?.mode === 'explain' ? card.id : null
-  const nextCard = useTutorialNext(explaining, dispatch)
+  const menuState = useMenuState(menu)
+  // Under a menu the card waits: a press of E there must not move the tutorial on.
+  const nextCard = useTutorialNext(menuState.screen === 'playing' ? explaining : null, dispatch)
   const { style: hudStyle, toggle: toggleHudStyle } = useHudStyle()
   const status = deriveStatus(
     state,
@@ -277,6 +284,17 @@ export function Hud({
             <SoftBacking lit={false} />
             Dbg
           </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            style={{ ...touchStyles.debugButton, ...touchStyles.menuButton }}
+            onClick={() => {
+              menu.send({ kind: 'escape' })
+            }}
+          >
+            <SoftBacking lit={false} />
+            Menu
+          </button>
         </>
       ) : null}
       {debug.open ? (
@@ -289,6 +307,12 @@ export function Hud({
           onClose={debug.toggle}
         />
       ) : null}
+      <MenuLayer
+        menu={menu}
+        state={menuState}
+        tutorialsOn={state.tutorial.kind === 'on'}
+        touch={onTouch}
+      />
     </div>
   )
 }

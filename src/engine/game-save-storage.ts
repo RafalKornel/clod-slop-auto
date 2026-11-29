@@ -7,7 +7,7 @@ import { snapshotGame } from './game-save'
 const STORAGE_KEY = 'port-studio.game'
 
 /** The part of `Storage` used here. */
-export type GameStore = Pick<Storage, 'getItem' | 'setItem'>
+export type GameStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 /** The save in storage, or null on a first visit or when storage cannot be read. */
 export function readSavedGame(store: () => GameStore): SavedGame | null {
@@ -16,6 +16,15 @@ export function readSavedGame(store: () => GameStore): SavedGame | null {
   } catch {
     // Storage can be blocked. The game then starts fresh.
     return null
+  }
+}
+
+/** Forgets the saved game, so the next visit starts fresh. */
+export function clearSavedGame(store: () => GameStore): void {
+  try {
+    store().removeItem(STORAGE_KEY)
+  } catch {
+    // Storage can be blocked. The saved game then stays until it is overwritten.
   }
 }
 

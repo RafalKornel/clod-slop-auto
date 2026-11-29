@@ -88,4 +88,12 @@ describe('createSimulation', () => {
     expect(simulation.reader.getState()).toBe(current)
     expect(notified).toBe(2)
   })
+
+  it('replaces the state at once, without a step', () => {
+    const { simulation } = setup()
+    const next = new GameState({ ...initial, tokens: 42 })
+    simulation.replace(next)
+    expect(simulation.reader.getState()).toBe(next)
+    expect(simulation.frame()).toEqual({ previous: next, current: next })
+  })
 })

@@ -32,6 +32,8 @@ export type Simulation = {
   readonly reader: StateReader
   /** Queues a `ui` action for the next step. */
   readonly dispatch: ActionSink
+  /** Replaces the state outright, for example to start a new game. Takes effect at once. */
+  readonly replace: (state: GameState) => void
 }
 
 export function createSimulation(config: SimulationConfig): Simulation {
@@ -56,5 +58,10 @@ export function createSimulation(config: SimulationConfig): Simulation {
     frame: () => ({ previous, current }),
     reader: store.reader,
     dispatch: queue.push,
+    replace(next) {
+      previous = next
+      current = next
+      store.set(next)
+    },
   }
 }

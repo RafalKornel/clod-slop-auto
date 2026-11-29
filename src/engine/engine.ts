@@ -1,4 +1,5 @@
-import type { ActionSink, Enemy, GameState,IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
+import type { ActionSink, Enemy, GameState, IncomeMultiplier, MenuControl, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
+import { TUTORIAL_OFF, startTutorial } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
 import type { TouchInput } from '../input'
@@ -20,12 +21,16 @@ import { hitStopSeconds } from './hit-stop'
 import { createSimulation } from './simulation'
 import { createTutorialWriter, readTutorial } from './tutorial-storage'
 import { restoreGame } from './game-save'
-import { createGameWriter, readSavedGame } from './game-save-storage'
+import { clearSavedGame, createGameWriter, readSavedGame } from './game-save-storage'
+import { createMenuControl } from './menu-control'
+import { readSoundOn, writeSoundOn } from './sound-storage'
 
 export type Engine = {
   /** For the HUD. */
   readonly reader: StateReader
   readonly dispatch: ActionSink
+  /** For the menus: title, pause and new game confirmation, and the sound setting. */
+  readonly menu: MenuControl
   /** For the HUD's on-screen controls. */
   readonly touch: TouchInput
   /** For the HUD's phone zoom: how far the camera zooms in. */
@@ -96,11 +101,37 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   const whipKicks = createWhipKickStore()
   /** Clock seconds until which the simulation is frozen by a hit-stop. */
   let frozenUntil = 0
+  const soundOn = readSoundOn(store)
   const sfx = createSfxPlayer({
     output: createWebAudioOutput(() => new AudioContext()),
     now: () => performance.now() / 1000,
     volume: DEFAULT_VOLUME,
-    muted: false,
+    muted: !soundOn,
+  })
+  const menu = createMenuControl({
+    soundOn,
+    setSoundOn: (on) => {
+      sfx.setMuted(!on)
+      writeSoundOn(store, on)
+    },
+    toggleTutorials: () => {
+      const state = simulation.reader.getState()
+      simulation.replace(
+        state.withTutorial(state.tutorial.kind === 'off' ? startTutorial([]) : TUTORIAL_OFF),
+      )
+    },
+    newGame: () => {
+      // Tutorials stay off if they were off; if they run, they start from the first lesson.
+      const { tutorial } = simulation.reader.getState()
+      clearSavedGame(store)
+      simulation.replace(
+        scene.initialState.withTutorial(tutorial.kind === 'off' ? TUTORIAL_OFF : startTutorial([])),
+      )
+    },
+    resetInput: () => {
+      input.releaseAll()
+      input.takeActions()
+    },
   })
 
   const unbindInput = bindInput(target, canvas, input)
@@ -111,6 +142,11 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
     tuning: DEFAULT_LOOP_TUNING,
     callbacks: {
       step: (stepSeconds) => {
+        // A menu is up: the world stands still and presses made meanwhile are dropped.
+        if (menu.getState().screen !== 'playing') {
+          input.takeActions()
+          return
+        }
         const now = performance.now() / 1000
         // Hit-stop: the steps due during a freeze are dropped, so the game pauses for real.
         if (now < frozenUntil) return
@@ -127,11 +163,12 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
       render: (alpha) => {
         const { previous, current } = simulation.frame()
         const timeSeconds = performance.now() / 1000
+        const paused = menu.getState().screen !== 'playing'
         renderer.render({
           previous,
           current,
-          // Frozen: hold the latest state instead of blending towards it.
-          alpha: timeSeconds < frozenUntil ? 1 : alpha,
+          // Frozen or in a menu: hold the latest state instead of blending towards it.
+          alpha: paused || timeSeconds < frozenUntil ? 1 : alpha,
           timeSeconds,
           floaters: floaters.live(timeSeconds),
           speech: speech.live(timeSeconds),
@@ -147,6 +184,7 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   return {
     reader: simulation.reader,
     dispatch: simulation.dispatch,
+    menu,
     touch: input,
     setZoom: renderer.setZoom,
     worldToScreen: renderer.worldToScreen,

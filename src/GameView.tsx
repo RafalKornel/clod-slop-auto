@@ -35,6 +35,7 @@ export function GameView() {
         <Hud
           reader={engine.reader}
           dispatch={engine.dispatch}
+          menu={engine.menu}
           touch={engine.touch}
           onZoomChange={engine.setZoom}
           interactionRange={engine.interactionRange}

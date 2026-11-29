@@ -118,4 +118,8 @@ export const touchStyles = {
     pointerEvents: 'auto',
     touchAction: 'manipulation',
   },
+  /** The pause menu button: drawn like `debugButton`, placed beside it. */
+  menuButton: {
+    left: fromEdge('left', 52),
+  },
 } as const satisfies Record<string, CSSProperties>

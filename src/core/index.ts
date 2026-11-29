@@ -1,5 +1,6 @@
 export type * from './contracts/actions'
 export type * from './contracts/events'
+export type * from './contracts/menu'
 export type * from './contracts/ports'
 export type * from './contracts/simulation'
 export {
