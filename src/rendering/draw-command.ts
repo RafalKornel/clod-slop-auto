@@ -75,6 +75,18 @@ export type DrawCommand =
       readonly color: string
     }
   | {
+      /**
+       * The one-pixel ring just outside the sprite's opaque pixels, in `color`, for the highlight.
+       * `bounds` are the sprite's own bounds: the ring is drawn a sprite pixel outside them. Drawn
+       * after the sprite it belongs to, it never covers the sprite.
+       */
+      readonly kind: 'sprite-outline'
+      readonly sprite: SpriteId
+      readonly bounds: Rect
+      readonly flipX: boolean
+      readonly color: string
+    }
+  | {
       /** The sprite's silhouette in one `color` at `alpha`, laid over the sprite to tint it. */
       readonly kind: 'sprite-tint'
       readonly sprite: SpriteId

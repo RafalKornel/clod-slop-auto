@@ -13,7 +13,7 @@ import { animationPhase, clodAnimation, maestroAnimation } from './character-ani
 import { deskSpotCommands } from './desk-spots'
 import type { DrawCommand } from './draw-command'
 import { drumKitCommands } from './drum-kit'
-import { highlightCommands } from './highlight'
+import { boxHighlightCommands, glowCommands, highlightColor, highlightedInteractable } from './highlight'
 import { hitboxCommands } from './hitbox-commands'
 import { frenzyShake, frenzyTintCommands } from './frenzy-effect'
 import { HIT_TINT_COLOR, LOOK } from './palette'
@@ -91,6 +91,7 @@ function clodFigure(
   timeSeconds: number,
   hit: ClodHitMotion,
   upgradable: boolean,
+  glow: string | null,
 ): Figure {
   const look = clodAnimation(clod.activity, hit.age !== null, seat)
   const animation = ANIMATIONS[look.animation]
@@ -112,6 +113,7 @@ function clodFigure(
     sortY: position.y + LOOK.clodSize / 2,
     body: [
       sprite,
+      ...glowCommands(sprite, glow),
       ...frenzyTintCommands(clod, sprite, timeSeconds),
       // Over the frenzy colours, so a hit still reads on a frenzied Clod.
       ...spriteTintCommands(sprite, HIT_TINT_COLOR, hit.flash),
@@ -182,6 +184,10 @@ export function buildDrawList(
   tvPulsePhase = 0,
 ): readonly DrawCommand[] {
   const seats = new Map(state.office.desks.map((desk) => [desk.id, desk.seat]))
+  // The highlighted interactable gets its ring from its own sprite, so only the glow colour is needed here.
+  const highlighted = highlightedInteractable(state, config.interactionRange)
+  const glow = highlighted === null ? null : highlightColor(timeSeconds)
+  const glowIf = (matches: boolean): string | null => (matches ? glow : null)
   const figures: Figure[] = []
   for (const clod of state.clods) {
     const seat = seats.get(clod.deskId)
@@ -198,7 +204,7 @@ export function buildDrawList(
     // Like the HUD's notice, the arrow waits until the upgrade has been taught.
     const upgradable =
       !isUntaught(state.tutorial, 'upgrade-clod') && canUpgradeClod(state, clod)
-    figures.push(clodFigure(clod, position, seat, timeSeconds, hit, upgradable))
+    figures.push(clodFigure(clod, position, seat, timeSeconds, hit, upgradable, glowIf(highlighted?.kind === 'clod' && highlighted.clodId === clod.id)))
   }
   for (const subagent of state.subagents) {
     const knock = knockOffset(impacts, { kind: 'subagent', subagentId: subagent.id }, timeSeconds)
@@ -211,7 +217,7 @@ export function buildDrawList(
     figures.push(shiftBody(figure, add(lunge, knock)))
   }
   const { jayson } = state.office
-  figures.push(jaysonFigure(jayson, isNearRect(state, jayson.bounds), timeSeconds))
+  figures.push(jaysonFigure(jayson, isNearRect(state, jayson.bounds), timeSeconds, glowIf(highlighted?.kind === 'jayson')))
   figures.sort((a, b) => a.sortY - b.sortY)
   // The Maestro and his whip go over every other entity, so they are drawn after the sorted figures.
   const player = playerFigure(state.player, timeSeconds, state.whipLab.look, config.whip)
@@ -227,9 +233,11 @@ export function buildDrawList(
       phase: tvPulsePhase,
       speed: pulseSpeed(config.progressPerSecond(state)),
     }),
-    ...drumKitCommands(state.office.drumKit),
-    ...state.office.desks.flatMap((desk) => workDeskCommands(desk, timeSeconds)),
-    ...highlightCommands(state, config.interactionRange, timeSeconds),
+    ...drumKitCommands(state.office.drumKit, glowIf(highlighted?.kind === 'drum-kit')),
+    ...state.office.desks.flatMap((desk) =>
+      workDeskCommands(desk, timeSeconds, glowIf(highlighted?.kind === 'empty-desk' && highlighted.deskId === desk.id)),
+    ),
+    ...boxHighlightCommands(highlighted, timeSeconds),
     ...figures.flatMap((figure) => figure.body),
     ...figures.flatMap((figure) => figure.overlay),
     ...player.body,

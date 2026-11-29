@@ -47,6 +47,7 @@ function shiftCommand(command: DrawCommand, offset: Vec2): DrawCommand {
     case 'sprite':
     case 'sprite-part':
     case 'sprite-shadow':
+    case 'sprite-outline':
     case 'sprite-tint':
       return { ...command, bounds: shiftRect(command.bounds, offset) }
     case 'circle':

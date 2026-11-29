@@ -3,6 +3,7 @@ import type { Rect } from '../core'
 import { worldToScreen } from './camera'
 import type { Camera } from './camera'
 import type { DrawCommand } from './draw-command'
+import { spriteOutlineImage } from './sprite-outline'
 import type { DrawingSurface } from './surface'
 import { drawTooltip } from './tooltip-runner'
 
@@ -120,6 +121,28 @@ export function runDrawList(
           screen.height,
           command.color,
           false,
+        )
+        break
+      }
+      case 'sprite-outline': {
+        const image = getSpriteImage(command.sprite)
+        // The ring is one sprite pixel wider than the sprite on each side.
+        const pixelWidth = command.bounds.width / image.size.width
+        const pixelHeight = command.bounds.height / image.size.height
+        const screen = snapToScreen(camera, {
+          x: command.bounds.x - pixelWidth,
+          y: command.bounds.y - pixelHeight,
+          width: command.bounds.width + pixelWidth * 2,
+          height: command.bounds.height + pixelHeight * 2,
+        })
+        surface.drawPixelSilhouette(
+          spriteOutlineImage(image),
+          screen.x,
+          screen.y,
+          screen.width,
+          screen.height,
+          command.color,
+          command.flipX,
         )
         break
       }

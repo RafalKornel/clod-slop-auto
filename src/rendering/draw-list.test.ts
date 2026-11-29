@@ -372,8 +372,9 @@ describe('buildDrawList', () => {
 
   it('highlights the nearest interactable only when in range', () => {
     const base = makeState()
-    const color = '#fff27a'
-    const has = (state: GameState): boolean => build(state, 0).some((c) => c.kind === 'rect' && c.color === color)
+    const colors = ['#fff27a', '#9c9448']
+    const has = (state: GameState): boolean =>
+      build(state, 0).some((c) => c.kind === 'sprite-outline' && colors.includes(c.color))
     expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 96, y: 75 } })))).toBe(true)
     expect(has(base.withPlayer(new Player({ ...base.player, position: { x: 10, y: 180 } })))).toBe(false)
   })

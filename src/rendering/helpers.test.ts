@@ -116,7 +116,7 @@ describe('TV', () => {
 describe('drum kit', () => {
   it('draws its drop shadow, then its sprite over the kit bounds', () => {
     const bounds = { x: 10, y: 20, width: 64, height: 40 }
-    expect(drumKitCommands({ bounds })).toEqual([
+    expect(drumKitCommands({ bounds }, null)).toEqual([
       dropShadow('drum-kit', bounds),
       { kind: 'sprite', sprite: 'drum-kit', bounds, flipX: false, alpha: 1 },
     ])
@@ -126,12 +126,12 @@ describe('drum kit', () => {
 describe('work desk', () => {
   const desk = { id: 'desk-1', bounds: { x: 216, y: 100, width: 48, height: 32 }, seat: { x: 240, y: 140 } } as const
   const sprite = (time: number): string => {
-    const command = workDeskCommands(desk, time).find((c) => c.kind === 'sprite')
+    const command = workDeskCommands(desk, time, null).find((c) => c.kind === 'sprite')
     return command?.kind === 'sprite' ? command.sprite : ''
   }
 
   it('fills the desk bounds with the animated desk sprite, over its drop shadow', () => {
-    expect(workDeskCommands(desk, 0)).toEqual([
+    expect(workDeskCommands(desk, 0, null)).toEqual([
       expect.objectContaining({ kind: 'sprite-shadow' }),
       expect.objectContaining({ kind: 'sprite', bounds: desk.bounds, alpha: 1 }),
     ])

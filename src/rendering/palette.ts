@@ -37,6 +37,8 @@ export const COLORS = {
   lockedSpotFill: 'rgba(0, 0, 0, 0.18)',
   lockedSpotMark: 'rgba(20, 20, 30, 0.55)',
   highlight: '#fff27a',
+  /** The darker half of the highlight's pulse. */
+  highlightDim: '#9c9448',
   upgradeArrow: '#7dff8a',
   upgradeArrowEdge: '#1a1023',
   wallTrim: '#3d3d4d',

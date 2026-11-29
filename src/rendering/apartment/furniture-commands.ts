@@ -17,7 +17,7 @@ export function lookSprite(look: FurnitureLook, timeSeconds: number, phaseSecond
 }
 
 /** A sprite at its own size (one world unit per pixel) with its top-left corner at `at`. */
-export function spriteAt(sprite: SpriteId, at: Vec2, alpha: number): DrawCommand {
+export function spriteAt(sprite: SpriteId, at: Vec2, alpha: number): Extract<DrawCommand, { kind: 'sprite' }> {
   const { width, height } = getSpriteImage(sprite).size
   return { kind: 'sprite', sprite, bounds: { x: at.x, y: at.y, width, height }, flipX: false, alpha }
 }
