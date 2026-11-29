@@ -10,8 +10,6 @@ export type TvView = {
   readonly currentLabel: string
   /** The current stage's completion, 0 to 1. */
   readonly completion: number
-  /** The same as a whole percent, e.g. '30%'. */
-  readonly percentLabel: string
   /** Label of the milestone being worked towards, or `Complete` after the last one. */
   readonly subStageLabel: string
   readonly milestones: readonly MilestoneRow[]
@@ -25,7 +23,6 @@ export function deriveTv(state: GameState): TvView {
   return {
     currentLabel: STAGE_NAMES[progress.stage],
     completion,
-    percentLabel: `${Math.round(completion * 100)}%`,
     subStageLabel: next.kind === 'pending' ? next.milestone.label : 'Complete',
     milestones: STAGE_MILESTONES[progress.stage].map((m) => ({
       label: m.label,

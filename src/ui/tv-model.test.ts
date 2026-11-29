@@ -37,7 +37,6 @@ describe('deriveTv', () => {
   it('reports completion and which milestones are reached', () => {
     const tv = deriveTv(makeState('tv', {}))
     expect(tv.completion).toBeCloseTo(0.3)
-    expect(tv.percentLabel).toBe('30%')
     expect(tv.milestones).toHaveLength(4)
     const reached = tv.milestones.map((m) => m.reached)
     expect(reached[0]).toBe(true)
