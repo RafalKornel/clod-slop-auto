@@ -1,6 +1,12 @@
-# Port Studio
+# Clod Slop Auto: PC Port
 
-A 2D top-down parody game about porting a console game to PC. Built with TypeScript, React, Vite and Canvas 2D.
+![Clod Slop Auto: PC Port](public/logo.png)
+
+A 2D top-down parody game about porting a console game to PC. You run a porting studio full of AI mascots (Clods) and keep them motivated with a whip while they vibe-code the port.
+
+The player is a bald, furious music teacher. The Clods hammer their keyboards like drum students, and he cracks an actual whip. Whip the Clods with low motivation to restore it and earn tokens, buy upgrades (more Clods, better plans, a bigger office, a better whip), and fend off random events while the port advances.
+
+The game is in active development. The art is placeholder (AI-drawn pixel art and basic shapes), and all names are parody names. Design notes are in `GAME_DESIGN.md`.
 
 ## Commands
 
@@ -14,6 +20,10 @@ A 2D top-down parody game about porting a console game to PC. Built with TypeScr
 | `npm run headless` | Play over stdin and stdout, see `docs/HEADLESS.md` |
 | `npm run playtest` | Let an agent play a headless run and log it, see `docs/HEADLESS.md` |
 | `npm run check` | Type check, lint, tests and build. Must pass before a task is done |
+
+## Tech
+
+TypeScript, React for the HUD and menus, Canvas 2D for the game, and Vite. The game logic is pure TypeScript with tests, so it runs without a browser.
 
 ## Docs
 

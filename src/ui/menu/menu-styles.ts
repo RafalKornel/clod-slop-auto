@@ -43,6 +43,7 @@ export const menuStyles = {
   },
   credit: { fontSize: 11, textAlign: 'center', color: 'var(--hud-text-dim)' },
   link: { color: 'var(--hud-pink-light)' },
+  logo: { display: 'block', width: '100%', height: 'auto' },
   heading: { fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
   text: { fontSize: 11, lineHeight: 1.4, textAlign: 'center', color: 'var(--hud-text-dim)' },
   buttons: { display: 'flex', flexDirection: 'column', gap: 8 },
