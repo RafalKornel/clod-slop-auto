@@ -3,18 +3,25 @@ import type { TutorialStepId } from '../../core'
 export type CardText = {
   readonly title: string
   readonly body: string
-  /** The keys of the action the card asks for or names, or '' for none. */
-  readonly keys: string
+  /** The action the card asks for or names, '' for none. */
+  readonly keys: CardKeys
 }
 
-const WHIP_KEYS = 'Space'
-const USE_KEY = 'E'
+/** What to press, as keys and as the on-screen control. */
+export type CardKeys = { readonly keyboard: string; readonly touch: string }
+
+const NO_KEYS: CardKeys = { keyboard: '', touch: '' }
+const WALK_KEYS: CardKeys = { keyboard: 'W A S D or arrows', touch: 'Joystick' }
+const WHIP_KEYS: CardKeys = { keyboard: 'Space', touch: 'Whip' }
+const WHIP_TWICE_KEYS: CardKeys = { keyboard: 'Space, twice', touch: 'Whip, twice' }
+const WHIP_HOLD_KEYS: CardKeys = { keyboard: 'Hold Space', touch: 'Hold Whip' }
+const USE_KEY: CardKeys = { keyboard: 'E', touch: 'Interact' }
 
 function info(title: string, body: string): CardText {
-  return { title, body, keys: '' }
+  return { title, body, keys: NO_KEYS }
 }
 
-function action(title: string, body: string, keys: string): CardText {
+function action(title: string, body: string, keys: CardKeys): CardText {
   return { title, body, keys }
 }
 
@@ -24,7 +31,7 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
     'You are the Maestro',
     'Your studio is porting a huge console game to PC. Your Clods do the typing. You keep them going.',
   ),
-  'welcome-walk': action('Walk to your Clod', 'Follow the arrow to the desk.', 'W A S D or arrows'),
+  'welcome-walk': action('Walk to your Clod', 'Follow the arrow to the desk.', WALK_KEYS),
   'welcome-clod': info(
     'This is a Clod',
     'It sits at its desk and works. The port only moves while at least one Clod works.',
@@ -73,7 +80,7 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
   'tv-visit': action(
     'The TV',
     'The TV shows the progress too. Walk up to it to see the steps of the phase.',
-    'W A S D or arrows',
+    WALK_KEYS,
   ),
   'rotate-clods': info(
     'Take turns',
@@ -140,7 +147,7 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
   'backhand-try': action(
     'New move: backhand',
     'Press again late in a swing to lash straight back.',
-    'Space, twice',
+    WHIP_TWICE_KEYS,
   ),
   'charge-intro': info(
     'Charge attack',
@@ -149,12 +156,12 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
   'charge-try': action(
     'Try the spin',
     'Hold until the ring is full, then let go.',
-    'Hold Space',
+    WHIP_HOLD_KEYS,
   ),
   'overcharge-try': action(
     'New move: long charge',
     'Keep holding until the second, red ring is full, then let go.',
-    'Hold Space',
+    WHIP_HOLD_KEYS,
   ),
   'office-afford': info(
     'You can upgrade the house',

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type {
   ActionSink,
   IncomeMultiplier,
@@ -34,10 +35,24 @@ import { useDebugMenu } from './use-debug-menu'
 import { useGameState } from './use-game-state'
 import { useHudStyle } from './use-hud-style'
 import type { GameState } from '../core'
+import { SoftBacking } from './touch/SoftBacking'
+import { TouchControls } from './touch/TouchControls'
+import { deriveInteractButton } from './touch/interact-button-model'
+import { deriveZoom } from './touch/layout-model'
+import type { HudZoom } from './touch/layout-model'
+import { TOUCH_HUD_STYLE, touchLayoutStyles } from './touch/touch-layout-styles'
+import { touchStyles } from './touch/touch-styles'
+import type { TouchSink } from './touch/touch-sink'
+import { useLayout } from './touch/use-layout'
+import { useTutorialNext } from './tutorial/use-tutorial-next'
 
 export type HudProps = {
   readonly reader: StateReader
   readonly dispatch: ActionSink
+  /** Where the on-screen controls send input. */
+  readonly touch: TouchSink
+  /** Called with the camera zoom the layout wants, when it changes. */
+  readonly onZoomChange: (zoom: HudZoom) => void
   /** How close the player must be to use something. Same value `game` uses. */
   readonly interactionRange: number
   /** How far the whip reaches a Clod now. Same reach as the whip's auto-target in `game`. */
@@ -63,15 +78,17 @@ function OfficeRowView({
   row,
   hudStyle,
   dispatch,
+  showKey,
 }: {
   readonly row: OfficeRow
+  readonly showKey: boolean
   readonly hudStyle: HudStyle
   readonly dispatch: ActionSink
 }) {
   const look = HUD_LOOKS[hudStyle]
   switch (row.kind) {
     case 'action':
-      return <ActionButton row={row.row} look={look} dispatch={dispatch} />
+      return <ActionButton row={row.row} look={look} dispatch={dispatch} showKey={showKey} />
     case 'locked':
       return <LockedRow subject={row.subject} condition={row.condition} />
     case 'info':
@@ -84,8 +101,10 @@ function PromptContent({
   state,
   hudStyle,
   dispatch,
+  showKey,
 }: {
   readonly prompt: PromptView
+  readonly showKey: boolean
   readonly state: GameState
   readonly hudStyle: HudStyle
   readonly dispatch: ActionSink
@@ -94,9 +113,18 @@ function PromptContent({
     case 'action':
     case 'info':
     case 'locked':
-      return <OfficeRowView row={prompt} hudStyle={hudStyle} dispatch={dispatch} />
+      return (
+        <OfficeRowView row={prompt} hudStyle={hudStyle} dispatch={dispatch} showKey={showKey} />
+      )
     case 'jayson':
-      return <OfficeRowView row={prompt.office} hudStyle={hudStyle} dispatch={dispatch} />
+      return (
+        <OfficeRowView
+          row={prompt.office}
+          hudStyle={hudStyle}
+          dispatch={dispatch}
+          showKey={showKey}
+        />
+      )
     case 'drum-kit':
       return (
         <>
@@ -105,7 +133,12 @@ function PromptContent({
           >
             {prompt.title}
           </div>
-          <OfficeRowView row={prompt.whip} hudStyle={hudStyle} dispatch={dispatch} />
+          <OfficeRowView
+            row={prompt.whip}
+            hudStyle={hudStyle}
+            dispatch={dispatch}
+            showKey={showKey}
+          />
         </>
       )
     case 'tv':
@@ -124,11 +157,16 @@ function PromptContent({
  * panel is not drawn over the object. A finished phase is announced for a few seconds left of the
  * progress lines. The O key shows the debug menu bottom-left, with its own
  * box and the HUD style toggle. The style (boxed or plain) is chosen there and kept for the
- * session. Mount inside a `position: relative` container over the canvas.
+ * session. The touch layout (`useLayout`) adds a joystick, a Whip button, an Interact button that
+ * shows only when there is something to do (Next on explaining tutorial cards) and a small button
+ * for the debug menu, and shrinks the faces. Mount inside a `position: relative` container over
+ * the canvas.
  */
 export function Hud({
   reader,
   dispatch,
+  touch,
+  onZoomChange,
   interactionRange,
   clodReach,
   hitInterval,
@@ -141,7 +179,20 @@ export function Hud({
 }: HudProps) {
   const state = useGameState(reader)
   const prompt = derivePrompt(state, interactionRange)
-  const debugOpen = useDebugMenu()
+  const debug = useDebugMenu()
+  const layoutControl = useLayout()
+  const { layout, phoneZoom } = layoutControl
+  const onTouch = layout.kind === 'touch'
+  const touchHud = onTouch ? TOUCH_HUD_STYLE : null
+  const zoom = deriveZoom(layout, phoneZoom)
+  const fixedZoom = zoom.kind === 'fixed' ? zoom.zoom : null
+  useEffect(() => {
+    onZoomChange(fixedZoom === null ? { kind: 'auto' } : { kind: 'fixed', zoom: fixedZoom })
+  }, [onZoomChange, fixedZoom])
+  const { tutorial } = state
+  const card = tutorial.kind === 'on' && tutorial.card.kind === 'step' ? tutorial.card : null
+  const explaining = card?.mode === 'explain' ? card.id : null
+  const nextCard = useTutorialNext(explaining, dispatch)
   const { style: hudStyle, toggle: toggleHudStyle } = useHudStyle()
   const status = deriveStatus(
     state,
@@ -155,8 +206,14 @@ export function Hud({
   const announcing = usePhaseNotice(completedStages.length)
   const finished = completedStages.at(-1)
   return (
-    <div style={hudStyles.root}>
-      <div style={{ ...hudStyles.corner, ...HUD_LOOKS[hudStyle].block }}>
+    <div style={{ ...hudStyles.root, ...touchHud?.root }}>
+      <div
+        style={{
+          ...hudStyles.corner,
+          ...(onTouch ? touchLayoutStyles.corner : {}),
+          ...HUD_LOOKS[hudStyle].block,
+        }}
+      >
         <div aria-hidden="true" style={{ ...hudStyles.backing, ...HUD_LOOKS[hudStyle].backing }} />
         <ClaudePanel
           slots={deriveClaudePanel(state, clodReach(state), hitInterval)}
@@ -176,7 +233,7 @@ export function Hud({
         >
           {steal.kind === 'stealing' ? <StealHud label={steal.label} /> : null}
           {announcing && finished !== undefined ? (
-            <PhaseNotice phaseName={phaseTitle(finished)} />
+            <PhaseNotice phaseName={phaseTitle(finished)} below={onTouch} />
           ) : null}
         </ProgressLine>
         <UpgradeNotices notices={deriveUpgradeNotices(state)} />
@@ -194,24 +251,42 @@ export function Hud({
               state={state}
               hudStyle={hudStyle}
               dispatch={dispatch}
+              showKey={!onTouch}
             />
           </CornerPanel>
         )}
       </div>
-      {state.tutorial.kind === 'on' && state.tutorial.card.kind === 'step' ? (
+      {card === null ? null : (
         <TutorialOverlay
-          card={state.tutorial.card}
+          card={card}
           reader={reader}
-          dispatch={dispatch}
           worldToScreen={worldToScreen}
+          next={nextCard}
+          touch={onTouch}
+          bottomInset={touchHud?.cardBottomInset ?? 0}
         />
+      )}
+      {onTouch ? (
+        <>
+          <TouchControls
+            touch={touch}
+            button={deriveInteractButton(prompt, explaining !== null)}
+            onNext={nextCard}
+          />
+          <button type="button" tabIndex={-1} style={touchStyles.debugButton} onClick={debug.toggle}>
+            <SoftBacking lit={false} />
+            Dbg
+          </button>
+        </>
       ) : null}
-      {debugOpen ? (
+      {debug.open ? (
         <DebugMenu
           state={state}
           dispatch={dispatch}
           hudStyle={hudStyle}
           onToggleHudStyle={toggleHudStyle}
+          layoutControl={layoutControl}
+          onClose={debug.toggle}
         />
       ) : null}
     </div>

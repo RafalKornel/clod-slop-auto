@@ -29,6 +29,14 @@ const WORLD_HEIGHT_PER_VIEW = 320
 /** A narrow window never zooms in past showing this many world units across. */
 const MIN_WORLD_WIDTH_IN_VIEW = 240
 
+/** `auto` follows the window size; `fixed` uses a whole-number zoom chosen outside. */
+export type ViewZoom = { readonly kind: 'auto' } | { readonly kind: 'fixed'; readonly zoom: number }
+
+/** The zoom to draw with. */
+export function viewZoom(view: ViewZoom, size: { readonly width: number; readonly height: number }): number {
+  return view.kind === 'fixed' ? view.zoom : chooseZoom(size)
+}
+
 /** Whole-number zoom from the viewport height, capped so the width still shows enough world. At least 1. */
 export function chooseZoom(size: { readonly width: number; readonly height: number }): number {
   const byHeight = Math.round(size.height / WORLD_HEIGHT_PER_VIEW)

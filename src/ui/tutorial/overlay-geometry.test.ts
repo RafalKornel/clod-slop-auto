@@ -20,6 +20,11 @@ describe('placeArrow', () => {
     expect(place).toEqual({ tip: { x: 690, y: 40 }, angle: 0 })
   })
 
+  it('points up at a HUD part with no room on its left', () => {
+    const place = placeArrow({ x: 40, y: 20, width: 340, height: 60 }, true, viewport)
+    expect(place).toEqual({ tip: { x: 210, y: 90 }, angle: -90 })
+  })
+
   it('waits at the screen edge and turns towards a target off screen', () => {
     const place = placeArrow({ x: 480, y: -500, width: 40, height: 40 }, false, viewport)
     expect(place.tip).toEqual({ x: 500, y: 56 })

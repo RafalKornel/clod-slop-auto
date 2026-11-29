@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 /** `KeyboardEvent.code` of the key that shows and hides the debug menu. */
 const TOGGLE_KEY = 'KeyO'
 
-/** Whether the debug menu is open. The O key toggles it. */
-export function useDebugMenu(): boolean {
+/** Whether the debug menu is open. The O key toggles it, and so does `toggle`. */
+export function useDebugMenu(): { readonly open: boolean; readonly toggle: () => void } {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -20,5 +20,9 @@ export function useDebugMenu(): boolean {
     }
   }, [])
 
-  return open
+  const toggle = () => {
+    setOpen((value) => !value)
+  }
+
+  return { open, toggle }
 }

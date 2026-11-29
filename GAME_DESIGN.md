@@ -490,5 +490,5 @@ Recorded only, except the steady token flow (J5) and enemy levels, which are bui
 2. Can the player lose? (All machines seized, community gives up, out of tokens?)
 3. Are there token sources besides whipping, killing trolls (13e) and the steady Clod income (13f)?
 4. Do Clods have specialties (shader, runtime, performance) that you assign per stage?
-5. Desktop only, or touch controls too?
+5. Answered (#65): touch controls too. A floating joystick (eight directions, faint at rest, a dark soft shadow with a pink knob), a Whip button and an Interact button that shows only when there is an action to take; on explaining tutorial cards it is Next. Buttons look like the HUD: dark soft shadow, no fill or border. The top-right column is 30% smaller on touch. One vertical layout, also when the phone is held sideways. Phones zoom 2x. Tutorial cards name the touch controls. The debug menu forces the vertical layout and switches phone zoom.
 6. Are the parody names and the final title right?

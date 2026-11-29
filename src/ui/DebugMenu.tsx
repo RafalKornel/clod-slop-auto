@@ -5,6 +5,9 @@ import { HudStyleToggle } from './HudStyleToggle'
 import { hudStyles } from './hud-styles'
 import type { HudStyle } from './hud-styles'
 import { countSubagents, subagentCountLabel } from './subagent-count-model'
+import { LayoutSection } from './touch/LayoutSection'
+import { touchLayoutStyles } from './touch/touch-layout-styles'
+import type { LayoutControl } from './touch/use-layout'
 
 const TOKEN_AMOUNTS: readonly number[] = [100, 1_000, 1_000_000, 1_000_000_000, 1_000_000_000_000]
 const PROGRESS_PERCENTS: readonly number[] = [1, 20]
@@ -94,7 +97,7 @@ function DebugButton({
 }
 
 /**
- * Cheats for testing: upgrades, stage jumps, tokens, progress and subagents. All free. The HUD
+ * Cheats for testing: layout, upgrades, stage jumps, tokens, progress and subagents. All free. The HUD
  * style toggle is not a game action: it only changes the look, so it stays out of `dispatch`.
  * The menu itself is always boxed.
  */
@@ -103,16 +106,29 @@ export function DebugMenu({
   dispatch,
   hudStyle,
   onToggleHudStyle,
+  layoutControl,
+  onClose,
 }: {
   readonly state: GameState
   readonly dispatch: ActionSink
   readonly hudStyle: HudStyle
   readonly onToggleHudStyle: () => void
+  readonly layoutControl: LayoutControl
+  readonly onClose: () => void
 }) {
+  const touch = layoutControl.layout.kind === 'touch'
   const { office, player, shop, progress } = state
   return (
-    <CornerPanel style={hudStyles.debugMenu}>
-      <div style={hudStyles.heading}>Debug (O to close)</div>
+    <CornerPanel
+      style={{ ...hudStyles.debugMenu, ...(touch ? touchLayoutStyles.debugMenu : {}) }}
+    >
+      <div style={hudStyles.debugRow}>
+        <div style={hudStyles.heading}>Debug (O to close)</div>
+        <button type="button" tabIndex={-1} style={hudStyles.actionButton} onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <LayoutSection control={layoutControl} />
       <div style={hudStyles.debugRow}>
         <DebugButton
           label={`House +1 (level ${office.level})`}
