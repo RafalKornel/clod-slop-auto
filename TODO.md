@@ -24,6 +24,8 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [63](tasks/ready/63-tv-visual-rework.md) | TV rework: colours, layout and graphics | ready | — | Office TV only or also HUD panel; colour direction; layout | `rendering`, `ui`?, `assets`? |  |
 | [59](tasks/ready/59-troll-spawns-off-wooden-deck.md) | Troll spawn points: porch, top corners of the upper deck, the boat | ready | — |  | `game` |  |
 | [60](tasks/ready/60-spawn-trolls-one-at-a-time.md) | Spawn trolls one at a time, not as a group, same rate | ready | — | Final delay values (playtest) | `game` |  |
+| [64](tasks/ready/64-balance-whip-whirl-and-tv-popup.md) | Balance: upgrade prices by phase, 6 whip levels with whirl at level 1, whip and whirl range, HUD TV popup | ready | — | Price curve per phase; whip move list per level; whip range step mapping; whirl range scope; TV popup scope vs #63 | `core`?, `game`, `ui`, design |  |
+| [65](tasks/ready/65-mobile-layout.md) | Mobile layout: joystick, whip and interact buttons, both orientations, debug switch and mobile debug button | ready | 64 | Whip hold behaviour (after #64); interact scope; joystick style; debug switch location | `input`, `ui` |  |
 
 ## Backlog
 
