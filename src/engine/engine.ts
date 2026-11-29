@@ -19,6 +19,8 @@ import { createBrowserFrameScheduler } from './browser-frame-scheduler'
 import { hitStopSeconds } from './hit-stop'
 import { createSimulation } from './simulation'
 import { createTutorialWriter, readTutorial } from './tutorial-storage'
+import { restoreGame } from './game-save'
+import { createGameWriter, readSavedGame } from './game-save-storage'
 
 export type Engine = {
   /** For the HUD. */
@@ -52,6 +54,8 @@ export type Engine = {
 }
 
 const DEFAULT_VOLUME = 0.5
+/** Seconds between saves while playing. A reload loses at most this much progress. */
+const SAVE_INTERVAL_SECONDS = 2
 
 /** Browser wiring: the only place where the DOM, canvas, audio and loop meet. */
 export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine {
@@ -65,8 +69,13 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   })
   const input = createInputState(renderer.screenToWorld)
   const store = () => target.localStorage
+  const savedGame = readSavedGame(store)
+  const restored =
+    savedGame === null
+      ? null
+      : restoreGame(savedGame, scene.initialState, scene.config.tuning, scene.config.levels)
   const simulation = createSimulation({
-    initialState: scene.initialState.withTutorial(readTutorial(store)),
+    initialState: (restored ?? scene.initialState).withTutorial(readTutorial(store)),
     system: scene.step,
     actionSource: input,
     random: Math.random,
@@ -75,6 +84,11 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   const detachTutorialSave = simulation.reader.subscribe(() => {
     writeTutorial(simulation.reader.getState().tutorial)
   })
+  const writeGame = createGameWriter(store)
+  const saveGame = () => writeGame(simulation.reader.getState())
+  // The state changes every step, so the game is saved on a timer and once more when the page goes.
+  const saveTimer = target.setInterval(saveGame, SAVE_INTERVAL_SECONDS * 1000)
+  target.addEventListener('pagehide', saveGame)
   const floaters = createFloaterStore(Math.random, scene.config.floaterBaselines)
   const speech = createSpeechStore(Math.random)
   const hitEffects = createHitEffectStore()
@@ -154,6 +168,9 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
       unbindInput()
       detachAudioUnlock()
       detachTutorialSave()
+      target.clearInterval(saveTimer)
+      target.removeEventListener('pagehide', saveGame)
+      saveGame()
     },
   }
 }
