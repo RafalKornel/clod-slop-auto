@@ -280,10 +280,12 @@ export function Hud({
             button={deriveInteractButton(prompt, explaining !== null)}
             onNext={nextCard}
           />
-          <button type="button" tabIndex={-1} style={touchStyles.debugButton} onClick={debug.toggle}>
-            <SoftBacking lit={false} />
-            Dbg
-          </button>
+          {import.meta.env.DEV ? (
+            <button type="button" tabIndex={-1} style={touchStyles.debugButton} onClick={debug.toggle}>
+              <SoftBacking lit={false} />
+              Dbg
+            </button>
+          ) : null}
           <button
             type="button"
             tabIndex={-1}
@@ -297,7 +299,7 @@ export function Hud({
           </button>
         </>
       ) : null}
-      {debug.open ? (
+      {import.meta.env.DEV && debug.open ? (
         <DebugMenu
           state={state}
           dispatch={dispatch}
