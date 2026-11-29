@@ -4,7 +4,7 @@ import type { HudLook } from './hud-styles'
 import type { ActionRow } from './prompt-model'
 
 /**
- * Shows the E key hint, the label and the price, and the detail on a second line when there is
+ * Shows the E key hint (unless `showKey` is false), the label and the price, and the detail on a second line when there is
  * one. Stays clickable when unaffordable, so the game answers with its own
  * `purchase-rejected` event. It only looks dimmed: the price turns pink and the detail dim.
  */
@@ -12,10 +12,13 @@ export function ActionButton({
   row,
   dispatch,
   look,
+  showKey,
 }: {
   readonly row: ActionRow
   readonly dispatch: ActionSink
   readonly look: HudLook
+  /** False on touch, where there is no E key. */
+  readonly showKey: boolean
 }) {
   return (
     <button
@@ -32,9 +35,11 @@ export function ActionButton({
         dispatch(row.action)
       }}
     >
-      <span style={{ ...hudStyles.keyHint, ...(row.affordable ? {} : hudStyles.keyHintDim) }}>
-        E
-      </span>
+      {showKey ? (
+        <span style={{ ...hudStyles.keyHint, ...(row.affordable ? {} : hudStyles.keyHintDim) }}>
+          E
+        </span>
+      ) : null}
       <span style={hudStyles.buttonText}>
         <span style={hudStyles.buttonLine}>
           <span style={hudStyles.buttonLabel}>{row.label}</span>

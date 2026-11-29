@@ -1,8 +1,8 @@
 import { add, pulseSpeed } from '../core'
 import type { GameState, ScreenToWorld, Vec2, WorldToScreen } from '../core'
 import { cameraArea } from './apartment'
-import { IDENTITY_CAMERA, chooseZoom, createScreenToWorld, followCamera, worldToScreen } from './camera'
-import type { Camera } from './camera'
+import { IDENTITY_CAMERA, createScreenToWorld, followCamera, viewZoom, worldToScreen } from './camera'
+import type { Camera, ViewZoom } from './camera'
 import { buildDrawList } from './draw-list'
 import { floaterCommands } from './floater-commands'
 import type { Floater } from './floater'
@@ -41,6 +41,8 @@ export type RenderFrame = {
 
 export type Renderer = {
   readonly render: (frame: RenderFrame) => void
+  /** Applies from the next `render` call. */
+  readonly setZoom: (zoom: ViewZoom) => void
   /** Camera used by the last `render` call. */
   readonly camera: () => Camera
   /** Hand this to `input` (via `engine`) for mouse aim. Follows the last drawn camera. */
@@ -64,6 +66,7 @@ function shaken(camera: Camera, shake: Vec2): Camera {
 export function createRenderer(surface: DrawingSurface, config: RenderConfig): Renderer {
   let camera: Camera = IDENTITY_CAMERA
   let tvPulse: TvPulse | null = null
+  let zoom: ViewZoom = { kind: 'auto' }
 
   return {
     render(frame) {
@@ -73,7 +76,7 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
         viewport,
         cameraArea(frame.current.office.bounds, LOOK.wallMargin),
         state.player.position,
-        chooseZoom(viewport),
+        viewZoom(zoom, viewport),
       )
       const shake = add(cameraShake(frame.impacts, frame.timeSeconds), whipShakeOffset(frame.whipKicks, frame.timeSeconds))
       camera = state.whipLab.shake ? shaken(followed, shake) : followed
@@ -84,6 +87,9 @@ export function createRenderer(surface: DrawingSurface, config: RenderConfig): R
         ...buildDrawList(state, frame.timeSeconds, config, debug, frame.hits, frame.impacts, tvPulse.phase),
         ...floaterCommands(frame.floaters, frame.timeSeconds),
       ])
+    },
+    setZoom: (next) => {
+      zoom = next
     },
     camera: () => camera,
     worldToScreen: (point) => worldToScreen(camera, point),

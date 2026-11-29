@@ -21,7 +21,6 @@ Status and dependencies live only in this table. Do not spawn agents for a ticke
 | [50](tasks/ready/50-drum-kit-pupil.md) | Pupil at the drum kit (whippable, no reward) | ready | — | Name chosen: Andre (check it is different enough from the film's name) | `rendering`, `game` |  |
 | [53](tasks/ready/53-whip-and-attack-particles.md) | Particles for whip hits and enemy attacks | ready | — | Default counts and colours | `rendering` |  |
 | [62](tasks/ready/62-whip-jayson.md) | Make it possible to whip Jayson, with a new animation | ready | — | Effect of a hit (no reward assumed, as #50); hit animation look | `core` (check own ticket), `game`, `rendering`, `assets` |  |
-| [65](tasks/ready/65-mobile-layout.md) | Mobile layout: joystick, whip and interact buttons, both orientations, debug switch and mobile debug button | ready | — | Whip hold behaviour (after #64); interact scope; joystick style; debug switch location | `input`, `ui` |  |
 
 ## Backlog
 

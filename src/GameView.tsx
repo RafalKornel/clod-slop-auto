@@ -4,7 +4,12 @@ import type { Engine } from './engine'
 import { Hud } from './ui'
 
 const containerStyle = { position: 'relative', width: '100%', height: '100%' } as const
-const canvasStyle = { display: 'block', width: '100%', height: '100%' } as const
+const canvasStyle = {
+  display: 'block',
+  width: '100%',
+  height: '100%',
+  touchAction: 'none',
+} as const
 
 /** Full-window canvas with the HUD on top. The engine lives for the life of the mount. */
 export function GameView() {
@@ -30,6 +35,8 @@ export function GameView() {
         <Hud
           reader={engine.reader}
           dispatch={engine.dispatch}
+          touch={engine.touch}
+          onZoomChange={engine.setZoom}
           interactionRange={engine.interactionRange}
           clodReach={engine.clodReach}
           hitInterval={engine.hitInterval}

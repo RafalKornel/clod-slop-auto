@@ -39,17 +39,20 @@ function Samples({
 
 /**
  * One tutorial card: title and text with sample faces beside them (or in a row below), then the
- * card number and what to press. A card that explains says how to move on; a task card names the
- * keys of the action it waits for.
+ * card number and what to press. A card that explains says which key moves on (on touch the Next
+ * button is among the touch controls); a task card names the keys or touch control of the action
+ * it waits for.
  */
 export function TutorialCardView({
   card,
   position,
   cardRef,
+  touch,
 }: {
   readonly card: Card
   readonly position: Vec2
   readonly cardRef: Ref<HTMLDivElement>
+  readonly touch: boolean
 }) {
   const text = TUTORIAL_TEXT[card.id]
   const samples = samplesFor(card.id)
@@ -71,10 +74,10 @@ export function TutorialCardView({
         {layout === 'row' ? <Samples samples={samples} style={tutorialStyles.samplesRow} /> : null}
         <div style={tutorialStyles.footer}>
           <span style={hudStyles.info}>{`${card.number} / ${card.count}`}</span>
-          {card.mode === 'explain' ? (
+          {card.mode !== 'explain' ? (
+            <span style={hudStyles.keyHint}>{touch ? text.keys.touch : text.keys.keyboard}</span>
+          ) : touch ? null : (
             <span style={tutorialStyles.prompt}>Next (E)</span>
-          ) : (
-            <span style={hudStyles.keyHint}>{text.keys}</span>
           )}
         </div>
       </CornerPanel>

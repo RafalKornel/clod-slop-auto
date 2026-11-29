@@ -35,7 +35,8 @@ function isOnScreen(point: Vec2, viewport: Size): boolean {
 
 /**
  * The arrow for a target. Off screen: at the edge, turned from the screen's middle towards it. A
- * HUD part: beside it on the left. Else above it, or below one that is near the top.
+ * HUD part: beside it on the left, or below one with no room there. Else above it, or below one
+ * that is near the top.
  */
 export function placeArrow(target: Rect, isHud: boolean, viewport: Size): ArrowPlace {
   const center = centerOf(target)
@@ -48,8 +49,10 @@ export function placeArrow(target: Rect, isHud: boolean, viewport: Size): ArrowP
     const angle = (Math.atan2(center.y - middle.y, center.x - middle.x) * 180) / Math.PI
     return { tip, angle }
   }
-  if (isHud) return { tip: { x: target.x - TARGET_GAP, y: center.y }, angle: 0 }
-  if (target.y >= ARROW_ROOM) return { tip: { x: center.x, y: target.y - TARGET_GAP }, angle: 90 }
+  if (isHud && target.x >= ARROW_ROOM) {
+    return { tip: { x: target.x - TARGET_GAP, y: center.y }, angle: 0 }
+  }
+  if (!isHud && target.y >= ARROW_ROOM) return { tip: { x: center.x, y: target.y - TARGET_GAP }, angle: 90 }
   return { tip: { x: center.x, y: target.y + target.height + TARGET_GAP }, angle: -90 }
 }
 

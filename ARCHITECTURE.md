@@ -19,7 +19,7 @@ src/
   game/       rules: motivation, whip, tokens, progress, events
   scenes/     office, menu: what exists and which systems run
   headless/   the game in Node: JSON Lines and MCP tools for agents (docs/HEADLESS.md)
-  input/      keyboard and mouse mapped to game actions
+  input/      keyboard, mouse and touch controls mapped to game actions
   rendering/  draws the game state
   audio/      sound effects and adaptive drum layers
   ui/         React HUD and shop

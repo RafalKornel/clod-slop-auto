@@ -85,4 +85,17 @@ body,
   height: 100%;
   overflow: hidden;
   background: var(--hud-ink);
+  /* Touch: no text selection, callouts or pull-to-refresh while holding the controls. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Phones: fit the part of the screen the browser bars leave visible. */
+@supports (height: 100dvh) {
+  #root {
+    height: 100dvh;
+  }
 }

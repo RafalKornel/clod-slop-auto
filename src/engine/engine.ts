@@ -1,6 +1,7 @@
 import type { ActionSink, Enemy, GameState,IncomeMultiplier, ProgressRate, StateReader, TierRates, WorldToScreen } from '../core'
 import { attachUnlockOnGesture, createSfxPlayer, createWebAudioOutput } from '../audio'
 import { bindInput, createInputState } from '../input'
+import type { TouchInput } from '../input'
 import { DEFAULT_LOOP_TUNING, createGameLoop } from '../loop'
 import {
   createCanvasSurface,
@@ -11,6 +12,7 @@ import {
   createWhipKickStore,
   installHitboxFlag,
 } from '../rendering'
+import type { ViewZoom } from '../rendering'
 import { createOfficeScene } from '../scenes'
 import { createBrowserFrameScheduler } from './browser-frame-scheduler'
 import { hitStopSeconds } from './hit-stop'
@@ -21,6 +23,10 @@ export type Engine = {
   /** For the HUD. */
   readonly reader: StateReader
   readonly dispatch: ActionSink
+  /** For the HUD's on-screen controls. */
+  readonly touch: TouchInput
+  /** For the HUD's phone zoom: how far the camera zooms in. */
+  readonly setZoom: (zoom: ViewZoom) => void
   /** For HUD prompts: world to CSS px over the canvas, through the live camera. */
   readonly worldToScreen: WorldToScreen
   /** For HUD prompts: the range the game uses to resolve `interact`. */
@@ -123,6 +129,8 @@ export function createEngine(canvas: HTMLCanvasElement, target: Window): Engine 
   return {
     reader: simulation.reader,
     dispatch: simulation.dispatch,
+    touch: input,
+    setZoom: renderer.setZoom,
     worldToScreen: renderer.worldToScreen,
     interactionRange: scene.config.interactionRange,
     clodReach: scene.config.clodReach,

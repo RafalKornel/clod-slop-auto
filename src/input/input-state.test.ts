@@ -117,3 +117,42 @@ describe('createInputState', () => {
     expect(input.takeActions()).toEqual([])
   })
 })
+
+describe('touch controls', () => {
+  it('moves while the stick is pushed, at the same speed as the keys', () => {
+    const input = createInputState(toWorld)
+    input.moveStick({ x: 0.5, y: 0.5 })
+    const touched = input.takeActions()
+    expect(input.takeActions()).toEqual(touched)
+    input.releaseStick()
+    expect(input.takeActions()).toEqual([])
+    input.keyDown('KeyD')
+    input.keyDown('KeyS')
+    expect(input.takeActions()).toEqual(touched)
+  })
+
+  it('whips once per press toward the facing direction, and holds until released', () => {
+    const input = createInputState(toWorld)
+    input.pressTouchWhip()
+    expect(input.takeActions()).toEqual([{ kind: 'whip', aim: { kind: 'facing' } }, { kind: 'whip-held' }])
+    expect(input.takeActions()).toEqual([{ kind: 'whip-held' }])
+    input.releaseTouchWhip()
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('interacts once per press', () => {
+    const input = createInputState(toWorld)
+    input.pressTouchInteract()
+    expect(input.takeActions()).toEqual([{ kind: 'interact' }])
+    expect(input.takeActions()).toEqual([])
+  })
+
+  it('lets go of the stick and the whip when everything is released', () => {
+    const input = createInputState(toWorld)
+    input.moveStick({ x: 1, y: 0 })
+    input.pressTouchWhip()
+    input.takeActions()
+    input.releaseAll()
+    expect(input.takeActions()).toEqual([])
+  })
+})

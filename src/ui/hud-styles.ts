@@ -8,6 +8,10 @@ import type { CSSProperties } from 'react'
  * button label and price, the key hint and the locked title; 11px regular for all other secondary text.
  * Text is never faded with opacity: dim text uses `--hud-text-dim`.
  */
+/** Face and pip sizes. A touch layout makes them smaller through these CSS variables. */
+const FACE_SIZE = 'var(--hud-face-size, 48px)'
+const PIP_SIZE = 'var(--hud-pip-size, 6px)'
+
 export const hudStyles = {
   root: {
     position: 'absolute',
@@ -126,6 +130,8 @@ export const hudStyles = {
     gap: 8,
     textAlign: 'right',
   },
+  /** In the column, under the progress lines. */
+  phaseNoticeBelow: { marginTop: 8, textAlign: 'right' },
   phaseNoticeTitle: { fontSize: 20, fontWeight: 'bold', color: 'var(--hud-number)' },
   phaseNoticeArrow: { overflow: 'visible' },
   /** What can be bought now, under the progress lines. */
@@ -149,14 +155,14 @@ export const hudStyles = {
   claudeHurtOverlay: {
     position: 'absolute',
     inset: 0,
-    width: 48,
-    height: 48,
+    width: FACE_SIZE,
+    height: FACE_SIZE,
     transition: 'opacity 0.12s linear',
   },
   claudeFace: {
     display: 'block',
-    width: 48,
-    height: 48,
+    width: FACE_SIZE,
+    height: FACE_SIZE,
     filter: 'drop-shadow(1px 1px 0 var(--hud-ink))',
   },
   /** A frenzied face: its glow changes colour in step with the fading copy (`src/index.css`). */
@@ -168,16 +174,16 @@ export const hudStyles = {
   claudeFrenzyOverlay: {
     position: 'absolute',
     inset: 0,
-    width: 48,
-    height: 48,
+    width: FACE_SIZE,
+    height: FACE_SIZE,
     animation: 'hud-claude-fade 1.2s ease-in-out infinite',
   },
   /** An empty slot: no shadow, dimmed by `HudLook.emptyFace`. */
-  claudeFaceEmpty: { display: 'block', width: 48, height: 48 },
+  claudeFaceEmpty: { display: 'block', width: FACE_SIZE, height: FACE_SIZE },
   claudePips: { display: 'flex', gap: 1, padding: 1, background: 'var(--hud-ink)' },
   claudePipsHidden: { display: 'flex', gap: 1, padding: 1, visibility: 'hidden' },
-  claudePip: { width: 6, height: 6, background: 'var(--hud-dusk-mid)' },
-  claudePipLit: { width: 6, height: 6, background: 'var(--hud-number)' },
+  claudePip: { width: PIP_SIZE, height: PIP_SIZE, background: 'var(--hud-dusk-mid)' },
+  claudePipLit: { width: PIP_SIZE, height: PIP_SIZE, background: 'var(--hud-number)' },
   /** Space above the interaction panel. The divider line comes from `HudLook.divider`. */
   actions: { marginTop: 12, paddingTop: 10 },
   /**
