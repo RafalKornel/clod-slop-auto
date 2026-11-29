@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { GameAction, GameState, TutorialCard } from '../core'
 import { makeClod, makeInput, makePlayer, makeState, makeSubagent, withoutCriticals } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
-import { createWhipRule } from './whip'
+import { createWhipRule, startsSwing } from './whip'
 import { findSwingTarget } from './whip-aim'
 import { whipStats } from './whip-stats'
 
@@ -100,20 +100,45 @@ describe('auto attack', () => {
 
   it('charges as soon as the button is held, from ready', () => {
     const result = rule(atLevel(AUTO), makeInput({ actions: [PRESS, HOLD] }))
-    expect(result.events).toEqual([])
-    expect(result.state.player.whip).toMatchObject({ kind: 'charging', level: 'none' })
+    expect(result.events[0]).toMatchObject({ kind: 'whip-cracked' })
+    expect(result.state.player.charge).toMatchObject({ kind: 'building', level: 'none' })
   })
 
-  it('breaks off a running lash to charge', () => {
+  it('charges alongside a running lash without breaking it off', () => {
     const swinging = lashedTo(atLevel(AUTO), 0.2)
-    const result = rule(swinging, makeInput({ actions: [HOLD] }))
-    expect(result.state.player.whip).toMatchObject({ kind: 'charging', level: 'none' })
+    const result = rule(swinging, makeInput({ actions: [HOLD], stepSeconds: 0.01 }))
+    expect(result.state.player.whip).toMatchObject({ kind: 'swinging', charge: { kind: 'building' } })
+    expect(result.state.player.speedMultiplier).toBeCloseTo(whip.charge.walkMultiplier)
   })
 
-  it('does not lash while charging', () => {
-    const charging = rule(atLevel(AUTO), makeInput({ actions: [HOLD] })).state
-    const result = rule(charging, makeInput({ actions: [HOLD], stepSeconds: 5 }))
-    expect(result.events).toEqual([{ kind: 'whip-charged', power: 'overcharged' }])
-    expect(result.state.player.whip.kind).toBe('charging')
+  it('lashes while charging', () => {
+    const charging = rule(atLevel(AUTO).withClods([]), makeInput({ actions: [HOLD] })).state
+    expect(charging.player.whip.kind).toBe('charging')
+    const inReach = charging.withClods(atLevel(AUTO).clods)
+    const result = rule(inReach, makeInput({ actions: [HOLD], stepSeconds: 5 }))
+    expect(result.events.map((event) => event.kind).slice(0, 2)).toEqual(['whip-charged', 'whip-cracked'])
+    expect(result.state.player.whip).toMatchObject({ kind: 'swinging', charge: { level: 'overcharged' } })
+  })
+
+  it('keeps the charge when a lash ends', () => {
+    const started = rule(atLevel(AUTO), makeInput({ actions: [HOLD], stepSeconds: 0 })).state
+    const { swingSeconds } = whipStats(tuning, AUTO)
+    const result = rule(started.withClods([]), makeInput({ actions: [HOLD], stepSeconds: swingSeconds }))
+    expect(result.state.player.whip).toMatchObject({ kind: 'charging' })
+  })
+
+  it('spins on release in the middle of a lash, without a new lash', () => {
+    const started = rule(atLevel(AUTO), makeInput({ actions: [HOLD], stepSeconds: 0 })).state
+    const charged = started.withPlayer(started.player.withCharge({ seconds: 5, level: 'charged', walkMultiplier: 0.6 }))
+    expect(startsSwing(charged, makeInput(), tuning)).toBe(false)
+    const result = rule(charged, makeInput())
+    expect(result.events[0]).toMatchObject({ kind: 'whip-spun', power: 'charged' })
+    expect(result.state.player.whip.kind).toBe('spinning')
+  })
+
+  it('lets an unfilled charge go without cutting the lash', () => {
+    const started = rule(atLevel(AUTO), makeInput({ actions: [HOLD], stepSeconds: 0 })).state
+    const result = rule(started, makeInput({ stepSeconds: 0.01 }))
+    expect(result.state.player.whip).toMatchObject({ kind: 'swinging', charge: { kind: 'none' } })
   })
 })

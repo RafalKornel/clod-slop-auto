@@ -38,9 +38,12 @@ function kinds(events: readonly GameEvent[]): readonly GameEvent['kind'][] {
   return events.map((event) => event.kind)
 }
 
-/** Holds the button from ready, which begins a charge with nothing built up yet. */
+/**
+ * Holds the button from ready, which begins a charge with nothing built up yet. The Clods are
+ * removed, so the auto attack does not lash alongside it.
+ */
 function startCharge(state: GameState): StepResult {
-  return rule(state, makeInput({ actions: [HOLD], stepSeconds: 0 }))
+  return rule(state.withClods([]), makeInput({ actions: [HOLD], stepSeconds: 0 }))
 }
 
 /**

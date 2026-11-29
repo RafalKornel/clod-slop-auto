@@ -1,5 +1,5 @@
 import type { Vec2 } from '../math/vec2'
-import type { Charging, SpinStart, SwingStart, Whip, WhipTargetId } from './whip'
+import type { ChargeBuild, ChargeHold, SpinStart, SwingStart, Whip, WhipTargetId } from './whip'
 
 export type { SwingStart, Whip } from './whip'
 
@@ -84,11 +84,20 @@ export class Player {
     this.speedBoost = data.speedBoost
   }
 
+  /** The charge building now, alone or alongside a lash. */
+  get charge(): ChargeHold {
+    const { whip } = this
+    if (whip.kind === 'swinging') return whip.charge
+    if (whip.kind !== 'charging') return { kind: 'none' }
+    const { seconds, level, walkMultiplier } = whip
+    return { kind: 'building', seconds, level, walkMultiplier }
+  }
+
   /** Walking speed multiplier from the speed boost and a charging whip. 1 when neither applies. */
   get speedMultiplier(): number {
-    const { speedBoost, whip } = this
+    const { speedBoost, charge: hold } = this
     const boost = speedBoost.kind === 'boosted' ? speedBoost.multiplier : 1
-    const charge = whip.kind === 'charging' ? whip.walkMultiplier : 1
+    const charge = hold.kind === 'building' ? hold.walkMultiplier : 1
     return boost * charge
   }
 
@@ -112,20 +121,21 @@ export class Player {
     return this.with({ position, facing, motion })
   }
 
-  /** This player with a new swing started at once. Any swing in progress is cancelled. */
+  /** This player with a new swing started at once. Any swing in progress is cancelled; a charge goes on. */
   startSwing(swing: SwingStart): Player {
-    return this.with({ whip: { ...swing, kind: 'swinging', progress: 0, hitIds: [] } })
+    return this.with({ whip: { ...swing, kind: 'swinging', progress: 0, hitIds: [], charge: this.charge } })
   }
 
   /**
    * This player with its swing moved on to `progress`. Reaching 1 or more ends
-   * the swing and the whip is ready again. Without a swing in progress, unchanged.
+   * the swing: the whip is ready again, or just charging if a charge is building. Without a swing in progress, unchanged.
    */
   advanceSwing(progress: number): Player {
     const { whip } = this
     if (whip.kind !== 'swinging') return this
-    if (progress >= 1) return this.with({ whip: { kind: 'ready' } })
-    return this.with({ whip: { ...whip, progress } })
+    if (progress < 1) return this.with({ whip: { ...whip, progress } })
+    if (whip.charge.kind === 'none') return this.withWhipReady()
+    return this.with({ whip: { ...whip.charge, kind: 'charging' } })
   }
 
   /** This player with `ids` added to what the swing has hit. Without a swing in progress, unchanged. */
@@ -135,9 +145,19 @@ export class Player {
     return this.with({ whip: { ...whip, hitIds: [...whip.hitIds, ...ids] } })
   }
 
-  /** This player with the whip charging as `charge` says. Any swing in progress is cancelled. */
-  withCharge(charge: Omit<Charging, 'kind'>): Player {
-    return this.with({ whip: { ...charge, kind: 'charging' } })
+  /** This player with the charge set to `charge`. A swing in progress goes on alongside it. */
+  withCharge(charge: ChargeBuild): Player {
+    const { whip } = this
+    if (whip.kind !== 'swinging') return this.with({ whip: { ...charge, kind: 'charging' } })
+    return this.with({ whip: { ...whip, charge: { ...charge, kind: 'building' } } })
+  }
+
+  /** This player with any charge let go. A swing in progress goes on. */
+  withoutCharge(): Player {
+    const { whip } = this
+    if (whip.kind === 'charging') return this.withWhipReady()
+    if (whip.kind !== 'swinging') return this
+    return this.with({ whip: { ...whip, charge: { kind: 'none' } } })
   }
 
   /** This player with a spin started at once, at progress 0. */

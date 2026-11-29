@@ -66,6 +66,8 @@ export { Shop } from './state/shop'
 export type { OfficeUpgradeOffer, ShopData, WhipUpgradeOffer } from './state/shop'
 export type {
   ChargeLevel,
+  ChargeBuild,
+  ChargeHold,
   Charging,
   Spin,
   SpinPower,

@@ -1,4 +1,4 @@
-import type { Charging, Player, Spin, Swing, Vec2, WhipLook } from '../core'
+import type { ChargeBuild, Charging, Player, Spin, Swing, Vec2, WhipLook } from '../core'
 import type { DrawCommand } from './draw-command'
 import type { WhipTimings } from './render-config'
 import { spinSweepCommands, sweepCommands } from './sweep'
@@ -168,13 +168,12 @@ function holdScaleAt(level: number, timings: WhipTimings): number {
 }
 
 /**
- * The charge: the whip twirling overhead, and a ring around the Maestro that fills up to the spin.
- * Once the spin is ready the ring pulses; with the long charge unlocked a second, hotter ring fills
+ * The charge's meter: a ring around the Maestro that fills up to the spin. Once the spin is ready the ring pulses; with the long charge unlocked a second, hotter ring fills
  * on the outside.
  */
-export function chargeCommands(
+function chargeRingCommands(
   player: Player,
-  charge: Charging,
+  charge: ChargeBuild,
   style: WhipStyle,
   timings: WhipTimings,
 ): readonly DrawCommand[] {
@@ -201,13 +200,24 @@ export function chargeCommands(
       ...meter(origin, radius * RING_OUTER, outer, `rgba(255, 70, 40, ${hot.toFixed(3)})`, 'rgba(255, 70, 40, 0.2)'),
     )
   }
-  commands.push(...ropeCommands(chargeRope(origin, charge, radius * COIL_REACH), style))
   return commands
+}
+
+/** A charge with no lash running: the meter, and the whip twirling overhead. */
+export function chargeCommands(
+  player: Player,
+  charge: Charging,
+  style: WhipStyle,
+  timings: WhipTimings,
+): readonly DrawCommand[] {
+  const rope = chargeRope(player.position, charge, player.radius * COIL_REACH)
+  return [...chargeRingCommands(player, charge, style, timings), ...ropeCommands(rope, style)]
 }
 
 /**
  * Everything drawn for the whip right now, in the look picked in the whip lab: the rope (#17), the
- * old sweep wedge, or both. The charge is drawn the same in every look.
+ * old sweep wedge, or both. The charge is drawn the same in every look; during a lash only its meter
+ * is, as the rope is busy.
  */
 export function whipCommands(player: Player, look: WhipLook, timings: WhipTimings): readonly DrawCommand[] {
   const { whip, position } = player
@@ -221,6 +231,7 @@ export function whipCommands(player: Player, look: WhipLook, timings: WhipTiming
       return [
         ...(sweep ? sweepCommands(position, whip) : []),
         ...(rope ? lashCommands(position, whip, style, timings) : []),
+        ...(whip.charge.kind === 'building' ? chargeRingCommands(player, whip.charge, style, timings) : []),
       ]
     case 'charging':
       return chargeCommands(player, whip, style, timings)

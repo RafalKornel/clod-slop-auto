@@ -15,13 +15,28 @@ export type WhipMove = 'none' | 'backhand' | 'auto-attack' | 'charge-spin' | 'lo
 /** What a whip hit can be: a Clod, an enemy or a subagent. */
 export type WhipTargetId = ClodId | EnemyId | SubagentId
 
+/** A charge being built up while the whip button is held. */
+export type ChargeBuild = {
+  /** Seconds the whip has been held since the charge began. */
+  readonly seconds: number
+  /** How far the charge has got. */
+  readonly level: ChargeLevel
+  /** Walking speed multiplier while charging, below 1. */
+  readonly walkMultiplier: number
+}
+
+/** Whether a charge is building. */
+export type ChargeHold = { readonly kind: 'none' } | ({ readonly kind: 'building' } & ChargeBuild)
+
 /**
  * The whip's state.
  *
  * - `ready`: nothing going on, a press lashes.
  * - `swinging`: a lash, an arc sweep from the player's body out to `range`, `arcWidth` wide,
  *   starting at `startAngle` and sweeping in `direction`. It points at `aimAngle`.
- * - `charging`: the whip button is held; releasing it spins if the charge got far enough.
+ *   With the auto attack a charge can build during it.
+ * - `charging`: the whip button is held with no lash running; releasing it spins if the charge got
+ *   far enough.
  * - `spinning`: a charged spin, `turns` full turns around the player out to `range`.
  */
 export type Whip =
@@ -42,16 +57,10 @@ export type Whip =
       readonly progress: number
       /** Clods, enemies and subagents this swing has already hit. It cannot hit them again. */
       readonly hitIds: readonly WhipTargetId[]
+      /** The charge building alongside this lash. */
+      readonly charge: ChargeHold
     }
-  | {
-      readonly kind: 'charging'
-      /** Seconds the whip has been held since the charge began. */
-      readonly seconds: number
-      /** How far the charge has got. */
-      readonly level: ChargeLevel
-      /** Walking speed multiplier while charging, below 1. */
-      readonly walkMultiplier: number
-    }
+  | ({ readonly kind: 'charging' } & ChargeBuild)
   | {
       readonly kind: 'spinning'
       readonly power: SpinPower
@@ -77,7 +86,7 @@ export type Spin = Extract<Whip, { readonly kind: 'spinning' }>
 export type Charging = Extract<Whip, { readonly kind: 'charging' }>
 
 /** What a new swing needs. Its progress starts at 0, with nothing hit yet. */
-export type SwingStart = Omit<Swing, 'kind' | 'progress' | 'hitIds'>
+export type SwingStart = Omit<Swing, 'kind' | 'progress' | 'hitIds' | 'charge'>
 
 /** What a new spin needs. Its progress starts at 0, with no charge queued. */
 export type SpinStart = Omit<Spin, 'kind' | 'progress' | 'chargeQueued'>

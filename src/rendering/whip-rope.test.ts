@@ -6,7 +6,7 @@ import { ROPE_SEGMENTS, chargeRope, lashExtension, lashRope, lashTip, spinRope, 
 const origin = { x: 10, y: 20 }
 
 function swing(progress: number, direction: 1 | -1 = 1): Swing {
-  return { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction, range: 50, progress, hitIds: [] }
+  return { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction, range: 50, progress, hitIds: [], charge: { kind: 'none' } }
 }
 
 const spin: Spin = { kind: 'spinning', power: 'charged', startAngle: 0, turns: 2, range: 80, seconds: 0.6, progress: 0.3, chargeQueued: false }

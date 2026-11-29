@@ -22,6 +22,7 @@ const swingingWhip = {
   range: 56,
   progress: 0.25,
   hitIds: [],
+  charge: { kind: 'none' as const },
 }
 
 function playerWith(overrides: Partial<PlayerData>): Player {
@@ -60,12 +61,12 @@ describe('Player', () => {
 
     it('starts a swing at progress 0 with the given aim, arc and range', () => {
       const started = playerWith({}).startSwing(swing)
-      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0, hitIds: [] })
+      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0, hitIds: [], charge: { kind: 'none' } })
     })
 
     it('cancels a swing in progress and starts the new one at once', () => {
       const started = playerWith({ whip: swingingWhip }).startSwing(swing)
-      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0, hitIds: [] })
+      expect(started.whip).toEqual({ kind: 'swinging', ...swing, progress: 0, hitIds: [], charge: { kind: 'none' } })
     })
 
     it('leaves position, facing and whip level alone', () => {

@@ -1,4 +1,4 @@
-import type { Charging, GameEvent, GameState, Spin, StepInput, StepResult, Swing } from '../core'
+import type { ChargeBuild, GameEvent, GameState, Spin, StepInput, StepResult, Swing } from '../core'
 import type { Rule } from './step-result'
 import { unchanged } from './step-result'
 import type { GameTuning } from './tuning'
@@ -33,26 +33,28 @@ function autoAttacks(state: GameState, tuning: GameTuning): boolean {
   return findSwingTarget(state, tuning, range) !== null
 }
 
-/**
- * Whether holding the button begins a charge at once, from ready or in the middle of a lash: the
- * way to spin once the whip lashes by itself.
- */
-function chargesAtOnce(state: GameState, input: StepInput, tuning: GameTuning): boolean {
-  const level = state.player.whipLevel
-  return hasAutoAttack(level, tuning.whip) && canCharge(level, tuning.whip) && held(input)
+/** Whether this step releases a charge far enough to spin. */
+function releasesSpin(state: GameState, input: StepInput): boolean {
+  const { charge } = state.player
+  return charge.kind === 'building' && charge.level !== 'none' && !held(input)
 }
 
 /**
  * Whether this step starts a new lash, from ready or late in a lash once the backhand is unlocked.
- * Below the auto attack a whip press starts it; from the auto attack something in reach does, and
- * presses do not. `state` is the state before the whip rule runs.
+ * Below the auto attack a whip press starts it; from the auto attack something in reach does, also
+ * while charging, and presses do not. A step that releases a spin starts none. `state` is the state
+ * before the whip rule runs.
  */
 export function startsSwing(state: GameState, input: StepInput, tuning: GameTuning): boolean {
   const { whip, whipLevel } = state.player
-  const free = whip.kind === 'ready' || (whip.kind === 'swinging' && isChainable(state, whip, tuning))
+  const auto = hasAutoAttack(whipLevel, tuning.whip)
+  const free =
+    whip.kind === 'ready' ||
+    (whip.kind === 'swinging' && isChainable(state, whip, tuning)) ||
+    (whip.kind === 'charging' && auto)
   if (!free) return false
-  if (!hasAutoAttack(whipLevel, tuning.whip)) return pressed(input)
-  return !chargesAtOnce(state, input, tuning) && autoAttacks(state, tuning)
+  if (!auto) return pressed(input)
+  return !releasesSpin(state, input) && autoAttacks(state, tuning)
 }
 
 /** A lash moves on; when it ends with the button still held and charging unlocked, the charge begins. */
@@ -87,10 +89,10 @@ function spinStep(state: GameState, spin: Spin, input: StepInput, tuning: GameTu
 }
 
 /** Holding builds the charge; releasing spins if it got far enough, or just lets go. */
-function chargeStep(state: GameState, charge: Charging, input: StepInput, tuning: GameTuning): StepResult {
+function chargeStep(state: GameState, charge: ChargeBuild, input: StepInput, tuning: GameTuning): StepResult {
   const { player } = state
   if (!held(input)) {
-    if (charge.level === 'none') return unchanged(state.withPlayer(player.withWhipReady()))
+    if (charge.level === 'none') return unchanged(state.withPlayer(player.withoutCharge()))
     return startSpin(state, charge.level, tuning, input.random)
   }
   const seconds = charge.seconds + input.stepSeconds
@@ -98,6 +100,35 @@ function chargeStep(state: GameState, charge: Charging, input: StepInput, tuning
   const events: GameEvent[] =
     level !== 'none' && chargeRose(charge.level, level) ? [{ kind: 'whip-charged', power: level }] : []
   return { state: state.withPlayer(player.withCharge({ ...charge, seconds, level })), events }
+}
+
+/** A new lash starts, or the running one moves on. */
+function swingStep(state: GameState, input: StepInput, tuning: GameTuning): StepResult {
+  const { whip } = state.player
+  if (startsSwing(state, input, tuning)) {
+    const direction = whip.kind === 'swinging' && whip.direction === 1 ? -1 : 1
+    return crack(state, direction, tuning, input.random)
+  }
+  return whip.kind === 'swinging' ? lashStep(state, whip, input, tuning) : unchanged(state)
+}
+
+/** The charge side of the auto attack: the button held begins and builds a charge, releasing ends it. */
+function holdStep(state: GameState, input: StepInput, tuning: GameTuning): StepResult {
+  const { charge, whipLevel } = state.player
+  if (charge.kind === 'building') return chargeStep(state, charge, input, tuning)
+  if (!held(input) || !canCharge(whipLevel, tuning.whip)) return unchanged(state)
+  return unchanged(beginCharge(state, tuning))
+}
+
+/**
+ * With the auto attack the charge and the lashes run side by side. Lashes are decided from the state
+ * before the step, like `startsSwing` says, and a released spin replaces them.
+ */
+function autoStep(state: GameState, input: StepInput, tuning: GameTuning): StepResult {
+  const holding = holdStep(state, input, tuning)
+  if (holding.state.player.whip.kind === 'spinning') return holding
+  const swung = swingStep(holding.state, input, tuning)
+  return { state: swung.state, events: [...holding.events, ...swung.events] }
 }
 
 /**
@@ -110,25 +141,14 @@ function chargeStep(state: GameState, charge: Charging, input: StepInput, tuning
  * - spinning: the spin advances; presses never lash, but a press held to the end queues a charge.
  *
  * From the auto attack level, lashes start by themselves while something is in reach, and holding
- * the button charges at once from ready or lashing, so no lash starts while charging.
+ * the button charges at once, from ready or lashing. The lashes go on while the charge builds.
  */
 export function createWhipRule(tuning: GameTuning): Rule {
   return (state, input) => {
-    const { whip } = state.player
-    switch (whip.kind) {
-      case 'ready':
-        if (chargesAtOnce(state, input, tuning)) return unchanged(beginCharge(state, tuning))
-        return startsSwing(state, input, tuning) ? crack(state, 1, tuning, input.random) : unchanged(state)
-      case 'swinging':
-        if (chargesAtOnce(state, input, tuning)) return unchanged(beginCharge(state, tuning))
-        if (startsSwing(state, input, tuning)) {
-          return crack(state, whip.direction === 1 ? -1 : 1, tuning, input.random)
-        }
-        return lashStep(state, whip, input, tuning)
-      case 'charging':
-        return chargeStep(state, whip, input, tuning)
-      case 'spinning':
-        return spinStep(state, whip, input, tuning)
-    }
+    const { whip, whipLevel } = state.player
+    if (whip.kind === 'spinning') return spinStep(state, whip, input, tuning)
+    if (hasAutoAttack(whipLevel, tuning.whip)) return autoStep(state, input, tuning)
+    if (whip.kind === 'charging') return chargeStep(state, whip, input, tuning)
+    return swingStep(state, input, tuning)
   }
 }

@@ -12,7 +12,7 @@ function playerWith(whip: Whip, whipLevel = 0): Player {
   return new Player({ ...base, whip, whipLevel })
 }
 
-const swinging: Whip = { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction: 1, range: 50, progress: 0.3, hitIds: [] }
+const swinging: Whip = { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction: 1, range: 50, progress: 0.3, hitIds: [], charge: { kind: 'none' } }
 const spinning: Whip = { kind: 'spinning', power: 'overcharged', startAngle: 0, turns: 3, range: 80, seconds: 0.8, progress: 0.1, chargeQueued: false }
 
 describe('whipCommands', () => {

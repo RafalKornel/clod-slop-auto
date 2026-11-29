@@ -1,5 +1,5 @@
 import { rectAround, sweepFraction } from '../core'
-import type { GameEvent, GameState, RandomSource, StepResult, SweepDirection, Swing } from '../core'
+import type { GameEvent, GameState, RandomSource, StepResult, SweepDirection, Swing, SwingStart } from '../core'
 import { sweepEntryForRect } from './arc'
 import type { Sector } from './arc'
 import type { GameTuning } from './tuning'
@@ -18,7 +18,7 @@ type SweptRange = { readonly from: number; readonly to: number }
 /** Before any swing: a window that includes the very start of the arc. */
 const BEFORE_START = -1
 
-function sectorOf(state: GameState, swing: Omit<Swing, 'kind' | 'progress' | 'hitIds' | 'aimAngle'>): Sector {
+function sectorOf(state: GameState, swing: Omit<SwingStart, 'aimAngle'>): Sector {
   return {
     origin: state.player.position,
     startAngle: swing.startAngle,

@@ -156,6 +156,7 @@ describe('buildDrawList', () => {
         range: 56,
         progress: 0.25,
         hitIds: [],
+        charge: { kind: 'none' },
       },
       whipLevel: 0,
       repel: { kind: 'none' },
@@ -303,7 +304,7 @@ describe('buildDrawList', () => {
     const base = makeState()
     const swing = new Player({
       ...base.player,
-      whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction: 1, range: 50, progress: 0.3, hitIds: [] },
+      whip: { kind: 'swinging', aimAngle: 0, startAngle: -0.4, arcWidth: 1.6, direction: 1, range: 50, progress: 0.3, hitIds: [], charge: { kind: 'none' } },
     })
     const lines = (list: readonly DrawCommand[]) => list.filter((c) => c.kind === 'line').length
     const idle = build(base, 0)

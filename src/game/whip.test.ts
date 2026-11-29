@@ -94,6 +94,7 @@ describe('sweep', () => {
       range: whipStats(DEFAULT_GAME_TUNING, 0).range,
       progress: 0,
       hitIds: [],
+      charge: { kind: 'none' },
     })
     expect(result.events).toEqual([{ kind: 'whip-cracked', aimAngle: -Math.PI / 2, direction: 1 }])
   })

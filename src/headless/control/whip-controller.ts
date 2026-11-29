@@ -72,7 +72,7 @@ export function whipController(order: WhipOrder, tuning: GameTuning, stepSeconds
       if (!inReach) actions.push({ kind: 'move', direction: directionTo(state, aimed.position) })
     }
     first = false
-    // With the auto attack the whip is rarely ready, and a charge can start mid-lash.
+    // With the auto attack the whip is rarely ready, and a charge builds alongside the lashes.
     const auto = whipLevel >= tuning.whip.auto.unlockLevel
     const free = whip.kind === 'ready' || (auto && whip.kind === 'swinging')
     readySeconds = free ? readySeconds + stepSeconds : 0
@@ -89,14 +89,15 @@ export function whipController(order: WhipOrder, tuning: GameTuning, stepSeconds
         whipLevel >= tuning.whip.backhand.unlockLevel &&
         whip.progress >= tuning.whip.backhand.windowStart
       if (due || (inReach && chain)) actions.push(press)
+    } else if (player.charge.kind === 'building') {
+      const { level } = player.charge
+      const charged = level === powerOf(order.style) || level === 'overcharged'
+      // Released (by not holding) once charged and in reach.
+      if (!charged || !inReach) actions.push(hold)
     } else if (free) {
       if (due) actions.push(press, hold)
     } else if (whip.kind === 'swinging') {
       actions.push(hold)
-    } else if (whip.kind === 'charging') {
-      const charged = whip.level === powerOf(order.style) || whip.level === 'overcharged'
-      // Released (by not holding) once charged and in reach.
-      if (!charged || !inReach) actions.push(hold)
     }
     return act(actions)
   }
