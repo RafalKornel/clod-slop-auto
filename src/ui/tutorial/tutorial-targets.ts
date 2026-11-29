@@ -55,6 +55,7 @@ export const TUTORIAL_TARGETS: Readonly<Record<TutorialStepId, readonly Target[]
   'charge-intro': [],
   'charge-try': [],
   'overcharge-try': [],
+  'auto-attack-intro': [],
   'office-afford': ['tokens'],
   'office-jayson': ['jayson'],
   'office-buy': ['jayson', 'prompt'],

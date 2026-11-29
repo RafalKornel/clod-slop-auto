@@ -156,6 +156,10 @@ export const TUTORIAL_TEXT: Readonly<Record<TutorialStepId, CardText>> = {
     'Keep holding until the second, red ring is full, then let go.',
     'Hold Space',
   ),
+  'auto-attack-intro': info(
+    'New move: auto attack',
+    'The whip now lashes by itself while an enemy, a Clod or a subagent is in reach. Pressing Space over and over is not needed. Charged attacks still work.',
+  ),
   'office-afford': info(
     'You can upgrade the house',
     'You hold enough tokens for a house upgrade.',

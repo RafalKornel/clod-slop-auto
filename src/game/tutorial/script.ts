@@ -82,6 +82,7 @@ export const SCRIPTS: Readonly<Record<LessonId, Script>> = {
   backhand: [task('backhand-try', { kind: 'backhand' })],
   charge: [explain('charge-intro'), task('charge-try', { kind: 'spin' })],
   overcharge: [task('overcharge-try', { kind: 'long-spin' })],
+  'auto-attack': [explain('auto-attack-intro')],
   critical: [explain('critical-hits')],
   'office-upgrade': [
     explain('office-afford'),
@@ -123,4 +124,5 @@ export const URGENT_LESSONS: readonly LessonId[] = [
   'backhand',
   'charge',
   'overcharge',
+  'auto-attack',
 ]

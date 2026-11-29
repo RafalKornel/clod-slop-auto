@@ -16,6 +16,7 @@ export const LESSON_IDS = [
   'backhand',
   'charge',
   'overcharge',
+  'auto-attack',
   'critical',
   'upgrade-clod',
   'office-upgrade',
@@ -66,6 +67,7 @@ export type TutorialStepId =
   | 'charge-intro'
   | 'charge-try'
   | 'overcharge-try'
+  | 'auto-attack-intro'
   | 'office-afford'
   | 'office-jayson'
   | 'office-buy'

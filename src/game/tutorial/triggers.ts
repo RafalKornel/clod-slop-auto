@@ -173,6 +173,8 @@ const TRIGGERS: Readonly<Record<LessonId, (context: TriggerContext) => Trigger>>
   charge: ({ state, tuning }) => when(canCharge(state.player.whipLevel, tuning.whip)),
   overcharge: ({ state, tuning }) =>
     when(state.player.whipLevel >= tuning.whip.charge.overcharged.unlockLevel),
+  'auto-attack': ({ state, tuning }) =>
+    when(hasAutoAttack(state.player.whipLevel, tuning.whip)),
   'upgrade-clod': inPeace((context) =>
     reachedAfterFirstStage(context, context.tuning.tutorial.clodUpgradeProgress)
       ? aboutClod(upgradableClod(context))
