@@ -73,11 +73,12 @@ Built:
 - Values such as tokens, refill and damage vary a little from hit to hit.
 - **Whip upgrades**, bought at the drum kit, a separate station in the office at every office level: each level multiplies income (section 7), adds range and arc width, shortens the swing, and adds motivation refilled per Clod hit and damage per enemy hit. Five levels, with fixed prices. Level n can be bought only after n stages are finished; until then the drum kit says which stage to finish. The debug menu is not restricted.
 - **Whip moves by level** (#14, #17, #40), inspired by God of War (PSP version). Each level also changes the whip's colour and thickness:
-  - Level 1: **backhand combo**. A press in the second half of a lash chains a lash straight back the other way.
-  - Level 2: **auto attack**. The whip lashes by itself while something is in reach (an enemy, a Clod or a subagent), chaining backhands. Presses no longer start lashes, and it does not lash while a tutorial card that only explains is up.
-  - Level 3: **whirl** (charge spin). Hold the whip at any time: auto lashes pause, a ring fills (0.45 s) and pings. Release to spin 1.5 turns; each hit does ×1.5 damage and ×1.25 refill. Levels 4 and 5 add half a turn each.
-  - Level 4: **long whirl** (long charge). Keep holding until a second, red ring fills (1.3 s). Release for 3 turns, ×2.5 damage and ×1.5 refill, with a shockwave ring.
-  - Level 5: no new move, only stronger stats, most of all reach.
+  - Level 1: **backhand combo** and **whirl** (charge spin). A press in the second half of a lash chains a lash straight back the other way. Hold the whip below the auto attack: once a lash ends, the whip keeps charging while held. A ring fills (0.45 s) and pings. Release to spin 1.5 turns; each hit does ×1.5 damage and ×1.25 refill. Each level above 1 adds half a turn.
+  - Level 2: **long whirl** (long charge). Keep holding until a second, red ring fills (1.3 s). Release for 3 turns, ×2.5 damage and ×1.5 refill, with a shockwave ring.
+  - Level 3: **auto attack**. The whip lashes by itself while something is in reach (an enemy, a Clod or a subagent), chaining backhands. Presses no longer start lashes, and it does not lash while a tutorial card that only explains is up. From here holding charges at once, even mid-lash. Auto lashes take twice as long as the same whip without the auto attack. The charge ring fills 15% sooner.
+  - Level 4: the charge ring fills 35% sooner than at level 0 (both rings).
+  - Level 5: the charge ring fills 65% sooner than at level 0 (both rings).
+  - The hold cuts are the total at each level (`tuning.whip.charge.holdReductionByLevel`), not stacked on the level before.
   - Spin reach has its own scale, 44 plus 12 a level, times 1.5 for the whirl and 2 for the long whirl: whirl 120, 138 and 156 at levels 3 to 5, long whirl 184 and 208 at levels 4 and 5.
   - A spin hits each target once per turn. Walking speed is ×0.6 while charging. Releasing before the ring fills does nothing.
   - A press held during a spin queues the next charge: it starts as soon as the spin ends. Releasing before then cancels it.

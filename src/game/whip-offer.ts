@@ -2,7 +2,7 @@ import { STAGE_ORDER } from '../core'
 import type { GameState, WhipUpgradeOffer } from '../core'
 import { valueAtLevel } from './level-values'
 import type { GameTuning } from './tuning'
-import { moveUnlockedAt } from './whip-moves'
+import { movesUnlockedAt } from './whip-moves'
 
 /** Price in tokens of the upgrade that takes the whip to `level` (1 or more). */
 export function whipUpgradePrice(level: number, tuning: GameTuning['whip']): number {
@@ -18,7 +18,7 @@ function offerFor(state: GameState, tuning: GameTuning['whip']): WhipUpgradeOffe
     // There are more stages than whip levels, so the fallback only satisfies the type checker.
     return { kind: 'locked', stage: STAGE_ORDER[next - 1] ?? state.progress.stage }
   }
-  return { kind: 'available', price: whipUpgradePrice(next, tuning), unlocks: moveUnlockedAt(next, tuning) }
+  return { kind: 'available', price: whipUpgradePrice(next, tuning), unlocks: movesUnlockedAt(next, tuning) }
 }
 
 /**

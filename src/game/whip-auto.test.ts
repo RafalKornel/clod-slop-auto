@@ -12,7 +12,6 @@ const rule = createWhipRule(tuning)
 const PRESS: GameAction = { kind: 'whip', aim: { kind: 'facing' } }
 const HOLD: GameAction = { kind: 'whip-held' }
 const AUTO = whip.auto.unlockLevel
-const SPIN = whip.charge.charged.unlockLevel
 
 /** Default state with the whip at `level`: Clod 1 sits 40 units above the player, in reach. */
 function atLevel(level: number): GameState {
@@ -30,6 +29,12 @@ describe('auto attack', () => {
   it('lashes without a press while something is in reach', () => {
     const result = rule(atLevel(AUTO), makeInput())
     expect(result.events[0]).toMatchObject({ kind: 'whip-cracked', direction: 1 })
+  })
+
+  it('halves its speed: a lash takes the multiplier times as long as the same whip without it', () => {
+    const base = whip.swingSeconds - whip.upgrade.swingSecondsStep * AUTO
+    expect(whipStats(tuning, AUTO).swingSeconds).toBeCloseTo(base * whip.auto.swingSecondsMultiplier)
+    expect(whip.auto.swingSecondsMultiplier).toBe(2)
   })
 
   it('is not there below its level', () => {
@@ -94,26 +99,21 @@ describe('auto attack', () => {
   })
 
   it('charges as soon as the button is held, from ready', () => {
-    const result = rule(atLevel(SPIN), makeInput({ actions: [PRESS, HOLD] }))
+    const result = rule(atLevel(AUTO), makeInput({ actions: [PRESS, HOLD] }))
     expect(result.events).toEqual([])
     expect(result.state.player.whip).toMatchObject({ kind: 'charging', level: 'none' })
   })
 
   it('breaks off a running lash to charge', () => {
-    const swinging = lashedTo(atLevel(SPIN), 0.2)
+    const swinging = lashedTo(atLevel(AUTO), 0.2)
     const result = rule(swinging, makeInput({ actions: [HOLD] }))
     expect(result.state.player.whip).toMatchObject({ kind: 'charging', level: 'none' })
   })
 
   it('does not lash while charging', () => {
-    const charging = rule(atLevel(SPIN), makeInput({ actions: [HOLD] })).state
+    const charging = rule(atLevel(AUTO), makeInput({ actions: [HOLD] })).state
     const result = rule(charging, makeInput({ actions: [HOLD], stepSeconds: 5 }))
-    expect(result.events).toEqual([{ kind: 'whip-charged', power: 'charged' }])
+    expect(result.events).toEqual([{ kind: 'whip-charged', power: 'overcharged' }])
     expect(result.state.player.whip.kind).toBe('charging')
-  })
-
-  it('keeps lashing while held when the spin is not unlocked', () => {
-    const result = rule(atLevel(AUTO), makeInput({ actions: [HOLD] }))
-    expect(result.events[0]).toMatchObject({ kind: 'whip-cracked' })
   })
 })

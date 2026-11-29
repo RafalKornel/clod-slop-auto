@@ -31,14 +31,22 @@ describe('whipStats', () => {
     expect(start.swingSeconds).toBe(0.55)
   })
 
-  it('grows the reach and the arc and shortens the swing at every level', () => {
+  it('grows the reach and the arc at every level, and shortens the swing below the auto attack', () => {
     for (let level = 1; level <= whip.upgrade.maxLevel; level += 1) {
       const before = whipStats(tuning, level - 1)
       const after = whipStats(tuning, level)
       expect(after.range).toBeGreaterThan(before.range)
       expect(after.arcWidth).toBeGreaterThan(before.arcWidth)
-      expect(after.swingSeconds).toBeLessThan(before.swingSeconds)
+      if (level < whip.auto.unlockLevel) expect(after.swingSeconds).toBeLessThan(before.swingSeconds)
     }
+  })
+
+  it('lashes slower from the auto attack on, at half speed', () => {
+    const below = whipStats(tuning, whip.auto.unlockLevel - 1)
+    const auto = whipStats(tuning, whip.auto.unlockLevel)
+    const unslowed = whip.swingSeconds - whip.upgrade.swingSecondsStep * whip.auto.unlockLevel
+    expect(auto.swingSeconds).toBeCloseTo(unslowed * 2)
+    expect(auto.swingSeconds).toBeGreaterThan(below.swingSeconds)
   })
 
   it('adds its percentage to the reach of each level', () => {
@@ -46,14 +54,13 @@ describe('whipStats', () => {
     expect(reaches).toEqual([46.2, 59.92, 74.8, 90.4, 105.8, 135.2].map((reach) => expect.closeTo(reach)))
   })
 
-  it('at the maximum level has over twice the reach and under half the swing time of the start', () => {
+  it('at the maximum level has over twice the reach of the start, and its auto-attack swing is at half speed', () => {
     const start = whipStats(tuning, 0)
     const top = whipStats(tuning, whip.upgrade.maxLevel)
     expect(top.range).toBeCloseTo(135.2)
     expect(top.arcWidth).toBeCloseTo(2.85)
-    expect(top.swingSeconds).toBeCloseTo(0.175)
+    expect(top.swingSeconds).toBeCloseTo(0.35)
     expect(top.range).toBeGreaterThan(2 * start.range)
-    expect(top.swingSeconds).toBeLessThan(start.swingSeconds / 2)
     // The sweep's angle test only handles arcs narrower than half a turn.
     expect(top.arcWidth).toBeLessThan(Math.PI)
   })

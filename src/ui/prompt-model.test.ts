@@ -133,11 +133,11 @@ describe('derivePrompt', () => {
     })
   })
 
-  it.each<[WhipMove, string]>([
-    ['backhand', 'Backhand combo'],
-    ['charge-spin', 'Charge spin'],
-    ['long-charge', 'Long charge'],
-  ])('names the move %s as the whip upgrade detail', (unlocks, detail) => {
+  it.each<[WhipMove[], string]>([
+    [['backhand', 'charge-spin'], 'Backhand combo, Charge spin'],
+    [['long-charge'], 'Long charge'],
+    [['auto-attack'], 'Auto attack'],
+  ])('names the moves %j as the whip upgrade detail', (unlocks, detail) => {
     const base = makeState('drum-kit', {})
     const state = makeState('drum-kit', {
       shop: base.shop.withWhipUpgrade({ kind: 'available', price: 40, unlocks }),

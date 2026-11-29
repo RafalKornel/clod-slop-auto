@@ -102,7 +102,7 @@ function makeState(
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 800, mythical: 8000 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: [] },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

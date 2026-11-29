@@ -6,8 +6,8 @@ import type { WhipMove } from './whip'
 export type WhipUpgradeOffer =
   /** The next level opens once `stage` is finished. */
   | { readonly kind: 'locked'; readonly stage: StageId }
-  /** `unlocks` is the move the next level adds, `none` when it only improves the stats. */
-  | { readonly kind: 'available'; readonly price: number; readonly unlocks: WhipMove }
+  /** `unlocks` are the moves the next level adds, empty when it only improves the stats. */
+  | { readonly kind: 'available'; readonly price: number; readonly unlocks: readonly WhipMove[] }
   /** The whip is at the highest level it can reach. */
   | { readonly kind: 'max-level' }
 

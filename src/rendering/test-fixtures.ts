@@ -21,7 +21,13 @@ export const TEST_CONFIG: RenderConfig = {
       dmcaAgent: { 1: DMCA_BOX, 2: DMCA_BOX, 3: DMCA_BOX, 4: DMCA_BOX },
     },
   },
-  whip: { snapProgress: 0.4, chargedSeconds: 0.45, overchargedSeconds: 1.3, overchargeUnlockLevel: 4 },
+  whip: {
+    snapProgress: 0.4,
+    chargedSeconds: 0.45,
+    overchargedSeconds: 1.3,
+    holdScaleByLevel: [1, 1, 1, 0.85, 0.65, 0.35],
+    overchargeUnlockLevel: 4,
+  },
   progressPerSecond: () => 0,
 }
 
@@ -121,7 +127,7 @@ export function makeState(): GameState {
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 160, mythical: 320 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: [] },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

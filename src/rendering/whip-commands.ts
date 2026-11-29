@@ -161,6 +161,12 @@ function meter(center: Vec2, radius: number, share: number, color: string, back:
   return commands
 }
 
+/** The hold-time share at whip `level`, clamped to the table. A missing row counts as no change. */
+function holdScaleAt(level: number, timings: WhipTimings): number {
+  const last = timings.holdScaleByLevel.length - 1
+  return timings.holdScaleByLevel[Math.min(Math.max(level, 0), last)] ?? 1
+}
+
 /**
  * The charge: the whip twirling overhead, and a ring around the Maestro that fills up to the spin.
  * Once the spin is ready the ring pulses; with the long charge unlocked a second, hotter ring fills
@@ -175,7 +181,10 @@ export function chargeCommands(
   const origin = player.position
   const radius = player.radius
   const pulse = 0.65 + 0.35 * Math.sin(charge.seconds * 22)
-  const inner = charge.level === 'none' ? charge.seconds / timings.chargedSeconds : 1
+  const scale = holdScaleAt(player.whipLevel, timings)
+  const chargedSeconds = timings.chargedSeconds * scale
+  const overchargedSeconds = timings.overchargedSeconds * scale
+  const inner = charge.level === 'none' ? charge.seconds / chargedSeconds : 1
   const commands: DrawCommand[] = [
     ...meter(
       origin,
@@ -186,7 +195,7 @@ export function chargeCommands(
     ),
   ]
   if (player.whipLevel >= timings.overchargeUnlockLevel && charge.level !== 'none') {
-    const outer = (charge.seconds - timings.chargedSeconds) / (timings.overchargedSeconds - timings.chargedSeconds)
+    const outer = (charge.seconds - chargedSeconds) / (overchargedSeconds - chargedSeconds)
     const hot = charge.level === 'overcharged' ? pulse : 0.9
     commands.push(
       ...meter(origin, radius * RING_OUTER, outer, `rgba(255, 70, 40, ${hot.toFixed(3)})`, 'rgba(255, 70, 40, 0.2)'),

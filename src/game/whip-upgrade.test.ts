@@ -48,7 +48,7 @@ describe('withWhipOffer', () => {
     expect(withWhipOffer(makeState({ progress: finished(1) }), tuning.whip).shop.whipUpgrade).toEqual({
       kind: 'available',
       price: FIRST_PRICE,
-      unlocks: 'backhand',
+      unlocks: ['backhand', 'charge-spin'],
     })
   })
 
@@ -76,7 +76,7 @@ describe('upgrade-whip', () => {
     const result = rule(withLevel(state, 0), makeInput({ actions: [upgrade] }))
     expect(result.state.tokens).toBe(60)
     expect(result.state.player.whipLevel).toBe(1)
-    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 3_000_000, unlocks: 'auto-attack' })
+    expect(result.state.shop.whipUpgrade).toEqual({ kind: 'available', price: 3_000_000, unlocks: ['long-charge'] })
     expect(result.events).toEqual([{ kind: 'whip-upgraded', level: 1 }])
   })
 

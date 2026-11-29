@@ -361,6 +361,8 @@ export type GameTuning = {
     readonly auto: {
       /** Whip level that unlocks it. */
       readonly unlockLevel: number
+      /** Multiplier on a lash's duration from the auto attack on (2 halves its speed). */
+      readonly swingSecondsMultiplier: number
     }
     /**
      * Charge attacks (#14, #40): keep the whip button held and release to spin. Below the auto
@@ -369,6 +371,12 @@ export type GameTuning = {
     readonly charge: {
       /** Walking speed multiplier while charging. */
       readonly walkMultiplier: number
+      /**
+       * Cut to both charges' hold time at each whip level, as a fraction of the base hold (0.15 is
+       * 15% shorter). Indexed by whip level, 0 to the maximum. Each row is the total cut, not added
+       * on top of the row before.
+       */
+      readonly holdReductionByLevel: readonly [number, ...number[]]
       /** A spin's reach at whip level 0, before its `rangeMultiplier`. Independent of the swing's reach. */
       readonly range: number
       /** Extra spin reach per whip level, before its `rangeMultiplier`. */
@@ -759,13 +767,14 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
     },
     snapProgress: 0.4,
     backhand: { unlockLevel: 1, windowStart: 0.5 },
-    auto: { unlockLevel: 2 },
+    auto: { unlockLevel: 3, swingSecondsMultiplier: 2 },
     charge: {
       walkMultiplier: 0.6,
       range: 44,
       rangeStep: 12,
+      holdReductionByLevel: [0, 0, 0, 0.15, 0.35, 0.65],
       charged: {
-        unlockLevel: 3,
+        unlockLevel: 1,
         holdSeconds: 0.45,
         turns: 1.5,
         turnsPerLevel: 0.5,
@@ -775,7 +784,7 @@ export const DEFAULT_GAME_TUNING: GameTuning = {
         refillMultiplier: 1.25,
       },
       overcharged: {
-        unlockLevel: 4,
+        unlockLevel: 2,
         holdSeconds: 1.3,
         turns: 3,
         turnsPerLevel: 0,

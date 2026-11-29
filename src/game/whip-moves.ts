@@ -30,13 +30,27 @@ export function spinTuning(power: SpinPower, tuning: GameTuning['whip']): SpinTu
 }
 
 /**
+ * The share of a charge's base hold time left at whip `level` (1 is no change). Levels are clamped
+ * to 0..max.
+ */
+export function holdScale(level: number, tuning: GameTuning['whip']): number {
+  const steps = clamp(level, 0, tuning.upgrade.maxLevel)
+  return 1 - (tuning.charge.holdReductionByLevel[steps] ?? 0)
+}
+
+/** Seconds to hold for `power` at whip `level`, after the charge's reduction. */
+export function holdSecondsAt(power: SpinPower, level: number, tuning: GameTuning['whip']): number {
+  return tuning.charge[power].holdSeconds * holdScale(level, tuning)
+}
+
+/**
  * How far a charge held for `seconds` has got at whip `level`: `overcharged` once the long charge
  * is unlocked and held long enough, `charged` once the spin is, otherwise `none`.
  */
 export function chargeLevelAt(seconds: number, level: number, tuning: GameTuning['whip']): ChargeLevel {
   const { charged, overcharged } = tuning.charge
-  if (level >= overcharged.unlockLevel && seconds >= overcharged.holdSeconds) return 'overcharged'
-  if (level >= charged.unlockLevel && seconds >= charged.holdSeconds) return 'charged'
+  if (level >= overcharged.unlockLevel && seconds >= holdSecondsAt('overcharged', level, tuning)) return 'overcharged'
+  if (level >= charged.unlockLevel && seconds >= holdSecondsAt('charged', level, tuning)) return 'charged'
   return 'none'
 }
 
@@ -47,11 +61,12 @@ export function chargeRose(previous: ChargeLevel, next: ChargeLevel): boolean {
   return CHARGE_RANK[next] > CHARGE_RANK[previous]
 }
 
-/** The move whip `level` unlocks, or `none` if it only improves the stats. */
-export function moveUnlockedAt(level: number, tuning: GameTuning['whip']): WhipMove {
-  if (level === tuning.charge.overcharged.unlockLevel) return 'long-charge'
-  if (level === tuning.charge.charged.unlockLevel) return 'charge-spin'
-  if (level === tuning.auto.unlockLevel) return 'auto-attack'
-  if (level === tuning.backhand.unlockLevel) return 'backhand'
-  return 'none'
+/** The moves whip `level` unlocks, empty if it only improves the stats. */
+export function movesUnlockedAt(level: number, tuning: GameTuning['whip']): readonly WhipMove[] {
+  const moves: WhipMove[] = []
+  if (level === tuning.backhand.unlockLevel) moves.push('backhand')
+  if (level === tuning.charge.charged.unlockLevel) moves.push('charge-spin')
+  if (level === tuning.charge.overcharged.unlockLevel) moves.push('long-charge')
+  if (level === tuning.auto.unlockLevel) moves.push('auto-attack')
+  return moves
 }

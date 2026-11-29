@@ -16,9 +16,11 @@ export type RenderConfig = {
 export type WhipTimings = {
   /** Lash progress at which the tip snaps (the crack spark). */
   readonly snapProgress: number
-  /** Seconds of holding, after the lash, to charge the spin and the long charge. */
+  /** Seconds of holding, after the lash, to charge the spin and the long charge, at whip level 0. */
   readonly chargedSeconds: number
   readonly overchargedSeconds: number
+  /** Share of those hold times left at each whip level, indexed by level (1 is no change). */
+  readonly holdScaleByLevel: readonly number[]
   /** Whip level from which the long charge can be reached. */
   readonly overchargeUnlockLevel: number
 }

@@ -4,7 +4,7 @@ import type { GameAction, GameEvent, GameState, StepResult } from '../core'
 import { makeClod, makeInput, makePlayer, makeState, withoutCriticals } from './testing'
 import { DEFAULT_GAME_TUNING } from './tuning'
 import { createWhipRule } from './whip'
-import { chargeLevelAt, chargeRose, moveUnlockedAt, spinRange } from './whip-moves'
+import { chargeLevelAt, chargeRose, holdScale, holdSecondsAt, movesUnlockedAt, spinRange } from './whip-moves'
 import { whipStats } from './whip-stats'
 
 const tuning = withoutCriticals(DEFAULT_GAME_TUNING)
@@ -43,26 +43,42 @@ function startCharge(state: GameState): StepResult {
   return rule(state, makeInput({ actions: [HOLD], stepSeconds: 0 }))
 }
 
+/**
+ * Charging below the auto attack: a lash, then the button held through its end. No Clods, so the
+ * lash hits nothing.
+ */
+function chargingAfterLash(level: number): StepResult {
+  const lashed = rule(atLevel(level).withClods([]), makeInput({ actions: [PRESS] }))
+  return run(lashed.state, whipStats(tuning, level).swingSeconds + 2 * STEP, [HOLD])
+}
+
 describe('whip moves by level', () => {
-  it('unlocks the backhand at 1, auto attack at 2, the spin at 3 and the long charge at 4', () => {
-    expect([0, 1, 2, 3, 4, 5].map((level) => moveUnlockedAt(level, whip))).toEqual([
-      'none',
-      'backhand',
-      'auto-attack',
-      'charge-spin',
-      'long-charge',
-      'none',
+  it('unlocks the backhand and charge spin at 1, long charge at 2 and auto attack at 3', () => {
+    expect([0, 1, 2, 3, 4, 5].map((level) => movesUnlockedAt(level, whip))).toEqual([
+      [],
+      ['backhand', 'charge-spin'],
+      ['long-charge'],
+      ['auto-attack'],
+      [],
+      [],
     ])
+  })
+
+  it('shortens both holds by 15%, 35% and 65% at levels 3, 4 and 5', () => {
+    const { charged, overcharged } = whip.charge
+    expect([0, 1, 2, 3, 4, 5].map((level) => holdScale(level, whip))).toEqual([1, 1, 1, 0.85, 0.65, 0.35])
+    expect(holdSecondsAt('charged', 5, whip)).toBeCloseTo(charged.holdSeconds * 0.35)
+    expect(holdSecondsAt('overcharged', 4, whip)).toBeCloseTo(overcharged.holdSeconds * 0.65)
   })
 
   it('charges only once unlocked and held long enough', () => {
     const { charged, overcharged } = whip.charge
-    expect(chargeLevelAt(10, 2, whip)).toBe('none')
-    expect(chargeLevelAt(charged.holdSeconds - 0.01, 3, whip)).toBe('none')
-    expect(chargeLevelAt(charged.holdSeconds, 3, whip)).toBe('charged')
-    expect(chargeLevelAt(10, 3, whip)).toBe('charged')
-    expect(chargeLevelAt(overcharged.holdSeconds, 4, whip)).toBe('overcharged')
-    expect(chargeLevelAt(overcharged.holdSeconds, 5, whip)).toBe('overcharged')
+    expect(chargeLevelAt(10, 0, whip)).toBe('none')
+    expect(chargeLevelAt(charged.holdSeconds - 0.01, 1, whip)).toBe('none')
+    expect(chargeLevelAt(charged.holdSeconds, 1, whip)).toBe('charged')
+    expect(chargeLevelAt(holdSecondsAt('charged', 3, whip), 3, whip)).toBe('charged')
+    expect(chargeLevelAt(overcharged.holdSeconds, 2, whip)).toBe('overcharged')
+    expect(chargeLevelAt(holdSecondsAt('overcharged', 5, whip), 5, whip)).toBe('overcharged')
   })
 
   it('reaches half as far again with the spin and twice as far with the long one', () => {
@@ -135,8 +151,8 @@ describe('charge spin', () => {
   })
 
   it('does not charge before the spin is unlocked', () => {
-    const pressed = rule(atLevel(1, 1), makeInput({ actions: [PRESS, HOLD] }))
-    const rest = run(pressed.state, whipStats(tuning, 1).swingSeconds + STEP, [HOLD])
+    const pressed = rule(atLevel(0, 1), makeInput({ actions: [PRESS, HOLD] }))
+    const rest = run(pressed.state, whipStats(tuning, 0).swingSeconds + STEP, [HOLD])
     expect(rest.state.player.whip).toEqual({ kind: 'ready' })
   })
 
@@ -157,7 +173,8 @@ describe('charge spin', () => {
     expect(released.state.player.whip).toMatchObject({
       kind: 'spinning',
       power: 'charged',
-      turns: whip.charge.charged.turns,
+      // Level 3 is two half-turn steps above the unlock at level 1.
+      turns: whip.charge.charged.turns + 2 * whip.charge.charged.turnsPerLevel,
       range: spinRange('charged', 3, whip),
       progress: 0,
     })
@@ -165,14 +182,14 @@ describe('charge spin', () => {
 
   it('spins more turns at higher whip levels', () => {
     const held = startCharge(atLevel(4, 1))
-    const charged = run(held.state, whip.charge.charged.holdSeconds + STEP, [HOLD])
+    const charged = run(held.state, holdSecondsAt('charged', 4, whip) + STEP, [HOLD])
     const spun = rule(charged.state, makeInput()).state.player.whip
-    expect(spun).toMatchObject({ turns: whip.charge.charged.turns + whip.charge.charged.turnsPerLevel })
+    expect(spun).toMatchObject({ turns: whip.charge.charged.turns + 3 * whip.charge.charged.turnsPerLevel })
   })
 
   it('hits a Clod once per turn, with ignored presses, and ends ready', () => {
-    // Level 4, released at the plain charge: two full turns.
-    const held = startCharge(atLevel(4, 0))
+    // Level 2, released at the plain charge: two full turns.
+    const held = chargingAfterLash(2)
     const charged = run(held.state, whip.charge.charged.holdSeconds + STEP, [HOLD])
     const released = rule(charged.state.withClods([makeClod({ motivation: 0 })]), makeInput())
     const spinning = released.state.player.whip
@@ -267,7 +284,7 @@ describe('queued charge after a spin', () => {
 
   it('does not charge if the charge is not unlocked', () => {
     const spun = spinStarted()
-    const downgraded = spun.state.withPlayer(spun.state.player.whipUpgradedTo(1))
+    const downgraded = spun.state.withPlayer(spun.state.player.whipUpgradedTo(0))
     const queued = rule(downgraded, makeInput({ actions: [PRESS, HOLD], stepSeconds: STEP }))
     const rest = run(queued.state, spinSeconds(spun.state), [HOLD])
     expect(rest.state.player.whip).toEqual({ kind: 'ready' })
@@ -286,8 +303,8 @@ describe('queued charge after a spin', () => {
 })
 
 describe('long charge', () => {
-  it('overcharges from level 4 when held long enough, for a bigger spin', () => {
-    const held = startCharge(atLevel(4, 1))
+  it('overcharges from level 2 when held long enough, for a bigger spin', () => {
+    const held = chargingAfterLash(2)
     const long = run(held.state, whip.charge.overcharged.holdSeconds + STEP, [HOLD])
     expect(long.events).toEqual([
       { kind: 'whip-charged', power: 'charged' },
@@ -299,12 +316,12 @@ describe('long charge', () => {
       kind: 'spinning',
       power: 'overcharged',
       turns: whip.charge.overcharged.turns,
-      range: spinRange('overcharged', 4, whip),
+      range: spinRange('overcharged', 2, whip),
     })
   })
 
-  it('stays at the plain charge below level 4', () => {
-    const held = startCharge(atLevel(3, 1))
+  it('stays at the plain charge below level 2', () => {
+    const held = chargingAfterLash(1)
     const long = run(held.state, whip.charge.overcharged.holdSeconds + 0.5, [HOLD])
     expect(long.events).toEqual([{ kind: 'whip-charged', power: 'charged' }])
   })

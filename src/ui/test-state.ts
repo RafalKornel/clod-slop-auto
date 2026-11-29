@@ -80,7 +80,7 @@ export function makeState(where: Where, overrides: Partial<GameStateData>): Game
       deskPrice: 30,
       tierUpgradePrices: { free: 20, pro: 40, max: 80, ultra: 160, mythical: 320 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: [] },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0.3, completedStages: [] }),

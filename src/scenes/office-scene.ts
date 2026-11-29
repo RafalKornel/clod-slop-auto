@@ -9,6 +9,7 @@ import {
   currentTokenProgressRate,
   enemyTuning,
   globalMultiplier,
+  holdScale,
   holdWorld,
   whipStats,
 } from '../game'
@@ -97,6 +98,7 @@ export function createOfficeScene(): Scene {
       snapProgress: DEFAULT_GAME_TUNING.whip.snapProgress,
       chargedSeconds: DEFAULT_GAME_TUNING.whip.charge.charged.holdSeconds,
       overchargedSeconds: DEFAULT_GAME_TUNING.whip.charge.overcharged.holdSeconds,
+      holdScaleByLevel: [0, 1, 2, 3, 4, 5].map((level) => holdScale(level, DEFAULT_GAME_TUNING.whip)),
       overchargeUnlockLevel: DEFAULT_GAME_TUNING.whip.charge.overcharged.unlockLevel,
     },
     tokenRates: {

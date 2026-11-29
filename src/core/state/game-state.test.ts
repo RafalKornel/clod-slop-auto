@@ -84,7 +84,7 @@ function makeState(overrides: Partial<GameStateData> = {}): GameState {
       deskPrice: 30,
       tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 1600, mythical: 16000 },
       officeUpgrade: { kind: 'locked' },
-      whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
+      whipUpgrade: { kind: 'available', price: 40, unlocks: [] },
       unlockedOfficeLevel: 1,
     }),
     progress: new PortProgress({ stage: 'it-boots', completion: 0, completedStages: [] }),

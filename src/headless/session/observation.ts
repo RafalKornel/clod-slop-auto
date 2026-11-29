@@ -28,9 +28,9 @@ function whipOffer(offer: GameState['shop']['whipUpgrade']): string {
     case 'max-level':
       return offer.kind
     case 'available':
-      return offer.unlocks === 'none'
+      return offer.unlocks.length === 0
         ? `${offer.price} (stronger whip)`
-        : `${offer.price} (unlocks ${offer.unlocks})`
+        : `${offer.price} (unlocks ${offer.unlocks.join(', ')})`
   }
 }
 

@@ -131,13 +131,18 @@ function officeRow(state: GameState, action: GameAction): OfficeRow {
   }
 }
 
-/** What the next whip level adds. Empty when it only improves stats. */
+/** The name of each move a whip level can add. */
 const WHIP_MOVE_LABELS: Readonly<Record<WhipMove, string>> = {
   none: '',
   backhand: 'Backhand combo',
   'auto-attack': 'Auto attack',
   'charge-spin': 'Charge spin',
   'long-charge': 'Long charge',
+}
+
+/** What the next whip level adds, by name. Empty when it only improves stats. */
+function whipMoveLabel(moves: readonly WhipMove[]): string {
+  return moves.map((move) => WHIP_MOVE_LABELS[move]).join(', ')
 }
 
 function whipRow(state: GameState, action: GameAction): OfficeRow {
@@ -150,7 +155,7 @@ function whipRow(state: GameState, action: GameAction): OfficeRow {
         row: actionRow(
           state,
           `Upgrade ${change}`,
-          WHIP_MOVE_LABELS[upgrade.unlocks],
+          whipMoveLabel(upgrade.unlocks),
           upgrade.price,
           action,
         ),

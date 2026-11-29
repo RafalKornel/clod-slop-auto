@@ -1,6 +1,7 @@
 import { valueAtLevel } from './level-values'
 import { POINTS_PER_UNIT } from './tuning'
 import type { GameTuning } from './tuning'
+import { hasAutoAttack } from './whip-moves'
 
 /** What the whip does at a given upgrade level. */
 export type WhipStats = {
@@ -8,7 +9,7 @@ export type WhipStats = {
   readonly range: number
   /** Full width of the sweep arc, in radians. */
   readonly arcWidth: number
-  /** Seconds a swing lasts. */
+  /** Seconds a swing lasts. The auto attack lashes slower (see `auto.swingSecondsMultiplier`). */
   readonly swingSeconds: number
   /** Added to the tier's motivation refill on each Clod hit. */
   readonly refillBonus: number
@@ -29,10 +30,11 @@ export function whipStats(tuning: GameTuning, level: number): WhipStats {
   const refillBonus = steps * whip.upgrade.refillStep
   const refill = tuning.tiers.free.refillPerHit + refillBonus
   const rangeBonus = valueAtLevel(whip.upgrade.rangeBonusByLevel, steps + 1)
+  const autoSlowdown = hasAutoAttack(level, whip) ? whip.auto.swingSecondsMultiplier : 1
   return {
     range: (whip.range + steps * whip.upgrade.rangeStep) * (1 + rangeBonus),
     arcWidth: whip.arcWidth + steps * whip.upgrade.arcStep,
-    swingSeconds: whip.swingSeconds - steps * whip.upgrade.swingSecondsStep,
+    swingSeconds: (whip.swingSeconds - steps * whip.upgrade.swingSecondsStep) * autoSlowdown,
     refillBonus,
     enemyDamage: Math.round(refill * POINTS_PER_UNIT),
     pushScale: 1 + steps * whip.upgrade.pushStep,

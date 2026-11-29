@@ -81,7 +81,7 @@ export function makeShop(overrides: Partial<ShopData> = {}): Shop {
     deskPrice: 50,
     tierUpgradePrices: { free: 40, pro: 80, max: 160, ultra: 320, mythical: 640 },
     officeUpgrade: { kind: 'locked' },
-    whipUpgrade: { kind: 'available', price: 40, unlocks: 'none' },
+    whipUpgrade: { kind: 'available', price: 40, unlocks: [] },
     unlockedOfficeLevel: 1,
     ...overrides,
   })
