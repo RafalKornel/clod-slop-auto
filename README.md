@@ -21,6 +21,12 @@ The game is in active development. The art is placeholder (AI-drawn pixel art an
 | `npm run playtest` | Let an agent play a headless run and log it, see `docs/HEADLESS.md` |
 | `npm run check` | Type check, lint, tests and build. Must pass before a task is done |
 
+## Deployment
+
+A push to `master` runs `.github/workflows/deploy-pages.yml`: type check, lint, tests and build, then a deploy to GitHub Pages. It can also be started by hand from the Actions tab. In the repository settings, Pages → Source must be set to "GitHub Actions".
+
+The workflow passes the site's base path to the build. Refer to files in `public/` through `import.meta.env.BASE_URL`, not with a leading `/`.
+
 ## Tech
 
 TypeScript, React for the HUD and menus, Canvas 2D for the game, and Vite. The game logic is pure TypeScript with tests, so it runs without a browser.

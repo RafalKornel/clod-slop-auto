@@ -52,7 +52,11 @@ export function MenuLayer({
     <div style={menuStyles.overlay}>
       <div role="dialog" aria-modal="true" style={menuStyles.panel}>
         {title || screen === 'pause' ? (
-          <img src="/logo.png" alt="Clod Slop Auto: PC Port" style={menuStyles.logo} />
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="Clod Slop Auto: PC Port"
+            style={menuStyles.logo}
+          />
         ) : null}
         {title ? (
           <div style={menuStyles.title}>Clod Slop Auto: PC Port</div>
