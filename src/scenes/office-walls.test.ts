@@ -5,6 +5,7 @@ import { DEFAULT_GAME_TUNING, applyOfficeLevel } from '../game'
 import { DEFAULT_PHYSICS_TUNING } from '../physics'
 import { createOfficeScene } from './office-scene'
 import { OFFICE_LEVELS } from './office-levels'
+import { BOAT_SPOT } from './office-rooms'
 
 const STEP = 1 / 60
 /** How far a body may overlap a wall or solid, in world units. See `bodiesInWalls`. */
@@ -35,7 +36,14 @@ function bodiesInWalls(state: GameState): readonly string[] {
   }
   return [
     ...bad('player', state.player.position, state.player.radius),
-    ...state.enemies.flatMap((enemy) => bad(enemy.id, enemy.position, enemy.radius)),
+    // A troll off the boat is meant to be above the floor until it has walked straight ashore.
+    ...state.enemies.flatMap((enemy) =>
+      enemy.kind === 'troll' &&
+      enemy.position.x === BOAT_SPOT.at.x &&
+      office.isOverboard(enemy.position, enemy.radius)
+        ? []
+        : bad(enemy.id, enemy.position, enemy.radius),
+    ),
     ...state.clods.flatMap((clod) => {
       const seat = office.seatOf(clod)
       return seat !== null && clod.isOffSeat ? bad(clod.id, clod.positionAt(seat), clodRadius) : []
