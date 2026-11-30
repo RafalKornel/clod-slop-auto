@@ -4,8 +4,6 @@ import { menuItems } from './menu-model'
 import { menuStyles } from './menu-styles'
 import { useMenuKeys } from './use-menu-keys'
 
-const AUTHOR_URL = 'https://github.com/RafalKornel/clod-slop-auto'
-
 function heading(screen: Exclude<MenuScreen, 'playing'>): string {
   switch (screen) {
     case 'title':
@@ -57,20 +55,7 @@ export function MenuLayer({
           <img src="/logo.png" alt="Clod Slop Auto: PC Port" style={menuStyles.logo} />
         ) : null}
         {title ? (
-          <>
-            <div style={menuStyles.title}>Clod Slop Auto: PC Port</div>
-            <div style={menuStyles.credit}>
-              by{' '}
-              <a
-                href={AUTHOR_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={menuStyles.link}
-              >
-                RafalKornel
-              </a>
-            </div>
-          </>
+          <div style={menuStyles.title}>Clod Slop Auto: PC Port</div>
         ) : (
           <div style={menuStyles.heading}>{heading(screen)}</div>
         )}
